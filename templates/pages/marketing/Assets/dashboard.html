@@ -1,0 +1,643 @@
+{% load static %}
+
+<style>
+  .btnDash
+    {
+        display: inline-block;
+        font-weight: 600;
+        color: #0c0c0c;
+        text-align: center;
+        vertical-align: middle;
+        -webkit-user-select: none;
+        -moz-user-select: none;
+        -ms-user-select: none;
+        user-select: none;
+        border: 2px solid #007bff;
+        padding: .3rem .5rem;
+        font-size: 0.85rem;
+        line-height: 1.5;
+        background: white;
+        border-radius: .9rem;
+        box-shadow: rgba(0, 0, 0, 0.15) 1.95px 1.95px 2.6px;
+        transition: color .15sease-in-out, background-color .15sease-in-out, border-color .15sease-in-out, box-shadow .15sease-in-out;
+    }
+    .btnDash:hover
+    {
+        background: rgb(0 123 255 / 15%);
+    }
+    .BtnActive
+    {
+        background: rgb(0 123 255 / 15%);
+    }
+    .close-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      float: right;
+      /* background-color: #000; */
+      /* color: #fff; */
+      padding: 5px 10px;
+      border: none;
+      border-radius: 999px; /* pill shape */
+      font-size: 18px;
+      cursor: pointer;
+      font-family: Arial, sans-serif;
+      margin:10px;
+      font-weight: ;
+    }
+
+    .close-btn .close-icon {
+      font-size: 24px;
+      line-height: 1;
+    }
+    .close-btn:hover {
+      background-color: #6c757d;
+      color: #fff;
+    }
+    .modal table {
+      font-size: 13px;
+    }
+    .bold-col {
+      font-weight: bold;
+      color:#344767;
+    }
+
+</style>
+<script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+
+    <div class="container-fluid py-4">
+
+      <div class="row">
+        <div class="col-xl-3 col-sm-6 mb-xl-0 mb-4">
+          <div class="card">
+            <div class="card-body p-3">
+              <div class="row">
+                <div class="col-8">
+                  <div class="numbers">
+                    <p class="text-sm mb-0 text-capitalize font-weight-bold">Active:
+                      <span class="font-weight-bolder mb-0">
+                        {% if active_counts.RA %} {{active_counts.RA}} {% else %} 0 {% endif %}
+                      </span>
+                    </p>
+                    <p class="text-sm mb-0 text-capitalize font-weight-bold">Passive:
+                      <span class="font-weight-bolder mb-0">
+                        {% if passive_counts.RA %} {{passive_counts.RA}} {% else %} 0 {% endif %}
+                      </span>
+                    </p>
+                    <p class="text-sm mb-0 text-capitalize font-weight-bold">Added this month:
+                      <span class="font-weight-bolder mb-0">
+                        {% if thisMonth_counts.RA %} {{thisMonth_counts.RA}} {% else %} 0 {% endif %}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+                <div class="col-4 text-end">
+                  <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
+                    <span class="text-lg opacity-10" style="color: white;">RA</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-3 col-sm-6 mb-xl-0 mb-4">
+          <div class="card">
+            <div class="card-body p-3">
+              <div class="row">
+                <div class="col-8">
+                  <div class="numbers">
+                    <p class="text-sm mb-0 text-capitalize font-weight-bold">Active:
+                      <span class="font-weight-bolder mb-0">
+                        {% if active_counts.MSB %} {{active_counts.MSB}} {% else %} 0 {% endif %}
+                      </span>
+                    </p>
+                    <p class="text-sm mb-0 text-capitalize font-weight-bold">Passive:
+                      <span class="font-weight-bolder mb-0">
+                        {% if passive_counts.MSB %} {{passive_counts.MSB}} {% else %} 0 {% endif %}
+                      </span>
+                    </p>
+                    <p class="text-sm mb-0 text-capitalize font-weight-bold">Added this month:
+                      <span class="font-weight-bolder mb-0">
+                        {% if thisMonth_counts.MSB %} {{thisMonth_counts.MSB}} {% else %} 0 {% endif %}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+                <div class="col-4 text-end">
+                  <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
+                    <span class="text-lg opacity-10" style="color: white;">MSB</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-3 col-sm-6 mb-xl-0 mb-4">
+          <div class="card">
+            <div class="card-body p-3">
+              <div class="row">
+                <div class="col-8">
+                  <div class="numbers">
+                    <p class="text-sm mb-0 text-capitalize font-weight-bold">Active:
+                      <span class="font-weight-bolder mb-0">
+                        {% if active_counts.Satellite_Office %} {{active_counts.Satellite_Office}} {% else %} 0 {% endif %}
+                      </span>
+                    </p>
+                    <p class="text-sm mb-0 text-capitalize font-weight-bold">Passive:
+                      <span class="font-weight-bolder mb-0">
+                        {% if passive_counts.Satellite_Office %} {{passive_counts.Satellite_Office}} {% else %} 0 {% endif %}
+                      </span>
+                    </p>
+                    <p class="text-sm mb-0 text-capitalize font-weight-bold">Added this month:
+                      <span class="font-weight-bolder mb-0">
+                        {% if thisMonth_counts.Satellite_Office %} {{thisMonth_counts.Satellite_Office}} {% else %} 0 {% endif %}
+                      </span>
+                    </p>
+                  </div>
+                </div>
+                <div class="col-4 text-end">
+                  <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
+                    <span class="text-lg opacity-10" style="color: white;">SO</span>
+                    <!-- <i class="ri-file-user-line text-lg opacity-10" aria-hidden="true"></i> -->
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- <div class="col-xl-3 col-sm-6">
+          <div class="card">
+            <div class="card-body p-3">
+              <div class="row">
+                <div class="col-8">
+                  <div class="numbers">
+                    <p class="text-sm mb-0 text-capitalize font-weight-bold">Total Pending Payments</p>
+                    <h5 class="font-weight-bolder mb-0">
+                      {% if totalPending_payment_count %} {{totalPending_payment_count}} {% else %} 0 {% endif %}
+                    </h5>
+                  </div>
+                </div>
+                <div class="col-4 text-end">
+                  <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
+                    <i class="ri-discount-percent-line text-lg opacity-10" aria-hidden="true"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div> -->
+      </div>
+
+    <div class="row mt-4">
+      <div class="col-lg-6">
+        <div class="card z-index-2">
+
+<!--          <div class="d-flex justify-content-between align-items-start mt-4 mb-0 mx-4">-->
+<!--            <h6 class="font-weight-bolder mb-0">Lead Count</h6>-->
+<!--            <h6 class="font-weight-bolder mb-0" id="all_sales_count"></h6>-->
+<!--          </div>-->
+
+          <div class="d-flex justify-content-between align-items-start mt-4 mb-0 mx-4">
+            <h6 class="font-weight-bolder mb-0" id="user_type_text"> <span id="all_sales_count"></span></h6>
+            <h6 class="font-weight-bolder mb-0" id="assigned_it_self">Assigned by Self - <span id="assign_by_itself_count"></span></h6>
+          </div>
+
+          <!-- </div> -->
+          <div class="card-body p-4">
+            <div class="chart">
+              <canvas id="chart-line" class="chart-canvas" height="300"></canvas>
+            </div>
+            <div class="salesStatusBtns mt-2">
+              <label for="status">Status:</label>
+              <button data-value = "new" class="btnDash newStatusBtn BtnActive" onclick="salesChart('','new')">All</button>
+              <button data-value = "won" class="btnDash newStatusBtn" onclick="salesChart('','won')">Won</button>
+              <button data-value = "lost" class="btnDash newStatusBtn" onclick="salesChart('','lost')">Lost</button>
+            </div>
+            <div class="salesDateBtns mt-2">
+              <label for="duration">Duration:</label>
+              <button data-value = "today" class="btnDash newDateBtn" onclick="salesChart('today','')">Today</button>
+              <button data-value = "monthly" class="btnDash newDateBtn BtnActive" onclick="salesChart('monthly','')">1 M</button>
+              <button data-value = "yearly" class="btnDash newDateBtn" onclick="salesChart('yearly','')">1 Y</button>
+              <button data-value = "all" class="btnDash newDateBtn" onclick="salesChart('all','')">All</button>
+          </div>
+
+          <div class="salesDateBtns mt-2">
+              <label for="filter">Date Wise Filter:</label>
+              <input type="date" id="startDate" class="btnDash newDateBtn" onchange="customDateRange()" title="Start Date">
+              <input type="date" id="endDate" class="btnDash newDateBtn" onchange="customDateRange()" title="End Date">
+          </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="card z-index-2">
+          <!-- <div class="card-header pb-0"> -->
+            <!-- </div> -->
+          <div class="row">
+              <div class="col-8">
+                <h6 class="ms-4 mt-4 mb-0 font-weight-bolder">Total Business Record</h6>
+              </div>
+            <div class="col-4">
+              <div class="businessCountryBtns mt-2 me-4">
+                <label for="country">Country:</label>
+                <select id="country" onchange="businessChart('','','',this.value)">
+                  <option value="all" selected>All</option>
+                  {% for country in countryArray %}
+                    <option value="{{ country }}">{{ country }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="card-body p-3">
+            <div class="chart">
+              <canvas id="linegraph" class="chart-canvas" height="300"></canvas>
+            </div>
+            <div class="businessStatusBtns mt-2">
+              <label for="status">Status:</label>
+                <button data-value = "total" class="btnDash newStatusBtn BtnActive" onclick="businessChart('','total','','')">Total</button>
+                <button data-value = "paid" class="btnDash newStatusBtn" onclick="businessChart('','paid','','')">Paid</button>
+                <button data-value = "unpaid" class="btnDash newStatusBtn" onclick="businessChart('','unpaid','','')">Unpaid</button>
+            </div>
+            <div class="businessDateBtns mt-2">
+              <label for="duration">Duration:</label>
+              <button data-value = "today" class="btnDash newDateBtn" onclick="businessChart('today','','','')">Today</button>
+              <button data-value = "monthly" class="btnDash newDateBtn BtnActive" onclick="businessChart('monthly','','','')">1 M</button>
+              <button data-value = "yearly" class="btnDash newDateBtn" onclick="businessChart('yearly','','','')">1 Y</button>
+              <button data-value = "all" class="btnDash newDateBtn" onclick="businessChart('all','','','')">All</button>
+          </div>
+            <div class="businessPersonBtns">
+              <label for="salesPerson">Sales Person:</label>
+              {% for person in SalesPerson %}
+                <button data-value = "{{ person.id }}" class="btnDash newPersonBtn mt-2" onclick="businessChart('','','{{ person.id }}','')">{{person.name}}</button>
+              {% endfor %}
+              <button data-value = "all" class="btnDash newPersonBtn mt-2 BtnActive" onclick="businessChart('','','all','')">All</button>
+          </div>
+          </div>
+        </div>
+      </div>
+    </div>
+      <div class="row mt-4">
+        <div class="col-lg-12 mb-lg-0 mb-4">
+          <div class="card z-index-2">
+            <div class="card-body p-3">
+              <h6 class="ms-2 mt-4 mb-0"> <span class="font-weight-bolder">Lead Count</span> <span id="loader"></span></h6>
+                <div class="chart" style="width: 100%; overflow-x: auto;">
+                    <canvas id="leadCountChart" class="chart-canvas" height="400"></canvas>
+                </div>
+                <div class="newLeadStatusBtns">
+                  <label for="status">Status:</label>
+                    <button data-value = "new" class="btnDash newStatusBtn BtnActive" onclick="updateChart('','','new')">Active</button>
+                    <button data-value = "won" class="btnDash newStatusBtn" onclick="updateChart('','','won')">Won</button>
+                    <button data-value = "lost" class="btnDash newStatusBtn" onclick="updateChart('','','lost')">Lost</button>
+                    <button data-value = "postpone" class="btnDash newStatusBtn" onclick="updateChart('','','postpone')">Postpone</button>
+                </div>
+                <div class="newLeadDateBtns mt-2">
+                  <label for="duration">Duration:</label>
+                    <button data-value = "today" class="btnDash newDateBtn" onclick="updateChart('','today','')">Today</button>
+                    <button data-value = "monthly" class="btnDash newDateBtn BtnActive" onclick="updateChart('','monthly','')">1 M</button>
+                    <button data-value = "yearly" class="btnDash newDateBtn" onclick="updateChart('','yearly','')">1 Y</button>
+                    <button data-value = "all" class="btnDash newDateBtn" onclick="updateChart('','all','')">All</button>
+                </div>
+                <div class="newLeadBtns mt-2">
+                  <label for="type">Type:</label>
+                    <button data-value="countryWise" class="btnDash newtypeBtn BtnActive" onclick="updateChart('countryWise','','')">Country</button>
+                    <button data-value="standardWise" class="btnDash newtypeBtn" onclick="updateChart('standardWise','','')">Standard</button>
+                    <button data-value="accreditation" class="btnDash newtypeBtn" onclick="updateChart('accreditation','','')">Accreditation</button>
+                    <button data-value="trainingType" class="btnDash newtypeBtn" onclick="updateChart('trainingType','','')">Training Type</button>
+                    <button data-value="associates" class="btnDash newtypeBtn" onclick="updateChart('associates','','')">Associates</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      <div class="row my-4">
+        <div class="col-lg-8 col-md-6 mb-md-0 mb-4">
+          <div class="card">
+            <div class="card-body px-0 pb-2">
+              <div id="myChart" style="width:100%; height:500px;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div class="modal fade" id="salesModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalCenterTitle" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-xl" role="document">
+        <div class="modal-content">
+          <div class="modal-body">
+            <div class="table-responsive p-0">
+              <button type="button" class="close-btn" data-dismiss="modal" aria-label="Close" onclick="closeModal()">
+                <span>Close</span>
+                <span class="close-icon">&times;</span>
+              </button>
+              <div id="toolbar">
+                <!-- <h5>Data</h5> -->
+              </div>
+              <table
+                id="table"
+                data-toolbar="#toolbar"
+                data-search="false"
+                data-show-refresh="true"
+                data-show-toggle="false"
+                data-show-fullscreen="false"
+                data-show-columns="false"
+                data-show-columns-toggle-all="false"
+                data-detail-view="false"
+                data-show-export="true"
+                data-click-to-select="false"
+                data-detail-formatter="detailFormatter"
+                data-minimum-count-columns="2"
+                data-show-pagination-switch="false"
+                data-pagination="true"
+                data-id-field="id"
+                data-page-list="[10, 25, 50, 100, all]"
+                data-show-footer="true"
+                data-side-pagination="server"
+
+                data-response-handler="responseHandler"
+                data-pagination-v-align="top"
+                >
+              </table>
+            </div>
+          </div>
+          <!-- <div class="modal-footer">
+            <button type="button" class="btn btn-dark" data-dismiss="modal">Close</button>
+          </div> -->
+        </div>
+      </div>
+    </div>
+
+<!-- Specific JS goes HERE -->
+<script type="text/javascript">
+  google.charts.load('current', {'packages':['corechart']});
+  google.charts.setOnLoadCallback(drawChart);
+  // console.log("{{lost_reason_counts|safe}}");
+  function drawChart() {
+    const reasons = [
+        ['High Fees', 0],
+        ['Batch not available', 0],
+        ['Timings not suitable', 0],
+        ['Wants Certificate without attending', 0],
+        ['Standard Not Available', 0],
+        ['Trainer Not Available', 0],
+        ['Any other option', 0]
+    ];
+  // Iterate over lost_reason_counts and update the counts in the fixed list
+  {% for entry in lost_reason_counts %}
+        {% if entry.lostReason %}  // Ignore None values
+            for (let i = 0; i < reasons.length; i++) {
+              if (reasons[i][0] === '{{ entry.lostReason }}') {
+                reasons[i][1] = {{ entry.count }};
+              }
+            }
+        {% endif %}
+  {% endfor %}
+    const data = google.visualization.arrayToDataTable([
+        ['Reason', 'Reason Count'],
+        ...reasons  // Spread operator to expand the 'reasons' array
+    ]);
+  const options = {
+    title:'Leads Lost For Some Reason'
+  };
+
+  const chart = new google.visualization.BarChart(document.getElementById('myChart'));
+    chart.draw(data, options);
+  }
+</script>
+
+  <script src="{% static 'js/plugins/chartjs.min.js' %}"></script>
+  <script src="{% static 'js/dashboard/marketing/newLead.js' %}"></script>
+  <script src="{% static 'js/dashboard/marketing/salesPerson.js' %}"></script>
+  <script src="{% static 'js/dashboard/marketing/wonBusiness.js' %}"></script>
+  <script>
+    var $table = $('#table')
+    var $remove = $('#remove')
+    var selections = []
+
+    function getIdSelections() {
+      return $.map($table.bootstrapTable('getSelections'), function (row) {
+        return row.id
+      })
+    }
+    function refreshTable() {
+        $('#table').bootstrapTable('refresh'); // Reload data from backend
+    }
+    function responseHandler(res) {
+      $.each(res.rows, function (i, row) {
+        row.state = $.inArray(row.id, selections) !== -1
+      })
+      return res
+    }
+
+    function detailFormatter(index, row) {
+      var html = []
+      $.each(row, function (key, value) {
+        html.push('<p><b>' + key + ':</b> ' + value + '</p>')
+      })
+      return html.join('')
+    }
+    function initTable() {
+      $table.bootstrapTable('destroy').bootstrapTable({
+        locale:$('#locale').val(),
+        columns:
+          [{
+            title: 'S No.',
+            field: 'sno',
+            align: 'center',
+            valign: 'middle',
+          }, {
+            title: 'Standard Name',
+            field: 'name',
+            valign: 'middle',
+            align: 'center',
+            clickToSelect: false
+          },
+          {
+            title: 'Insert Date',
+            field: 'created_at',
+            align: 'center',
+            valign: 'middle',
+            sortable: true
+          },
+          // {
+          //   field: 'operate',
+          //   title: 'Action',
+          //   align: 'center',
+          //   clickToSelect: false,
+          //   events: window.operateEvents,
+          //   formatter: operateFormatter
+          // }
+        ],
+          showExport: true,
+          exportTypes: ['excel', 'csv']
+      })
+      $table.on('check.bs.table uncheck.bs.table ' +
+        'check-all.bs.table uncheck-all.bs.table',
+      function () {
+        $remove.prop('disabled', !$table.bootstrapTable('getSelections').length)
+
+        // save your data, here just save the current page
+        selections = getIdSelections()
+        // push or splice the selections if you want to save all data selections
+      })
+      $table.on('all.bs.table', function (e, name, args) {
+        //console.log(name, args)
+      })
+      $remove.click(function () {
+        var ids = getIdSelections()
+        $table.bootstrapTable('remove', {
+          field: 'id',
+          values: ids
+        })
+        $remove.prop('disabled', true)
+      })
+    }
+
+      // initTable()
+
+      $table.css('height', '65%');
+
+      $(document).ready(function() {
+        var $table = $('#table');
+
+        var columnWidths = ['5%', '70%', '20%', '5%'];
+
+        $table.find('thead th').each(function(index) {
+          $(this).css('width', columnWidths[index]);
+        });
+      });
+  </script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async function () {
+      try {
+        const activeLeadDateBtn = document.querySelector('.newLeadDateBtns .BtnActive');
+        const datadateValue = activeLeadDateBtn ? activeLeadDateBtn.getAttribute('data-value') : null;
+
+        const activeBtn = document.querySelector('.newLeadBtns .BtnActive');
+        const dataValue = activeBtn ? activeBtn.getAttribute('data-value') : null;
+
+        const activeStatusBtn = document.querySelector('.newLeadBtns .BtnActive');
+        const dataStatusValue = activeStatusBtn ? activeStatusBtn.getAttribute('data-value') : null;
+
+        const salesDateBtns = document.querySelector('.salesDateBtns .BtnActive');
+        const salesDateValue = salesDateBtns ? salesDateBtns.getAttribute('data-value') : null;
+
+        const salesStatusBtns = document.querySelector('.salesStatusBtns .BtnActive');
+        const salesStatusValue = salesStatusBtns ? salesStatusBtns.getAttribute('data-value') : null;
+
+        const businessDateBtns = document.querySelector('.businessDateBtns .BtnActive');
+        const businessDateValue = businessDateBtns ? businessDateBtns.getAttribute('data-value') : null;
+
+        const businessStatusBtns = document.querySelector('.businessStatusBtns .BtnActive');
+        const businessStatusValue = businessStatusBtns ? businessStatusBtns.getAttribute('data-value') : null;
+
+        const businessPersonBtns = document.querySelector('.businessPersonBtns .BtnActive');
+        const businessPersonValue = businessPersonBtns ? businessPersonBtns.getAttribute('data-value') : null;
+
+        const businessCountryBtns = document.querySelector('.businessCountryBtns select').value;
+          await Promise.all([
+              updateChart(dataValue,datadateValue,dataStatusValue),  // Calls chart update function
+              salesChart(salesDateValue,salesStatusValue),
+              businessChart(businessDateValue,businessStatusValue,businessPersonValue,businessCountryBtns),
+          ]);
+
+      } catch (error) {
+          console.error("Error in parallel execution:", error);
+      }
+    });
+
+    // Modal Open Function
+function openModal(data,dataType) {
+    const csrfToken = getCSRFToken();
+    const modal = new bootstrap.Modal(document.getElementById('salesModal'), {});
+    modal.show();
+      $('#table').bootstrapTable('destroy');
+        $('#table').bootstrapTable({
+            pagination: true,
+            sidePagination: 'server', // Tell it we're handling pagination server-side
+            pageSize: 10,
+            pageList: [10, 25, 50, 100,'all'],
+            ajax: function (params) {
+                // `params` contains limit, offset, etc.
+                fetch("/getLeadData/", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": csrfToken
+                    },
+                    body: JSON.stringify({
+                        lead_ids: data.lead_ids,
+                        limit: params.data.limit,
+                        offset: params.data.offset
+                    })
+                })
+                .then(response => response.json())
+                .then(responseData => {
+                    params.success({
+                        total: responseData.total,
+                        rows: responseData.data
+                    });
+                })
+                .catch(error => {
+                    console.error("Fetch Error:", error);
+                    params.error(error);
+                });
+            },
+            columns: [
+                { field: 'sno', title: 'S.No' },
+                { field: 'name', title: 'Name' },
+                { field: 'phone', title: 'Phone' },
+                { field: 'email', title: 'Email' },
+                { field: 'country', title: 'Country' , class: dataType === 'newLead' ? 'bold-col' : '' },
+                {
+                  field: 'standard', title: 'Standard',
+                  formatter: function(value, row, index) {
+                      return value ? value.split(',').join('<br>') : '';
+                  }
+                },
+                { field: 'assignedFrom', title: 'Assigned From' },
+                { field: 'assignedTo', title: 'Assigned To', class: dataType === 'salesPerson' ? 'bold-col' : '' },
+                { field: 'source', title: 'Source' },
+                { field: 'associate', title: 'Associate' },
+                { field: 'currency', title: 'Currency' , class: dataType === 'currency' ? 'bold-col' : '' },
+                { field: 'totalAmount', title: 'Total Amount' },
+                { field: 'paidAmount', title: 'Paid Amount' },
+                { field: 'unpaidAmount', title: 'Unpaid Amount' },
+                { field: 'created_at', title: 'Created At' }
+            ],
+            showExport: true,
+            exportTypes: ['excel', 'csv'],
+            exportOptions: {
+                fileName: `${data.dataLabel}_${new Date().toISOString().split('T')[0]}` // eg. Lead_Report_2025-04-07
+            }
+        });
+}
+
+
+    // Modal Close Function
+    function closeModal() {
+      const modalEl = document.getElementById('salesModal');
+      const modalInstance = bootstrap.Modal.getInstance(modalEl);
+
+      if (modalInstance) {
+          modalInstance.hide();
+      }
+    }
+
+    // Close Modal on Outside Click
+    window.onclick = function(event) {
+        const modal = new bootstrap.Modal(document.getElementById('salesModal'), {});
+        if (event.target === modal) {
+          modal.show();
+        }
+    };
+
+    function customDateRange()
+    {
+        const startDate = document.getElementById('startDate').value;
+        const endDate = document.getElementById('endDate').value;
+        salesChart(startDate, endDate);
+    }
+  </script>

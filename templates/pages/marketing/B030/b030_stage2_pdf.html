@@ -1,0 +1,949 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+
+{% block title %}{{ page_title|default:"Stage 2 Audit Report" }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <style>
+        .b030-stage2-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+        .b030-stage2-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+        .b030-stage2-wrap { overflow-x: auto; padding: 18px; background: #e5e7eb; }
+        .b030-stage2-doc { box-sizing: border-box; width: 8.27in; min-height: 11.69in; margin: 0 auto; padding: .35in; background: #fff; box-shadow: 0 8px 26px rgba(15, 23, 42, .16); color: #06162d; font-family: Arial, Helvetica, sans-serif; font-size: 10px; }
+        .b030-stage2-doc table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+        .b030-stage2-doc th, .b030-stage2-doc td { border: 1px solid #111827; padding: 5px 6px; vertical-align: top; line-height: 1.3; overflow-wrap: anywhere; }
+        .b030-stage2-doc th { background: #d8e8f5; font-weight: 800; text-align: left; }
+        .b030-stage2-title { margin: 8px 0 10px; padding: 8px; background: #1f567f; color: #fff; font-size: 16px; font-weight: 900; text-align: center; text-transform: uppercase; }
+        .b030-stage2-section { margin: 14px 0 0; padding: 6px 8px; background: #1f567f; color: #fff; font-size: 11px; font-weight: 900; text-transform: uppercase; }
+        .b030-stage2-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+        .b030-stage2-brand { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 900; }
+        .b030-stage2-brand img { width: 58px; height: auto; }
+        .b030-stage2-empty { text-align: center; color: #64748b; }
+        .b030-preline { white-space: pre-line; }
+        .b030-stage2-check { width: 34px; text-align: center; font-size: 14px; font-weight: 900; color: #dc2626; }
+        .b030-stage2-sa-page { page: b030-sa-landscape; }
+        .b030-stage2-sa-table { table-layout: fixed; page-break-inside: auto; }
+        .b030-stage2-sa-table thead { display: table-header-group; }
+        .b030-stage2-sa-table tbody tr { page-break-inside: avoid; break-inside: avoid; }
+        .b030-stage2-sa-table th,
+        .b030-stage2-sa-table td {
+            overflow-wrap: break-word;
+            text-align: center;
+            vertical-align: middle;
+            white-space: normal;
+            word-break: normal;
+        }
+        .b030-stage2-sa-table th:first-child,
+        .b030-stage2-sa-table td:first-child {
+            text-align: left;
+            width: 42%;
+        }
+        .b030-stage2-sa-table th:not(:first-child),
+        .b030-stage2-sa-table td:not(:first-child) {
+            width: 9.66%;
+        }
+        .b030-stage2-sa-table thead th {
+            background: #d8e8f5;
+            text-align: center;
+            vertical-align: middle;
+        }
+        .b030-stage2-sa-table thead tr:nth-child(2) th:nth-child(3),
+        .b030-stage2-sa-table thead tr:nth-child(2) th:nth-child(5),
+        .b030-stage2-sa-table tbody td:nth-child(4),
+        .b030-stage2-sa-table tbody td:nth-child(6) {
+            border-left-width: 2px;
+        }
+        .b030-stage2-sa-title,
+        .b030-stage2-sa-auditor {
+            display: block;
+            overflow-wrap: break-word;
+            white-space: normal;
+            word-break: normal;
+        }
+        .b030-stage2-sa-title { font-weight: 900; }
+        .b030-stage2-sa-auditor { color: #52657f; font-size: 8px; font-weight: 700; line-height: 1.2; margin-top: 1px; }
+        .b030-stage2-ajman-table { table-layout: fixed; page-break-inside: auto; }
+        .b030-stage2-ajman-table thead { display: table-header-group; }
+        .b030-stage2-ajman-table tbody tr { page-break-inside: avoid; break-inside: avoid; }
+        .b030-stage2-ajman-table th,
+        .b030-stage2-ajman-table td {
+            line-height: 1.32;
+            overflow-wrap: break-word;
+            vertical-align: top;
+            white-space: normal;
+            word-break: normal;
+        }
+        .b030-stage2-ajman-table th:first-child,
+        .b030-stage2-ajman-table td:first-child { width: 62%; }
+        .b030-stage2-ajman-table th:nth-child(2),
+        .b030-stage2-ajman-table td:nth-child(2) { width: 38%; }
+        .b030-stage2-food-landscape { page: b030-food-landscape; }
+        .b030-stage2-food-table { table-layout: fixed; page-break-inside: auto; }
+        .b030-stage2-food-table thead { display: table-header-group; }
+        .b030-stage2-food-table tbody tr { page-break-inside: avoid; break-inside: avoid; }
+        .b030-stage2-food-table th,
+        .b030-stage2-food-table td {
+            line-height: 1.3;
+            overflow-wrap: break-word;
+            vertical-align: top;
+            white-space: normal;
+            word-break: normal;
+        }
+        .b030-stage2-food-group-row th,
+        .b030-stage2-food-group-row td {
+            background: #edf4ff;
+            font-weight: 800;
+        }
+        .b030-stage2-food-status {
+            text-align: center;
+            font-weight: 800;
+        }
+        .b030-stage2-food-table-2 th:nth-child(1),
+        .b030-stage2-food-table-2 td:nth-child(1),
+        .b030-stage2-food-table-2 th:nth-child(2),
+        .b030-stage2-food-table-2 td:nth-child(2) { width: 30%; }
+        .b030-stage2-food-table-2 th:nth-child(3),
+        .b030-stage2-food-table-2 td:nth-child(3) { width: 31%; }
+        .b030-stage2-food-table-2 th:nth-child(4),
+        .b030-stage2-food-table-2 td:nth-child(4) { width: 9%; }
+        .b030-stage2-food-table-3 th:nth-child(1),
+        .b030-stage2-food-table-3 td:nth-child(1),
+        .b030-stage2-food-table-4 th:nth-child(1),
+        .b030-stage2-food-table-4 td:nth-child(1) { width: 27%; }
+        .b030-stage2-food-table-3 th:nth-child(2),
+        .b030-stage2-food-table-3 td:nth-child(2),
+        .b030-stage2-food-table-4 th:nth-child(2),
+        .b030-stage2-food-table-4 td:nth-child(2) { width: 64%; }
+        .b030-stage2-food-table-3 th:nth-child(3),
+        .b030-stage2-food-table-3 td:nth-child(3),
+        .b030-stage2-food-table-4 th:nth-child(3),
+        .b030-stage2-food-table-4 td:nth-child(3) { width: 9%; }
+        .b030-stage2-objective-title { font-weight: 900; }
+        .b030-stage2-objective-list { margin: 4px 0 0 16px; padding: 0; }
+        .b030-stage2-objective-list li { margin-bottom: 3px; }
+        @media print {
+            @page b030-sa-landscape { size: A4 landscape; margin: 10mm; }
+            @page b030-food-landscape { size: A4 landscape; margin: 10mm; }
+            body * { visibility: hidden; }
+            .b030-stage2-wrap, .b030-stage2-wrap * { visibility: visible; }
+            .b030-stage2-toolbar { display: none !important; }
+            .b030-stage2-wrap { position: static; padding: 0; background: #fff; overflow: visible; }
+            .b030-stage2-doc { width: 100%; min-height: auto; margin: 0; padding: 0; box-shadow: none; font-size: 9px; }
+            .b030-stage2-doc, .b030-stage2-doc * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        }
+    </style>
+
+    <div class="b030-stage2-toolbar">
+        <h5 class="font-weight-bolder mb-0">{{ page_title|default:"Stage 2 Audit Report" }}</h5>
+        <div class="b030-stage2-actions">
+            <button type="button" class="btn bg-gradient-info mb-0" onclick="window.print()">Print / Save PDF</button>
+            <a href="{% url 'b030_report' %}" class="btn btn-outline-secondary mb-0">Back</a>
+            <a href="{% url 'b030_edit' report.pk %}" class="btn bg-gradient-primary mb-0">Edit</a>
+        </div>
+    </div>
+
+    <div class="b030-stage2-wrap">
+        <div class="b030-stage2-doc">
+            <div class="b030-stage2-header">
+                <div class="b030-stage2-brand">
+                    <img src="{% static 'img/logo.jpg' %}" alt="BSCIC">
+                    <span>BSCIC CERTIFICATIONS PRIVATE LIMITED</span>
+                </div>
+            </div>
+            <div class="b030-stage2-title">Stage 2 Audit Report</div>
+
+            <table>
+                <tr><th>Client</th><td>{{ report.company_name|default:"" }}</td><th>Standard</th><td>{{ source_standard|default:"" }}</td></tr>
+                <tr><th>CPN</th><td>{{ report.cpn|default:"" }}</td><th>ARN</th><td>{{ report.arn|default:"" }}</td></tr>
+                <tr><th>Audit Start Date</th><td>{{ report.audit_start_date|date:"d-m-Y"|default:"" }}</td><th>Completion Date</th><td>{{ report.audit_completion_date|date:"d-m-Y"|default:"" }}</td></tr>
+                <tr><th>Team Leader</th><td>{% if b030_scheme == "iso" %}{{ b030_team_values.team_leader|default:"" }}{% else %}{{ report.team_leader|default:"" }}{% endif %}</td><th>Co-Auditors</th><td>{% if b030_scheme == "iso" %}{{ b030_team_values.co_auditors|default:"" }}{% else %}{{ report.co_auditors|default:"" }}{% endif %}</td></tr>
+                <tr><th>Scope</th><td colspan="3">{{ report.scope|default:"" }}</td></tr>
+                <tr><th>Address</th><td colspan="3">{{ report.address|default:"" }}</td></tr>
+            </table>
+
+            {% if b030_stage2_qeo_like %}
+            <div class="b030-stage2-section">Contact Personnel &amp; Auditees</div>
+            <table>
+                <thead>
+                    <tr>
+                        <th rowspan="2" style="width:7%;">Sr. No.</th>
+                        <th rowspan="2">Name</th>
+                        <th rowspan="2">Department</th>
+                        <th rowspan="2">Designation</th>
+                        <th colspan="2">Attendance Confirmation</th>
+                    </tr>
+                    <tr>
+                        <th style="width:13%;">Opening Meeting (Y/N)</th>
+                        <th style="width:13%;">Closing Meeting (Y/N)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for auditee in report.auditees.all %}
+                    <tr>
+                        <td class="b030-center">{{ forloop.counter }}</td>
+                        <td>{{ auditee.name|default:"" }}</td>
+                        <td>{{ auditee.department|default:"" }}</td>
+                        <td>{{ auditee.designation|default:"" }}</td>
+                        <td class="b030-center">{{ auditee.opening_meeting|default:"" }}</td>
+                        <td class="b030-center">{{ auditee.closing_meeting|default:"" }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="b030-stage2-empty">No auditees recorded.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="b030-stage2-section">Audit Team</div>
+            <table>
+                <tr><th>Team Leader</th><td>{{ b030_team_values.team_leader|default:"" }}</td><th>Applicable IAF &amp; NACE Code(s)</th><td>{{ b030_team_values.applicable_iaf_nace_codes|default:"" }}</td></tr>
+                <tr><th>Co-Auditor(s)</th><td><div class="b030-preline">{{ b030_team_values.co_auditors|default:"" }}</div></td><th>Technical Expert (if any)</th><td><div class="b030-preline">{{ b030_team_values.technical_experts|default:"" }}</div></td></tr>
+                <tr><th>Audit Observer (if any)</th><td><div class="b030-preline">{{ b030_team_values.audit_observers|default:"" }}</div></td><th>Man Day(s)</th><td>{{ report.audit_man_days|default:"" }}</td></tr>
+            </table>
+            {% endif %}
+
+            <div class="b030-stage2-section">Please Comment on Below</div>
+            <table>
+                {% if b030_scheme == "it" %}
+                {% for point in it_stage2_readiness_points %}
+                <tr>
+                    <th><div class="b030-preline">{{ point.requirement|default:"" }}</div></th>
+                    <td><div class="b030-preline">{{ point.auditor_notes|default:"" }}</div></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="2" class="b030-stage2-empty">No Stage 2 readiness comments recorded.</td></tr>
+                {% endfor %}
+                {% else %}
+                <tr><th>Changes to audit objectives / scope / criteria</th><td><div class="b030-preline">{{ report.changes_to_audit_objectives_scope_criteria|default:"" }}</div></td></tr>
+                <tr><th>Any deviation from audit plan and reasons</th><td><div class="b030-preline">{{ report.audit_plan_deviation_reason|default:"" }}</div></td></tr>
+                <tr><th>Reason of Audit Time Deviation / Termination</th><td><div class="b030-preline">{{ report.audit_time_deviation_termination_reason|default:"" }}</div></td></tr>
+                <tr><th>Significant issues impacting audit programme</th><td><div class="b030-preline">{{ report.audit_programme_significant_issues|default:"" }}</div></td></tr>
+                {% endif %}
+            </table>
+
+            <div class="b030-stage2-section">Stage 2 Summary</div>
+            <table>
+                <tr><th>Areas Assessed</th><td><div class="b030-preline">{{ report.areas_assessed|default:"" }}</div></td></tr>
+                <tr><th>Audit Conclusion / Summary &amp; Appropriateness of the Certification Scope</th><td><div class="b030-preline">{{ report.audit_conclusion_summary|default:"" }}</div></td></tr>
+                <tr><th>Summary of Site Visit</th><td><div class="b030-preline">{{ report.site_visit_summary|default:"" }}</div></td></tr>
+                {% if b030_scheme == "iso" and not b030_show_stage2_food_tables %}
+                <tr><th>Non-applicability of requirements (with suitable justification) [Specific to QMS only]</th><td><div class="b030-preline">{{ report.non_applicability_justification|default:"" }}</div></td></tr>
+                {% endif %}
+            </table>
+
+            {% if b030_is_food_scheme %}
+            <div class="b030-stage2-section">Specific Audit</div>
+            <table>
+                <tr><th>Requirements</th><th>Auditor's Notes of Objective Evidence / Finding Reference</th></tr>
+                {% for row in food_specific_audit_rows %}
+                <tr>
+                    <td><div class="b030-preline">{{ row.requirement|default:"" }}</div></td>
+                    <td>
+                        <div class="b030-preline">{{ row.auditor_notes|default:"" }}</div>
+                        {% if row.evidence_images_list %}
+                        <div>
+                            {% for image in row.evidence_images_list %}
+                            <img src="{{ image.dataUrl }}" alt="Evidence photo" style="max-width:140px; max-height:110px; margin:4px; border:1px solid #cbd5e1;">
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="2" class="b030-stage2-empty">No specific audit notes recorded.</td></tr>
+                {% endfor %}
+            </table>
+            {% endif %}
+
+            <div class="b030-stage2-section">Audit Criteria</div>
+            <table>
+                <tr>
+                    <td>
+                        <ul class="b030-stage2-objective-list">
+                            <li>Relevant ISO Standards Requirements and documentation of the management system developed by the client.</li>
+                            <li>Requirement of Organization's procedures &amp; documented information in line with the respective standards.</li>
+                            <li>Applicable relevant legal &amp; other requirements.</li>
+                            {% if b030_scheme == "it" %}
+                            <li>Other documents may be required for certification relevant to the function of the AIMS performed. (AIMS Specific)</li>
+                            <li>Audit criteria may be expanded to include comparison of controls additional to ISO/IEC 42001:2023, Annex A. (AIMS Specific)</li>
+                            {% endif %}
+                        </ul>
+                        {% if b030_scheme == "iso" and not b030_show_stage2_food_tables %}
+                        <div class="b030-stage2-objective-title">Additional criteria in case of lifting of suspension only</div>
+                        <ul class="b030-stage2-objective-list">
+                            <li>Verification of compliance with certification requirements for lifting the suspension.</li>
+                            <li>Confirmation that the conditions for lifting suspension are fulfilled prior to recommending continuation of certification.</li>
+                        </ul>
+                        {% endif %}
+                    </td>
+                </tr>
+            </table>
+
+            {% if stage2_objectives.stage2 or stage2_objectives.surveillance or stage2_objectives.recertification or b030_scheme != "it" and stage2_objectives.lifting_suspension %}
+            <div class="b030-stage2-section">Audit Objective</div>
+            <table>
+                {% if stage2_objectives.stage2 %}
+                <tr>
+                    <td class="b030-stage2-check">X</td>
+                    <td>
+                        <div class="b030-stage2-objective-title">Stage II Audit</div>
+                        <div>Is to evaluate the implementation including the effectiveness of the organization's implemented management system for the criteria below covering the following:</div>
+                        <ul class="b030-stage2-objective-list">
+                            <li>Information and evidence about conformity to all requirements of the applicable management system standard or other normative documents.</li>
+                            <li>Performance monitoring, measuring, reporting and reviewing against key performance objectives and targets (consistent with the expectations in the applicable management system standard or other normative document).</li>
+                            <li>Organization's management system ability and its performance regarding meeting of applicable statutory, regulatory and contractual requirements.</li>
+                            <li>operational control of the organization's processes.</li>
+                            <li>Internal auditing and management review.</li>
+                            <li>Management responsibility for the client's policies.</li>
+                            {% if b030_scheme == "it" %}
+                            <li>Verify that the client has identified the necessary controls based on a risk assessment and to evaluate whether the established information security objectives have been met. (ISMS Specific)</li>
+                            <li>Determining the effectiveness of the AI management system (AIMS Specific)</li>
+                            <li>Ensuring that the client, based on the risk assessment, has identified the necessary controls (AIMS Specific)</li>
+                            {% endif %}
+                        </ul>
+                    </td>
+                </tr>
+                {% endif %}
+                {% if stage2_objectives.surveillance %}
+                <tr>
+                    <td class="b030-stage2-check">X</td>
+                    <td>
+                        <div class="b030-stage2-objective-title">Surveillance Audit</div>
+                        <div>Is to evaluate the effectiveness for maintenance of the organization's implemented management system for the criteria below covering the following:</div>
+                        <ul class="b030-stage2-objective-list">
+                            <li>Internal audits and management review.</li>
+                            <li>A review of actions taken on nonconformities identified during the previous audit.</li>
+                            <li>Complaints handling.</li>
+                            <li>Effectiveness of the management system with regard to achieving the certified client's objectives and the intended results of the respective management system(s).</li>
+                            <li>Progress of planned activities aimed at continual improvement.</li>
+                            <li>Continuing operational control</li>
+                            <li>Review of any changes</li>
+                            <li>Use of marks and/or any other reference to certification</li>
+                            {% if b030_scheme == "it" %}
+                            <li>Verify that the client has identified the necessary controls based on a risk assessment and to evaluate whether the established information security objectives have been met. (ISMS Specific)</li>
+                            <li>Determining the effectiveness of the AI management system (AIMS Specific)</li>
+                            <li>Ensuring that the client, based on the risk assessment, has identified the necessary controls (AIMS Specific)</li>
+                            {% endif %}
+                        </ul>
+                    </td>
+                </tr>
+                {% endif %}
+                {% if stage2_objectives.recertification %}
+                <tr>
+                    <td class="b030-stage2-check">X</td>
+                    <td>
+                        <div class="b030-stage2-objective-title">Recertification</div>
+                        <div>It is to evaluate the effectiveness of the organization's implemented management system for the criteria below covering the following:</div>
+                        <ul class="b030-stage2-objective-list">
+                            <li>The effectiveness of the management system in its entirety in the light of internal and external changes and its continued relevance and applicability to the scope of certification.</li>
+                            <li>Demonstrated commitment to maintain the effectiveness and improvement of the management system in order to enhance overall performance.</li>
+                            <li>The effectiveness of the management system with regard to achieving the certified client's objectives and the intended results of the respective management system(s).</li>
+                            <li>Use of marks and/or any other reference to certification</li>
+                            {% if b030_scheme == "it" %}
+                            <li>Verify that the client has identified the necessary controls based on a risk assessment and to evaluate whether the established information security objectives have been met. (ISMS Specific)</li>
+                            <li>Determining the effectiveness of the AI management system (AIMS Specific)</li>
+                            <li>Ensuring that the client, based on the risk assessment, has identified the necessary controls (AIMS Specific)</li>
+                            {% endif %}
+                        </ul>
+                    </td>
+                </tr>
+                {% endif %}
+                {% if b030_scheme == "iso" and not b030_show_stage2_food_tables and stage2_objectives.lifting_suspension %}
+                <tr>
+                    <td class="b030-stage2-check">X</td>
+                    <td>
+                        <div class="b030-stage2-objective-title">Lifting of Suspension:</div>
+                        <ul class="b030-stage2-objective-list">
+                            <li>Verification of corrective actions taken against the causes of suspension and assessment for lifting of suspension of certification prior to recommendation for continuation of certification.</li>
+                            <li>Verification of closure of issues that led to suspension of certification.</li>
+                            <li>Verification of effectiveness of corrective actions implemented by the client.</li>
+                        </ul>
+                    </td>
+                </tr>
+                {% endif %}
+            </table>
+            {% endif %}
+
+            <div class="b030-stage2-section">Nonconformities / Observations Raised During Last Visit</div>
+            <table>
+                <tr><th>Sr. No.</th><th>Previous NCR / observation reference</th><th>Type of NC (Minor / Major)</th><th>Comment on Objective evidence and closure effectiveness</th><th>Status (Open / Closed)</th></tr>
+                {% for row in previous_ncr_reviews %}
+                <tr><td>{{ forloop.counter }}</td><td>{{ row.reference|default:"" }}</td><td>{{ row.notes|default:"" }}</td><td>{{ row.closure|default:"" }}</td><td>{{ row.status|default:"" }}</td></tr>
+                {% empty %}
+                <tr><td colspan="5" class="b030-stage2-empty">No previous NCR review recorded.</td></tr>
+                {% endfor %}
+            </table>
+
+            <div class="b030-stage2-section">Logo / Marks / CAP / CAT / Others</div>
+            <table>
+                <tr><th>Requirement</th><th>Auditor's Notes of Objective Evidences / Finding Reference</th></tr>
+                {% for row in logo_mark_verification %}
+                <tr><td>{{ row.item|default:"" }}</td><td>{{ row.notes|default:"" }}</td></tr>
+                {% empty %}
+                <tr><td colspan="2" class="b030-stage2-empty">No logo / mark verification recorded.</td></tr>
+                {% endfor %}
+            </table>
+
+            <div class="b030-stage2-section">Integration Table Confirmation</div>
+            <table>
+                <tr><th>Integrated management system points</th><th>Auditor's Rating</th></tr>
+                {% for row in integration_points %}
+                <tr><td>{{ row.point|default:"" }}</td><td>{{ row.rating|default:"" }}</td></tr>
+                {% empty %}
+                <tr><td colspan="2" class="b030-stage2-empty">No integration confirmation recorded.</td></tr>
+                {% endfor %}
+            </table>
+
+            <div class="b030-stage2-section">Current Audit Findings</div>
+            <table>
+                <tr><th>Positive Points</th><td><div class="b030-preline">{{ report.positive_points|default:"" }}</div></td></tr>
+                <tr><th>Opportunities For Further Improvement</th><td><div class="b030-preline">{{ report.opportunities_for_improvement|default:"" }}</div></td></tr>
+                <tr><th>Observations</th><td><div class="b030-preline">{{ report.observations|default:"" }}</div></td></tr>
+            </table>
+
+            <div class="b030-stage2-section">Nonconformity Report</div>
+            <table>
+                <tr><th>NCR Reference</th><th>NCR Type (Major / Minor)</th><th>Requirement / Management Standard Document Reference</th><th>Details of Nonconformity: Failure (NC Details)</th><th>Evidence</th><th>Client's Responsible Dept. / Person</th></tr>
+                {% for row in ncr_details %}
+                <tr><td>{{ row.reference|default:"" }}</td><td>{{ row.category|default:"" }}</td><td>{{ row.requirement|default:"" }}</td><td>{{ row.description|default:"" }}</td><td>{{ row.evidence|default:"" }}</td><td>{{ row.responsible|default:"" }}</td></tr>
+                {% empty %}
+                <tr><td colspan="6" class="b030-stage2-empty">No NCR details recorded.</td></tr>
+                {% endfor %}
+            </table>
+
+            <div class="b030-stage2-section">Confirmation</div>
+            <table>
+                <tr><th>Provide confirmation on accomplishment of Audit Criteria and Audit Objective</th><td><div class="b030-preline">{{ report.audit_criteria_objective_confirmation|default:"Achieved" }}</div></td></tr>
+                <tr><th>Provide details of incidents such as a serious accident, or a serious breach of regulation</th><td><div class="b030-preline">{{ report.serious_incident_details|default:"NA" }}</div></td></tr>
+                <tr><th>Audit of Other Shifts (if applicable) or Review of Other Shift Records</th><td><div class="b030-preline">{{ report.other_shift_audit_records|default:"NA" }}</div></td></tr>
+                <tr><th>Capture Temporary Site Details with proper Objective Evidence</th><td><div class="b030-preline">{{ report.temporary_site_objective_evidence|default:"NA" }}</div></td></tr>
+            </table>
+
+            <div class="b030-stage2-section">Recommendation for Certification / Continuation</div>
+            <table>
+                <tr>
+                    <td class="b030-stage2-check">{% if not report.recommendation_decision or report.recommendation_decision == "recommended_certification_continuation" %}X{% endif %}</td>
+                    <td>Congratulations! We are pleased to inform you that your organization is being recommended for Certification / continuation / Re-certification for applied standard and scope.</td>
+                </tr>
+                <tr>
+                    <td class="b030-stage2-check">{% if report.recommendation_decision == "minor_nc_cap" %}X{% endif %}</td>
+                    <td>In the case of Minor NC: recommended upon successful corrective action plan submission of Minor NC within 15 working days from the date of closing meeting.</td>
+                </tr>
+                <tr>
+                    <td class="b030-stage2-check">{% if report.recommendation_decision == "major_nc_hold" %}X{% endif %}</td>
+                    <td>In case of Major NC, Certification Decision on Hold. Please fill in the SPA sheet below.</td>
+                </tr>
+                {% if b030_scheme == "iso" and not b030_show_stage2_food_tables %}
+                <tr>
+                    <td class="b030-stage2-check">{% if report.recommendation_decision == "lifting_suspension_continuation" %}X{% endif %}</td>
+                    <td>In case where the audit was conducted for the client under suspension:<br>Congratulations! We are pleased to inform you that your organization is recommended for lifting of suspension and continuation of certificate for applied standard and scope with subject to closure of findings if raised.</td>
+                </tr>
+                {% endif %}
+                {% if report.recommendation_notes %}
+                <tr><th>Recommendation Notes / Reason</th><td><div class="b030-preline">{{ report.recommendation_notes }}</div></td></tr>
+                {% endif %}
+            </table>
+
+            <div class="b030-stage2-section">Recommendation for Supplementary Audit</div>
+            <table>
+                <tr><th>Reason / scope for supplementary audit</th><td><div class="b030-preline">{{ report.spa_reason|default:"" }}</div></td></tr>
+                <tr><th>Recommended mandays</th><td>{{ report.spa_recommended_mandays|default:"" }}</td></tr>
+                <tr><th>Conduct by date</th><td>{{ report.spa_conduct_by_date|date:"d-m-Y"|default:"" }}</td></tr>
+                <tr><th>Client readiness notes</th><td><div class="b030-preline">{{ report.spa_client_readiness_notes|default:"" }}</div></td></tr>
+            </table>
+
+            <div class="b030-stage2-section">Applicable in the case of Multi Site Organizations Only</div>
+            <table>
+                <tr>
+                    <td>
+                        <p>In the case of Multi Site, where non-conformities are found at any individual site, investigation shall take place to determine whether the other sites may be affected. Therefore, BSCIC shall require the organization to review the nonconformities to determine whether or not they indicate an overall system deficiency applicable to other sites. If they are found to do so, corrective action shall be performed and verified both at the central function and at the individual affected sites. If they are found not to do so, the organization shall be able to demonstrate to BSCIC the justification for limiting its follow-up corrective action.</p>
+                        <p>BSCIC shall require evidence of these actions and may increase the sampling frequency and/or the size of sample until it is satisfied that control is reestablished.</p>
+                        <p>If any site has a major nonconformity, certification shall be denied to the whole multi-site organization of listed sites pending satisfactory corrective action.</p>
+                        <p>Subsequently this Audit Report Pack along with your satisfactory Corrective Action Plan and objective evidences (if applicable) shall be reviewed independently within BSCIC. Once the recommendations are found as sound, BSCIC will be pleased to issue a Certificate of Registration. This will come along with the BSCIC Logo and Accreditation Mark. The conditions for use of BSCIC Logo and Accreditation Mark have been stipulated and the same will be provided to you.</p>
+                        <p>Where nonconformity poses an immediate threat to Occupational Health &amp; Safety, BSCIC will take an appropriate and immediate response (e.g., Suspension of the audit until the risk is removed or significantly reduced).</p>
+                    </td>
+                </tr>
+            </table>
+
+            <div class="b030-stage2-section">Details of Additional Locations and Activities for certification (If applicable)</div>
+            <table>
+                <tr><th>Location</th><th>Activity</th></tr>
+                {% for row in location_rows %}
+                <tr><td><div class="b030-preline">{{ row.name|default:"" }}</div></td><td><div class="b030-preline">{{ row.activity|default:"" }}</div></td></tr>
+                {% empty %}
+                <tr><td colspan="2" class="b030-stage2-empty">No additional locations recorded.</td></tr>
+                {% endfor %}
+            </table>
+
+            <div class="b030-stage2-sa-page">
+                <div class="b030-stage2-section">Surveillance Audit (SA) Programme</div>
+                <table class="b030-stage2-sa-table">
+                    <colgroup>
+                        <col style="width:42%;">
+                        <col style="width:9.66%;">
+                        <col style="width:9.66%;">
+                        <col style="width:9.66%;">
+                        <col style="width:9.66%;">
+                        <col style="width:9.66%;">
+                        <col style="width:9.66%;">
+                    </colgroup>
+                    <thead>
+                        <tr><th rowspan="2">Functions / Areas / Site</th><th colspan="2">SA1</th><th colspan="2">SA2</th><th colspan="2">Recertification</th></tr>
+                        <tr>
+                            <th><span class="b030-stage2-sa-title">Planned</span><span class="b030-stage2-sa-auditor">As per B019</span></th>
+                            <th><span class="b030-stage2-sa-title">Actual</span><span class="b030-stage2-sa-auditor">As per Auditor</span></th>
+                            <th><span class="b030-stage2-sa-title">Planned</span><span class="b030-stage2-sa-auditor">As per B019</span></th>
+                            <th><span class="b030-stage2-sa-title">Actual</span><span class="b030-stage2-sa-auditor">As per Auditor</span></th>
+                            <th><span class="b030-stage2-sa-title">Planned</span><span class="b030-stage2-sa-auditor">As per B019</span></th>
+                            <th><span class="b030-stage2-sa-title">Actual</span><span class="b030-stage2-sa-auditor">As per Auditor</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in surveillance_programme %}
+                        <tr>
+                            <td>{{ row.function|default:"" }}</td>
+                            <td class="b030-stage2-check">{% if row.sa1_planned %}X{% endif %}</td>
+                            <td class="b030-stage2-check">{% if row.sa1_actual %}X{% endif %}</td>
+                            <td class="b030-stage2-check">{% if row.sa2_planned %}X{% endif %}</td>
+                            <td class="b030-stage2-check">{% if row.sa2_actual %}X{% endif %}</td>
+                            <td class="b030-stage2-check">{% if row.recert_planned %}X{% endif %}</td>
+                            <td class="b030-stage2-check">{% if row.recert_actual %}X{% endif %}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="7" class="b030-stage2-empty">No surveillance audit programme recorded.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="b030-stage2-section">Recertification Sheet</div>
+            <table>
+                <tr><th>Requirements</th><th>Auditor's Notes of Objective Evidence / Finding Reference</th></tr>
+                {% for row in recertification_review %}
+                <tr><td><div class="b030-preline">{{ row.item|default:"" }}</div></td><td><div class="b030-preline">{{ row.notes|default:"" }}</div></td></tr>
+                {% empty %}
+                <tr><td colspan="2" class="b030-stage2-empty">No recertification review recorded.</td></tr>
+                {% endfor %}
+            </table>
+
+            <div class="b030-stage2-section">Declaration of Non-Conflict of Interest</div>
+            <table>
+                <tr><td>{% if b030_scheme == "iso" and not b030_show_stage2_food_tables %}I confirm that I/Our Team have no COI (Personal or Professional) with M/S {{ b030_client_name }} other than activities conducted under the direction of BSCIC in the last 2 years.{% else %}I confirm that I/Our Team has no COI (Personal or Professional) with M/S {{ b030_client_name }} other than activities conducted under the direction of BSCIC in the last 2 years.{% endif %}</td></tr>
+            </table>
+
+            <div class="b030-stage2-section">BSCIC Audit Report Acceptance</div>
+            <table>
+                <tr><td>The onsite Audit of M/S {{ b030_client_name }} was completed.</td></tr>
+                <tr><td>BSCIC through its Team Leader / Lead Auditor confirms the Confidentiality of the information received, Observed and Reported by the Team BSCIC.</td></tr>
+                <tr><td>Team Leader / Lead Auditor by signing this sheet confirm the Non-Conflict of Interests with the Organization. This report and its full contents are completely understood and accepted.</td></tr>
+            </table>
+
+            <table style="margin-top:14px;">
+                <tr><th>Audit Report Number (ARN)</th><td>{{ report.arn|default:"" }}</td></tr>
+                <tr><th>Report Finalized by - Team Leader (LA)</th><td>{{ report.report_finalized_by|default:report.team_leader|default:"" }}</td></tr>
+                <tr><th>Dated</th><td>{{ report.report_finalized_date|date:"d-m-Y"|default:"" }}</td></tr>
+            </table>
+
+            {% if b030_scheme == "iso" and not b030_show_stage2_food_tables %}
+            <div class="b030-stage2-section">Instructions</div>
+            <table>
+                <tr>
+                    <td>
+                        <strong>Table 1 is mandatory for all scheme audit reports (either single standard or integrated);</strong><br>
+                        <strong>additionally, below tables are required to be filled as per standard:</strong><br>
+                        <strong>Table 2 is mandatory for QMS</strong><br>
+                        {% if b030_scheme == "it" %}
+                        <strong>Table 3 is mandatory for IT-SMS</strong><br>
+                        <strong>Table 4 is mandatory for BCMS</strong><br>
+                        <strong>Table 5 is mandatory for ISMS</strong><br>
+                        <strong>Table 6 is mandatory for AIMS</strong>
+                        {% else %}
+                        <strong>Table 3 is mandatory for EMS</strong><br>
+                        <strong>Table 4 is mandatory for OHSMS</strong>
+                        {% endif %}
+                    </td>
+                </tr>
+            </table>
+
+            <div class="b030-stage2-food-landscape">
+            <div class="b030-stage2-section">Table 1</div>
+            <table class="b030-stage2-food-table b030-stage2-food-table-3">
+                <colgroup>
+                    <col style="width:27%;">
+                    <col style="width:64%;">
+                    <col style="width:9%;">
+                </colgroup>
+                <thead>
+                <tr><th colspan="3">{% if b030_scheme == "it" %}Audit of Common Clauses for QMS, IT-SMS, BCMS &amp; ISMS{% else %}Audit of Common Clauses for QMS, EMS &amp; OHSMS{% endif %}</th></tr>
+                <tr><th>Requirement</th><th>Auditor Notes / Objective Evidence</th><th>C / AOC / Obs.</th></tr>
+                </thead>
+                <tbody>
+                {% for row in common_audit_trail %}
+                <tr>
+                    <td><div class="b030-preline">{{ row.requirement|default:"" }}</div></td>
+                    <td>
+                        <div class="b030-preline">{{ row.auditor_notes|default:"" }}</div>
+                        {% if row.evidence_images_list %}
+                        <div>
+                            {% for image in row.evidence_images_list %}
+                            <img src="{{ image.dataUrl }}" alt="Evidence photo" style="max-width:140px; max-height:110px; margin:4px; border:1px solid #cbd5e1;">
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td class="b030-stage2-food-status">{{ row.result|default:"" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" class="b030-stage2-empty">No common clause audit evidence recorded.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="b030-stage2-section">Table 2</div>
+            <table class="b030-stage2-food-table b030-stage2-food-table-3">
+                <colgroup>
+                    <col style="width:27%;">
+                    <col style="width:64%;">
+                    <col style="width:9%;">
+                </colgroup>
+                <thead>
+                <tr><th colspan="3">Audit of Clauses for QMS</th></tr>
+                <tr><th>Requirement</th><th>Auditor Notes / Objective Evidence</th><th>C / AOC / Obs.</th></tr>
+                </thead>
+                <tbody>
+                {% for row in qms_audit_trail %}
+                <tr>
+                    <td><div class="b030-preline">{{ row.requirement|default:"" }}</div></td>
+                    <td>
+                        <div class="b030-preline">{{ row.auditor_notes|default:"" }}</div>
+                        {% if row.evidence_images_list %}
+                        <div>
+                            {% for image in row.evidence_images_list %}
+                            <img src="{{ image.dataUrl }}" alt="Evidence photo" style="max-width:140px; max-height:110px; margin:4px; border:1px solid #cbd5e1;">
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td class="b030-stage2-food-status">{{ row.result|default:"" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" class="b030-stage2-empty">No QMS audit evidence recorded.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="b030-stage2-section">Table 3</div>
+            <table class="b030-stage2-food-table b030-stage2-food-table-3">
+                <colgroup>
+                    <col style="width:27%;">
+                    <col style="width:64%;">
+                    <col style="width:9%;">
+                </colgroup>
+                <thead>
+                <tr><th colspan="3">{% if b030_scheme == "it" %}Audit of Clauses Explicitly for IT-SMS{% else %}Audit of Clauses Explicitly for ISO 14001:2015{% endif %}</th></tr>
+                <tr><th>Requirement</th><th>Auditor Notes / Objective Evidence</th><th>C / AOC / Obs.</th></tr>
+                </thead>
+                <tbody>
+                {% for row in ems_audit_trail %}
+                <tr>
+                    <td><div class="b030-preline">{{ row.requirement|default:"" }}</div></td>
+                    <td>
+                        <div class="b030-preline">{{ row.auditor_notes|default:"" }}</div>
+                        {% if row.evidence_images_list %}
+                        <div>
+                            {% for image in row.evidence_images_list %}
+                            <img src="{{ image.dataUrl }}" alt="Evidence photo" style="max-width:140px; max-height:110px; margin:4px; border:1px solid #cbd5e1;">
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td class="b030-stage2-food-status">{{ row.result|default:"" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" class="b030-stage2-empty">No {% if b030_scheme == "it" %}IT-SMS{% else %}EMS{% endif %} audit evidence recorded.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="b030-stage2-section">Table 4</div>
+            <table class="b030-stage2-food-table b030-stage2-food-table-4">
+                <colgroup>
+                    <col style="width:27%;">
+                    <col style="width:64%;">
+                    <col style="width:9%;">
+                </colgroup>
+                <thead>
+                <tr><th colspan="3">{% if b030_scheme == "it" %}Audit of Clauses Explicitly for BCMS{% else %}Audit of Clauses Explicitly for ISO 45001:2018{% endif %}</th></tr>
+                <tr><th>Requirement</th><th>Auditor Notes / Objective Evidence</th><th>C / AOC / Obs.</th></tr>
+                </thead>
+                <tbody>
+                {% for row in ohsms_audit_trail %}
+                <tr>
+                    <td><div class="b030-preline">{{ row.requirement|default:"" }}</div></td>
+                    <td>
+                        <div class="b030-preline">{{ row.auditor_notes|default:"" }}</div>
+                        {% if row.evidence_images_list %}
+                        <div>
+                            {% for image in row.evidence_images_list %}
+                            <img src="{{ image.dataUrl }}" alt="Evidence photo" style="max-width:140px; max-height:110px; margin:4px; border:1px solid #cbd5e1;">
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td class="b030-stage2-food-status">{{ row.result|default:"" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" class="b030-stage2-empty">No {% if b030_scheme == "it" %}BCMS{% else %}OHSMS{% endif %} audit evidence recorded.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+
+            {% if b030_scheme == "it" %}
+            <div class="b030-stage2-section">Table 5</div>
+            <table class="b030-stage2-food-table b030-stage2-food-table-3">
+                <colgroup>
+                    <col style="width:27%;">
+                    <col style="width:64%;">
+                    <col style="width:9%;">
+                </colgroup>
+                <thead>
+                <tr><th colspan="3">Audit of Clauses for ISMS</th></tr>
+                <tr><th>Requirement</th><th>Auditor Notes / Objective Evidence</th><th>C / AOC / Obs.</th></tr>
+                </thead>
+                <tbody>
+                {% for row in isms_audit_trail %}
+                <tr>
+                    <td><div class="b030-preline">{{ row.requirement|default:"" }}</div></td>
+                    <td>
+                        <div class="b030-preline">{{ row.auditor_notes|default:"" }}</div>
+                        {% if row.evidence_images_list %}
+                        <div>
+                            {% for image in row.evidence_images_list %}
+                            <img src="{{ image.dataUrl }}" alt="Evidence photo" style="max-width:140px; max-height:110px; margin:4px; border:1px solid #cbd5e1;">
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td class="b030-stage2-food-status">{{ row.result|default:"" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" class="b030-stage2-empty">No ISMS audit evidence recorded.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="b030-stage2-section">Table 6</div>
+            <table class="b030-stage2-food-table b030-stage2-food-table-3">
+                <colgroup>
+                    <col style="width:27%;">
+                    <col style="width:64%;">
+                    <col style="width:9%;">
+                </colgroup>
+                <thead>
+                <tr><th colspan="3">Audit of Clauses for AIMS</th></tr>
+                <tr><th>Requirement</th><th>Auditor Notes / Objective Evidence</th><th>C / AOC / Obs.</th></tr>
+                </thead>
+                <tbody>
+                {% for row in aims_audit_trail %}
+                <tr>
+                    <td><div class="b030-preline">{{ row.requirement|default:"" }}</div></td>
+                    <td>
+                        <div class="b030-preline">{{ row.auditor_notes|default:"" }}</div>
+                        {% if row.evidence_images_list %}
+                        <div>
+                            {% for image in row.evidence_images_list %}
+                            <img src="{{ image.dataUrl }}" alt="Evidence photo" style="max-width:140px; max-height:110px; margin:4px; border:1px solid #cbd5e1;">
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td class="b030-stage2-food-status">{{ row.result|default:"" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" class="b030-stage2-empty">No AIMS audit evidence recorded.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+            {% endif %}
+
+            {% if b030_scheme != "it" %}
+            <div class="b030-stage2-section">AUDIT OF CLAUSE G.4.1.2 of IAF MD22 (Only for OHSMS)</div>
+            <table>
+                <colgroup>
+                    <col style="width:31%;">
+                    <col style="width:69%;">
+                </colgroup>
+                <thead>
+                    <tr><th>Requirement</th><th>Auditor's Notes of Objective Evidences / Finding Reference</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Please interview the personnel responsible for:</td><td></td></tr>
+                    {% for row in qeo_md22_clause_rows %}
+                    <tr>
+                        <td>{{ forloop.counter }}. {{ row.requirement|default:"" }}</td>
+                        <td><div class="b030-preline">{{ row.notes|default:"" }}</div></td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="2" class="b030-stage2-empty">No IAF MD22 audit evidence recorded.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% endif %}
+            </div>
+            {% endif %}
+
+            {% if b030_show_stage2_food_tables %}
+            <div class="b030-stage2-section">Instructions</div>
+            <table>
+                <tr>
+                    <td>
+                        <strong>Table 1 is mandatory for Ajman Specific Audit</strong><br>
+                        <strong>Table 2 is mandatory for all scheme audit reports (either single standard or integrated);</strong><br>
+                        <strong>Additionally, below tables are required to be filled as per standard:</strong><br>
+                        <strong>Table 3 is mandatory for FSMS.</strong><br>
+                        <strong>Table 4 is mandatory for HACCP.</strong>
+                    </td>
+                </tr>
+            </table>
+
+            <div class="b030-stage2-section">Table 1</div>
+            <table class="b030-stage2-ajman-table">
+                <colgroup>
+                    <col style="width:62%;">
+                    <col style="width:38%;">
+                </colgroup>
+                <thead>
+                    <tr><th colspan="2">Specifics for Ajman Audit</th></tr>
+                    <tr><th>Requirements</th><th>Auditor's Notes of Objective Evidence / Finding Reference</th></tr>
+                </thead>
+                <tbody>
+                {% for row in food_specific_audit_rows %}
+                <tr>
+                    <td><div class="b030-preline">{{ row.requirement|default:"" }}</div></td>
+                    <td>
+                        <div class="b030-preline">{{ row.auditor_notes|default:"" }}</div>
+                        {% if row.evidence_images_list %}
+                        <div>
+                            {% for image in row.evidence_images_list %}
+                            <img src="{{ image.dataUrl }}" alt="Evidence photo" style="max-width:140px; max-height:110px; margin:4px; border:1px solid #cbd5e1;">
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="b030-stage2-food-landscape">
+            <div class="b030-stage2-section">Table 2</div>
+            <table class="b030-stage2-food-table b030-stage2-food-table-2">
+                <colgroup>
+                    <col style="width:30%;">
+                    <col style="width:30%;">
+                    <col style="width:31%;">
+                    <col style="width:9%;">
+                </colgroup>
+                <thead>
+                <tr><th colspan="4">Audit of Common Clauses for FSMS and HACCP Certification</th></tr>
+                <tr><th>ISO 22000:2018 Requirement</th><th>HACCP Codex Requirement</th><th>Auditor Notes / Objective Evidence</th><th>Conformity Status</th></tr>
+                </thead>
+                <tbody>
+                {% for row in food_common_clauses %}
+                    {% if row.section %}
+                    <tr class="b030-stage2-food-group-row"><th colspan="4">{{ row.section }}</th></tr>
+                    {% endif %}
+                    <tr>
+                        <td><div class="b030-preline">{{ row.requirement|default:"" }}</div></td>
+                        <td><div class="b030-preline">{{ row.secondary_requirement|default:"" }}</div></td>
+                        <td>
+                            <div class="b030-preline">{{ row.auditor_notes|default:"" }}</div>
+                            {% if row.evidence_images_list %}
+                            <div>
+                                {% for image in row.evidence_images_list %}
+                                <img src="{{ image.dataUrl }}" alt="Evidence photo" style="max-width:140px; max-height:110px; margin:4px; border:1px solid #cbd5e1;">
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </td>
+                        <td class="b030-stage2-food-status">{% if row.result == "C" %}C - Conformity{% elif row.result == "NC" %}NC - Nonconformity{% elif row.result == "Obs." %}OBS - Observation{% else %}{{ row.result|default:"" }}{% endif %}</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="b030-stage2-section">Table 3</div>
+            <table class="b030-stage2-food-table b030-stage2-food-table-3">
+                <colgroup>
+                    <col style="width:27%;">
+                    <col style="width:64%;">
+                    <col style="width:9%;">
+                </colgroup>
+                <thead>
+                <tr><th colspan="3">Audit of Clauses Explicitly for ISO 22000:2018</th></tr>
+                <tr><th>Requirement</th><th>Auditor Notes / Objective Evidence</th><th>Conformity Status</th></tr>
+                </thead>
+                <tbody>
+                {% for row in food_iso_22000_clauses %}
+                {% if row.type == "section" %}
+                <tr class="b030-stage2-food-group-row"><th colspan="3">{{ row.title|default:row.requirement }}</th></tr>
+                {% else %}
+                <tr>
+                    <td><div class="b030-preline">{{ row.requirement|default:"" }}</div></td>
+                    <td>
+                        <div class="b030-preline">{{ row.auditor_notes|default:"" }}</div>
+                        {% if row.evidence_images_list %}
+                        <div>
+                            {% for image in row.evidence_images_list %}
+                            <img src="{{ image.dataUrl }}" alt="Evidence photo" style="max-width:140px; max-height:110px; margin:4px; border:1px solid #cbd5e1;">
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td class="b030-stage2-food-status">{% if row.result == "C" %}C - Conformity{% elif row.result == "NC" %}NC - Nonconformity{% elif row.result == "Obs." %}OBS - Observation{% else %}{{ row.result|default:"" }}{% endif %}</td>
+                </tr>
+                {% endif %}
+                {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="b030-stage2-section">Table 4</div>
+            <table class="b030-stage2-food-table b030-stage2-food-table-4">
+                <colgroup>
+                    <col style="width:27%;">
+                    <col style="width:64%;">
+                    <col style="width:9%;">
+                </colgroup>
+                <thead>
+                <tr><th colspan="3">Audit of Clauses Explicitly for HACCP Codex</th></tr>
+                <tr><th>Requirement</th><th>Auditor Notes / Objective Evidence</th><th>Conformity Status</th></tr>
+                </thead>
+                <tbody>
+                {% for row in food_haccp_codex_clauses %}
+                {% if row.type == "section" %}
+                <tr class="b030-stage2-food-group-row"><th colspan="3">{{ row.title|default:row.requirement }}</th></tr>
+                {% else %}
+                <tr>
+                    <td><div class="b030-preline">{{ row.requirement|default:"" }}</div></td>
+                    <td>
+                        <div class="b030-preline">{{ row.auditor_notes|default:"" }}</div>
+                        {% if row.evidence_images_list %}
+                        <div>
+                            {% for image in row.evidence_images_list %}
+                            <img src="{{ image.dataUrl }}" alt="Evidence photo" style="max-width:140px; max-height:110px; margin:4px; border:1px solid #cbd5e1;">
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </td>
+                    <td class="b030-stage2-food-status">{% if row.result == "C" %}C - Conformity{% elif row.result == "NC" %}NC - Nonconformity{% elif row.result == "Obs." %}OBS - Observation{% else %}{{ row.result|default:"" }}{% endif %}</td>
+                </tr>
+                {% endif %}
+                {% endfor %}
+                </tbody>
+            </table>
+            </div>
+            {% endif %}
+
+        </div>
+    </div>
+</div>
+{% endblock %}

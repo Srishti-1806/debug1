@@ -1,0 +1,22 @@
+Subject: AQ Test
+From: info@hypertonic.co.in
+To: dev+test@example.com
+Message-ID: <177858068119.11280.2771545335120119509@hypertonic.co.in>
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============2954053289500533075=="
+
+--===============2954053289500533075==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+This email contains HTML content.
+
+--===============2954053289500533075==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+MIME-Version: 1.0
+
+<p>hi</p>
+
+--===============2954053289500533075==--

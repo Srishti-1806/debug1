@@ -1,0 +1,399 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Include Select2 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<style>
+    /* 🛠️ Professional Select2 Styling to match Soft UI Theme */
+    .select2-container--default .select2-selection--multiple {
+        border: 1px solid #d2d6da !important;
+        border-radius: 8px !important;
+        min-height: 40px;
+        padding: 2px 5px;
+    }
+    .select2-container--default.select2-container--focus .select2-selection--multiple {
+        border-color: #2152ff !important;
+        outline: 0;
+    }
+    .select2-container--default .select2-selection--multiple .select2-selection__choice {
+        background-color: #eef2ff !important;
+        border: 1px solid #2152ff !important;
+        color: #2152ff !important;
+        border-radius: 4px !important;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    .select2-dropdown { border: 1px solid #e9ecef !important; box-shadow: 0 4px 15px rgba(0,0,0,0.1); z-index: 1070; }
+
+    /* General Styling */
+    .form-control:focus { border-color: #2152ff !important; box-shadow: 0 0 0 2px rgba(33, 82, 255, 0.1) !important; }
+    .cluster:hover { box-shadow: 0 8px 26px -4px rgba(20,20,20,.15),0 8px 9px -5px rgba(20,20,20,.06)!important; transition: 0.3s; }
+    .table thead th { border-bottom: 1px solid #e9ecef !important; background-color: #f8f9fa; }
+    .form-label { color: #252f40; margin-bottom: 0.4rem; }
+</style>
+
+<div class="container-fluid py-4">
+    <!-- Header & Action Bar -->
+    <div class="row mb-4">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb bg-transparent mb-0 pb-0 pt-1 px-0">
+                    <li class="breadcrumb-item text-sm"><a class="opacity-5 text-dark" href="/codeMatrixView/">Dashboard</a></li>
+                    <li class="breadcrumb-item text-sm text-dark active">Manage QMS & BU</li>
+                </ol>
+                <h6 class="font-weight-bolder mb-0">Quality Management System Matrix</h6>
+            </nav>
+            <div class="d-flex gap-2">
+                <button type="button" id="saveQMS" class="btn btn-sm btn-dark mb-0 shadow-sm px-4">
+                    <i class="ri-save-line me-1"></i> Save Matrix
+                </button>
+                <a href="/codeMatrixView/" class="btn btn-sm btn-white mb-0 shadow-sm border">Cancel</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 1: Qualification Criteria -->
+    <div class="card shadow-sm border-0 mb-4" style="border-radius: 12px;">
+        <div class="card-header pb-0 bg-transparent border-0">
+            <h6 class="text-uppercase text-muted text-xxs font-weight-bolder">Master Qualification Criteria</h6>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive col-lg-8">
+                <table class="table align-items-center mb-0" data-type="qualification">
+                    <thead>
+                        <tr>
+                            <th class="text-xxs font-weight-bolder opacity-7 text-uppercase ps-3">Key Requirement</th>
+                            <th class="text-xxs font-weight-bolder opacity-7 text-uppercase" style="width: 200px;">Max Marks</th>
+                            <th class="text-center text-xxs font-weight-bolder opacity-7 text-uppercase">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><input type="text" class="form-control form-control-sm" name="knowledge" placeholder="Enter Criteria Name"></td>
+                            <td><input type="number" class="form-control form-control-sm" name="maxMarks" placeholder="e.g. 10"></td>
+                            <td class="text-center">
+                                <button type="button" class="btn btn-link text-primary btn-add mb-0 p-2"><i class="ri-add-circle-line fs-5"></i></button>
+                                <button type="button" class="btn btn-link text-danger btn-remove mb-0 p-2"><i class="ri-delete-bin-line fs-5"></i></button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 2: Workspace -->
+    <div id="root"></div>
+
+    <div class="text-center mt-4 mb-5">
+        <button id="addCluster" class="btn btn-outline-primary btn-round px-5">
+            <i class="ri-add-line me-1"></i> Add Industry Configuration
+        </button>
+    </div>
+</div>
+
+<!-- CLUSTER TEMPLATE -->
+<template id="tpl-cluster">
+  <div class="card shadow-sm border-0 mb-4 cluster" style="border-radius: 12px;">
+    <div class="card-header pb-2 d-flex justify-content-between align-items-center bg-transparent border-0">
+        <div class="d-flex align-items-center">
+            <span class="badge bg-gradient-info me-2 text-xxs">NACE CONFIG</span>
+            <h6 class="mb-0 text-sm font-weight-bold">Industry Mapping</h6>
+        </div>
+        <div class="d-flex gap-2">
+            <button class="btn btn-link text-dark text-sm mb-0 collapse-btn" type="button"><i class="ri-subtract-line"></i></button>
+            <button class="btn btn-link text-danger text-sm mb-0 remove-btn" type="button"><i class="ri-delete-bin-line"></i></button>
+        </div>
+    </div>
+    
+    <div class="card-body pt-3">
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <label class="form-label text-xs font-weight-bold">IAF Code Sector</label>
+                <select class="form-control" name="iafCode">
+                    <option value="" selected disabled>-- Select IAF Code --</option>
+                    {% for iaf in iaf %}
+                        <option value="{{ iaf.iafCode }}">{{ iaf.iafCode }} - {{ iaf.iafDesc }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-6">
+                <label class="form-label text-xs font-weight-bold">NACE Industry Code</label>
+                <select class="form-control" name="naceCode">
+                    <option value="" selected disabled>-- Select NACE Code --</option>
+                    {% for nace in nace %}
+                        <option value="{{ nace.naceCode }}">{{ nace.naceCode }} - {{ nace.naceDesc }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <label class="form-label text-xs font-weight-bold text-primary">QMS Complexity</label>
+                <select class="form-control" name="qmsComplexity">
+                    <option value="">-Select-</option><option>High</option><option>Medium</option><option>Low</option>
+                </select>
+            </div>
+            <div class="col-md-8">
+                <label class="form-label text-xs font-weight-bold">Accreditation Scope</label>
+                <!-- 🛠️ FIXED: Standard select with specific class for Select2 -->
+                <select class="form-control select2-multiple" multiple="multiple" name="accreditation">
+                    {% for acc in accreditations %}
+                        <option value="{{ acc.name }}">{{ acc.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12">
+                <label class="form-label text-xs font-weight-bold">Auditor Knowledge & Skills Requirements</label>
+                <textarea class="form-control" name="qmsSkills" rows="3" placeholder="Enter skills..."></textarea>
+            </div>
+        </div>
+    </div>
+  </div>
+</template>
+
+<!-- Include Select2 JS -->
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<script>
+(() => {
+    const root = document.getElementById('root');
+    const tpl = id => document.getElementById(id).content.firstElementChild.cloneNode(true);
+    const qualTbody = document.querySelector('table[data-type="qualification"] tbody');
+    let editEntryId = null;
+
+    // 🛠️ Helper: Read URL parameters
+    function getUrlParameter(name) {
+        name = name.replace(/[\[]/, '\\[').replace(/[\]]/, '\\]');
+        const regex = new RegExp('[\\?&]' + name + '=([^&#]*)');
+        const results = regex.exec(location.search);
+        return results === null ? '' : decodeURIComponent(results[1].replace(/\+/g, ' '));
+    }
+
+    // 🛠️ Professional Select2 Initializer
+    function initSelect2(container) {
+        $(container).find('.select2-multiple').each(function() {
+            if (!$(this).hasClass("select2-hidden-accessible")) {
+                $(this).select2({ placeholder: "-- Select Bodies --", allowClear: true, width: '100%' });
+            }
+        });
+    }
+
+    // ✅ Add Cluster
+    document.getElementById('addCluster').addEventListener('click', () => {
+        if (editEntryId) {
+            // Prevent adding new clusters when in single edit mode
+            alert("Cannot add new configurations while editing a specific entry.");
+            return;
+        }
+        const node = tpl('tpl-cluster');
+        root.appendChild(node);
+        initSelect2(node);
+    });
+    
+    // 🛠️ Helper to reset/clear the Qualification criteria table
+    function clearQualificationTable() {
+        // Clear all rows except the first one (the default row)
+        while (qualTbody.rows.length > 1) {
+            qualTbody.deleteRow(qualTbody.rows.length - 1);
+        }
+        // Clear inputs in the first row
+        if (qualTbody.rows.length === 1) {
+            qualTbody.querySelector('[name="knowledge"]').value = '';
+            qualTbody.querySelector('[name="maxMarks"]').value = '';
+        }
+    }
+
+    // ✅ Create & Hydrate (Edit Mode / General Config Mode)
+    function createCluster(item) {
+        // 1. Create and append the NACE Cluster card
+        const node = tpl('tpl-cluster');
+        node.dataset.id = item.id; // Store ID for save logic
+        
+        node.querySelector('[name="iafCode"]').value = item.iafCode || "";
+        
+        const naceSelect = node.querySelector('[name="naceCode"]');
+        // Ensure the selected NACE code option exists
+        if (![...naceSelect.options].some(opt => opt.value === item.naceCode)) {
+            const opt = new Option(`${item.naceCode} - ${item.naceDesc}`, item.naceCode);
+            naceSelect.appendChild(opt);
+        }
+        naceSelect.value = item.naceCode;
+        
+        node.querySelector('[name="qmsComplexity"]').value = item.qms?.complex || "";
+        node.querySelector('[name="qmsSkills"]').value = item.qms?.skills || "";
+        
+        const accSelect = $(node).find('[name="accreditation"]');
+        root.appendChild(node);
+        initSelect2(node);
+        
+        if (item.qms?.accre) accSelect.val(item.qms.accre).trigger('change');
+
+        // 2. Handle Qualification criteria population (Only for the first cluster loaded)
+        if (item.qualification && item.qualification.length > 0) {
+            clearQualificationTable();
+            
+            // Loop through qualifications to populate rows
+            item.qualification.forEach((qual, index) => {
+                let targetRow;
+                if (index === 0) {
+                    // Populate the default first row
+                    targetRow = qualTbody.rows[0];
+                } else {
+                    // Clone and append subsequent rows
+                    const originalRow = qualTbody.rows[0];
+                    const clone = originalRow.cloneNode(true);
+                    clone.querySelectorAll('input').forEach(i => i.value = ''); // Clear inputs in clone
+                    qualTbody.appendChild(clone);
+                    targetRow = clone;
+                }
+                
+                // Populate inputs
+                if (targetRow) {
+                    targetRow.querySelector('[name="knowledge"]').value = qual.knowledge || '';
+                    targetRow.querySelector('[name="maxMarks"]').value = qual.maxMarks || '';
+                }
+            });
+            // If the table ends with populated rows, add one empty row for continuation
+            if (qualTbody.rows.length > 0 && item.qualification.length > 0) {
+                 // Trigger the 'add' click behavior on the last row's add button
+                 qualTbody.querySelector('tr:last-child .btn-add').click();
+                 // Immediately remove the clone's input values so it's a true empty row
+                 qualTbody.querySelector('tr:last-child [name="knowledge"]').value = '';
+                 qualTbody.querySelector('tr:last-child [name="maxMarks"]').value = '';
+            }
+        }
+    }
+
+    // Load Data - Conditional Logic Initialization
+    editEntryId = getUrlParameter('edit_id');
+
+    if (editEntryId) {
+        // EDIT MODE: Fetch only the single entry
+        document.querySelector('.font-weight-bolder.mb-0').textContent = "Edit QMS Entry";
+        
+        fetch(`/get_single_qms_entry/?id=${editEntryId}`)
+            .then(res => res.json())
+            .then(res => {
+                if (res.success && res.data) {
+                    root.innerHTML = "";
+                    clearQualificationTable(); // Ensure qualification table is clean before populating
+                    createCluster(res.data);
+                    
+                    // Hide the bulk management button in single edit mode
+                    document.getElementById('addCluster').style.display = 'none';
+                } else {
+                    snackbar(`Error loading entry: ${res.message || 'Not found'}`, 'danger');
+                    console.error('Data not loaded:', res.message);
+                }
+            })
+            .catch(error => {
+                snackbar("Server error during data fetch.", "danger");
+                console.error('Fetch error:', error);
+            });
+    } else {
+        // GENERAL CONFIGURATION MODE: Fetch all entries
+        clearQualificationTable(); // Ensure table is clean for new configuration
+        fetch('/get_qms_data/').then(res => res.json()).then(data => {
+            if (data.data && data.data.length > 0) {
+                root.innerHTML = "";
+                data.data.forEach(i => createCluster(i));
+            } else { 
+                // If no data exists, click once to start the first configuration
+                document.getElementById('addCluster').click(); 
+            }
+        }).catch(error => {
+            snackbar("Error fetching bulk data.", "danger");
+            document.getElementById('addCluster').click();
+        });
+    }
+
+    // ✅ Row & Card Handlers (Qualification Table Row Management & Cluster Card Collapse/Remove)
+    document.addEventListener("click", e => {
+        if (e.target.closest(".btn-add")) {
+            const row = e.target.closest('tr');
+            const clone = row.cloneNode(true);
+            clone.querySelectorAll('input').forEach(i => i.value = '');
+            row.parentNode.insertBefore(clone, row.nextSibling);
+            // If adding a row in edit mode, ensure the qualification list stays consistent
+            if (editEntryId) {
+                 // We don't need explicit logic here, as the save function handles all rows in the table
+            }
+            
+        } else if (e.target.closest(".btn-remove")) {
+            const tbody = e.target.closest('tbody');
+            // Only allow removal if more than one row exists
+            if (tbody.querySelectorAll('tr').length > 1) {
+                e.target.closest('tr').remove();
+            } else {
+                e.target.closest('tr').querySelectorAll('input').forEach(i => i.value = '');
+            }
+            
+        } else if (e.target.closest(".remove-btn")) {
+            // Prevent removing the cluster card if in single edit mode
+            if(editEntryId) {
+                alert("Cannot remove the cluster card while in single edit mode.");
+                return;
+            }
+            if(confirm("Remove this configuration?")) e.target.closest(".cluster").remove();
+        } else if (e.target.closest(".collapse-btn")) {
+            const icon = e.target.closest(".collapse-btn").querySelector('i');
+            const body = e.target.closest(".cluster").querySelector(".card-body");
+            body.classList.toggle("d-none");
+            icon.classList.toggle('ri-subtract-line');
+            icon.classList.toggle('ri-add-line');
+        }
+    });
+
+    // ✅ SAVE LOGIC
+    document.getElementById("saveQMS").addEventListener("click", () => {
+        // Map Qualification criteria from the fixed table
+        const qualificationData = [...document.querySelectorAll('table[data-type="qualification"] tbody tr')].map(r => ({
+            knowledge: r.querySelector('[name="knowledge"]').value,
+            maxMarks: r.querySelector('[name="maxMarks"]').value
+        })).filter(q => q.knowledge && q.maxMarks);
+
+        // Map Industry configuration data from the dynamic clusters
+        const data = [...root.querySelectorAll(".cluster")].map(c => ({
+            // If in edit mode, include the ID to target the exact DB row
+            id: c.dataset.id || null, 
+            naceCode: c.querySelector('[name="naceCode"]').value,
+            qms: c.querySelector('[name="qmsComplexity"]').value,
+            skills: c.querySelector('[name="qmsSkills"]').value,
+            accreditation: $(c.querySelector('[name="accreditation"]')).val() || [],
+            // Attach the qualification data, which is defined globally for the QMS scheme
+            qualification: qualificationData
+        }));
+        
+        // Basic validation for clusters
+        if (data.some(c => !c.naceCode)) {
+            snackbar("Please select a NACE Code for all configurations.", "danger");
+            return;
+        }
+
+        fetch('/save_qms/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+            body: JSON.stringify({ data })
+        }).then(res => res.json()).then(res => {
+            if (res.success) {
+                snackbar('Matrix updated!');
+                // Redirect back to the view, which will now show the updated data
+                setTimeout(() => window.location.href = "/codeMatrixView/?view=viewIaf", 1000);
+            } else {
+                snackbar(`Error saving: ${res.message}`, 'danger');
+            }
+        }).catch(err => {
+            snackbar("Network error during save.", 'danger');
+            console.error(err);
+        });
+    });
+})();
+</script>
+{% endblock content %}

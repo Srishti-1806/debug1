@@ -1,0 +1,766 @@
+{% extends '../Common/Assets/base.html' %}
+{% load static %}
+{% block title %}Step 5: Code Allocation{% endblock %}
+{% block content %}
+<style>
+    :root {
+        --step5-bg: #eef4fb;
+        --step5-surface: rgba(255, 255, 255, 0.9);
+        --step5-border: rgba(148, 163, 184, 0.22);
+        --step5-text: #0f172a;
+        --step5-muted: #64748b;
+        --step5-primary: #1d4ed8;
+        --step5-primary-soft: rgba(29, 78, 216, 0.12);
+        --step5-success-soft: rgba(34, 197, 94, 0.12);
+        --step5-warm-soft: rgba(245, 158, 11, 0.12);
+    }
+
+    .step5-page {
+        min-height: 100vh;
+        background:
+            radial-gradient(circle at top left, rgba(29, 78, 216, 0.12), transparent 28%),
+            radial-gradient(circle at top right, rgba(16, 185, 129, 0.10), transparent 26%),
+            linear-gradient(180deg, #f8fbff 0%, var(--step5-bg) 100%);
+        color: var(--step5-text);
+    }
+
+    .step5-shell {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .step5-shell::before,
+    .step5-shell::after {
+        content: '';
+        position: absolute;
+        border-radius: 50%;
+        pointer-events: none;
+        filter: blur(8px);
+        opacity: 0.55;
+    }
+
+    .step5-shell::before {
+        width: 240px;
+        height: 240px;
+        background: rgba(29, 78, 216, 0.10);
+        top: -80px;
+        right: -40px;
+    }
+
+    .step5-shell::after {
+        width: 180px;
+        height: 180px;
+        background: rgba(34, 197, 94, 0.10);
+        bottom: 140px;
+        left: -70px;
+    }
+
+    .hero-card,
+    .surface-card {
+        background: var(--step5-surface);
+        border: 1px solid var(--step5-border);
+        border-radius: 24px;
+        box-shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+        backdrop-filter: blur(12px);
+    }
+
+    .hero-card {
+        background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+        color: #fff;
+        border: 0;
+    }
+
+    .hero-copy {
+        max-width: 720px;
+    }
+
+    .eyebrow {
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        font-weight: 700;
+        opacity: 0.75;
+    }
+
+    .headline {
+        font-weight: 800;
+        line-height: 1.08;
+        margin-bottom: 0.75rem;
+    }
+
+    .subhead {
+        color: rgba(255, 255, 255, 0.78);
+        margin-bottom: 0;
+    }
+
+    .pill-row,
+    .chip-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+    }
+
+    .pill,
+    .stat-pill,
+    .status-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        border-radius: 999px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .pill {
+        padding: 0.65rem 1rem;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        color: #fff;
+    }
+
+    .stat-pill {
+        padding: 0.55rem 0.85rem;
+        background: #fff;
+        color: var(--step5-text);
+        border: 1px solid var(--step5-border);
+    }
+
+    .status-pill {
+        padding: 0.45rem 0.85rem;
+        font-size: 0.82rem;
+        border: 1px solid transparent;
+    }
+
+    .status-pill-success {
+        background: var(--step5-success-soft);
+        color: #15803d;
+        border-color: rgba(34, 197, 94, 0.18);
+    }
+
+    .status-pill-warning {
+        background: var(--step5-warm-soft);
+        color: #b45309;
+        border-color: rgba(245, 158, 11, 0.18);
+    }
+
+    .status-pill-primary {
+        background: var(--step5-primary-soft);
+        color: var(--step5-primary);
+        border-color: rgba(29, 78, 216, 0.16);
+    }
+
+    .section-title {
+        font-size: 1.1rem;
+        font-weight: 800;
+        margin-bottom: 0.25rem;
+    }
+
+    .section-copy {
+        color: var(--step5-muted);
+        margin-bottom: 0;
+    }
+
+    .panel-title {
+        font-size: 1.35rem;
+        font-weight: 800;
+        margin-bottom: 0.25rem;
+    }
+
+    .panel-copy {
+        color: var(--step5-muted);
+        margin-bottom: 0;
+    }
+
+    .category-card,
+    .allocation-card,
+    .sidebar-card {
+        background: var(--step5-surface);
+        border: 1px solid var(--step5-border);
+        border-radius: 22px;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.06);
+    }
+
+    .category-card,
+    .allocation-card {
+        padding: 1.25rem;
+    }
+
+    .sidebar-card {
+        padding: 1.25rem;
+    }
+
+    .sticky-panel {
+        position: sticky;
+        top: 1rem;
+    }
+
+    .group-status {
+        border-radius: 999px;
+        padding: 0.35rem 0.7rem;
+        font-size: 0.78rem;
+        font-weight: 700;
+    }
+
+    .group-status-active {
+        background: var(--step5-success-soft);
+        color: #15803d;
+    }
+
+    .group-status-inactive {
+        background: rgba(148, 163, 184, 0.14);
+        color: #475569;
+    }
+
+    .badge-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
+    }
+
+    .badge-soft {
+        display: inline-flex;
+        align-items: center;
+        padding: 0.38rem 0.65rem;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        border: 1px solid rgba(148, 163, 184, 0.22);
+        background: #fff;
+        color: #334155;
+    }
+
+    .badge-soft.selected {
+        background: rgba(29, 78, 216, 0.12);
+        border-color: rgba(29, 78, 216, 0.22);
+        color: var(--step5-primary);
+        font-weight: 700;
+    }
+
+    .table-wrap {
+        border: 1px solid rgba(148, 163, 184, 0.18);
+        border-radius: 18px;
+        overflow: hidden;
+    }
+
+    .table thead th {
+        background: #eef4fa;
+        font-weight: 700;
+        white-space: nowrap;
+        border-bottom: 0;
+    }
+
+    .table tbody tr.selected-row {
+        background: rgba(16, 185, 129, 0.08);
+    }
+
+    .table tbody tr:hover {
+        background: rgba(15, 23, 42, 0.02);
+    }
+
+    .remark-input {
+        min-width: 180px;
+    }
+
+    .form-control:focus {
+        border-color: rgba(29, 78, 216, 0.35);
+        box-shadow: 0 0 0 0.2rem rgba(29, 78, 216, 0.08);
+    }
+
+    .floating-action {
+        position: sticky;
+        bottom: 1rem;
+        z-index: 3;
+    }
+
+    @media (max-width: 991.98px) {
+        .sticky-panel {
+            position: static;
+        }
+    }
+</style>
+
+<div class="step5-page step5-shell">
+    <div class="container-fluid px-3 px-lg-5 py-4 py-lg-5">
+        <div class="hero-card p-4 p-lg-5 mb-4">
+            <div class="d-flex flex-column flex-xl-row justify-content-between gap-4 align-items-xl-end">
+                <div class="hero-copy">
+                    <div class="eyebrow mb-2">Auditor Qualification</div>
+                    <h1 class="display-6 headline">Step 5: Code Allocation Studio</h1>
+                    <p class="subhead">Select the allocation rows, store the decision, and send one polished review
+                        packet to both reviewers.</p>
+                </div>
+                <div class="pill-row">
+                    <span class="pill"><i class="ri-user-2-line"></i> {{application.full_name}}</span>
+                    <span class="pill"><i class="ri-file-list-3-line"></i> {{saved_selection_total}} saved rows</span>
+                    {% if review_record.is_sent %}
+                    <span class="pill"><i class="ri-checkbox-circle-line"></i> Sent {{review_record.sent_date|date:"Md, Y H:i"}}</span>
+                    {% else %}
+                    <span class="pill"><i class="ri-draft-line"></i> Draft allocation</span>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        {% if messages %}
+        <div class="mb-4">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show mb-2" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if is_mdqms_path %}
+        <div class="alert alert-info border-0 mb-4">
+            <i class="ri-information-line me-2"></i>
+            <strong>MDQMS path:</strong> Send the B024 form first and wait for the applicant to submit before saving code allocation.
+        </div>
+        {% else %}
+        <div class="alert alert-secondary border-0 mb-4">
+            <i class="ri-route-line me-2"></i>
+            <strong>Other schemes path:</strong> Code allocation and B024 can proceed in parallel; both must be complete before proceeding to TTA.
+        </div>
+        {% endif %}
+
+        <div class="surface-card p-4 mb-4" id="exam-scheduling-panel">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+                <div>
+                    <h2 class="panel-title">Exam Scheduling</h2>
+                    <p class="panel-copy">Schedule an exam based on the allocated codes. The exam categories are derived dynamically from the technical and IT scheme allocations.</p>
+                </div>
+                {% if exam_passed %}
+                    <span class="status-pill status-pill-success">Passed</span>
+                {% elif latest_exam and latest_exam.get_final_status == 'FAILED' %}
+                    <span class="status-pill status-pill-danger">Failed</span>
+                {% elif exam_session or latest_exam %}
+                    <span class="status-pill status-pill-warning">Scheduled</span>
+                {% else %}
+                    <span class="status-pill bg-secondary text-white" style="padding: 0.35rem 0.85rem; border-radius: 50rem; font-size: 0.85rem; font-weight: 600;">Not Scheduled</span>
+                {% endif %}
+            </div>
+
+            <div class="d-flex align-items-center gap-4 mb-4">
+                <div class="text-center">
+                    <div class="h3 mb-0">{{ exam_sections|length }}</div>
+                    <div class="text-muted small text-uppercase fw-semibold">Sections</div>
+                </div>
+                <div class="text-center">
+                    <div class="h3 mb-0">{{ exam_questions_count }}</div>
+                    <div class="text-muted small text-uppercase fw-semibold">Questions</div>
+                </div>
+            </div>
+
+            <form method="post" action="{% url 'step5_codes' application.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="schedule_exam">
+                <div class="row align-items-end gap-3">
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Passing Marks</label>
+                        <div class="input-group">
+                            <input type="number" name="passing_marks" class="form-control" value="{% if exam_session %}{{ exam_session.passing_marks }}{% else %}50{% endif %}" required min="1">
+                        </div>
+                    </div>
+                    <div class="col-md-auto mt-3 mt-md-0">
+                        <button type="submit" class="btn btn-primary">
+                            {% if exam_session %}
+                                <i class="ri-refresh-line me-2"></i>Resend Exam Link
+                            {% else %}
+                                <i class="ri-send-plane-line me-2"></i>Send Exam Link
+                            {% endif %}
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        <div class="surface-card p-4 mb-4" id="b024-panel">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+                <div>
+                    <h2 class="panel-title">B024 Justification Form</h2>
+                    <p class="panel-copy">Send the B024 Code Allocation Justification form to the applicant.</p>
+                </div>
+                {% if b024_form and b024_form.status == 'ACCEPTED' %}
+                    <span class="status-pill status-pill-success">Accepted</span>
+                {% elif b024_form and b024_form.status == 'FILLED' %}
+                    <span class="status-pill status-pill-success">Filled</span>
+                {% elif b024_form and b024_form.status == 'SENT' %}
+                    <span class="status-pill status-pill-warning">Sent</span>
+                {% else %}
+                    <span class="status-pill bg-secondary text-white" style="padding: 0.35rem 0.85rem; border-radius: 50rem; font-size: 0.85rem; font-weight: 600;">Draft</span>
+                {% endif %}
+            </div>
+
+            <form method="post" action="{% url 'step5_codes' application.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="send_b024">
+                <div class="row align-items-end gap-3">
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Scheme Type</label>
+                        <select name="scheme_type" class="form-select">
+                            <option value="OTHER" {% if b024_form and b024_form.scheme_type == 'OTHER' %}selected{% endif %}>Other</option>
+                            <option value="MDQMS" {% if b024_form and b024_form.scheme_type == 'MDQMS' %}selected{% endif %}>MDQMS (5 Sections)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-auto mt-3 mt-md-0 d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            {% if b024_form and b024_form.status != 'DRAFT' %}
+                                <i class="ri-refresh-line me-2"></i>Resend Link
+                            {% else %}
+                                <i class="ri-send-plane-line me-2"></i>Send Link
+                            {% endif %}
+                        </button>
+                        {% if b024_form and b024_form.status != 'DRAFT' %}
+                        <a href="{% url 'admin_view_step5_b024' application.pk %}" class="btn btn-outline-secondary">
+                            <i class="ri-edit-line me-2"></i>Edit Form
+                        </a>
+                        {% if b024_form.status == 'FILLED' %}
+                        <form method="post" action="{% url 'step5_codes' application.pk %}" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="accept_b024">
+                            <button type="submit" class="btn btn-success">
+                                <i class="ri-check-line me-2"></i>Accept B024
+                            </button>
+                        </form>
+                        {% endif %}
+                        <a href="{% url 'admin_view_step5_final' application.pk %}" class="btn btn-outline-primary">
+                            <i class="ri-file-list-3-line me-2"></i>Final View
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        {% if b024_form and b024_form.status == 'FILLED' or b024_form and b024_form.status == 'ACCEPTED' %}
+        <div class="surface-card p-4 mb-4" id="b024-admin-panel">
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+                <div>
+                    <h2 class="panel-title">BSCIC Staff B024 Assessment</h2>
+                    <p class="panel-copy">Complete BSCIC-only sections after the applicant submits B024.</p>
+                </div>
+            </div>
+            <form method="post" action="{% url 'step5_codes' application.pk %}">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="save_b024_admin">
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Initial Qualification Date</label>
+                        <input type="date" name="initial_date" class="form-control"
+                            value="{% if b024_form.initial_date %}{{ b024_form.initial_date|date:'Y-m-d' }}{% endif %}">
+                    </div>
+                </div>
+                {% for row in b024_admin_rows %}
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">{{ row.label }}</label>
+                    <textarea name="{{ row.name }}" class="form-control" rows="3">{{ row.value }}</textarea>
+                </div>
+                {% endfor %}
+                {% include 'pages/auditorQualification/_b024_addon_codes_form.html' %}
+                <button type="submit" class="btn btn-primary">
+                    <i class="ri-save-line me-2"></i>Save BSCIC Sections &amp; Addon Codes
+                </button>
+            </form>
+        </div>
+        {% endif %}
+
+        {% if justification_summary %}
+        <div class="surface-card p-4 mb-4" id="justification-summary-panel">
+            <div class="mb-3">
+                <h2 class="panel-title">Justification &amp; Weightage Summary</h2>
+                <p class="panel-copy">AQ personnel remarks and IT weightage from the saved allocation packet.</p>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Section</th>
+                            <th>Item</th>
+                            <th>Justification / Remark</th>
+                            <th>Weightage</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in justification_summary %}
+                        <tr>
+                            <td>{{ row.section }}</td>
+                            <td>{{ row.item }}</td>
+                            <td>{{ row.justification }}</td>
+                            <td>{{ row.weightage }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="row g-4">
+            <div class="col-lg-8">
+                <form method="post" id="allocationForm" action="{% url 'step5_codes' application.pk %}">
+                    {% csrf_token %}
+                    <div class="surface-card p-4 mb-4">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+                            <div>
+                                <h2 class="panel-title">Reviewer Routing</h2>
+                                <p class="panel-copy">The review sheet is emailed to both addresses after the allocation
+                                    is saved.</p>
+                            </div>
+                            <span class="status-pill status-pill-warning">Required</span>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Reviewer 1 Email</label>
+                                <input type="email" name="reviewer_email_1" class="form-control form-control-lg"
+                                    value="{{ review_record.reviewer_email_1 }}" required
+                                    placeholder="reviewer1@example.com">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Reviewer 2 Email</label>
+                                <input type="email" name="reviewer_email_2" class="form-control form-control-lg"
+                                    value="{{ review_record.reviewer_email_2 }}" required
+                                    placeholder="reviewer2@example.com">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="surface-card p-4 mb-4">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+                            <div>
+                                <h2 class="panel-title">Application Standards</h2>
+                                <p class="panel-copy">Only the categories that match the submitted standards are shown
+                                    here.</p>
+                            </div>
+                            {% if review_record.is_sent %}
+                            <span class="status-pill status-pill-success">Last sent {{review_record.sent_date|date:"M d, Y H:i"}}</span>
+                            {% else %}
+                            <span class="status-pill status-pill-primary">Saved in draft state</span>
+                            {% endif %}
+                        </div>
+
+                        {% if display_groups %}
+                        <div class="row g-3">
+                            {% for gid, group in display_groups.items %}
+                            <div class="col-12 col-xl-6">
+                                <article class="category-card h-100 {% if group.checked %}border-success{% endif %}">
+                                    <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+                                        <div>
+                                            <h3 class="section-title mb-1">{{ group.label }}</h3>
+                                            <p class="section-copy">{{ group.standards|length }} matched standard{{group.standards|length|pluralize}}</p>
+                                        </div>
+                                        <span class="group-status {% if group.checked %}group-status-active{% else %}group-status-inactive{% endif %}">{% if group.checked %}Active{% else %}Inactive{% endif %}</span>
+                                    </div>
+
+                                    {% if group.subcategories %}
+                                    <div class="d-grid gap-2">
+                                        {% for subcategory in group.subcategories %}
+                                        <div
+                                            class="p-3 rounded-4 border {% if subcategory.checked %}border-success bg-success-subtle{% else %}bg-light{% endif %}">
+                                            <div class="d-flex justify-content-between align-items-center gap-3 mb-2">
+                                                <div class="fw-semibold">{{ subcategory.label }}</div>
+                                                <span class="badge {% if subcategory.checked %}bg-success{% else %}bg-secondary{% endif %}">{% if subcategory.checked %}Matched{% else %}No match{% endif %}</span>
+                                            </div>
+                                            <div class="badge-list">
+                                                {% for standard in subcategory.standards %}
+                                                <span
+                                                    class="badge-soft {% if standard in subcategory.matched_standards %}selected{% endif %}">{{standard }}</span>
+                                                {% endfor %}
+                                            </div>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                    {% else %}
+                                    <div class="badge-list">
+                                        {% for standard in group.standards %}
+                                        <span class="badge-soft selected">{{ standard }}</span>
+                                        {% endfor %}
+                                    </div>
+                                    {% endif %}
+                                </article>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <div class="alert alert-warning mb-0">No matching category groups were found for the application
+                            standards.</div>
+                        {% endif %}
+                    </div>
+
+                    {% if unmatched_standards %}
+                    <div class="surface-card p-4 mb-4">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-2">
+                            <div>
+                                <h2 class="panel-title">Unmatched Standards</h2>
+                                <p class="panel-copy">These values were not mapped to a Step 5 allocation group.</p>
+                            </div>
+                            <span class="status-pill status-pill-warning">Needs review</span>
+                        </div>
+                        <div class="badge-list">
+                            {% for standard in unmatched_standards %}
+                            <span class="badge-soft">{{ standard }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% for section in allocation_sections %}
+                    <div class="allocation-card mb-4">
+                        <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+                            <div>
+                                <h2 class="section-title">{{ section.title }}</h2>
+                                <p class="section-copy">{{ section.description }}</p>
+                            </div>
+                            <span class="status-pill status-pill-primary">{{ section.rows|length }} rows</span>
+                        </div>
+
+                        {% if section.rows %}
+                        <div class="table-wrap table-responsive">
+                            <table class="table align-middle mb-0">
+                                <thead>
+                                    <tr>
+                                        <th style="width: 42px;"></th>
+                                        {% for header in section.headers %}
+                                        <th>{{ header }}</th>
+                                        {% endfor %}
+                                        <th>Remark</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for row in section.rows %}
+                                    <tr class="{% if row.selected %}selected-row{% endif %}">
+                                        <td>
+                                            <input type="checkbox" name="{{ section.select_name }}" value="{{ row.id }}"
+                                                {% if row.selected %}checked{% endif %}>
+                                        </td>
+                                        {% for value in row.values %}
+                                        <td>{{ value }}</td>
+                                        {% endfor %}
+                                        <td>
+                                            <input type="text" class="form-control form-control-sm remark-input"
+                                                name="{{ row.remark_name }}" value="{{ row.remark }}"
+                                                placeholder="Add remark">
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="alert alert-info border-0 mb-0">
+                            <i class="ri-information-line me-2"></i>{{ section.empty_message }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </form>
+            </div>
+
+            <div class="col-lg-4">
+                    <div class="sticky-panel">
+                        <div class="sidebar-card mb-4">
+                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+                                <div>
+                                    <h2 class="panel-title">Selection Snapshot</h2>
+                                    <p class="panel-copy">Saved allocation counts from the last successful submission.
+                                    </p>
+                                </div>
+                                <span class="status-pill status-pill-primary">{{ saved_selection_total }} total</span>
+                            </div>
+                            <div class="chip-row">
+                                {% for stat in allocation_stats %}
+                                <span class="stat-pill">{{ stat.label }}: <strong>{{ stat.count }}</strong></span>
+                                {% empty %}
+                                <p class="text-muted small">No selections made yet</p>
+                                {% endfor %}
+                            </div>
+                        </div>
+
+                        <div class="sidebar-card mb-4">
+                            <h2 class="panel-title">Current State</h2>
+                            <p class="panel-copy mb-3">The allocation is stored first, then the review email is
+                                generated and sent to both recipients.</p>
+                            <div class="d-grid gap-2">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="text-muted">Review record</span>
+                                    {% if review_record.is_sent %}
+                                    <span class="badge bg-success">Sent</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">Draft</span>
+                                    {% endif %}
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="text-muted">Application status</span>
+                                    <strong>{{ application.get_status_display }}</strong>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="text-muted">Reviewers configured</span>
+                                    <strong>{% if review_record.reviewer_email_1 and review_record.reviewer_email_2 %}Yes{% else %}No{% endif %}</strong>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="text-muted">Review status</span>
+                                    <strong>{{ review_record.get_review_status_display|default:"Pending" }}</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="sidebar-card floating-action">
+                            <h2 class="panel-title">Save and Send</h2>
+                            <p class="panel-copy mb-3">Save the chosen rows, persist remarks, and send the allocation
+                                packet immediately.</p>
+                            <button type="submit" class="btn btn-primary btn-lg w-100" id="submitBtn" form="allocationForm">
+                                <i class="ri-save-3-line me-1"></i> Save Allocation &amp; Send
+                            </button>
+
+                            <hr class="my-4 border-secondary border-opacity-25">
+
+                            <h2 class="panel-title">Proceed to TTA</h2>
+                            <p class="panel-copy mb-3">Confirm this code allocation is complete.</p>
+                            <form method="post" action="{% url 'step5_codes' application.pk %}">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="proceed_tta">
+                                <button type="submit" class="btn btn-success w-100" {% if not can_proceed_tta %}disabled{% endif %}>
+                                    <i class="ri-check-double-line me-1"></i> Confirm &amp; Proceed to TTA
+                                </button>
+                                {% if not can_proceed_tta %}
+                                <p class="text-muted small mt-2 mb-0 text-center">
+                                    Requires: review APPROVED{% if not exam_passed %}, exam PASSED{% endif %}{% if not b024_form or b024_form.status != 'FILLED' and b024_form.status != 'ACCEPTED' %}, B024 submitted{% endif %}.
+                                </p>
+                                {% endif %}
+                            </form>
+
+                            <a href="{% url 'auditor_application_detail' application.pk %}"
+                                class="btn btn-outline-secondary w-100 mt-3">
+                                <i class="ri-arrow-left-line me-1"></i> Back to Detail
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script>
+    const allocationForm = document.getElementById('allocationForm');
+    const submitBtn = document.getElementById('submitBtn');
+    if (allocationForm) {
+        allocationForm.addEventListener('submit', function (e) {
+            const email1Input = allocationForm.querySelector('input[name="reviewer_email_1"]');
+            const email2Input = allocationForm.querySelector('input[name="reviewer_email_2"]');
+            const reviewer1 = email1Input ? email1Input.value.trim() : '';
+            const reviewer2 = email2Input ? email2Input.value.trim() : '';
+
+            if (!reviewer1 || !reviewer2) {
+                e.preventDefault();
+                alert('Both reviewer emails are required before saving allocation and sending for review.');
+                return false;
+            }
+
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Processing...';
+            }
+        });
+    }
+</script>
+{% endblock %}

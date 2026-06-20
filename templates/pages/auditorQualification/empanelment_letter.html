@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ subject_line }}</title>
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        background: #ffffff;
+        color: #1f2937;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 14px;
+        line-height: 1.55;
+    }
+
+    .page {
+        position: relative;
+        width: 100%;
+        min-height: 100vh;
+        margin: 0 auto;
+        background-color: #ffffff;
+        background-image: url('{{ branding_background_url }}');
+        background-repeat: no-repeat;
+        background-position: top center;
+        background-size: 100% 100%;
+        padding: 214px 62px 148px;
+        box-sizing: border-box;
+    }
+
+    .brand {
+        position: relative;
+        margin: 0 auto 20px;
+        padding: 14px 0 8px;
+        text-align: center;
+    }
+
+    .brand-grid {
+        display: table;
+        width: 100%;
+        table-layout: fixed;
+        align-items: center;
+    }
+
+    .brand-cell {
+        display: table-cell;
+        vertical-align: middle;
+    }
+
+    .brand-title {
+        font-size: 30px;
+        line-height: 1.05;
+        margin: 0;
+        color: #3b2b78;
+        font-weight: 700;
+    }
+
+    .brand-copy {
+        font-size: 11px;
+        line-height: 1.25;
+        color: #4b5563;
+    }
+
+    .brand-logo {
+        width: 92px;
+        height: auto;
+        max-height: 92px;
+        object-fit: contain;
+    }
+
+    .brand-logo.right {
+        width: 76px;
+        margin-left: auto;
+        display: block;
+    }
+
+    .top-row {
+        display: table;
+        width: 100%;
+        margin-bottom: 36px;
+        font-size: 14px;
+    }
+
+    .top-row .cell {
+        display: table-cell;
+        width: 50%;
+        vertical-align: top;
+    }
+
+    .top-row .right {
+        text-align: right;
+    }
+
+    .field-line {
+        margin: 2px 0;
+    }
+
+    .recipient {
+        margin: 0 0 26px;
+    }
+
+    .recipient p {
+        margin: 0;
+    }
+
+    .subject {
+        font-weight: 700;
+        margin: 20px 0 16px;
+    }
+
+    .paragraph {
+        margin: 0 0 14px;
+        text-align: justify;
+    }
+
+    .codes {
+        margin: 18px 0 20px;
+    }
+
+    .codes table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+        font-size: 13px;
+    }
+
+    .codes th,
+    .codes td {
+        border: 1px solid #9fb2c9;
+        padding: 7px 10px;
+        vertical-align: top;
+    }
+
+    .codes th {
+        background: #6f94bf;
+        color: #10263f;
+        font-weight: 700;
+    }
+
+    .codes td.code {
+        width: 24%;
+        font-weight: 700;
+    }
+
+    .closing {
+        margin-top: 20px;
+    }
+
+    .signature {
+        margin-top: 44px;
+    }
+
+    .signature .name {
+        margin-top: 40px;
+        font-weight: 700;
+    }
+
+    .signature .title,
+    .signature .org {
+        font-size: 13px;
+        color: #374151;
+    }
+
+    .footer-note {
+        margin-top: 34px;
+        font-size: 11px;
+        color: #6b7280;
+        text-align: center;
+    }
+
+    .footer-branding {
+    .muted {
+        color: #6b7280;
+    }
+
+    @media print {
+        body {
+            background: #fff;
+            padding: 0;
+        }
+
+        .page {
+            box-shadow: none;
+            border: 0;
+            padding: 0;
+        }
+    }
+</style>
+</head>
+<body>
+<div class="page">
+
+    <div class="top-row">
+        <div class="cell">
+            <div class="field-line">Date- {{ letter_date|date:"d/m/Y" }}</div>
+        </div>
+        <div class="cell right">
+            <div class="field-line">Ref. No.: {{ reference_number }}</div>
+        </div>
+    </div>
+
+    <div class="recipient">
+        <p>Mr. {{ recipient_name }}</p>
+        <p class="muted">Address: {{ recipient_address|linebreaksbr }}</p>
+        <p class="muted">Mobile: {{ recipient_mobile }}</p>
+        <p class="muted">E-mail: {{ recipient_email }}</p>
+        <p class="muted">Reg. Date: {{ registration_date|date:"d/m/Y" }}</p>
+    </div>
+
+    <div class="subject">Subject: {{ subject_line }}</div>
+
+    <p class="paragraph">
+        We sincerely thank you for submitting your application for consideration of our auditing services for ISO 9001:2015,
+        ISO 14001:2015, and ISO 45001:2018 Standards.
+    </p>
+
+    <p class="paragraph">
+        We are pleased to inform you that, after a thorough review of your documents, your registration with BSCIC as a Lead
+        Auditor for QMS, EMS, and OH&amp;SMS Standards has been successfully confirmed.
+    </p>
+
+    <p class="paragraph">
+        Following the evaluation of your records and your successful interview with the BSCIC evaluator's panel, we have allocated
+        the IAF codes below to you in the QEO Standards as part of initial qualification. The latest allocation has been duly marked
+        on {{ letter_date|date:"d/m/Y" }} in the B024 Activity Code Approval Form.
+    </p>
+
+    <div class="codes">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 24%;">IAF Code</th>
+                    <th>Description</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if has_code_rows %}
+                    {% for row in code_rows %}
+                    <tr>
+                        <td class="code">{{ row.code }}</td>
+                        <td>{{ row.description }}</td>
+                    </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td class="code">-</td>
+                        <td>No code allocations available.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+
+    <p class="paragraph">
+        Should you require any further details or assistance, please feel free to reach out. We look forward to your valuable
+        contributions and continued association.
+    </p>
+
+    <div class="closing">
+        <p><strong>Authorized Signature</strong></p>
+    </div>
+
+    <div class="signature">
+        <div class="name">{{ authority_name }}</div>
+        <div class="title">{{ authority_title }}</div>
+        <div class="org">{{ authority_organization }}</div>
+    </div>
+
+    <div class="footer-note">
+        This is a system-generated empanelment letter prepared from the current auditor record.
+    </div>
+
+</div>
+</body>
+</html>

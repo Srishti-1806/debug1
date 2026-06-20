@@ -1,0 +1,128 @@
+
+{% extends '../Common/Assets/base.html' %}
+{% load static %}
+{% block title %}Step 7: Witness Review - {{ application.full_name }}{% endblock %}
+{% block content %}
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/3.5.0/remixicon.min.css" rel="stylesheet">
+
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Step 7: Witness Review</h2>
+            <p class="text-muted">{{ application.full_name }}</p>
+        </div>
+        <a href="{% url 'auditor_application_detail' application.pk %}" class="btn btn-secondary">
+            Back
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="ri-user-voice-line"></i> Send Review to Witness
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if not witness_review.reviewed_date %}
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="send_link">
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <strong>Witness Name</strong>
+                            </label>
+                            <input type="text" name="witness_name" class="form-control" 
+                                   value="{{ witness_review.witness_name }}"
+                                   placeholder="Enter witness name (optional)">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <strong>Witness Email Address</strong>
+                                <span class="text-danger">*</span>
+                            </label>
+                            <input type="email" name="witness_email" class="form-control" 
+                                   value="{{ witness_review.witness_email }}" required
+                                   placeholder="Enter witness email">
+                            <small class="text-muted">
+                                A secure link will be sent to this email for review
+                            </small>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <strong>What is a Witness Review?</strong><br>
+                            The witness (typically a supervisor or manager) reviews the application 
+                            and provides comments to validate the auditor's experience and qualifications.
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="ri-mail-send-line"></i> Send Review Link
+                        </button>
+                    </form>
+
+                    {% else %}
+                    <!-- Review Already Submitted -->
+                    <div class="alert alert-success mb-3">
+                        <i class="ri-check-circle-line"></i>
+                        <strong>Review Submitted</strong>
+                    </div>
+
+                    <div class="card mb-3">
+                        <div class="card-body">
+                            <h6>Review Status</h6>
+                            <p class="mb-1">
+                                <strong>Witness:</strong> {{ witness_review.witness_name }}<br>
+                                <strong>Email:</strong> {{ witness_review.witness_email }}<br>
+                                <strong>Status:</strong>
+                                <span class="badge bg-{{ witness_review.status|lower }}">
+                                    {{ witness_review.get_status_display }}
+                                </span><br>
+                                <strong>Date:</strong> {{ witness_review.reviewed_date|date:"M d, Y H:i" }}
+                            </p>
+                        </div>
+                    </div>
+
+                    {% if witness_review.comments %}
+                    <div class="card">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0">Witness Comments</h6>
+                        </div>
+                        <div class="card-body">
+                            <p>{{ witness_review.comments|linebreaks }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+
+            {% if witness_review.reviewed_date %}
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">Next Steps</h6>
+                </div>
+                <div class="card-body small">
+                    <ol>
+                        <li>Witness review completed</li>
+                        <li>Proceed to Step 8: Empanelment Letter</li>
+                    </ol>
+                    <a href="{% url 'step8_empanelment' application.pk %}" class="btn btn-sm btn-primary mt-2 w-100">
+                        Go to Step 8
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+{% endblock content %}

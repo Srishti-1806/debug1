@@ -1,0 +1,641 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+{% load static %}
+
+{% block title %}B019 Acknowledgement Status{% endblock %}
+
+{% block extra_css %}
+<style>
+    .status-container {
+        max-width: 900px;
+        margin: 40px auto;
+        padding: 20px;
+    }
+    
+    .status-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 30px;
+        border-radius: 8px;
+        margin-bottom: 30px;
+    }
+    
+    .status-header h1 {
+        margin-bottom: 10px;
+    }
+    
+    .status-summary {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-top: 20px;
+    }
+    
+    .summary-card {
+        background: rgba(255, 255, 255, 0.2);
+        padding: 20px;
+        border-radius: 8px;
+        text-align: center;
+    }
+    
+    .summary-number {
+        font-size: 2.5em;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+    
+    .summary-label {
+        font-size: 0.95em;
+        opacity: 0.9;
+    }
+    
+    .form-details {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 30px;
+        border: 1px solid #ddd;
+    }
+    
+    .form-details h3 {
+        color: #333;
+        margin-bottom: 15px;
+        border-bottom: 2px solid #667eea;
+        padding-bottom: 10px;
+    }
+    
+    .detail-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 15px;
+    }
+    
+    .detail-item {
+                <button class="filter-btn" id="exportCsvBtn">Export CSV</button>
+        padding: 10px;
+    }
+    
+    .detail-label {
+        font-weight: 600;
+        color: #666;
+        font-size: 0.9em;
+        margin-bottom: 5px;
+    }
+                <div style="min-width:120px; text-align:right; font-weight:600;" id="ackTableCounter">{{ status_summary.acknowledged_count }} / {{ status_summary.total_recipients }}</div>
+    .detail-value {
+        color: #333;
+        font-size: 1em;
+    }
+    
+    .link-section {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 30px;
+        border-left: 4px solid #667eea;
+    }
+    
+    .link-section h4 {
+        color: #333;
+        margin-bottom: 15px;
+    }
+    
+    .public-link {
+        background: white;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+    }
+    
+    .public-link-text {
+        flex: 1;
+        word-break: break-all;
+        color: #667eea;
+        font-family: monospace;
+        font-size: 0.9em;
+    }
+    
+    .copy-btn {
+        background: #667eea;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 4px;
+        cursor: pointer;
+        margin-left: 10px;
+        white-space: nowrap;
+    }
+    
+    .copy-btn:hover {
+        background: #764ba2;
+    }
+    
+    /* Redesigned acknowledgements table */
+    .acknowledgements-list {
+        background: white;
+        padding: 18px;
+// Auto-refresh status every 30 seconds via AJAX
+const ackJsonUrl = '{% url "b019_acknowledgement_status_json" b019_form.pk %}';
+async function fetchStatusJson() {
+    try {
+        const r = await fetch(ackJsonUrl, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+        if (!r.ok) return;
+        const j = await r.json();
+        if (j.status !== 'success') return;
+
+        // update summary cards
+        const totalEl = document.querySelector('.summary-card:nth-child(1) .summary-number');
+        const ackEl = document.querySelector('.summary-card:nth-child(2) .summary-number');
+        const pendEl = document.querySelector('.summary-card:nth-child(3) .summary-number');
+        const statusEl = document.querySelector('.summary-card:nth-child(4) .summary-number');
+        if (totalEl) totalEl.textContent = j.summary.total_recipients;
+        if (ackEl) ackEl.textContent = j.summary.acknowledged_count;
+        if (pendEl) pendEl.textContent = j.summary.pending_count;
+        if (statusEl) statusEl.textContent = j.summary.all_acknowledged ? '✓' : '⏳';
+
+        // update progress bar and counter
+        const progressBar = document.getElementById('ackProgressBar');
+        const counter = document.querySelector('#ackTableCounter');
+        const total = j.summary.total_recipients || 0;
+        const acked = j.summary.acknowledged_count || 0;
+        const pct = total > 0 ? Math.round((acked / total) * 100) : 0;
+        if (progressBar) progressBar.style.width = pct + '%';
+        if (counter) counter.textContent = `${acked} / ${total}`;
+
+        // rebuild table rows
+        const tbody = document.querySelector('#ackTable tbody');
+        if (tbody) {
+            tbody.innerHTML = '';
+            j.acknowledgements.forEach(a => {
+                const tr = document.createElement('tr');
+                tr.setAttribute('data-status', a.acknowledged ? 'ack' : 'pending');
+                tr.innerHTML = `
+                    <td>${a.recipient_type}</td>
+                    <td>${a.recipient_name || ''}</td>
+                    <td>${a.recipient_email || ''}</td>
+                    <td>${a.acknowledged ? '<span class="status-badge ack">✓ Acknowledged</span>' : '<span class="status-badge pending">⏳ Pending</span>'}</td>
+                    <td>${a.acknowledged ? (a.acknowledged_at ? new Date(a.acknowledged_at).toLocaleString() : '') : (a.mail_sent_at ? new Date(a.mail_sent_at).toLocaleString() : '')}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+            // reapply current filter/search
+            applyCurrentFilterAndSearch();
+        }
+
+        // show completion message if all acked
+        const completion = document.querySelector('.completion-message');
+        if (completion) {
+            if (j.summary.all_acknowledged) {
+                completion.classList.add('show');
+            } else {
+                completion.classList.remove('show');
+            }
+        }
+
+    } catch (e) {
+        // ignore
+    }
+}
+
+// initial fetch and interval
+fetchStatusJson();
+setInterval(fetchStatusJson, 30000);
+    .ack-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 12px;
+    }
+
+    .ack-controls {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .ack-search {
+        padding: 8px 12px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        min-width: 220px;
+    }
+
+    .filter-btn {
+        padding: 8px 12px;
+        border-radius: 6px;
+        border: 1px solid #ddd;
+        background: #f8f9fa;
+        cursor: pointer;
+    }
+
+    .filter-btn.active {
+        background: #667eea;
+        color: #fff;
+        border-color: #667eea;
+    }
+
+    .ack-progress {
+        height: 12px;
+        background: #e9ecef;
+        border-radius: 8px;
+        overflow: hidden;
+        margin-bottom: 14px;
+    }
+
+    .ack-progress > .bar {
+        height: 100%;
+        background: linear-gradient(90deg,#667eea,#764ba2);
+        width: 0%;
+        transition: width 400ms ease;
+    }
+
+    .ack-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .ack-table th, .ack-table td {
+        padding: 10px 12px;
+        border-bottom: 1px solid #f1f1f1;
+        text-align: left;
+        vertical-align: middle;
+        word-break: break-word;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 6px 10px;
+        border-radius: 999px;
+        font-weight: 600;
+    }
+
+    .status-badge.ack {
+        background: #28a745;
+        color: white;
+    }
+
+    .status-badge.pending {
+        background: #ffc107;
+        color: #333;
+    }
+    
+    .completion-message {
+        padding: 15px;
+        border-radius: 4px;
+        margin-bottom: 20px;
+        display: none;
+    }
+    
+    .completion-message.show {
+        display: block;
+    }
+    
+    .completion-message.success {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+        <div class="card mb-3 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div>
+                        <h3 class="mb-1 text-primary">B019 Acknowledgement Status</h3>
+                        <p class="text-muted mb-0">Track acknowledgement of B019 form by all recipients</p>
+                    </div>
+                    <div class="text-right">
+                        {% if status_summary.all_acknowledged %}
+                            <span class="badge bg-success">All Acknowledged</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">Pending</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="row mt-3">
+                    <div class="col-sm-3">
+                        <div class="card shadow-sm">
+                            <div class="card-body text-center">
+                                <div class="h3 mb-0">{{ status_summary.total_recipients }}</div>
+                                <small class="text-muted">Total Recipients</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="card shadow-sm">
+                            <div class="card-body text-center">
+                                <div class="h3 mb-0">{{ status_summary.acknowledged_count }}</div>
+                                <small class="text-muted">Acknowledged</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="card shadow-sm">
+                            <div class="card-body text-center">
+                                <div class="h3 mb-0">{{ status_summary.pending_count }}</div>
+                                <small class="text-muted">Pending</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="card shadow-sm">
+                            <div class="card-body text-center">
+                                <div class="h3 mb-0">{% if status_summary.all_acknowledged %}✓{% else %}⏳{% endif %}</div>
+                                <small class="text-muted">Status</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if status_summary.all_acknowledged %}
+            <div class="alert alert-success">✓ Complete! All recipients have acknowledged this B019 form.</div>
+        {% endif %}
+
+        <div class="card mb-3">
+            <div class="card-body">
+                <h5 class="card-title">Form Information</h5>
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="text-muted small">Reference Number</div>
+                        <div class="fw-bold">{{ b019_form.ref_no }}</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-muted small">Form Type</div>
+                        <div class="fw-bold">{{ b019_form.get_form_type_display }}</div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-muted small">Form Date</div>
+                        <div class="fw-bold">{{ b019_form.form_date }}</div>
+                    </div>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <div class="text-muted small">Client Name</div>
+                        <div class="fw-bold">{{ b019_form.client_name }}</div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="text-muted small">Company</div>
+                        <div class="fw-bold">{{ b019_form.client_company_name }}</div>
+                    </div>
+                </div>
+                <div class="text-muted small mt-3">Created</div>
+                <div class="fw-bold">{{ b019_form.created_at|date:"d M Y, H:i" }}</div>
+            </div>
+        </div>
+    
+    <div class="link-section">
+        <h4>Public Link for Recipients</h4>
+        <p style="margin-bottom: 15px; font-size: 0.95em; color: #666;">
+            Share this link with all recipients to view the form and acknowledge receipt:
+        </p>
+        <div class="public-link d-flex align-items-center">
+            <span class="public-link-text me-2">{{ status_summary.public_link }}</span>
+            <button class="btn btn-sm btn-outline-primary copy-btn" onclick="copyToClipboard('{{ status_summary.public_link }}')">Copy Link</button>
+        </div>
+    </div>
+    
+    <div class="acknowledgements-list">
+        <div class="ack-head">
+            <h3 style="margin:0;">Recipient Acknowledgements</h3>
+            <div class="ack-controls">
+                <input type="text" id="ackSearch" class="form-control form-control-sm me-2" placeholder="Search name or email" style="min-width:220px;">
+                <button class="filter-btn btn btn-sm btn-outline-primary active" data-filter="all">All</button>
+                <button class="filter-btn btn btn-sm btn-outline-secondary" data-filter="pending">Pending</button>
+                <button class="filter-btn btn btn-sm btn-outline-success" data-filter="ack">Acknowledged</button>
+                <button class="filter-btn btn btn-sm btn-outline-success" id="exportCsvBtn">Export CSV</button>
+                <a href="{% url 'b019_acknowledgement_status' b019_form.pk %}" class="filter-btn btn btn-sm btn-outline-info">Refresh</a>
+            </div>
+        </div>
+
+        <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:8px;">
+                <div style="flex:1">
+                    <div class="ack-progress" aria-hidden="true"><div class="bar" id="ackProgressBar"></div></div>
+                </div>
+                <div style="min-width:120px; text-align:right; font-weight:600;">{{ status_summary.acknowledged_count }} / {{ status_summary.total_recipients }}</div>
+            </div>
+        </div>
+
+        <table class="ack-table" id="ackTable">
+            <thead>
+                <tr>
+                    <th style="width:120px">Role</th>
+                    <th>Name</th>
+                    <th style="width:260px">Email</th>
+                    <th style="width:140px">Status</th>
+                    <th style="width:180px">Time</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for ack in acknowledgements %}
+                <tr data-status="{% if ack.acknowledged %}ack{% else %}pending{% endif %}">
+                    <td>{{ ack.get_recipient_type_display }}</td>
+                    <td>{{ ack.recipient_name }}</td>
+                    <td>{{ ack.recipient_email }}</td>
+                    <td>
+                        {% if ack.acknowledged %}
+                            <span class="status-badge ack">✓ Acknowledged</span>
+                        {% else %}
+                            <span class="status-badge pending">⏳ Pending</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if ack.acknowledged %}
+                            {{ ack.acknowledged_at|date:"d M Y, H:i:s" }}
+                        {% else %}
+                            {{ ack.mail_sent_at|date:"d M Y, H:i:s" }}
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+(() => {
+    const ackJsonUrl = '{% url "b019_acknowledgement_status_json" b019_form.pk %}';
+
+    function showToast(msg) {
+        const t = document.createElement('div');
+        t.textContent = msg;
+        t.style.position = 'fixed';
+        t.style.right = '20px';
+        t.style.top = '20px';
+        t.style.background = '#333';
+        t.style.color = '#fff';
+        t.style.padding = '10px 14px';
+        t.style.borderRadius = '6px';
+        t.style.zIndex = 9999;
+        document.body.appendChild(t);
+        setTimeout(() => t.remove(), 2500);
+    }
+
+    async function copyToClipboard(text) {
+        try {
+            await navigator.clipboard.writeText(text);
+            showToast('Link copied to clipboard');
+        } catch (e) {
+            const textArea = document.createElement('textarea');
+            textArea.value = text;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            showToast('Link copied to clipboard');
+        }
+    }
+
+    // Filtering/search utilities
+    function applyFilterToRows(filter, rows) {
+        rows.forEach(row => {
+            const status = row.getAttribute('data-status');
+            if (filter === 'all' || status === filter) row.style.display = '';
+            else row.style.display = 'none';
+        });
+    }
+
+    function applySearchToRows(query, rows) {
+        const q = (query || '').trim().toLowerCase();
+        rows.forEach(row => {
+            const text = (row.textContent || '').toLowerCase();
+            row.style.display = text.includes(q) ? '' : 'none';
+        });
+    }
+
+    function applyCurrentFilterAndSearch() {
+        const filter = document.querySelector('.filter-btn.active')?.getAttribute('data-filter') || 'all';
+        const q = document.getElementById('ackSearch')?.value || '';
+        const tbody = document.querySelector('#ackTable tbody');
+        const rows = tbody ? Array.from(tbody.querySelectorAll('tr')) : [];
+        applyFilterToRows(filter, rows);
+        if (q) applySearchToRows(q, rows);
+    }
+
+    async function fetchStatusJsonAndUpdate() {
+        try {
+            const r = await fetch(ackJsonUrl, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+            if (!r.ok) return;
+            const j = await r.json();
+            if (j.status !== 'success') return;
+
+            // update summary
+            document.querySelector('.summary-card:nth-child(1) .summary-number').textContent = j.summary.total_recipients;
+            document.querySelector('.summary-card:nth-child(2) .summary-number').textContent = j.summary.acknowledged_count;
+            document.querySelector('.summary-card:nth-child(3) .summary-number').textContent = j.summary.pending_count;
+            document.querySelector('.summary-card:nth-child(4) .summary-number').textContent = j.summary.all_acknowledged ? '✓' : '⏳';
+
+            const total = j.summary.total_recipients || 0;
+            const acked = j.summary.acknowledged_count || 0;
+            const pct = total > 0 ? Math.round((acked / total) * 100) : 0;
+            const progressBar = document.getElementById('ackProgressBar');
+            if (progressBar) progressBar.style.width = pct + '%';
+            const counter = document.getElementById('ackTableCounter');
+            if (counter) counter.textContent = `${acked} / ${total}`;
+
+            // rebuild table
+            const tbody = document.querySelector('#ackTable tbody');
+            if (tbody) {
+                tbody.innerHTML = '';
+                j.acknowledgements.forEach(a => {
+                    const tr = document.createElement('tr');
+                    tr.setAttribute('data-status', a.acknowledged ? 'ack' : 'pending');
+                    const time = a.acknowledged ? (a.acknowledged_at ? new Date(a.acknowledged_at).toLocaleString() : '') : (a.mail_sent_at ? new Date(a.mail_sent_at).toLocaleString() : '');
+                    tr.innerHTML = `\
+                        <td>${a.recipient_type}</td>\
+                        <td>${a.recipient_name || ''}</td>\
+                        <td>${a.recipient_email || ''}</td>\
+                        <td>${a.acknowledged ? '<span class="status-badge ack">✓ Acknowledged</span>' : '<span class="status-badge pending">⏳ Pending</span>'}</td>\
+                        <td>${time}</td>`;
+                    tbody.appendChild(tr);
+                });
+            }
+
+            const completion = document.querySelector('.completion-message');
+            if (completion) {
+                if (j.summary.all_acknowledged) completion.classList.add('show'); else completion.classList.remove('show');
+            }
+
+            // reapply filters/search
+            applyCurrentFilterAndSearch();
+
+        } catch (e) {
+            // ignore
+        }
+    }
+
+    // CSV export
+    function exportTableToCSV(filename = 'b019_acknowledgements.csv') {
+        const rows = Array.from(document.querySelectorAll('#ackTable tbody tr'));
+        const cols = ['Role','Name','Email','Status','Time'];
+        const csv = [cols.join(',')];
+        rows.forEach(r => {
+            if (r.style.display === 'none') return; // skip hidden
+            const cells = Array.from(r.querySelectorAll('td')).map(td => '"' + (td.textContent || '').replace(/"/g, '""') + '"');
+            csv.push(cells.join(','));
+        });
+        const blob = new Blob([csv.join('\n')], { type: 'text/csv' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+    }
+
+    // Wire up DOM events
+    document.addEventListener('DOMContentLoaded', () => {
+        // filter buttons
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                // if export button
+                if (btn.id === 'exportCsvBtn') { exportTableToCSV(); return; }
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                applyCurrentFilterAndSearch();
+            });
+        });
+
+        // search
+        const searchInput = document.getElementById('ackSearch');
+        if (searchInput) {
+            searchInput.addEventListener('input', () => applyCurrentFilterAndSearch());
+        }
+
+        // copy link button
+        document.querySelectorAll('.copy-btn').forEach(btn => {
+            btn.addEventListener('click', () => copyToClipboard(document.querySelector('.public-link-text')?.textContent || ''));
+        });
+
+        // initial progress animation from server-rendered summary
+        const progressBar = document.getElementById('ackProgressBar');
+        if (progressBar) {
+            const total = {{ status_summary.total_recipients|default:0 }};
+            const acked = {{ status_summary.acknowledged_count|default:0 }};
+            const pct = total > 0 ? Math.round((acked / total) * 100) : 0;
+            setTimeout(() => { progressBar.style.width = pct + '%'; }, 80);
+        }
+
+        // start periodic AJAX refresh
+        fetchStatusJsonAndUpdate();
+        setInterval(fetchStatusJsonAndUpdate, 30000);
+    });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,195 @@
+{% extends '../Common/Assets/base.html' %}
+{% block content %}
+<div class="page-container" style="padding: 40px; max-width: 1100px; margin: auto;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2 style="margin: 0;">Step 2: B031 Agreement Signing Flow</h2>
+        <a href="{% url 'auditor_application_detail' application.pk %}" class="btn btn-secondary">
+            <i class="ri-arrow-left-line"></i> Back
+        </a>
+    </div>
+    <p class="text-muted">Status: <strong>{{ b031.get_status_display }}</strong></p>
+
+    {% if b031_document_rows %}
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-light"><strong>Document Summary</strong></div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th>Document</th>
+                            <th>Original</th>
+                            <th>Applicant Signed</th>
+                            <th>Final (Countersigned)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in b031_document_rows %}
+                        <tr>
+                            <td>{{ row.label }}</td>
+                            <td>{% if row.original %}<a href="{{ row.original.url }}" download>Download</a>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+                            <td>{% if row.applicant %}<a href="{{ row.applicant.url }}" download>Download</a>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+                            <td>{% if row.final %}<a href="{{ row.final.url }}" download>Download</a>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Phase 1: Upload Unsigned Originals -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-primary text-white">1. Admin: Upload Unsigned Originals</div>
+        <div class="card-body">
+            {% if b031.status == 'DRAFT' %}
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="send_to_applicant">
+                <div class="mb-3"><label>Applicant Email</label><input type="email" name="applicant_email" value="{{ application.email }}" class="form-control" required></div>
+                <div class="row g-3">
+                    <div class="col-md-4"><label>B031 Agreement <span class="text-danger">*</span></label><input type="file" name="original_agreement" class="form-control" id="original_agreement" required></div>
+                    <div class="col-md-4"><label>Rate Agreement</label><input type="file" name="original_rate_agreement" class="form-control" id="original_rate_agreement"></div>
+                    <div class="col-md-4"><label>Annex I</label><input type="file" name="original_annex_i" class="form-control" id="original_annex_i"></div>
+                    <div class="col-md-4"><label>Annex II</label><input type="file" name="original_annex_ii" class="form-control" id="original_annex_ii"></div>
+                    <div class="col-md-4"><label>CDR Form A</label><input type="file" name="original_cdr" class="form-control" id="original_cdr"></div>
+                </div>
+                <p class="text-muted small mt-2 mb-0">Upload at least one annex (Annex I or Annex II). Rate Agreement and CDR Form A are optional.</p>
+                <button type="submit" class="btn btn-primary mt-3">Upload & Send Link to Applicant</button>
+            </form>
+            {% else %}
+                <div class="alert alert-success mb-0">Originals uploaded. Link sent to: {{ b031.applicant_email }} on {{ b031.sent_date }}</div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Phase 2: Review Applicant's Signs -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-warning">2. Applicant: Download Signed Documents</div>
+        <div class="card-body">
+            {% if b031.status == 'APPLICANT_SIGNED' or b031.status == 'FULLY_SIGNED' %}
+                <p>Applicant has signed the documents. Download them to apply Admin signature:</p>
+                <div class="list-group">
+                    {% if b031.applicant_signed_agreement %}
+                    <a href="{{ b031.applicant_signed_agreement.url }}" class="list-group-item list-group-item-action" download>Download Applicant Signed B031 Agreement</a>
+                    {% endif %}
+                    {% if b031.applicant_signed_rate_agreement %}
+                    <a href="{{ b031.applicant_signed_rate_agreement.url }}" class="list-group-item list-group-item-action" download>Download Applicant Signed Rate Agreement</a>
+                    {% endif %}
+                    {% if b031.applicant_signed_annex_i %}
+                    <a href="{{ b031.applicant_signed_annex_i.url }}" class="list-group-item list-group-item-action" download>Download Applicant Signed Annex I</a>
+                    {% endif %}
+                    {% if b031.applicant_signed_annex_ii %}
+                    <a href="{{ b031.applicant_signed_annex_ii.url }}" class="list-group-item list-group-item-action" download>Download Applicant Signed Annex II</a>
+                    {% endif %}
+                    {% if b031.applicant_signed_cdr %}
+                    <a href="{{ b031.applicant_signed_cdr.url }}" class="list-group-item list-group-item-action" download>Download Applicant Signed CDR Form A</a>
+                    {% endif %}
+                </div>
+            {% else %}
+                <p class="text-muted italic">Waiting for applicant to upload their signed copies...</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Phase 3: Admin Final Upload -->
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-success text-white">3. Admin: Upload Final Countersigned Docs</div>
+        <div class="card-body">
+            {% if b031.status == 'APPLICANT_SIGNED' %}
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="admin_final_upload">
+                <div class="row g-3">
+                    <div class="col-md-4"><label>Final B031 Agreement <span class="text-danger">*</span></label><input type="file" name="final_agreement" class="form-control" id="final_agreement" required></div>
+                    <div class="col-md-4">
+                        <label>Final Rate Agreement{% if b031.original_rate_agreement %} <span class="text-danger">*</span>{% endif %}</label>
+                        <input type="file" name="final_rate_agreement" class="form-control" id="final_rate_agreement" {% if b031.original_rate_agreement %}required{% endif %}>
+                    </div>
+                    <div class="col-md-4"><label>Final Annex I</label><input type="file" name="final_annex_i" class="form-control" id="final_annex_i"></div>
+                    <div class="col-md-4"><label>Final Annex II</label><input type="file" name="final_annex_ii" class="form-control" id="final_annex_ii"></div>
+                    <div class="col-md-4"><label>Final CDR Form A</label><input type="file" name="final_cdr" class="form-control" id="final_cdr"></div>
+                </div>
+                <button type="submit" class="btn btn-success mt-3">Upload Final & Complete Step 2</button>
+            </form>
+            {% elif b031.status == 'FULLY_SIGNED' %}
+                <div class="alert alert-info">Step 2 is complete. Final documents are available below for download and can be replaced if needed.</div>
+            {% else %}
+                <p class="text-muted">This section will unlock once the applicant uploads their signed copies.</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Phase 4: Final documents view / edit -->
+    {% if b031.status == 'FULLY_SIGNED' %}
+    <div class="card mb-4 shadow-sm">
+        <div class="card-header bg-info text-white">4. Final Documents — Download &amp; Edit</div>
+        <div class="card-body">
+            <p class="text-muted">Download the countersigned documents for sharing. Upload replacements below to update stored finals without re-running the applicant flow.</p>
+            <div class="list-group mb-4">
+                {% if b031.final_agreement %}
+                <a href="{{ b031.final_agreement.url }}" class="list-group-item list-group-item-action" download>Download Final B031 Agreement</a>
+                {% endif %}
+                {% if b031.final_rate_agreement %}
+                <a href="{{ b031.final_rate_agreement.url }}" class="list-group-item list-group-item-action" download>Download Final Rate Agreement</a>
+                {% endif %}
+                {% if b031.final_annex_i %}
+                <a href="{{ b031.final_annex_i.url }}" class="list-group-item list-group-item-action" download>Download Final Annex I</a>
+                {% endif %}
+                {% if b031.final_annex_ii %}
+                <a href="{{ b031.final_annex_ii.url }}" class="list-group-item list-group-item-action" download>Download Final Annex II</a>
+                {% endif %}
+                {% if b031.final_cdr %}
+                <a href="{{ b031.final_cdr.url }}" class="list-group-item list-group-item-action" download>Download Final CDR Form A</a>
+                {% endif %}
+            </div>
+
+            <h6 class="fw-bold">Replace Final Documents</h6>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="save_final_edits">
+                <div class="row g-3">
+                    <div class="col-md-4"><label>Final B031 Agreement</label><input type="file" name="final_agreement" class="form-control"></div>
+                    <div class="col-md-4"><label>Final Rate Agreement</label><input type="file" name="final_rate_agreement" class="form-control"></div>
+                    <div class="col-md-4"><label>Final Annex I</label><input type="file" name="final_annex_i" class="form-control"></div>
+                    <div class="col-md-4"><label>Final Annex II</label><input type="file" name="final_annex_ii" class="form-control"></div>
+                    <div class="col-md-4"><label>Final CDR Form A</label><input type="file" name="final_cdr" class="form-control"></div>
+                </div>
+                <p class="text-muted small mt-2 mb-0">Leave a field empty to keep the current file.</p>
+                <button type="submit" class="btn btn-outline-primary mt-3">Save Final Document Changes</button>
+            </form>
+        </div>
+    </div>
+    {% endif %}
+</div>
+<script>
+    function validateAnnexPair(b031InputId, annexOneId, annexTwoId) {
+        const b031Input = document.getElementById(b031InputId);
+        const annexOne = document.getElementById(annexOneId);
+        const annexTwo = document.getElementById(annexTwoId);
+        if (!b031Input || !annexOne || !annexTwo) return;
+
+        function updateValidity() {
+            const hasAnnex = Boolean(annexOne.files.length || annexTwo.files.length);
+            const message = hasAnnex ? '' : 'Upload at least one annex: Annex I or Annex II.';
+            annexOne.setCustomValidity(message);
+            annexTwo.setCustomValidity(message);
+        }
+
+        annexOne.addEventListener('change', updateValidity);
+        annexTwo.addEventListener('change', updateValidity);
+        b031Input.addEventListener('change', function () {
+            if (!b031Input.files.length) {
+                b031Input.setCustomValidity('B031 is required.');
+            } else {
+                b031Input.setCustomValidity('');
+            }
+        });
+        updateValidity();
+    }
+
+    validateAnnexPair('original_agreement', 'original_annex_i', 'original_annex_ii');
+    validateAnnexPair('final_agreement', 'final_annex_i', 'final_annex_ii');
+</script>
+{% endblock %}

@@ -1,0 +1,129 @@
+<!-- Error Page - Attention & Warning Theme -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Link Error | BSCIC</title>
+    <!-- Remix Icon CDN for the icons used in your views -->
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .error-container {
+            background: linear-gradient(135deg, #2c3e50 0%, #000000 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .error-card {
+            background: white;
+            border-radius: 16px;
+            max-width: 450px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            animation: slideUp 0.5s ease-out;
+        }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .error-header {
+            background: #fff5f5;
+            padding: 40px 20px 20px;
+        }
+        .error-icon {
+            background: #fee2e2;
+            color: #dc2626;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 3rem;
+            border: 4px solid white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .error-content {
+            padding: 20px 40px 40px;
+        }
+        .error-title {
+            color: #1a202c;
+            margin: 0 0 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        .error-message {
+            color: #4a5568;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+        .action-button {
+            display: inline-block;
+            background: #4a5568;
+            color: white;
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 600;
+            transition: background 0.2s;
+            margin-bottom: 20px;
+        }
+        .action-button:hover {
+            background: #2d3748;
+        }
+        .support-text {
+            color: #a0aec0;
+            font-size: 0.85rem;
+            border-top: 1px solid #edf2f7;
+            padding-top: 20px;
+        }
+        .support-text a {
+            color: #718096;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+<div class="error-container">
+    <div class="error-card">
+        <div class="error-header">
+            <div class="error-icon">
+                <i class="ri-error-warning-line"></i>
+            </div>
+            <h2 class="error-title">Link Unavailable</h2>
+        </div>
+        
+        <div class="error-content">
+            <p class="error-message">
+                <!-- Displays the 'message' passed from your Django view -->
+                {{ message|default:"The link you followed may have expired, been used already, or is invalid." }}
+            </p>
+
+            <a href="/" class="action-button">
+                Return to Homepage
+            </a>
+
+            <div class="support-text">
+                If you believe this is a mistake, please contact the <br>
+                <strong>BSCIC Certification Team</strong> at 
+                <a href="mailto:support@bscic.com">support@bscic.com</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

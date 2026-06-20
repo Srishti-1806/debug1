@@ -1,0 +1,198 @@
+{% extends '../Common/Assets/base.html' %}
+{% load static %}
+{% block title %}TTA Meeting Scheduling - {{ application.full_name }}{% endblock %}
+{% block content %}
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/3.5.0/remixicon.min.css" rel="stylesheet">
+    <style>
+        .meeting-details {
+            background: #f8f9ff;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 5px;
+        }
+    </style>
+
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Step 6: TTA Meeting Scheduling</h2>
+            <p class="text-muted">{{ application.full_name }}</p>
+        </div>
+        <a href="{% url 'auditor_application_detail' application.pk %}" class="btn btn-secondary">
+            Back
+        </a>
+    </div>
+
+    <div class="row">
+        <div>
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="ri-video-conference-line"></i> Schedule TTA Meeting
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if not tta_meeting.meeting_date %}
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <strong>Meeting Date & Time</strong>
+                                <span class="text-danger">*</span>
+                            </label>
+                            <input type="datetime-local" name="meeting_date" class="form-control" required>
+                            <small class="text-muted">Select date and time for the TTA training</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <strong>Meeting Platform</strong>
+                                <span class="text-danger">*</span>
+                            </label>
+                            <select name="meeting_platform" class="form-select" required>
+                                <option value="">Select a platform...</option>
+                                <option value="ZOOM">Zoom</option>
+                                <option value="TEAMS">Microsoft Teams</option>
+                                <option value="MEET">Google Meet</option>
+                                <option value="OTHER">Other</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <strong>Meeting Link</strong>
+                                <span class="text-danger">*</span>
+                            </label>
+                            <input type="url" name="meeting_link" class="form-control" required
+                                   placeholder="https://zoom.us/j/... or Teams/Meet link">
+                            <small class="text-muted">Full URL to the meeting</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <strong>Meeting Notes (Optional)</strong>
+                            </label>
+                            <textarea name="meeting_notes" class="form-control" rows="4" 
+                                      placeholder="Add any specific instructions or notes for the auditor..."></textarea>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary btn-lg w-100">
+                            <i class="ri-calendar-event-line"></i> Schedule Meeting & Send Link
+                        </button>
+                    </form>
+
+                    {% else %}
+                    <!-- Meeting Scheduled / Completed -->
+                    <div class="alert alert-{% if tta_meeting.is_completed %}success{% else %}info{% endif %} mb-3">
+                        <i class="ri-check-circle-line"></i>
+                        <strong>{% if tta_meeting.is_completed %}TTA Completed Successfully{% else %}Meeting Scheduled Successfully{% endif %}</strong>
+                    </div>
+
+                    <div class="meeting-details">
+                        <h6 class="mb-3">
+                            <i class="ri-calendar-event-line"></i> Meeting Details
+                        </h6>
+                        <p class="mb-2">
+                            <strong>Date & Time:</strong><br>
+                            {{ tta_meeting.meeting_date|date:"l, F j, Y" }} at 
+                            {{ tta_meeting.meeting_date|time:"H:i" }}
+                        </p>
+                        <p class="mb-2">
+                            <strong>Platform:</strong><br>
+                            {{ tta_meeting.get_meeting_platform_display }}
+                        </p>
+                        <p class="mb-0">
+                            <strong>Meeting Link:</strong><br>
+                            <a href="{{ tta_meeting.meeting_link }}" target="_blank" class="text-break">
+                                {{ tta_meeting.meeting_link }}
+                            </a>
+                        </p>
+                        {% if tta_meeting.evidence_file %}
+                        <p class="mt-2 mb-0">
+                            <strong>Evidence:</strong><br>
+                            <a href="{{ tta_meeting.evidence_file.url }}" target="_blank">
+                                <i class="ri-download-line"></i> Download Evidence
+                            </a>
+                        </p>
+                        {% endif %}
+                    </div>
+
+                    {% if tta_meeting.meeting_notes %}
+                    <div class="card mt-3">
+                        <div class="card-header bg-light">
+                            <h6 class="mb-0">Notes</h6>
+                        </div>
+                        <div class="card-body">
+                            {{ tta_meeting.meeting_notes|linebreaks }}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    {% if not tta_meeting.is_completed %}
+                    <div class="alert alert-info mt-3">
+                        <strong>✓ Email Sent</strong><br>
+                        Meeting details have been sent to {{ application.email }}
+                    </div>
+                    
+                    <div class="card mt-4 border-primary">
+                        <div class="card-header bg-primary text-white">
+                            <h6 class="mb-0">Complete TTA</h6>
+                        </div>
+                        <div class="card-body">
+                            <form method="post" enctype="multipart/form-data">
+                                {% csrf_token %}
+                                <input type="hidden" name="mark_complete" value="1">
+                                <div class="mb-3">
+                                    <label class="form-label"><strong>Upload Evidence File (Optional)</strong></label>
+                                    <input type="file" name="evidence_file" class="form-control">
+                                    <small class="text-muted">Upload any training materials or attendance records.</small>
+                                </div>
+                                <button type="submit" class="btn btn-success w-100">
+                                    <i class="ri-check-double-line"></i> Mark TTA Complete
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="card mt-4 border-success">
+                        <div class="card-header bg-success text-white">
+                            <h6 class="mb-0">Step 6: Create Auditor Account</h6>
+                        </div>
+                        <div class="card-body">
+                            <p class="text-muted mb-3">
+                                TTA is complete. Create the trainee auditor login and email credentials to
+                                {{ application.email }}.
+                            </p>
+                            {% if application.auditor_user_account %}
+                            <div class="alert alert-success mb-0">
+                                Auditor account already exists for this application.
+                                <a href="{% url 'auditor_application_detail' application.pk %}" class="alert-link">
+                                    Return to application detail
+                                </a>
+                            </div>
+                            {% else %}
+                            <form method="post" action="{% url 'step4_create_account' application.pk %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-primary w-100">
+                                    <i class="ri-user-add-line"></i> Create Account &amp; Send Credentials
+                                </button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+{% endblock content %}

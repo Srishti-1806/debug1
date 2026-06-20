@@ -1,0 +1,911 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/b030.css' %}">
+<style>
+    :root {
+        --bscic-primary: #078FE5;
+        --bscic-navy: #243B68;
+        --bscic-action: #2563EB;
+        --bscic-light: #DCEBFA;
+        --bscic-surface: #F4F9FF;
+        --bscic-border: #C9DDF2;
+        --bscic-text: #12213F;
+        --bscic-muted: #5F6F86;
+        --bscic-white: #FFFFFF;
+        --bscic-action-hover: #1D4ED8;
+        --bscic-selected-bg: #EAF5FF;
+        --bscic-input-disabled: #EEF4FA;
+        --bscic-error-text: #B42318;
+        --bscic-error-border: #D92D20;
+        --bscic-error-bg: #FFF4F2;
+        --bscic-shadow: 0 8px 24px rgba(36, 59, 104, 0.08);
+        --bscic-focus-ring: 0 0 0 3px rgba(7, 143, 229, 0.14);
+    }
+    .b030-page { background: var(--bscic-surface); color: var(--bscic-text); }
+    .b030-page .b030-title,
+    .b030-page .b030-client-title h5 { color: var(--bscic-navy); }
+    .b030-page .b030-kicker,
+    .b030-page .b001-eyebrow { color: var(--bscic-primary); }
+    .b030-page .b030-section-head h6,
+    .b030-page .b030-field label,
+    .b030-page .form-control-label { color: var(--bscic-text); }
+    .b030-page .b030-section-head p { color: var(--bscic-muted); }
+    .b030-page .b030-section-icon { background: var(--bscic-selected-bg); color: var(--bscic-primary); }
+    .b030-page .b030-card { border-color: var(--bscic-border); background: var(--bscic-white); box-shadow: var(--bscic-shadow); }
+    .b030-page .b030-client-card { border-top-color: var(--bscic-primary); }
+    .b030-page .b030-back-btn,
+    .b030-page .btn-outline-info,
+    .b030-page .btn-outline-secondary { border-color: var(--bscic-border) !important; background: var(--bscic-white) !important; color: var(--bscic-navy) !important; }
+    .b030-page .b030-back-btn:hover,
+    .b030-page .btn-outline-info:hover,
+    .b030-page .btn-outline-secondary:hover { border-color: var(--bscic-primary) !important; background: var(--bscic-surface) !important; color: var(--bscic-navy) !important; }
+    .b030-page .b030-ai-btn,
+    .b030-page .btn-primary { border-color: var(--bscic-action) !important; background: var(--bscic-action) !important; color: var(--bscic-white) !important; }
+    .b030-page .b030-ai-btn:hover,
+    .b030-page .btn-primary:hover { border-color: var(--bscic-action-hover) !important; background: var(--bscic-action-hover) !important; color: var(--bscic-white) !important; }
+    .b030-page .b030-sticky-actions { display: flex; align-items: center; gap: .75rem; border-color: var(--bscic-border); box-shadow: var(--bscic-shadow); }
+    .b030-page .b030-sticky-actions .btn { display: inline-flex; align-items: center; justify-content: center; height: 50px; min-height: 50px; padding: 0 1.25rem; line-height: 1; }
+    .b030-page .b030-sticky-actions .b030-ai-btn { height: 50px; min-height: 50px; padding: 0 1.35rem; }
+    .b030-page .b030-control,
+    .b030-page .form-control,
+    .b030-page .form-select { border-color: var(--bscic-border); background: var(--bscic-white); color: var(--bscic-text); }
+    .b030-page .b030-control::placeholder,
+    .b030-page .form-control::placeholder { color: #8A97AA; }
+    .b030-page .b030-control:focus,
+    .b030-page .form-control:focus,
+    .b030-page .form-select:focus { border-color: var(--bscic-primary); box-shadow: var(--bscic-focus-ring); }
+    .b030-page .b030-control:disabled,
+    .b030-page .form-control:disabled,
+    .b030-page .form-select:disabled { background: var(--bscic-input-disabled); }
+    .b030-page .b030-control[readonly],
+    .b030-page .form-control[readonly] { background: var(--bscic-input-disabled); color: var(--bscic-muted); cursor: not-allowed; }
+    .b014-select-row { align-items: end; }
+    .b014-next-col { display: flex; align-items: end; }
+    .b014-next-col .b030-ai-btn { width: 100%; }
+    .b014-standard-options { display: flex; flex-wrap: wrap; gap: .65rem; }
+    .b014-standard-pill { display: inline-flex; align-items: center; gap: .45rem; min-height: 48px; margin: 0; padding: .68rem 1.1rem; border: 1px solid var(--bscic-border); border-radius: 999px; background: var(--bscic-white); color: var(--bscic-navy); font-size: .9rem; font-weight: 800; cursor: pointer; transition: border-color .15s ease, background-color .15s ease, color .15s ease; }
+    .b014-standard-pill:hover { border-color: var(--bscic-primary); }
+    .b014-standard-pill input { width: 15px; height: 15px; margin: 0; accent-color: var(--bscic-action); }
+    .b014-standard-pill:has(input:checked) { border-color: var(--bscic-action); background: var(--bscic-selected-bg); color: var(--bscic-action-hover); }
+    .b014-checklist-table { margin-top: 28px; }
+    .b014-checklist-table .b001-card { overflow: hidden; border-top: 4px solid var(--bscic-primary); }
+    .b014-checklist-table .b001-heading { margin-bottom: 1rem; }
+    .b014-checklist-table .b001-eyebrow { margin: 0 0 .35rem; color: var(--bscic-primary); font-size: .78rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .b014-checklist-table .b001-title { margin: 0; color: var(--bscic-navy); font-size: 1.2rem; font-weight: 800; }
+    .b014-checklist-table .b001-helper { margin: .35rem 0 0; color: var(--bscic-muted); font-size: .88rem; }
+    .b014-checklist-table .b001-table-wrap { overflow-x: auto; border: 1px solid var(--bscic-border); border-radius: 12px; background: var(--bscic-white); }
+    .b014-checklist-table .b001-table { width: 100%; min-width: 1100px; margin: 0; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+    .b014-checklist-table col.b001-category-col { width: 16%; }
+    .b014-checklist-table col.b001-question-col { width: 54%; }
+    .b014-checklist-table col.b001-comment-col { width: 30%; }
+    .b014-checklist-table .b001-section-header td { padding: 16px; border-bottom: 1px solid var(--bscic-border); background: linear-gradient(180deg, var(--bscic-light) 0%, var(--bscic-light) 100%); color: var(--bscic-navy); font-weight: 800; }
+    .b014-checklist-table .b001-section-header:first-child td:first-child { border-top-left-radius: 11px; }
+    .b014-checklist-table .b001-section-header:first-child td:last-child { border-top-right-radius: 11px; }
+    .b014-checklist-table .b001-section-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .b014-checklist-table .b001-section-title { font-size: .95rem; }
+    .b014-checklist-table .b001-section-controls { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .55rem; }
+    .b014-checklist-table .b001-control-pill { display: inline-flex; align-items: center; gap: .4rem; min-height: 34px; margin: 0; padding: .42rem .78rem; border: 1px solid var(--bscic-border); border-radius: 999px; background: var(--bscic-white); color: var(--bscic-text); font-size: .76rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .b014-checklist-table .b001-control-pill input { width: 14px; height: 14px; margin: 0; accent-color: var(--bscic-action); }
+    .b014-checklist-table .b001-control-pill:has(input:checked) { border-color: var(--bscic-action); background: var(--bscic-selected-bg); color: var(--bscic-action-hover); }
+    .b014-checklist-table .b001-column-head th { padding: 14px 16px; border-bottom: 1px solid var(--bscic-border); border-right: 1px solid var(--bscic-border); background: var(--bscic-surface); color: var(--bscic-navy); font-size: .8rem; font-weight: 800; text-align: left; }
+    .b014-checklist-table .b001-column-head th:last-child { border-right: 0; }
+    .b014-checklist-table .b001-column-head th:nth-child(3) { text-align: left; }
+    .b014-checklist-table .b001-category { padding: 16px; border-right: 1px solid var(--bscic-border); border-bottom: 1px solid var(--bscic-border); background: var(--bscic-surface); color: var(--bscic-navy); font-size: .86rem; font-weight: 800; line-height: 1.35; text-align: center; vertical-align: middle; }
+    .b014-checklist-table .b001-question-cell { padding: 15px 16px; border-right: 1px solid var(--bscic-border); border-bottom: 1px solid var(--bscic-border); color: var(--bscic-text); font-size: .86rem; line-height: 1.35; text-align: left; vertical-align: middle; }
+    .b014-checklist-table .b001-comment-cell { padding: 11px 12px; border-right: 1px solid var(--bscic-border); border-bottom: 1px solid var(--bscic-border); text-align: left; vertical-align: middle; }
+    .b014-checklist-table .b001-comment-cell:last-child { border-right: 0; }
+    .b014-checklist-table .b001-row-comment { width: 100%; min-height: 40px; padding: .5rem .65rem; border: 1px solid var(--bscic-border); border-radius: 7px; background: var(--bscic-white); color: var(--bscic-text); font-size: .82rem; }
+    .b014-checklist-table .b001-row-comment::placeholder { color: #8A97AA; }
+    .b014-checklist-table .b001-row-comment:focus { border-color: var(--bscic-primary); box-shadow: var(--bscic-focus-ring); outline: 0; }
+    .b014-checklist-table .b001-question-row:hover .b001-question-cell,
+    .b014-checklist-table .b001-question-row:hover .b001-comment-cell,
+    .b014-checklist-table .b001-question-row:hover .b001-category { background: var(--bscic-surface); }
+    .b014-checklist-table .b001-inline-note { display: none; margin-top: .7rem; }
+    .b014-checklist-table .b001-inline-note.is-visible { display: block; }
+    .b014-checklist-table .b001-inline-note label { display: block; margin-bottom: .35rem; color: var(--bscic-navy); font-size: .74rem; font-weight: 800; }
+    .b014-checklist-table .b001-inline-note input { width: 100%; min-height: 38px; padding: .45rem .65rem; border: 1px solid var(--bscic-border); border-radius: 7px; color: var(--bscic-text); font-size: .82rem; }
+    .b014-checklist-table .b001-validation-alert { margin-bottom: 1rem; padding: .85rem 1rem; border: 1px solid var(--bscic-error-border); border-radius: 9px; background: var(--bscic-error-bg); color: var(--bscic-error-text); font-size: .82rem; font-weight: 800; }
+    .b014-checklist-table [data-b014-hidden="true"] { display: none; }
+    .b014-checklist-table .b001-question-row.is-section-disabled .b001-category,
+    .b014-checklist-table .b001-question-row.is-section-disabled .b001-question-cell,
+    .b014-checklist-table .b001-question-row.is-section-disabled .b001-comment-cell { background: var(--bscic-input-disabled); opacity: .48; }
+    .b014-checklist-table .b001-question-row.is-section-disabled input { cursor: not-allowed; }
+    .technical-review-checklist { margin-top: 28px; }
+    .technical-review-checklist .technical-card { overflow: hidden; border-top: 4px solid var(--bscic-primary); }
+    .technical-review-checklist .technical-banner { margin: -1.25rem -1.25rem 1.15rem; padding: 1rem 1.25rem; background: var(--bscic-navy); color: var(--bscic-white); font-size: 1rem; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+    .technical-review-checklist .technical-section-title { margin: 1.15rem 0 .65rem; padding: .85rem 1rem; border: 1px solid var(--bscic-border); border-radius: 10px 10px 0 0; background: linear-gradient(180deg, var(--bscic-light) 0%, var(--bscic-light) 100%); color: var(--bscic-navy); font-size: .95rem; font-weight: 900; }
+    .technical-review-checklist .technical-table-wrap { overflow-x: auto; border: 1px solid var(--bscic-border); border-radius: 0 0 12px 12px; background: var(--bscic-white); }
+    .technical-review-checklist .technical-table { width: 100%; min-width: 1100px; margin: 0; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+    .technical-review-checklist .technical-table th,
+    .technical-review-checklist .technical-table td { padding: 14px 16px; border-right: 1px solid var(--bscic-border); border-bottom: 1px solid var(--bscic-border); color: var(--bscic-text); font-size: .84rem; line-height: 1.35; vertical-align: middle; }
+    .technical-review-checklist .technical-table th { position: sticky; top: 0; z-index: 2; background: var(--bscic-surface); color: var(--bscic-navy); font-weight: 900; text-align: left; }
+    .technical-review-checklist .technical-table th:last-child,
+    .technical-review-checklist .technical-table td:last-child { border-right: 0; }
+    .technical-review-checklist .technical-table tr:hover td { background: var(--bscic-surface); }
+    .technical-review-checklist .technical-category { width: 10%; background: var(--bscic-surface); color: var(--bscic-navy); font-weight: 900; text-align: center; }
+    .technical-review-checklist .technical-question { width: 64%; text-align: left; }
+    .technical-review-checklist .technical-comment { width: 26%; text-align: left; }
+    .technical-review-checklist .technical-req { width: 32%; text-align: left; }
+    .technical-review-checklist .technical-stage { width: 17%; text-align: left; }
+    .technical-review-checklist .technical-group-row td { background: var(--bscic-light); color: var(--bscic-navy); font-weight: 900; }
+    .technical-review-checklist .technical-sub-question { padding-left: 2rem !important; }
+    .technical-review-checklist .technical-row-comment { width: 100%; min-height: 40px; padding: .5rem .65rem; border: 1px solid var(--bscic-border); border-radius: 7px; background: var(--bscic-white); color: var(--bscic-text); font-size: .82rem; }
+    .technical-review-checklist .technical-row-comment::placeholder { color: #8A97AA; }
+    .technical-review-checklist .technical-row-comment:focus { border-color: var(--bscic-primary); box-shadow: var(--bscic-focus-ring); outline: 0; }
+    .technical-review-checklist [data-technical-hidden="true"] { display: none; }
+    .reviewer-decision-section { margin-top: 28px; }
+    .reviewer-decision-section .reviewer-card { overflow: hidden; border-top: 4px solid var(--bscic-primary); }
+    .reviewer-decision-section .reviewer-banner { margin: -1.25rem -1.25rem 1.15rem; padding: 1rem 1.25rem; background: var(--bscic-navy); color: var(--bscic-white); font-size: 1rem; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+    .reviewer-decision-section .reviewer-choice-row { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: 1rem; }
+    .reviewer-decision-section .reviewer-choice { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: .62rem 1rem; border: 1px solid var(--bscic-border); border-radius: 999px; background: var(--bscic-white); color: var(--bscic-text); font-size: .84rem; font-weight: 900; cursor: pointer; }
+    .reviewer-decision-section .reviewer-choice:hover { border-color: var(--bscic-primary); }
+    .reviewer-decision-section .reviewer-choice input { width: 16px; height: 16px; margin: 0; accent-color: var(--bscic-action); }
+    .reviewer-decision-section .reviewer-choice:has(input:checked) { border-color: var(--bscic-action); background: var(--bscic-selected-bg); color: var(--bscic-action-hover); }
+    .reviewer-decision-section .decision-block { margin-top: 1rem; border: 1px solid var(--bscic-border); border-radius: 12px; background: var(--bscic-white); overflow: hidden; }
+    .reviewer-decision-section .decision-block:not(.is-inactive) { border-color: var(--bscic-action); background: var(--bscic-surface); }
+    .reviewer-decision-section .decision-block.is-inactive { opacity: .5; }
+    .reviewer-decision-section .decision-head { padding: .9rem 1rem; background: linear-gradient(180deg, var(--bscic-light) 0%, var(--bscic-light) 100%); border-bottom: 1px solid var(--bscic-border); }
+    .reviewer-decision-section .decision-head h6 { margin: 0; color: var(--bscic-navy); font-size: .95rem; font-weight: 900; }
+    .reviewer-decision-section .decision-head p { margin: .35rem 0 0; color: var(--bscic-muted); font-size: .82rem; }
+    .reviewer-decision-section .approval-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; padding: 1rem; }
+    .reviewer-decision-section .approval-panel { border: 1px solid var(--bscic-border); border-radius: 10px; padding: 1rem; background: var(--bscic-surface); }
+    .reviewer-decision-section .approval-role { margin: 0 0 .85rem; color: var(--bscic-navy); font-size: .86rem; font-weight: 900; }
+    .reviewer-decision-section .reviewer-field { margin-bottom: .85rem; }
+    .reviewer-decision-section .reviewer-field label { display: block; margin-bottom: .35rem; color: var(--bscic-text); font-size: .78rem; font-weight: 900; }
+    .reviewer-decision-section .reviewer-field input { width: 100%; min-height: 42px; padding: .55rem .7rem; border: 1px solid var(--bscic-border); border-radius: 7px; color: var(--bscic-text); font-size: .86rem; }
+    .reviewer-decision-section .reviewer-subsection { margin-top: 1rem; padding: 1rem; border: 1px solid var(--bscic-border); border-radius: 12px; background: var(--bscic-white); }
+    .reviewer-decision-section .reviewer-subsection h6 { margin: 0 0 .75rem; color: var(--bscic-navy); font-size: .95rem; font-weight: 900; }
+    .reviewer-decision-section .reviewer-reason-row { display: flex; flex-wrap: wrap; gap: .65rem; margin-bottom: .85rem; }
+    .reviewer-decision-section .reviewer-checkbox { display: inline-flex; align-items: center; gap: .45rem; padding: .5rem .75rem; border: 1px solid var(--bscic-border); border-radius: 999px; color: var(--bscic-text); font-size: .82rem; font-weight: 800; }
+    .reviewer-decision-section .reviewer-checkbox:hover { border-color: var(--bscic-primary); }
+    .reviewer-decision-section .reviewer-checkbox input { width: 15px; height: 15px; margin: 0; accent-color: var(--bscic-action); }
+    .b030-page .b014-standard-pill input,
+    .b030-page .b014-checklist-table .b001-control-pill input,
+    .b030-page .reviewer-decision-section .reviewer-choice input,
+    .b030-page .reviewer-decision-section .reviewer-checkbox input {
+        appearance: auto;
+        -webkit-appearance: auto;
+        display: inline-block !important;
+        flex: 0 0 auto;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 1px solid #7A8494;
+        box-shadow: none;
+        transform: none;
+    }
+    .b030-page .b014-standard-pill input,
+    .b030-page .reviewer-decision-section .reviewer-checkbox input {
+        width: 15px !important;
+        height: 15px !important;
+        min-width: 15px !important;
+        min-height: 15px !important;
+        max-width: 15px !important;
+        max-height: 15px !important;
+    }
+    .b030-page .b014-checklist-table .b001-control-pill input {
+        width: 14px !important;
+        height: 14px !important;
+        min-width: 14px !important;
+        min-height: 14px !important;
+        max-width: 14px !important;
+        max-height: 14px !important;
+    }
+    .b030-page .reviewer-decision-section .reviewer-choice input {
+        width: 16px !important;
+        height: 16px !important;
+        min-width: 16px !important;
+        min-height: 16px !important;
+        max-width: 16px !important;
+        max-height: 16px !important;
+    }
+    .reviewer-decision-section [data-reviewer-hidden="true"] { display: none; }
+    .reviewer-decision-section .reaffirmation-panel.is-prominent { border-color: var(--bscic-primary); box-shadow: 0 12px 28px rgba(7, 143, 229, .14); }
+    @media (max-width: 767.98px) {
+        .b014-checklist-table .b001-section-bar { align-items: flex-start; flex-direction: column; }
+        .b014-checklist-table .b001-section-controls { justify-content: flex-start; }
+        .reviewer-decision-section .approval-grid { grid-template-columns: 1fr; }
+    }
+</style>
+
+<div class="container-fluid py-4 b030-page">
+    <div class="b030-shell">
+        <div class="b030-topbar">
+            <div>
+                <p class="b030-kicker">{{ b014_labels.kicker|default:"B014 Checklist" }}</p>
+                <h4 class="b030-title">{{ b014_labels.title|default:"B014 Checklist" }}</h4>
+            </div>
+            <a href="{% url 'b014_list' %}" class="btn b030-back-btn mb-0"><i class="ri-arrow-left-line"></i> Back to List</a>
+        </div>
+
+        {% if not selected_plan %}
+        <div class="b030-card b030-select-card">
+            <form method="GET" action="">
+                <div class="b030-section-head">
+                    <span class="b030-section-icon"><i class="ri-building-4-line"></i></span>
+                    <div>
+                        <h6>Select Company to Proceed</h6>
+                        <p>{{ b014_labels.select_help|default:"Only acknowledged B004 clients are available for B014." }}</p>
+                    </div>
+                </div>
+                {% if b014_selection_error %}
+                <div class="alert alert-danger mb-3" role="alert">{{ b014_selection_error }}</div>
+                {% endif %}
+                <div class="row b014-select-row">
+                    <div class="col-lg-4 col-md-5">
+                        <label for="plan_id" class="form-control-label">Company Name <span class="text-danger">*</span></label>
+                        <select class="form-control b030-control" id="plan_id" name="plan_id" required>
+                            <option value="">-- Select Company --</option>
+                            {% for plan in plans %}
+                                <option value="{{ plan.id }}" data-standard="{{ plan.b001_standard_display|default:'' }}">{{ plan.company_name|default:plan.cpn|default:plan.arn|default:"Unnamed Client" }}{% if plan.cpn and plan.company_name %} ({{ plan.cpn }}){% endif %}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-lg-4 col-md-5 mt-3 mt-md-0">
+                        <label for="selected_standard" class="form-control-label">Standard</label>
+                        <input type="text" class="form-control b030-control" id="selected_standard" value="" readonly>
+                    </div>
+                    <div class="col-lg-2 col-md-2 mt-3 mt-md-0 b014-next-col">
+                        <button type="submit" class="btn b030-ai-btn mb-0">Next</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        {% else %}
+        <form method="POST" action="" class="b030-form">
+            {% csrf_token %}
+            <input type="hidden" name="b004_plan_id" value="{{ selected_plan.id }}">
+
+            <div class="b030-card b030-client-card">
+                <div class="b030-client-title">
+                    <div>
+                        <p class="b030-kicker">Selected B004 Client</p>
+                        <h5>{{ selected_plan.company_name|default:selected_plan.cpn|default:selected_plan.arn|default:"Unnamed Client" }}</h5>
+                    </div>
+                    <a href="{% url 'b014_add' %}" class="btn btn-sm btn-outline-info mb-0">Change Company</a>
+                </div>
+                <div class="b030-grid">
+                    <div class="b030-field span-2">
+                        <label>Client Name</label>
+                        <input type="text" class="form-control b030-control" name="client_name" value="{{ selected_plan.company_name|default:selected_plan.cpn|default:selected_plan.arn }}" readonly required>
+                    </div>
+                    <div class="b030-field span-2">
+                        <label>Audit Team</label>
+                        <input type="text" class="form-control b030-control" name="audit_team" value="">
+                    </div>
+                    <div class="b030-field">
+                        <label>Client Permanent No.</label>
+                        <input type="text" class="form-control b030-control" name="client_permanent_no" value="{{ selected_plan.cpn|default:'' }}" readonly>
+                    </div>
+                    <div class="b030-field">
+                        <label>Audit Report No.</label>
+                        <input type="text" class="form-control b030-control" name="audit_report_no" value="{{ selected_plan.arn|default:'' }}" readonly>
+                    </div>
+                    <div class="b030-field">
+                        <label>Audit Cycle</label>
+                        <select class="form-control b030-control" name="audit_cycle">
+                            <option value="">-- Select Audit Cycle --</option>
+                            <option value="initial">Initial (Stage 1 + 2)</option>
+                            <option value="surveillance">Surveillance (1 & 2)</option>
+                            <option value="recertification">Recertification</option>
+                        </select>
+                    </div>
+                    <div class="b030-field">
+                        <label>Applicable Standard</label>
+                        <div class="b014-standard-options">
+                            <label class="b014-standard-pill">
+                                <input type="radio" name="applicable_standard" value="QMS">
+                                <span>QMS</span>
+                            </label>
+                            <label class="b014-standard-pill">
+                                <input type="radio" name="applicable_standard" value="EMS">
+                                <span>EMS</span>
+                            </label>
+                            <label class="b014-standard-pill">
+                                <input type="radio" name="applicable_standard" value="OHSMS">
+                                <span>OHSMS</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="b014-checklist-table">
+                <div class="b030-card b001-card">
+                    {% if b014_validation_error %}
+                    <div class="b001-validation-alert">{{ b014_validation_error }}</div>
+                    {% endif %}
+                    <div class="b001-heading">
+                        <p class="b001-eyebrow">AUDIT QUESTIONNAIRE</p>
+                        <h5 class="b001-title">B001 Company Profile Checklist</h5>
+                        <p class="b001-helper">Add comments for each audit question where required.</p>
+                    </div>
+                    <div class="b001-table-wrap">
+                        <table class="b001-table">
+                            <colgroup>
+                                <col class="b001-category-col">
+                                <col class="b001-question-col">
+                                <col class="b001-comment-col">
+                            </colgroup>
+                            <tbody>
+                                <tr class="b001-section-header">
+                                    <td colspan="3">
+                                        <div class="b001-section-bar">
+                                            <span class="b001-section-title">B001 for Initial Only</span>
+                                            <span class="b001-section-controls">
+                                                <label class="b001-control-pill" for="b014_section_1_applicable">
+                                                    <input type="radio" id="b014_section_1_applicable" name="b014_section_1_status" value="applicable">
+                                                    <span>Applicable</span>
+                                                </label>
+                                                <label class="b001-control-pill" for="b014_section_1_not_applicable">
+                                                    <input type="radio" id="b014_section_1_not_applicable" name="b014_section_1_status" value="not_applicable">
+                                                    <span>Not Applicable</span>
+                                                </label>
+                                            </span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr class="b001-column-head"><th>Category</th><th>Question</th><th>Comment</th></tr>
+                                <tr class="b001-question-row">
+                                    <td class="b001-category" rowspan="11">B001 Company Profile Questionnaire</td>
+                                    <td class="b001-question-cell">1.1 Are Key Processes / Functions &amp; Operations included in Certification Scope?</td>
+                                    <td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_1_1_comment" name="b014_q_1_1"></td>
+                                </tr>
+                                <tr class="b001-question-row">
+                                    <td class="b001-question-cell">1.2 Accreditation</td>
+                                    <td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_1_2_comment" name="b014_q_1_2"></td>
+                                </tr>
+                                <tr class="b001-question-row">
+                                    <td class="b001-question-cell">1.3 Key Technical Resources and Equipment and its relevance to the Scope</td>
+                                    <td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_1_3_comment" name="b014_q_1_3"></td>
+                                </tr>
+                                <tr class="b001-question-row">
+                                    <td class="b001-question-cell">1.4 Outsourced Processes details</td>
+                                    <td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_1_4_comment" name="b014_q_1_4"></td>
+                                </tr>
+                                <tr class="b001-question-row">
+                                    <td class="b001-question-cell">1.5 Shift-wise bifurcation of timings and activities</td>
+                                    <td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_1_5_comment" name="b014_q_1_5"></td>
+                                </tr>
+                                <tr class="b001-question-row">
+                                    <td class="b001-question-cell">1.6 Employees and their distribution as per the activity in the scope</td>
+                                    <td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_1_6_comment" name="b014_q_1_6"></td>
+                                </tr>
+                                <tr class="b001-question-row">
+                                    <td class="b001-question-cell">1.7 No. of Temporary Sites or Multi Sites (if any), with required details and appendix filled adequately</td>
+                                    <td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_1_7_comment" name="b014_q_1_7"></td>
+                                </tr>
+                                <tr class="b001-question-row">
+                                    <td class="b001-question-cell">1.8 Is any Consultant being used and have the details been filled?</td>
+                                    <td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_1_8_comment" name="b014_q_1_8"></td>
+                                </tr>
+                                <tr class="b001-question-row">
+                                    <td class="b001-question-cell">1.9 Have details of Statutory / Regulatory Requirements (legal) been mentioned?</td>
+                                    <td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_1_9_comment" name="b014_q_1_9"></td>
+                                </tr>
+                                <tr class="b001-question-row">
+                                    <td class="b001-question-cell">1.10 Has the client opted for Remote Audit? If yes, specify the ICT tools used.</td>
+                                    <td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_1_10_comment" name="b014_q_1_10"></td>
+                                </tr>
+                                <tr class="b001-question-row">
+                                    <td class="b001-question-cell">1.11 Degree of Integration of the MS</td>
+                                    <td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_1_11_comment" name="b014_q_1_11"></td>
+                                </tr>
+
+                                <tr class="b001-section-header">
+                                    <td colspan="3">
+                                        <div class="b001-section-bar">
+                                            <span class="b001-section-title">B001-C for Surveillance and Recertification Only</span>
+                                            <span class="b001-section-controls">
+                                                <label class="b001-control-pill" for="b014_section_2_applicable">
+                                                    <input type="radio" id="b014_section_2_applicable" name="b014_section_2_status" value="applicable">
+                                                    <span>Applicable</span>
+                                                </label>
+                                                <label class="b001-control-pill" for="b014_section_2_not_applicable">
+                                                    <input type="radio" id="b014_section_2_not_applicable" name="b014_section_2_status" value="not_applicable">
+                                                    <span>Not Applicable</span>
+                                                </label>
+                                            </span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr class="b001-column-head"><th>Category</th><th>Question</th><th>Comment</th></tr>
+                                <tr class="b001-question-row">
+                                    <td class="b001-category" rowspan="7">B001-C Annual Update of Company Profile</td>
+                                    <td class="b001-question-cell">2.1 Change in the Registered Scope - Product / Scope Extension</td>
+                                    <td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_2_1_comment" name="b014_q_2_1"></td>
+                                </tr>
+                                <tr class="b001-question-row">
+                                    <td class="b001-question-cell">2.2 Any change or request for Accreditation change</td>
+                                    <td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_2_2_comment" name="b014_q_2_2"></td>
+                                </tr>
+                                <tr class="b001-question-row">
+                                    <td class="b001-question-cell">2.3 Change in No. of Employees / Shift</td>
+                                    <td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_2_3_comment" name="b014_q_2_3"></td>
+                                </tr>
+                                <tr class="b001-question-row">
+                                    <td class="b001-question-cell">2.4 Change in the Registered Location</td>
+                                    <td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_2_4_comment" name="b014_q_2_4"></td>
+                                </tr>
+                                <tr class="b001-question-row">
+                                    <td class="b001-question-cell">2.5 Any other Change</td>
+                                    <td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_2_5_comment" name="b014_q_2_5"></td>
+                                </tr>
+                                <tr class="b001-question-row">
+                                    <td class="b001-question-cell">2.6 Are Key Processes / Functions &amp; Operations included in Certification Scope?</td>
+                                    <td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_2_6_comment" name="b014_q_2_6"></td>
+                                </tr>
+                                <tr class="b001-question-row">
+                                    <td class="b001-question-cell">2.7 Has the client opted for Remote Audit? If Yes, specify the ICT Tools used?
+                                        <div class="b001-inline-note" data-b014-note-for="b014_q_2_7">
+                                            <label for="b014_q_2_7_ict_tools">ICT Tools used</label>
+                                            <input type="text" id="b014_q_2_7_ict_tools" name="b014_q_2_7_ict_tools">
+                                        </div>
+                                    </td>
+                                    <td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_2_7_comment" name="b014_q_2_7"></td>
+                                </tr>
+
+                                <tr class="b001-section-header">
+                                    <td colspan="3"><div class="b001-section-bar"><span class="b001-section-title">For Remote Audit Only</span><span class="b001-section-controls"><label class="b001-control-pill" for="b014_section_3_applicable"><input type="radio" id="b014_section_3_applicable" name="b014_section_3_status" value="applicable"><span>Applicable</span></label><label class="b001-control-pill" for="b014_section_3_not_applicable"><input type="radio" id="b014_section_3_not_applicable" name="b014_section_3_status" value="not_applicable"><span>Not Applicable</span></label></span></div></td>
+                                </tr>
+                                <tr class="b001-column-head"><th>Form / Category</th><th>Checklist Question</th><th>Comment</th></tr>
+                                <tr class="b001-question-row"><td class="b001-category" rowspan="3">Remote Audit Questionnaire B092</td><td class="b001-question-cell">3.1 Rows for Use of ICT properly filled?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_3_1_comment" name="b014_q_3_1"></td></tr>
+                                <tr class="b001-question-row"><td class="b001-question-cell">3.2 Availability of Personnel adequately mentioned?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_3_2_comment" name="b014_q_3_2"></td></tr>
+                                <tr class="b001-question-row"><td class="b001-question-cell">3.3 Each MS Operation fully working or not?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_3_3_comment" name="b014_q_3_3"></td></tr>
+
+                                <tr class="b001-section-header" data-b014-cycle="initial recertification">
+                                    <td colspan="3"><div class="b001-section-bar"><span class="b001-section-title">Registration Application for Initial &amp; Recertification cases only</span><span class="b001-section-controls"><label class="b001-control-pill" for="b014_section_4_applicable"><input type="radio" id="b014_section_4_applicable" name="b014_section_4_status" value="applicable"><span>Applicable</span></label><label class="b001-control-pill" for="b014_section_4_not_applicable"><input type="radio" id="b014_section_4_not_applicable" name="b014_section_4_status" value="not_applicable"><span>Not Applicable</span></label></span></div></td>
+                                </tr>
+                                <tr class="b001-column-head" data-b014-cycle="initial recertification"><th>Form / Category</th><th>Checklist Question</th><th>Comment</th></tr>
+                                <tr class="b001-question-row" data-b014-cycle="initial recertification"><td class="b001-category" rowspan="3">B002 &amp; Quotation</td><td class="b001-question-cell">4.1 Are B002/B002-C details identical to B001/B001-C details?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_4_1_comment" name="b014_q_4_1"></td></tr>
+                                <tr class="b001-question-row" data-b014-cycle="initial recertification"><td class="b001-question-cell">4.2 Acceptance by client Authorized Signatory</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_4_2_comment" name="b014_q_4_2"></td></tr>
+                                <tr class="b001-question-row" data-b014-cycle="initial recertification"><td class="b001-question-cell">4.3 Is quotation duly signed by the BSCIC Sales Staff and Client?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_4_3_comment" name="b014_q_4_3"></td></tr>
+
+                                <tr class="b001-section-header">
+                                    <td colspan="3"><div class="b001-section-bar"><span class="b001-section-title">For Transfer Cases Only</span><span class="b001-section-controls"><label class="b001-control-pill" for="b014_section_5_applicable"><input type="radio" id="b014_section_5_applicable" name="b014_section_5_status" value="applicable"><span>Applicable</span></label><label class="b001-control-pill" for="b014_section_5_not_applicable"><input type="radio" id="b014_section_5_not_applicable" name="b014_section_5_status" value="not_applicable"><span>Not Applicable</span></label></span></div></td>
+                                </tr>
+                                <tr class="b001-column-head" data-b014-transfer-only><th>Form / Category</th><th>Checklist Question</th><th>Comment</th></tr>
+                                <tr class="b001-question-row" data-b014-transfer-only><td class="b001-category" rowspan="4">Certificate Transfer Cases</td><td class="b001-question-cell">5.1 Review of the reports from the previous certification body</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_5_1_comment" name="b014_q_5_1"></td></tr>
+                                <tr class="b001-question-row" data-b014-transfer-only><td class="b001-question-cell">5.2 Review of previously issued certificates</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_5_2_comment" name="b014_q_5_2"></td></tr>
+                                <tr class="b001-question-row" data-b014-transfer-only><td class="b001-question-cell">5.3 Tracking the nonconformities / findings from the previous audits</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_5_3_comment" name="b014_q_5_3"></td></tr>
+                                <tr class="b001-question-row" data-b014-transfer-only><td class="b001-question-cell">5.4 Are results documented in the Certificate of Transfer checklist?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_5_4_comment" name="b014_q_5_4"></td></tr>
+
+                                <tr class="b001-section-header" data-b014-cycle="initial">
+                                    <td colspan="3"><div class="b001-section-bar"><span class="b001-section-title">Contract Review for initial cases only</span><span class="b001-section-controls"><label class="b001-control-pill" for="b014_section_6_applicable"><input type="radio" id="b014_section_6_applicable" name="b014_section_6_status" value="applicable"><span>Applicable</span></label><label class="b001-control-pill" for="b014_section_6_not_applicable"><input type="radio" id="b014_section_6_not_applicable" name="b014_section_6_status" value="not_applicable"><span>Not Applicable</span></label></span></div></td>
+                                </tr>
+                                <tr class="b001-column-head" data-b014-cycle="initial"><th>Form / Category</th><th>Checklist Question</th><th>Comment</th></tr>
+                                <tr class="b001-question-row" data-b014-cycle="initial"><td class="b001-category" rowspan="11">B012 Contract Review Record</td><td class="b001-question-cell">6.1 Any change from B001 Question and other information as received from the client? For reference, Process Complexity, Outsourced Processes, No. of Employees and Shifts, etc.</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_6_1_comment" name="b014_q_6_1"></td></tr>
+                                <tr class="b001-question-row" data-b014-cycle="initial"><td class="b001-question-cell">6.2 Result(s) of any prior audit findings, if conducted. Are the previous audit findings adequately closed?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_6_2_comment" name="b014_q_6_2"></td></tr>
+                                <tr class="b001-question-row" data-b014-cycle="initial"><td class="b001-question-cell">6.3 Is the Geographic Location within the scope of accreditation?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_6_3_comment" name="b014_q_6_3"></td></tr>
+                                <tr class="b001-question-row" data-b014-cycle="initial"><td class="b001-question-cell">6.4 Activity Code with IAF Number / NACE Code / Technical area / BC Codes</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_6_4_comment" name="b014_q_6_4"></td></tr>
+                                <tr class="b001-question-row" data-b014-cycle="initial"><td class="b001-question-cell">6.5 Audit Team and its Balance</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_6_5_comment" name="b014_q_6_5"></td></tr>
+                                <tr class="b001-question-row" data-b014-cycle="initial"><td class="b001-question-cell">6.6 Is the basis for Reduction / Increase and calculation in Man-days justified?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_6_6_comment" name="b014_q_6_6"></td></tr>
+                                <tr class="b001-question-row" data-b014-cycle="initial"><td class="b001-question-cell">6.7 Were Unskilled workers, Temporaries, Casuals, Trainees and Part-Time Employees engaged in the organisation? Do their activities affect the Management Standard of the organisation?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_6_7_comment" name="b014_q_6_7"></td></tr>
+                                <tr class="b001-question-row" data-b014-cycle="initial"><td class="b001-question-cell">6.8 Has the application been reviewed correctly by the Contract Review Panel? If yes, capture the names of persons involved in the CR panel.<div class="b001-inline-note" data-b014-note-for="b014_q_6_8"><label for="b014_q_6_8_cr_panel_names">CR panel member names</label><input type="text" id="b014_q_6_8_cr_panel_names" name="b014_q_6_8_cr_panel_names"></div></td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_6_8_comment" name="b014_q_6_8"></td></tr>
+                                <tr class="b001-question-row" data-b014-cycle="initial"><td class="b001-question-cell">6.9 Has Appendix A been filled in case of Temporary Sites and Multi-Site Organization?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_6_9_comment" name="b014_q_6_9"></td></tr>
+                                <tr class="b001-question-row" data-b014-cycle="initial"><td class="b001-question-cell">6.10 Has Appendix B to B012 Audit Programme been filled for the complete 3-year cycle as per applicability of the organisation?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_6_10_comment" name="b014_q_6_10"></td></tr>
+                                <tr class="b001-question-row" data-b014-cycle="initial"><td class="b001-question-cell">6.11 Has Appendix D to B012 Remote Audit and Onsite Validation Visit been properly filled, and is the CR panel recommendation adequate and justified?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_6_11_comment" name="b014_q_6_11"></td></tr>
+
+                                <tr class="b001-section-header" data-b014-cycle="surveillance recertification">
+                                    <td colspan="3"><div class="b001-section-bar"><span class="b001-section-title">Post Contract Review for Surveillance &amp; Recertification cases only</span><span class="b001-section-controls"><label class="b001-control-pill" for="b014_section_7_applicable"><input type="radio" id="b014_section_7_applicable" name="b014_section_7_status" value="applicable"><span>Applicable</span></label><label class="b001-control-pill" for="b014_section_7_not_applicable"><input type="radio" id="b014_section_7_not_applicable" name="b014_section_7_status" value="not_applicable"><span>Not Applicable</span></label></span></div></td>
+                                </tr>
+                                <tr class="b001-column-head" data-b014-cycle="surveillance recertification"><th>Form / Category</th><th>Checklist Question</th><th>Comment</th></tr>
+                                <tr class="b001-question-row" data-b014-cycle="surveillance recertification"><td class="b001-category" rowspan="13">B012 Post Contract Review Record</td><td class="b001-question-cell">Is prior intimation in the form of Advance Notice sent to the client?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_7_advance_notice_comment" name="b014_q_7_advance_notice"></td></tr>
+                                <tr class="b001-question-row" data-b014-cycle="surveillance recertification"><td class="b001-question-cell">7.1 Changes from B001-C and other information received from the client highlighted and considered?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_7_1_comment" name="b014_q_7_1"></td></tr>
+                                <tr class="b001-question-row" data-b014-cycle="surveillance recertification"><td class="b001-question-cell">7.2 Result(s) of any prior audit findings? Are the previous audit findings adequately closed and implemented?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_7_2_comment" name="b014_q_7_2"></td></tr>
+                                <tr class="b001-question-row" data-b014-cycle="surveillance recertification"><td class="b001-question-cell">7.3 Changes in Activity Code with IAF Number / NACE Code / Technical area / BC Codes</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_7_3_comment" name="b014_q_7_3"></td></tr>
+                                <tr class="b001-question-row" data-b014-cycle="surveillance recertification"><td class="b001-question-cell">7.4 Audit Team and its Balance</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_7_4_comment" name="b014_q_7_4"></td></tr>
+                                <tr class="b001-question-row" data-b014-cycle="surveillance recertification"><td class="b001-question-cell">7.5 Is the basis for Reduction / Increase and calculation in Man-days justified?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_7_5_comment" name="b014_q_7_5"></td></tr>
+                                <tr class="b001-question-row" data-b014-cycle="surveillance recertification"><td class="b001-question-cell">7.6 Have any new Unskilled workers, Temporaries, Casuals, Trainees or Part-Time Employees joined the organisation? Do their activities affect the Environmental Management System of the organisation?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_7_6_comment" name="b014_q_7_6"></td></tr>
+                                <tr class="b001-question-row" data-b014-cycle="surveillance recertification"><td class="b001-question-cell">7.7 Has the application been reviewed correctly by the Contract Review Panel? If yes, capture the names of persons involved in the CR panel.<div class="b001-inline-note" data-b014-note-for="b014_q_7_7"><label for="b014_q_7_7_cr_panel_names">CR panel member names</label><input type="text" id="b014_q_7_7_cr_panel_names" name="b014_q_7_7_cr_panel_names"></div></td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_7_7_comment" name="b014_q_7_7"></td></tr>
+                                <tr class="b001-question-row" data-b014-cycle="surveillance recertification"><td class="b001-question-cell">7.8 Has Appendix A been filled in case of Temporary Sites and Multi-Site Organization?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_7_8_comment" name="b014_q_7_8"></td></tr>
+                                <tr class="b001-question-row" data-b014-cycle="surveillance recertification"><td class="b001-question-cell">7.9 Has Appendix B to B012 Audit Programme been filled for the complete 3-year cycle as per applicability of the organisation?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_7_9_comment" name="b014_q_7_9"></td></tr>
+                                <tr class="b001-question-row" data-b014-cycle="surveillance recertification"><td class="b001-question-cell">7.10 Have changes in SAP been updated based on information in the B001-C Form?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_7_10_comment" name="b014_q_7_10"></td></tr>
+                                <tr class="b001-question-row" data-b014-cycle="surveillance recertification"><td class="b001-question-cell">7.11 Are all shifts covered in the 3-year certification cycle?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_7_11_comment" name="b014_q_7_11"></td></tr>
+                                <tr class="b001-question-row" data-b014-cycle="surveillance recertification"><td class="b001-question-cell">7.12 Has Appendix D to B012 Remote Audit and Onsite Validation Visit been properly filled, and is the CR panel recommendation adequate and justified?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_7_12_comment" name="b014_q_7_12"></td></tr>
+
+                                <tr class="b001-section-header" data-b014-cycle="recertification"><td colspan="3"><div class="b001-section-bar"><span class="b001-section-title">Additional pointers to be checked in B012 in case of Recertification</span><span class="b001-section-controls"><label class="b001-control-pill" for="b014_section_7_recertification_applicable"><input type="radio" id="b014_section_7_recertification_applicable" name="b014_section_7_recertification_status" value="applicable"><span>Applicable</span></label><label class="b001-control-pill" for="b014_section_7_recertification_not_applicable"><input type="radio" id="b014_section_7_recertification_not_applicable" name="b014_section_7_recertification_status" value="not_applicable"><span>Not Applicable</span></label></span></div></td></tr>
+                                <tr class="b001-column-head" data-b014-cycle="recertification"><th>Form / Category</th><th>Checklist Question</th><th>Comment</th></tr>
+                                <tr class="b001-question-row" data-b014-cycle="recertification"><td class="b001-category" rowspan="2">B012 Recertification Checks</td><td class="b001-question-cell">7.13 Is a Stage 1 necessary for recertification processes?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_7_13_comment" name="b014_q_7_13"></td></tr>
+                                <tr class="b001-question-row" data-b014-cycle="recertification"><td class="b001-question-cell">7.14 Has Appendix C been filled in case of recertification cycle?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_7_14_comment" name="b014_q_7_14"></td></tr>
+
+                                <tr class="b001-section-header"><td colspan="3"><div class="b001-section-bar"><span class="b001-section-title">Auditor Allocation</span><span class="b001-section-controls"><label class="b001-control-pill" for="b014_section_8_applicable"><input type="radio" id="b014_section_8_applicable" name="b014_section_8_status" value="applicable"><span>Applicable</span></label><label class="b001-control-pill" for="b014_section_8_not_applicable"><input type="radio" id="b014_section_8_not_applicable" name="b014_section_8_status" value="not_applicable"><span>Not Applicable</span></label></span></div></td></tr>
+                                <tr class="b001-column-head"><th>Form / Category</th><th>Checklist Question</th><th>Comment</th></tr>
+                                <tr class="b001-question-row"><td class="b001-category" rowspan="6">B019 - Auditor Allocation Form</td><td class="b001-question-cell">8.1 Are Audit Man-days, Audit Team and IAF/NACE/TA/Category Code as per the B012?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_8_1_comment" name="b014_q_8_1"></td></tr>
+                                <tr class="b001-question-row"><td class="b001-question-cell">8.2 Is COI Confirmed and Accepted from the Audit Team and Client?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_8_2_comment" name="b014_q_8_2"></td></tr>
+                                <tr class="b001-question-row"><td class="b001-question-cell">8.3 Are all shifts covered in the audit timings?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_8_3_comment" name="b014_q_8_3"></td></tr>
+                                <tr class="b001-question-row"><td class="b001-question-cell">8.4 Are Specific Requirements filled in the form as per the Scope and Requirement?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_8_4_comment" name="b014_q_8_4"></td></tr>
+                                <tr class="b001-question-row"><td class="b001-question-cell">8.5 Have the applicable Statutory / Regulatory / Technological / Other Requirements been addressed?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_8_5_comment" name="b014_q_8_5"></td></tr>
+                                <tr class="b001-question-row"><td class="b001-question-cell">8.6 Have changes since the last Audit been intimated to the auditor, if any?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_8_6_comment" name="b014_q_8_6"></td></tr>
+
+                                <tr class="b001-section-header" data-b014-cycle="surveillance recertification"><td colspan="3"><div class="b001-section-bar"><span class="b001-section-title">Additional pointers to be checked in B019 in case of SA &amp; Recertification</span><span class="b001-section-controls"><label class="b001-control-pill" for="b014_section_9_applicable"><input type="radio" id="b014_section_9_applicable" name="b014_section_9_status" value="applicable"><span>Applicable</span></label><label class="b001-control-pill" for="b014_section_9_not_applicable"><input type="radio" id="b014_section_9_not_applicable" name="b014_section_9_status" value="not_applicable"><span>Not Applicable</span></label></span></div></td></tr>
+                                <tr class="b001-column-head" data-b014-cycle="surveillance recertification"><th>Form / Category</th><th>Checklist Question</th><th>Comment</th></tr>
+                                <tr class="b001-question-row" data-b014-cycle="surveillance recertification"><td class="b001-category" rowspan="3">B019 Additional Checks</td><td class="b001-question-cell">9.1 Have last year's NCs been sent to the auditor?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_9_1_comment" name="b014_q_9_1"></td></tr>
+                                <tr class="b001-question-row" data-b014-cycle="surveillance recertification"><td class="b001-question-cell">9.2 Are any non-covered shifts / operations from the previous audit included in the present Surveillance Audit?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_9_2_comment" name="b014_q_9_2"></td></tr>
+                                <tr class="b001-question-row" data-b014-cycle="surveillance recertification"><td class="b001-question-cell">9.3 Have changes since the last Audit been intimated to the auditor, if any?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_9_3_comment" name="b014_q_9_3"></td></tr>
+
+                                <tr class="b001-section-header"><td colspan="3"><div class="b001-section-bar"><span class="b001-section-title">Audit Plan</span><span class="b001-section-controls"><label class="b001-control-pill" for="b014_section_10_applicable"><input type="radio" id="b014_section_10_applicable" name="b014_section_10_status" value="applicable"><span>Applicable</span></label><label class="b001-control-pill" for="b014_section_10_not_applicable"><input type="radio" id="b014_section_10_not_applicable" name="b014_section_10_status" value="not_applicable"><span>Not Applicable</span></label></span></div></td></tr>
+                                <tr class="b001-column-head"><th>Form / Category</th><th>Checklist Question</th><th>Comment</th></tr>
+                                <tr class="b001-question-row"><td class="b001-category" rowspan="6">B004</td><td class="b001-question-cell">10.1 Have Audit Criteria and Audit Objective specific to the organisation been addressed?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_10_1_comment" name="b014_q_10_1"></td></tr>
+                                <tr class="b001-question-row"><td class="b001-question-cell">10.2 Have Client Functions / Processes specific to the Scope and Management Standard of the organisation been mentioned?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_10_2_comment" name="b014_q_10_2"></td></tr>
+                                <tr class="b001-question-row"><td class="b001-question-cell">10.3 Have all shifts and sites, including temporary or multi-site locations, been covered?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_10_3_comment" name="b014_q_10_3"></td></tr>
+                                <tr class="b001-question-row"><td class="b001-question-cell">10.4 Is time appropriately bifurcated for every Function / Process and site as per criticality?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_10_4_comment" name="b014_q_10_4"></td></tr>
+                                <tr class="b001-question-row"><td class="b001-question-cell">10.5 Are Technical Areas performed by the Code Holder?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_10_5_comment" name="b014_q_10_5"></td></tr>
+                                <tr class="b001-question-row"><td class="b001-question-cell">10.6 Are Client Functions / Processes scheduled for Audit as per SAP?</td><td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="b014_q_10_6_comment" name="b014_q_10_6"></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="technical-review-checklist">
+                <div class="b030-card technical-card">
+                    <div class="technical-banner">Technical Review</div>
+
+                    {% for section in technical_applicable_sections %}
+                    <div data-technical-standard="{{ section.standard|default:'' }}">
+                        <div class="technical-section-title">{{ section.title }}</div>
+                        <div class="technical-table-wrap">
+                            <table class="technical-table">
+                                <thead>
+                                    <tr>
+                                        <th class="technical-category">Form / Category</th>
+                                        <th class="technical-question">Checklist Question</th>
+                                        <th class="technical-comment">Comment</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for key, question in section.rows %}
+                                    <tr>
+                                        {% if forloop.first %}<td class="technical-category" rowspan="{{ section.rows|length }}">{{ section.category }}</td>{% endif %}
+                                        <td class="technical-question">{{ question }}</td>
+                                        <td class="technical-comment"><input class="technical-row-comment" type="text" id="{{ key }}_comment" name="{{ key }}"></td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    {% for section in technical_matrix_sections %}
+                    <div data-technical-standard="{{ section.standard|default:'' }}">
+                        <div class="technical-section-title">{{ section.title }}</div>
+                        <div class="technical-table-wrap">
+                            <table class="technical-table">
+                                <thead>
+                                    <tr>
+                                        <th class="technical-req">Requirements</th>
+                                        {% for stage in technical_matrix_stages %}
+                                        <th class="technical-stage" data-technical-stage="{{ stage.key }}" data-technical-cycle="{{ stage.cycles|join:' ' }}">{{ stage.label }}</th>
+                                        {% endfor %}
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% regroup section.rows by group as grouped_rows %}
+                                    {% for group in grouped_rows %}
+                                        {% if group.grouper %}<tr class="technical-group-row"><td colspan="5">{{ group.grouper }}</td></tr>{% endif %}
+                                        {% for row in group.list %}
+                                        <tr>
+                                            <td class="technical-req {% if group.grouper %}technical-sub-question{% endif %}">{{ row.requirement }}</td>
+                                            {% for field in row.fields %}
+                                            <td class="technical-stage" data-technical-stage="{{ field.stage }}" data-technical-cycle="{{ field.cycles }}">
+                                                <input class="technical-row-comment" type="text" id="{{ field.id }}" name="{{ field.name }}" aria-label="{{ row.requirement }} - {{ field.label }}">
+                                            </td>
+                                            {% endfor %}
+                                        </tr>
+                                        {% endfor %}
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    {% endfor %}
+
+                    <div>
+                        <div class="technical-section-title">Final Technical Review Questions</div>
+                        <div class="technical-table-wrap">
+                            <table class="technical-table">
+                                <thead><tr><th class="technical-question">Checklist Question</th><th class="technical-comment">Comment</th></tr></thead>
+                                <tbody>
+                                    {% for key, question in technical_final_rows %}
+                                    <tr>
+                                        <td class="technical-question">{{ question }}</td>
+                                        <td class="technical-comment"><input class="technical-row-comment" type="text" id="{{ key }}_comment" name="{{ key }}"></td>
+                                    </tr>
+                                    {% endfor %}
+                                    <tr>
+                                        <td class="technical-question">Review Done Date</td>
+                                        <td><input type="date" class="form-control b030-control" name="technical_review_done_date"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="reviewer-decision-section">
+                <div class="b030-card reviewer-card">
+                    <div class="reviewer-banner">Reviewer’s Decision</div>
+
+                    <div class="reviewer-choice-row">
+                        <label class="reviewer-choice">
+                            <input type="radio" name="decision_type" value="issue">
+                            <span>Issue Certification / Continuation</span>
+                        </label>
+                        <label class="reviewer-choice">
+                            <input type="radio" name="decision_type" value="hold">
+                            <span>Hold Certification / Continuation</span>
+                        </label>
+                    </div>
+
+                    <div class="decision-block" data-decision-block="issue">
+                        <div class="decision-head">
+                            <h6>ISSUE CERTIFICATION / CONTINUATION</h6>
+                            <p>No clarification or only minor clarification required, subject to B021 CAR, and the response should be received within one month.</p>
+                        </div>
+                        <div class="approval-grid">
+                            <div class="approval-panel">
+                                <p class="approval-role">BSCIC Accreditation Personnel</p>
+                                <div class="reviewer-field"><label>Name</label><input type="text" name="issue_accreditation_personnel_name"></div>
+                                <div class="reviewer-field"><label>Signature</label><input type="text" name="issue_accreditation_personnel_signature"></div>
+                                <div class="reviewer-field"><label>Date</label><input type="date" name="issue_accreditation_personnel_date"></div>
+                            </div>
+                            <div class="approval-panel">
+                                <p class="approval-role">Scheme Lead Auditor (Technical Reviewer)</p>
+                                <div class="reviewer-field"><label>Name</label><input type="text" name="issue_technical_reviewer_name"></div>
+                                <div class="reviewer-field"><label>Signature</label><input type="text" name="issue_technical_reviewer_signature"></div>
+                                <div class="reviewer-field"><label>Date</label><input type="date" name="issue_technical_reviewer_date"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="decision-block" data-decision-block="hold">
+                        <div class="decision-head">
+                            <h6>HOLD CERTIFICATION / CONTINUATION</h6>
+                            <p>In case of major findings, unless B021 CAR is closed with correction and the case is reviewed again.</p>
+                        </div>
+                        <div class="approval-grid">
+                            <div class="approval-panel">
+                                <p class="approval-role">BSCIC Accreditation Personnel</p>
+                                <div class="reviewer-field"><label>Name</label><input type="text" name="hold_accreditation_personnel_name"></div>
+                                <div class="reviewer-field"><label>Signature</label><input type="text" name="hold_accreditation_personnel_signature"></div>
+                                <div class="reviewer-field"><label>Date</label><input type="date" name="hold_accreditation_personnel_date"></div>
+                            </div>
+                            <div class="approval-panel">
+                                <p class="approval-role">Scheme Lead Auditor (Technical Reviewer)</p>
+                                <div class="reviewer-field"><label>Name</label><input type="text" name="hold_technical_reviewer_name"></div>
+                                <div class="reviewer-field"><label>Signature</label><input type="text" name="hold_technical_reviewer_signature"></div>
+                                <div class="reviewer-field"><label>Date</label><input type="date" name="hold_technical_reviewer_date"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="reviewer-subsection">
+                        <h6>Final Recommendation</h6>
+                        <div class="reviewer-field">
+                            <label>Final Recommendation of Certificate from Technical Reviewer</label>
+                            <div class="reviewer-choice-row">
+                                <label class="reviewer-choice"><input type="radio" name="technical_reviewer_final_recommendation" value="recommended"><span>Recommended</span></label>
+                                <label class="reviewer-choice"><input type="radio" name="technical_reviewer_final_recommendation" value="not_recommended"><span>Not Recommended</span></label>
+                            </div>
+                        </div>
+                        <div class="reviewer-field">
+                            <label>Final Decision Authority</label>
+                            <div class="reviewer-choice-row">
+                                <label class="reviewer-choice"><input type="radio" name="final_decision_authority" value="granted"><span>Granted</span></label>
+                                <label class="reviewer-choice"><input type="radio" name="final_decision_authority" value="not_granted"><span>Not Granted</span></label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="reviewer-subsection reaffirmation-panel" data-reaffirmation-panel>
+                        <h6>Re-affirmation</h6>
+                        <div class="reviewer-reason-row">
+                            <label class="reviewer-checkbox"><input type="checkbox" name="reaffirmation_cap_verification_pending" value="yes"><span>Any CAP verification pending</span></label>
+                            <label class="reviewer-checkbox"><input type="checkbox" name="reaffirmation_payment_pending" value="yes"><span>Pending payment causing delay of certificate</span></label>
+                            <label class="reviewer-checkbox"><input type="checkbox" name="reaffirmation_other_selected" value="yes"><span>Other, please specify</span></label>
+                        </div>
+                        <div class="reviewer-field" data-reaffirmation-other>
+                            <label>Other details</label>
+                            <input type="text" name="reaffirmation_other_details">
+                        </div>
+                        <div class="approval-grid">
+                            <div class="reviewer-field"><label>Name</label><input type="text" name="reaffirmation_name"></div>
+                            <div class="reviewer-field"><label>Final Date of Re-affirmation</label><input type="date" name="reaffirmation_final_date"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="b030-sticky-actions">
+                <a href="{% url 'b014_list' %}" class="btn btn-outline-secondary mb-0">Cancel</a>
+                <button type="submit" class="btn b030-ai-btn mb-0">{% if b014_record %}{{ b014_labels.save_edit|default:"Update B014" }}{% else %}{{ b014_labels.save_new|default:"Save B014" }}{% endif %}</button>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+{% if b014_form_values %}
+{{ b014_form_values|json_script:"b014-form-values" }}
+{% endif %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const select = document.getElementById('plan_id');
+        const standard = document.getElementById('selected_standard');
+
+        if (select && standard) {
+            const syncStandard = () => {
+                const option = select.options[select.selectedIndex];
+                standard.value = option ? (option.dataset.standard || '') : '';
+            };
+            syncStandard();
+            select.addEventListener('change', syncStandard);
+        }
+
+        const savedValuesNode = document.getElementById('b014-form-values');
+        if (savedValuesNode) {
+            const values = JSON.parse(savedValuesNode.textContent || '{}');
+            Object.keys(values).forEach((name) => {
+                const field = document.querySelector(`[name="${name}"]`);
+                if (!field) return;
+                if (field.type === 'radio') {
+                    const radio = document.querySelector(`[name="${name}"][value="${values[name]}"]`);
+                    if (radio) radio.checked = true;
+                } else if (field.type === 'checkbox') {
+                    field.checked = values[name] === 'checked' || values[name] === 'yes' || values[name] === true;
+                } else {
+                    field.value = values[name] || '';
+                }
+            });
+        }
+
+        const auditCycle = document.querySelector('[name="audit_cycle"]');
+        const standardRadios = document.querySelectorAll('[name="applicable_standard"]');
+        const transferRadios = document.querySelectorAll('[name="b014_section_5_status"]');
+
+        const setRowHidden = (row, isHidden) => {
+            row.dataset.b014Hidden = isHidden ? 'true' : 'false';
+        };
+
+        const rowHasQuestionPrefix = (row, prefix) => {
+            if (prefix === 'b014_q_2_' && row.querySelector('input[name="b014_q_2_7"]')) return false;
+            return !!row.querySelector(`input[name^="${prefix}"]`);
+        };
+
+        const rowHasTitle = (row, title) => {
+            return row.textContent.trim().includes(title);
+        };
+
+        const setExistingSectionVisibility = (title, questionPrefix, show) => {
+            const rows = Array.from(document.querySelectorAll('.b014-checklist-table tr'));
+            rows.forEach((row, index) => {
+                if (rowHasTitle(row, title)) {
+                    setRowHidden(row, !show);
+                    const next = rows[index + 1];
+                    if (next && next.classList.contains('b001-column-head')) setRowHidden(next, !show);
+                }
+                if (rowHasQuestionPrefix(row, questionPrefix)) setRowHidden(row, !show);
+            });
+        };
+
+        const selectedRadioValue = (name) => {
+            const selected = document.querySelector(`[name="${name}"]:checked`);
+            return selected ? selected.value : '';
+        };
+
+        const syncConditionalNotes = () => {
+            document.querySelectorAll('[data-b014-note-for]').forEach((note) => {
+                const sourceName = note.dataset.b014NoteFor;
+                note.classList.toggle('is-visible', selectedRadioValue(sourceName) === 'applicable');
+            });
+        };
+
+        const sectionQuestionRows = (sectionStatusName) => {
+            const selectedSectionRadio = document.querySelector(`[name="${sectionStatusName}"]`);
+            if (!selectedSectionRadio) return [];
+            const headerRow = selectedSectionRadio.closest('tr');
+            if (!headerRow) return [];
+
+            const rows = [];
+            let row = headerRow.nextElementSibling;
+            while (row && !row.classList.contains('b001-section-header')) {
+                if (row.classList.contains('b001-question-row')) rows.push(row);
+                row = row.nextElementSibling;
+            }
+            return rows;
+        };
+
+        const syncSectionDisabledStates = () => {
+            document.querySelectorAll('.b014-checklist-table .b001-section-header input[type="radio"][name$="_status"]').forEach((sectionRadio) => {
+                const sectionName = sectionRadio.name;
+                const disabled = selectedRadioValue(sectionName) === 'not_applicable';
+                sectionQuestionRows(sectionName).forEach((row) => {
+                    row.classList.toggle('is-section-disabled', disabled);
+                    row.querySelectorAll('input, select, textarea').forEach((field) => {
+                        field.disabled = disabled;
+                    });
+                });
+            });
+        };
+
+        const syncChecklistVisibility = () => {
+            const cycle = auditCycle ? auditCycle.value : '';
+            setExistingSectionVisibility('B001 for Initial Only', 'b014_q_1_', !cycle || cycle === 'initial');
+            setExistingSectionVisibility('B001-C for Surveillance and Recertification Only', 'b014_q_2_', !cycle || cycle === 'surveillance' || cycle === 'recertification');
+
+            document.querySelectorAll('[data-b014-cycle]').forEach((row) => {
+                const allowed = (row.dataset.b014Cycle || '').split(/\s+/).filter(Boolean);
+                setRowHidden(row, !!cycle && allowed.length > 0 && !allowed.includes(cycle));
+            });
+
+            const transferApplies = selectedRadioValue('b014_section_5_status') === 'applicable';
+            document.querySelectorAll('[data-b014-transfer-only]').forEach((row) => setRowHidden(row, !transferApplies));
+            syncConditionalNotes();
+            syncSectionDisabledStates();
+        };
+
+        const syncTechnicalVisibility = () => {
+            const cycle = auditCycle ? auditCycle.value : '';
+
+            document.querySelectorAll('.technical-review-checklist [data-technical-standard]').forEach((section) => {
+                section.dataset.technicalHidden = 'false';
+            });
+
+            document.querySelectorAll('.technical-review-checklist [data-technical-stage]').forEach((cell) => {
+                const allowedCycles = (cell.dataset.technicalCycle || '').split(/\s+/).filter(Boolean);
+                cell.dataset.technicalHidden = cycle && allowedCycles.length && !allowedCycles.includes(cycle) ? 'true' : 'false';
+            });
+        };
+
+        const syncReviewerDecision = () => {
+            const decisionType = selectedRadioValue('decision_type');
+            document.querySelectorAll('[data-decision-block]').forEach((block) => {
+                const isActive = !decisionType || block.dataset.decisionBlock === decisionType;
+                block.classList.toggle('is-inactive', !isActive);
+            });
+
+            const finalRecommendation = selectedRadioValue('technical_reviewer_final_recommendation');
+            const finalDecisionNotGranted = document.querySelector('[name="final_decision_authority"][value="not_granted"]');
+            const currentFinalDecision = selectedRadioValue('final_decision_authority');
+            if (finalRecommendation === 'not_recommended' && finalDecisionNotGranted && !currentFinalDecision) {
+                finalDecisionNotGranted.checked = true;
+            }
+
+            const finalDecision = selectedRadioValue('final_decision_authority');
+            const reaffirmationPanel = document.querySelector('[data-reaffirmation-panel]');
+            if (reaffirmationPanel) {
+                reaffirmationPanel.classList.toggle('is-prominent', decisionType === 'hold' || finalDecision === 'not_granted');
+            }
+
+            const otherSelected = document.querySelector('[name="reaffirmation_other_selected"]');
+            const otherDetails = document.querySelector('[data-reaffirmation-other]');
+            if (otherDetails) otherDetails.dataset.reviewerHidden = otherSelected && otherSelected.checked ? 'false' : 'true';
+        };
+
+        if (auditCycle) auditCycle.addEventListener('change', function() {
+            syncChecklistVisibility();
+            syncTechnicalVisibility();
+        });
+        standardRadios.forEach((radio) => radio.addEventListener('change', syncTechnicalVisibility));
+        document.querySelectorAll('[name="decision_type"], [name="technical_reviewer_final_recommendation"], [name="final_decision_authority"], [name="reaffirmation_other_selected"]').forEach((field) => {
+            field.addEventListener('change', syncReviewerDecision);
+        });
+        transferRadios.forEach((radio) => radio.addEventListener('change', syncChecklistVisibility));
+        document.querySelectorAll('[name="b014_q_2_7"]').forEach((radio) => radio.addEventListener('change', syncConditionalNotes));
+        document.querySelectorAll('.b014-checklist-table .b001-section-header input[type="radio"][name$="_status"]').forEach((radio) => {
+            radio.addEventListener('change', syncSectionDisabledStates);
+        });
+        document.querySelectorAll('[name="b014_q_6_8"], [name="b014_q_7_7"]').forEach((radio) => radio.addEventListener('change', syncConditionalNotes));
+        syncChecklistVisibility();
+        syncTechnicalVisibility();
+        syncReviewerDecision();
+    });
+</script>
+{% endblock %}
+
+
+
+

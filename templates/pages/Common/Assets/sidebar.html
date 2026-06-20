@@ -1,0 +1,788 @@
+{% load  static %}
+<style>
+  .navbar-vertical .navbar-nav .nav-link[data-bs-toggle="collapse"]:after {
+    font-family: "FontAwesome";
+  }
+
+  .navbar .nav-link {
+    color: #253246 !important;
+  }
+
+  .sidenav-header {
+    height: auto;
+  }
+
+  .navbar-vertical .navbar-brand > img,
+  .navbar-vertical .navbar-brand-img {
+    max-height: unset;
+  }
+
+  .navbar-brand-img {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  #sidenav-main {
+    width: 16.25rem;
+    height: 100vh;
+    overflow: hidden !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    flex-wrap: nowrap !important;
+    box-shadow: none !important;
+  }
+
+  #sidenav-main > .ps__rail-y {
+    display: none !important;
+  }
+
+  #sidenav-main .sidenav-header {
+    flex: 0 0 auto;
+    width: 100%;
+    overflow: visible !important;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background:
+      radial-gradient(circle at 17% 44%, rgba(213, 232, 255, 0.76) 0, rgba(213, 232, 255, 0) 32%),
+      linear-gradient(160deg, #fbfdff 0%, #eef7ff 100%);
+    padding: 0 0 0.65rem;
+  }
+
+  #sidenav-main .navbar-brand {
+    position: relative;
+    display: block;
+    margin: 0 !important;
+    padding: 1.05rem 0.8rem 0.75rem !important;
+    overflow: hidden;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  #sidenav-main .navbar-brand-img {
+    position: relative;
+    z-index: 1;
+    width: 100% !important;
+    height: 82px !important;
+    overflow: visible !important;
+  }
+
+  #sidenav-main .navbar-brand-img img {
+    height: 82px !important;
+    max-height: 82px !important;
+    object-fit: contain !important;
+    display: block !important;
+  }
+
+  #sidenav-main .navbar-brand::before,
+  #sidenav-main .navbar-brand::after {
+    content: "";
+    position: absolute;
+    left: -12%;
+    right: -12%;
+    pointer-events: none;
+  }
+
+  #sidenav-main .navbar-brand::before {
+    bottom: 0.35rem;
+    height: 52px;
+    background: rgba(221, 238, 255, 0.62);
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    transform: rotate(-5deg) translateY(21px);
+  }
+
+  #sidenav-main .navbar-brand::after {
+    bottom: 0;
+    height: 48px;
+    background: rgba(235, 246, 255, 0.85);
+    border-radius: 48% 52% 0 0 / 100% 100% 0 0;
+    transform: rotate(4deg) translateY(25px);
+  }
+
+  #sidenav-main .navbar-brand .font-weight-bold {
+    position: relative;
+    z-index: 1;
+    color: #344767 !important;
+    font-size: 1.16rem !important;
+    font-weight: 700 !important;
+    line-height: 1.15 !important;
+    text-align: center !important;
+  }
+
+  #sidenav-main .navbar-brand .font-weight-bold::after {
+    content: "";
+    display: block;
+    width: 38px;
+    height: 5px;
+    margin: 0.55rem auto 0;
+    border-radius: 999px;
+    background: #1686ff;
+    box-shadow: -18px 0 0 -1px #a9cffc, 18px 0 0 -1px #a9cffc;
+  }
+
+  #sidenav-collapse-main {
+    width: 100% !important;
+    flex: 1 1 auto;
+    flex-basis: auto !important;
+    min-height: 0;
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+    padding: 0 0.9rem 1rem 0.55rem;
+  }
+
+  #sidenav-collapse-main::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  #sidenav-collapse-main::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  body.dark-page #sidenav-main,
+  body.dark-page #sidenav-main .sidenav-header {
+    background: #404B69 !important;
+  }
+
+  body.dark-page #sidenav-main .navbar-brand::before,
+  body.dark-page #sidenav-main .navbar-brand::after {
+    background: rgba(40, 49, 73, 0.76) !important;
+  }
+
+  body.dark-page #sidenav-main .navbar-brand .font-weight-bold,
+  body.dark-page #sidenav-main .nav-link,
+  body.dark-page #sidenav-main .nav-link-text {
+    color: #f4f7fb !important;
+  }
+
+  body.dark-page #sidenav-main hr {
+    background-color: rgba(215, 225, 239, 0.18) !important;
+  }
+
+  #sidenav-collapse-main::-webkit-scrollbar-thumb {
+    background: #9a9a9a;
+    border-radius: 999px;
+    border: 2px solid #fff;
+  }
+
+  #sidenav-main .navbar-nav {
+    gap: 0.35rem;
+    min-height: calc(100vh - 205px);
+  }
+
+  #sidenav-main .navbar-nav > .nav-item > .nav-link {
+    min-height: 42px;
+    margin: 0 !important;
+    padding: 0.72rem 0.85rem 0.72rem 1.35rem !important;
+    border-radius: 0 13px 13px 0;
+    color: #233247 !important;
+    font-size: 0.9rem;
+    font-weight: 600 !important;
+    line-height: 1.2;
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    box-shadow: none;
+    position: relative;
+  }
+
+  #sidenav-main .navbar-nav > .nav-item > .nav-link::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 8px;
+    bottom: 8px;
+    width: 3px;
+    border-radius: 3px;
+    background: transparent;
+  }
+
+  #sidenav-main .navbar-nav > .nav-item > .nav-link.active,
+  #sidenav-main .navbar-nav > .nav-item > .nav-link:hover {
+    background: #f1f6ff !important;
+    color: #0d7cf2 !important;
+  }
+
+  #sidenav-main .navbar-nav > .nav-item > .nav-link.active::before {
+    background: #1686ff;
+  }
+
+  #sidenav-main .navbar-nav > .nav-item > .nav-link i:first-child {
+    min-width: 18px;
+    margin-right: 0 !important;
+    color: inherit !important;
+    font-size: 1.05rem;
+    line-height: 1;
+    text-align: center;
+  }
+
+  #sidenav-main .navbar-nav .nav-link span {
+    color: inherit !important;
+    font-weight: inherit !important;
+  }
+
+  #sidenav-main .toggle-link {
+    cursor: pointer;
+  }
+
+  #sidenav-main .sidebar-accordion {
+    border-radius: 13px;
+    transition: background 0.2s ease;
+  }
+
+  #sidenav-main .sidebar-accordion.is-open {
+    background: #f4f8ff;
+    padding-bottom: 0.4rem;
+  }
+
+  #sidenav-main .sidebar-accordion.is-open > .toggle-link {
+    background: #eef5ff !important;
+    color: #1d3958 !important;
+    border-radius: 13px;
+  }
+
+  #sidenav-main .sidebar-accordion.is-open > .toggle-link i:first-child {
+    color: #0d7cf2 !important;
+  }
+
+  #sidenav-main .toggle-icon {
+    transition: transform 0.25s ease;
+    display: inline-block;
+    width: 1em;
+    text-align: center;
+    margin-left: auto;
+    font-size: 0.72rem !important;
+    color: #1d3958 !important;
+  }
+
+  #sidenav-main .rotate-180 {
+    transform: rotate(180deg);
+  }
+
+  #sidenav-main .sidebar-subnav {
+    padding: 0.2rem 0.7rem 0.35rem 0.9rem !important;
+    list-style: none !important;
+  }
+
+  #sidenav-main .sidebar-subnav .nav-item {
+    position: relative;
+    list-style: none !important;
+  }
+
+  #sidenav-main .sidebar-subnav .nav-item::marker {
+    content: "";
+  }
+
+  #sidenav-main .sidebar-subnav .nav-item::before {
+    content: "";
+    position: absolute;
+    left: 0.35rem;
+    top: 50%;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #1686ff;
+    transform: translateY(-50%);
+  }
+
+  #sidenav-main .sidebar-subnav .nav-link {
+    min-height: 33px;
+    margin: 0 0 0 1.05rem !important;
+    padding: 0.52rem 0.15rem 0.52rem 1.2rem !important;
+    border-radius: 0 !important;
+    border-bottom: 1px solid rgba(137, 153, 177, 0.16);
+    color: #344255 !important;
+    font-size: 0.82rem;
+    font-weight: 500 !important;
+    line-height: 1.2;
+    display: flex;
+    align-items: center;
+    gap: 0.48rem;
+    box-shadow: none !important;
+    background: transparent !important;
+  }
+
+  #sidenav-main .sidebar-subnav .nav-link::before,
+  #sidenav-main .sidebar-subnav .nav-link.active::before,
+  #sidenav-main .sidebar-subnav .nav-link:hover::before {
+    content: none !important;
+    display: none !important;
+  }
+
+  #sidenav-main .sidebar-subnav .nav-item:last-child .nav-link {
+    border-bottom: 0;
+  }
+
+  #sidenav-main .sidebar-subnav .nav-link i {
+    min-width: 15px;
+    margin-right: 0 !important;
+    color: #6a7788 !important;
+    font-size: 0.92rem;
+    text-align: center;
+  }
+
+  #sidenav-main .sidebar-subnav .nav-link.active,
+  #sidenav-main .sidebar-subnav .nav-link:hover {
+    color: #0d7cf2 !important;
+  }
+
+  #sidenav-main .sidebar-subnav .nav-link.active i,
+  #sidenav-main .sidebar-subnav .nav-link:hover i {
+    color: #0d7cf2 !important;
+  }
+
+  #sidenav-main .sidebar-logout {
+    margin-top: auto;
+    padding: 1rem 0.2rem 1.35rem;
+  }
+
+  #sidenav-main .sidebar-logout .nav-link {
+    min-height: 58px !important;
+    margin: 0 !important;
+    padding: 0.72rem 0.78rem !important;
+    border: 1px solid rgba(244, 174, 174, 0.42);
+    border-radius: 14px !important;
+    background: rgba(255, 255, 255, 0.92) !important;
+    color: #233247 !important;
+    box-shadow: 0 10px 24px rgba(220, 68, 68, 0.08);
+    gap: 0.7rem;
+  }
+
+  #sidenav-main .sidebar-logout .nav-link::before {
+    display: none !important;
+  }
+
+  #sidenav-main .sidebar-logout .nav-link::after {
+    content: "";
+    position: absolute;
+    inset: 0.35rem;
+    z-index: -1;
+    border-radius: 12px;
+    background: linear-gradient(90deg, rgba(255, 236, 236, 0.95), rgba(255, 248, 248, 0.75));
+  }
+
+  #sidenav-main .sidebar-logout .nav-link i {
+    width: 33px;
+    height: 33px;
+    min-width: 33px !important;
+    margin-right: 0 !important;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffe3e3;
+    color: #ff3030 !important;
+    font-size: 1.08rem !important;
+  }
+
+  #sidenav-main .sidebar-logout .nav-link span {
+    color: #233247 !important;
+    font-size: 0.86rem;
+    font-weight: 700 !important;
+  }
+
+  #sidenav-main .sidebar-logout .nav-link:hover {
+    border-color: rgba(255, 109, 109, 0.5);
+    color: #233247 !important;
+    transform: translateY(-1px);
+  }
+</style>
+
+
+
+<aside class="sidenav navbar navbar-vertical navbar-expand-xs border-0 border-radius-xl fixed-start bg-white" id="sidenav-main">
+  <div class="sidenav-header">
+    <a class="navbar-brand m-0">
+      <div class="navbar-brand-img" style="width: 100%; height: 100px;">
+        <img src="{% static 'img/logo.jpg' %}" alt="main_logo" style="height: inherit;">
+      </div>
+      <div class="ms-1 font-weight-bold" style="text-align: center;">BSCIC Certifications</div>
+    </a>
+  </div>
+  <hr class="horizontal light mt-0 mb-2">
+
+  <div class="collapse navbar-collapse w-auto" id="sidenav-collapse-main">
+    <ul class="navbar-nav">
+      <li class="nav-item">
+        {% url 'dashboard' as dashboard %} 
+        <a class="nav-link {% if request.path == dashboard %} active {% endif %}" href="{{ dashboard }}">
+          <i class="ri-dashboard-line me-2"></i>
+          <span>Dashboard</span>
+        </a>
+      </li>
+      {% if '7' not in user.user_type %}
+        <li class="nav-item">
+          {% url 'allServiceProvider' as allServiceProvider %} 
+          <a class="nav-link {% if request.path == allServiceProvider %} active {% endif %}" href="{{ allServiceProvider }}">
+            <i class="ri-account-pin-box-line me-2"></i>
+            <span>List of Associates</span>
+          </a>
+        </li>
+      {% endif %}
+
+      {% if '7' in user.user_type %}
+        <li class="nav-item">
+          {% url 'auditor_profile' as auditor_profile_url %}
+          <a class="nav-link {% if '/auditor/profile/' in request.path and '/logs/' not in request.path %} active {% endif %}" href="{{ auditor_profile_url }}">
+            <i class="ri-user-line me-2"></i>
+            <span>My Profile</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          {% url 'auditor_manage_logs' as auditor_manage_logs_url %}
+          <a class="nav-link {% if '/auditor/profile/logs/' in request.path %} active {% endif %}" href="{{ auditor_manage_logs_url }}">
+            <i class="ri-file-list-3-line me-2"></i>
+            <span>Audit &amp; Consultancy Logs</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          {% url 'b004_list' as b004_list %}
+          <a class="nav-link {% if request.path == b004_list %} active {% endif %}" href="{{ b004_list }}">
+            <i class="ri-file-list-3-line me-2"></i>
+            <span>B004 Audit Plan</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          {% url 'b030_report' as b030_report %}
+          <a class="nav-link {% if request.path == b030_report %} active {% endif %}" href="{{ b030_report }}">
+            <i class="ri-clipboard-line me-2"></i>
+            <span>B030 Audit Report</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          {% url 'b021_list' as b021_list %}
+          <a class="nav-link {% if request.path == b021_list %} active {% endif %}" href="{{ b021_list }}">
+            <i class="ri-error-warning-line me-2"></i>
+            <span>B021 AOC/NC</span>
+          </a>
+        </li>
+        <li class="nav-item">
+          {% url 'b014_list' as b014_list %}
+          <a class="nav-link {% if request.path == b014_list %} active {% endif %}" href="{{ b014_list }}">
+            <i class="ri-list-check-2 me-2"></i>
+            <span>B014 Checklist</span>
+          </a>
+        </li>
+      {% endif %}
+
+
+            <!-- Marketing Panel -->
+    {% if '2' in user.user_type or '1' in user.user_type %}
+      <li class="nav-item sidebar-accordion">
+        <a class="nav-link toggle-link" data-target="#marketingMenu">
+          <i class="ri-store-2-line me-2"></i>
+          <span>Marketing Panel</span>
+          <i class="fa fa-chevron-down toggle-icon"></i>
+        </a>
+        <div class="collapse" id="marketingMenu">
+          <ul class="nav flex-column sidebar-subnav">
+            {% if request.session.user_type == "Top Management" %}
+              <li class="nav-item">
+                {% url 'getStandard' as getStandard%}
+                <a class="nav-link  {% if request.path == getStandard%} active {% endif %}" href="{{ getStandard}}"><i class="ri-bookmark-3-line"></i>Standard</a>
+              </li>
+            {% endif %}
+            <li class="nav-item">
+              {% url 'ZED_charges' as ZED_charges %}
+              <a class="nav-link  {% if request.path == ZED_charges %} active {% endif %}" href="{{ ZED_charges }}"><i class="ri-money-dollar-box-line"></i>ZED Charges</a>
+            </li>
+            <li class="nav-item">
+              {% url 'zedLead' as zedLead %}
+              <a class="nav-link  {% if request.path == zedLead %} active {% endif %}" href="{{ zedLead }}"><i class="ri-user-line"></i>ZED Leads Details</a>
+            </li>
+            <li class="nav-item">
+              {% url 'tenderDetails' as tenderDetails %}
+              <a class="nav-link  {% if request.path == tenderDetails %} active {% endif %}" href="{{ tenderDetails }}"><i class="ri-file-list-3-line"></i>Tender Details</a>
+            </li>
+            <li class="nav-item">
+              {% url 'getLead' as getLead %}
+              <a class="nav-link  {% if request.path == getLead %} active {% endif %}" href="{{ getLead }}"><i class="ri-focus-3-line"></i>Leads Details</a>
+            </li>
+            <li class="nav-item">
+              {% url 'B001Details' as B001Details %}
+              <a class="nav-link  {% if request.path == B001Details %} active {% endif %}" href="{{ B001Details }}"><i class="ri-building-2-line"></i>B001 Formation</a>
+            </li>
+            <li class="nav-item">
+              {% url 'B001CDetails' as B001CDetails %}
+              <a class="nav-link  {% if request.path == B001CDetails %} active {% endif %}" href="{{ B001CDetails }}"><i class="ri-building-2-line"></i>B001C Formation</a>
+            </li>
+            <li class="nav-item">
+              {% url 'getB012' as getB012 %}
+              <a class="nav-link  {% if request.path == getB012 %} active {% endif %}" href="{{ getB012 }}"><i class="ri-building-2-line"></i>B012 Formation</a>
+            </li>
+            <li class="nav-item">
+              {% url 'b019_list' as b019_list %}
+              <a class="nav-link  {% if request.path == b019_list %} active {% endif %}" href="{{ b019_list }}"><i class="ri-building-2-line"></i>B019 Formation</a>
+            </li>
+            <li class="nav-item">
+              {% url 'b004_list' as b004_list %}
+              <a class="nav-link  {% if request.path == b004_list %} active {% endif %}" href="{{ b004_list }}"><i class="ri-clipboard-line"></i>B004 Audit Plan</a>
+            </li>
+            <li class="nav-item">
+              {% url 'b030_report' as b030_report %}
+              <a class="nav-link  {% if request.path == b030_report %} active {% endif %}" href="{{ b030_report }}"><i class="ri-clipboard-line"></i>B030 Audit Report</a>
+            </li>
+            <li class="nav-item">
+              {% url 'b021_list' as b021_list %}
+              <a class="nav-link  {% if request.path == b021_list %} active {% endif %}" href="{{ b021_list }}"><i class="ri-error-warning-line"></i>B021 AOC/NC</a>
+            </li>
+            <li class="nav-item">
+              {% url 'b014_list' as b014_list %}
+              <a class="nav-link  {% if request.path == b014_list %} active {% endif %}" href="{{ b014_list }}"><i class="ri-list-check-2"></i>B014 Checklist</a>
+            </li>
+            <li class="nav-item">
+              {% url 'getQuotation' as getQuotation %}
+              <a class="nav-link  {% if request.path == getQuotation %} active {% endif %}" href="{{ getQuotation }}"><i class="ri-award-line"></i>Certification Quotation</a>
+            </li>
+            <li class="nav-item">
+              {% url 'getCpn' as getCpn %}
+              <a class="nav-link  {% if request.path == getCpn %} active {% endif %}" href="{{ getCpn }}"><i class="ri-profile-line"></i>CPN</a>
+            </li>
+            <li class="nav-item">
+              {% url 'getMis' as getMis %}
+              <a class="nav-link  {% if request.path == getMis %} active {% endif %}" href="{{ getMis }}"><i class="ri-pie-chart-line"></i>MIS</a>
+            </li>
+            {% if request.session.user_type == "Team" %}
+            <li class="nav-item">
+              {% url 'assignLead' as assignLead %}
+              <a class="nav-link  {% if request.path == assignLead %} active {% endif %}" href="{{ assignLead }}"><i class="ri-user-shared-line"></i>Assign Leads</a>
+            </li>
+            {% endif %}
+            <li class="nav-item">
+              {% url 'certificate_list' as certificate_list %}
+              <a class="nav-link  {% if request.path == certificate_list %} active {% endif %}" href="{{ certificate_list }}"><i class="ri-file-text-line"></i>Certificate List</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/static/attachments/SOP-Marketing Panel.pdf" target="_blank"><i class="ri-book-open-line"></i>SOP for Marketing Panel</a>
+            </li>
+          </ul>
+        </div>
+      </li>
+    {% endif %}
+
+      <!-- Admin Panel -->
+      {% if '1' in user.user_type %}
+      <li class="nav-item sidebar-accordion">
+        <a class="nav-link toggle-link" data-target="#adminMenu">
+          <i class="ri-admin-line me-2"></i>
+          <span>Admin Panel</span>
+          <i class="fa fa-chevron-down toggle-icon"></i>
+        </a>
+        <div class="collapse" id="adminMenu">
+          <ul class="nav flex-column sidebar-subnav">
+            <li class="nav-item">
+              {% url 'getStandard' as getStandard %}
+              <a class="nav-link  {% if request.path == getStandard %} active {% endif %}" href="{{ getStandard }}"><i class="ri-bookmark-3-line"></i>Standards</a>
+            </li>
+            <li class="nav-item">
+              {% url 'topLeaders' as topLeaders %}
+              <a class="nav-link  {% if request.path == topLeaders %} active {% endif %}" href="{{ topLeaders }}"><i class="ri-team-line"></i>Top Leaders</a>
+            </li>
+            <li class="nav-item">
+              {% url 'managementTeam' as managementTeam %}
+              <a class="nav-link  {% if request.path == managementTeam %} active {% endif %}" href="{{ managementTeam }}"><i class="ri-group-line"></i>Team List</a>
+            </li>
+            <li class="nav-item">
+              {% url 'currency' as currency %}
+              <a class="nav-link  {% if request.path == currency %} active {% endif %}" href="{{ currency }}"><i class="ri-currency-line"></i>Currency List</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/static/attachments/SOP-Admin Panel.pdf" target="_blank"><i class="ri-book-open-line"></i>SOP for Admin Panel</a>
+            </li>
+          </ul>
+        </div>
+      </li>
+      {% endif %}
+
+
+    <!-- Auditor Qualification Panel -->
+      {% if '6' in user.user_type or '1' in user.user_type %}
+        <li class="nav-item sidebar-accordion">
+          <a class="nav-link toggle-link" data-target="#auditorQualificationMenu">
+            <i class="ri-file-user-line me-2"></i>
+            <span>Auditor Qualification</span>
+            <i class="fa fa-chevron-down toggle-icon"></i>
+          </a>
+          <div class="collapse" id="auditorQualificationMenu">
+            <ul class="nav flex-column sidebar-subnav">
+
+              <li class="nav-item">
+                {% url 'codeMatrixView' as codeMatrixView %}
+                <a class="nav-link {% if request.path == codeMatrixView %} active {% endif %}" href="{{ codeMatrixView }}">
+                    <i class="ri-table-line"></i>Code Matrix
+                </a>
+              </li>
+
+              <!-- Applications List -->
+              <li class="nav-item">
+                {% url 'auditor_application_list' as app_list_url %}
+                <a class="nav-link {% if request.path == app_list_url %}active{% endif %}"
+                  href="{{ app_list_url }}">
+                  <i class="ri-file-list-3-line"></i>All Applications
+                </a>
+              </li>
+
+              <!-- Create New Application -->
+              <li class="nav-item">
+                {% url 'create_auditor_application' as create_app_url %}
+                <a class="nav-link {% if request.path == create_app_url %}active{% endif %}"
+                  href="{{ create_app_url }}">
+                  <i class="ri-add-circle-line"></i>New Application
+                </a>
+              </li>
+
+              <!-- Code Management (FIXED URL) -->
+              <li class="nav-item">
+                {% url 'audit_code_category_list' as code_list_url %}
+                <a class="nav-link {% if request.path == code_list_url %}active{% endif %}"
+                  href="{{ code_list_url }}">
+                  <i class="ri-code-line"></i>Manage Codes
+                </a>
+              </li>
+
+              <!-- Exam Questions Management (FIXED - NOW WORKING) -->
+              <li class="nav-item">
+                {% url 'exam_question_list' as exam_list_url %}
+                <a class="nav-link {% if request.path == exam_list_url %}active{% endif %}"
+                  href="{{ exam_list_url }}">
+                  <i class="ri-question-line"></i>Exam Questions
+                </a>
+              </li>
+
+              <!-- SOP Document
+              <li class="nav-item">
+                <a class="nav-link" href="{% static 'attachments/SOP-Auditor-Qualification.pdf' %}" target="_blank">
+                  <i class="ri-file-pdf-line me-2"></i>SOP Document
+                </a>
+              </li> -->
+
+            </ul>
+          </div>
+        </li>
+      {% endif %}
+
+
+
+      <li class="nav-item sidebar-logout">
+        <a class="nav-link" href="{% url 'logout_page' %}">
+          <i class="ri-shut-down-line me-2"></i>
+          <span>Logout</span>
+        </a>
+      </li>
+
+    </ul>
+  </div>
+</aside>
+
+
+<script>
+  function setSidebarAccordionState(collapseElement, isOpen) {
+    if (!collapseElement) return;
+    const accordionItem = collapseElement.closest('.sidebar-accordion');
+    if (accordionItem) accordionItem.classList.toggle('is-open', isOpen);
+  }
+
+  function lockSidebarScrollToSidebar() {
+    const sidebar = document.getElementById('sidenav-main');
+    const scrollArea = document.getElementById('sidenav-collapse-main') || sidebar;
+    if (!scrollArea) return;
+
+    scrollArea.addEventListener('wheel', function (event) {
+      const canScroll = scrollArea.scrollHeight > scrollArea.clientHeight;
+      const scrollingUp = event.deltaY < 0;
+      const scrollingDown = event.deltaY > 0;
+      const atTop = scrollArea.scrollTop <= 0;
+      const atBottom = scrollArea.scrollTop + scrollArea.clientHeight >= scrollArea.scrollHeight - 1;
+
+      event.stopPropagation();
+
+      if (!canScroll || (scrollingUp && atTop) || (scrollingDown && atBottom)) {
+        event.preventDefault();
+      }
+    }, { passive: false });
+  }
+
+  document.querySelectorAll('.toggle-link').forEach(link => {
+    link.addEventListener('click', function(e) {
+      const targetId = this.getAttribute('data-target');
+      if (!targetId) return;
+
+      e.preventDefault();
+      const target = document.querySelector(targetId);
+      if (!target) return;
+
+      // Close all other open menus
+      document.querySelectorAll('.collapse.show').forEach(open => {
+        if (open !== target) {
+          open.classList.remove('show');
+          setSidebarAccordionState(open, false);
+          // Remove rotate class from other icons
+          const otherIcon = open.parentElement.querySelector('.toggle-icon');
+          if (otherIcon) otherIcon.classList.remove('rotate-180');
+        }
+      });
+
+      // Toggle the clicked one
+      target.classList.toggle('show');
+      setSidebarAccordionState(target, target.classList.contains('show'));
+
+      // Save to localStorage only when opening
+      if (target.classList.contains('show')) {
+        localStorage.setItem('activeNavMenu', targetId);
+      } else {
+        localStorage.removeItem('activeNavMenu');
+      }
+
+      // Rotate chevron
+      const icon = this.querySelector('.toggle-icon');
+      if (icon) icon.classList.toggle('rotate-180');
+    });
+  });
+
+  document.addEventListener('DOMContentLoaded', function () {
+  lockSidebarScrollToSidebar();
+
+  // First, remove 'show' from all collapses
+  document.querySelectorAll('.collapse').forEach(function (collapse) {
+    collapse.classList.remove('show');
+    setSidebarAccordionState(collapse, false);
+  });
+
+  // Priority 1: Check localStorage first (user was using this dropdown)
+  const savedMenu = localStorage.getItem('activeNavMenu');
+
+  if (savedMenu) {
+    const savedCollapse = document.querySelector(savedMenu);
+    if (savedCollapse) {
+      savedCollapse.classList.add('show');
+      setSidebarAccordionState(savedCollapse, true);
+
+      const toggleLink = document.querySelector(`.toggle-link[data-target="${savedMenu}"]`);
+      if (toggleLink) {
+        const icon = toggleLink.querySelector('.toggle-icon');
+        if (icon) icon.classList.add('rotate-180');
+      }
+
+      return; // Exit here - don't check for active items
+    }
+  }
+
+  // Priority 2: If no saved menu, check for active menu item (user navigated to a page)
+  document.querySelectorAll('.collapse').forEach(function (collapse) {
+    if (collapse.querySelector('.active')) {
+      const collapseId = `#${collapse.id}`;
+      collapse.classList.add('show');
+      setSidebarAccordionState(collapse, true);
+
+      const toggleLink = document.querySelector(`.toggle-link[data-target="${collapseId}"]`);
+      if (toggleLink) {
+        const icon = toggleLink.querySelector('.toggle-icon');
+        if (icon) icon.classList.add('rotate-180');
+      }
+    }
+  });
+});
+
+</script>
+

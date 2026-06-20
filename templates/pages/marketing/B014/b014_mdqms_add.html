@@ -1,0 +1,734 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/b030.css' %}">
+<style>
+    :root {
+        --bscic-primary: #078FE5;
+        --bscic-navy: #243B68;
+        --bscic-action: #2563EB;
+        --bscic-light: #DCEBFA;
+        --bscic-surface: #F4F9FF;
+        --bscic-border: #C9DDF2;
+        --bscic-text: #12213F;
+        --bscic-muted: #5F6F86;
+        --bscic-white: #FFFFFF;
+        --bscic-action-hover: #1D4ED8;
+        --bscic-selected-bg: #EAF5FF;
+        --bscic-input-disabled: #EEF4FA;
+        --bscic-error-text: #B42318;
+        --bscic-error-border: #D92D20;
+        --bscic-error-bg: #FFF4F2;
+        --bscic-shadow: 0 8px 24px rgba(36, 59, 104, 0.08);
+        --bscic-focus-ring: 0 0 0 3px rgba(7, 143, 229, 0.14);
+    }
+    .b030-page { background: var(--bscic-surface); color: var(--bscic-text); }
+    .b030-page .b030-title,
+    .b030-page .b030-client-title h5 { color: var(--bscic-navy); }
+    .b030-page .b030-kicker,
+    .b030-page .b001-eyebrow { color: var(--bscic-primary); }
+    .b030-page .b030-section-head h6,
+    .b030-page .b030-field label,
+    .b030-page .form-control-label { color: var(--bscic-text); }
+    .b030-page .b030-section-head p { color: var(--bscic-muted); }
+    .b030-page .b030-section-icon { background: var(--bscic-selected-bg); color: var(--bscic-primary); }
+    .b030-page .b030-card { border-color: var(--bscic-border); background: var(--bscic-white); box-shadow: var(--bscic-shadow); }
+    .b030-page .b030-client-card { border-top-color: var(--bscic-primary); }
+    .b030-page .b030-back-btn,
+    .b030-page .btn-outline-info,
+    .b030-page .btn-outline-secondary { border-color: var(--bscic-border) !important; background: var(--bscic-white) !important; color: var(--bscic-navy) !important; }
+    .b030-page .b030-back-btn:hover,
+    .b030-page .btn-outline-info:hover,
+    .b030-page .btn-outline-secondary:hover { border-color: var(--bscic-primary) !important; background: var(--bscic-surface) !important; color: var(--bscic-navy) !important; }
+    .b030-page .b030-ai-btn,
+    .b030-page .btn-primary { border-color: var(--bscic-action) !important; background: var(--bscic-action) !important; color: var(--bscic-white) !important; }
+    .b030-page .b030-ai-btn:hover,
+    .b030-page .btn-primary:hover { border-color: var(--bscic-action-hover) !important; background: var(--bscic-action-hover) !important; color: var(--bscic-white) !important; }
+    .b030-page .b030-sticky-actions { display: flex; align-items: center; gap: .75rem; border-color: var(--bscic-border); box-shadow: var(--bscic-shadow); }
+    .b030-page .b030-sticky-actions .btn { display: inline-flex; align-items: center; justify-content: center; height: 50px; min-height: 50px; padding: 0 1.25rem; line-height: 1; }
+    .b030-page .b030-sticky-actions .b030-ai-btn { height: 50px; min-height: 50px; padding: 0 1.35rem; }
+    .b030-page .b030-control,
+    .b030-page .form-control,
+    .b030-page .form-select { border-color: var(--bscic-border); background: var(--bscic-white); color: var(--bscic-text); }
+    .b030-page .b030-control::placeholder,
+    .b030-page .form-control::placeholder { color: #8A97AA; }
+    .b030-page .b030-control:focus,
+    .b030-page .form-control:focus,
+    .b030-page .form-select:focus { border-color: var(--bscic-primary); box-shadow: var(--bscic-focus-ring); }
+    .b030-page .b030-control:disabled,
+    .b030-page .form-control:disabled,
+    .b030-page .form-select:disabled { background: var(--bscic-input-disabled); }
+    .b030-page .b030-control[readonly],
+    .b030-page .form-control[readonly] { background: var(--bscic-input-disabled); color: var(--bscic-muted); cursor: not-allowed; }
+    .b014-select-row { align-items: end; }
+    .b014-next-col { display: flex; align-items: end; }
+    .b014-next-col .b030-ai-btn { width: 100%; }
+    .b014-mdqms-client-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.25rem; align-items: end; }
+    .b014-mdqms-client-grid .b030-field { display: flex; flex-direction: column; min-width: 0; }
+    .b014-mdqms-client-grid .b030-field label { min-height: 2.4em; margin-bottom: .45rem; line-height: 1.2; }
+    .b014-mdqms-client-grid .b030-control { min-height: 44px; }
+    .b014-standard-options { display: flex; flex-wrap: wrap; gap: .65rem; }
+    .b014-standard-pill { display: inline-flex; align-items: center; gap: .45rem; min-height: 48px; margin: 0; padding: .68rem 1.1rem; border: 1px solid var(--bscic-border); border-radius: 999px; background: var(--bscic-white); color: var(--bscic-navy); font-size: .9rem; font-weight: 800; cursor: pointer; transition: border-color .15s ease, background-color .15s ease, color .15s ease; }
+    .b014-standard-pill:hover { border-color: var(--bscic-primary); }
+    .b014-standard-pill input { width: 15px; height: 15px; margin: 0; accent-color: var(--bscic-action); }
+    .b014-standard-pill:has(input:checked) { border-color: var(--bscic-action); background: var(--bscic-selected-bg); color: var(--bscic-action-hover); }
+    .b014-checklist-table { margin-top: 28px; }
+    .b014-checklist-table .b001-card { overflow: hidden; border-top: 4px solid var(--bscic-primary); }
+    .b014-checklist-table .b001-heading { margin-bottom: 1rem; }
+    .b014-checklist-table .b001-eyebrow { margin: 0 0 .35rem; color: var(--bscic-primary); font-size: .78rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
+    .b014-checklist-table .b001-title { margin: 0; color: var(--bscic-navy); font-size: 1.2rem; font-weight: 800; }
+    .b014-checklist-table .b001-helper { margin: .35rem 0 0; color: var(--bscic-muted); font-size: .88rem; }
+    .b014-checklist-table .b001-table-wrap { overflow-x: auto; border: 1px solid var(--bscic-border); border-radius: 12px; background: var(--bscic-white); }
+    .b014-checklist-table .b001-table { width: 100%; min-width: 1100px; margin: 0; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+    .b014-checklist-table .b001-mdqms-table { min-width: 1180px; }
+    .b014-checklist-table col.b001-serial-col { width: 4%; }
+    .b014-checklist-table col.b001-document-col { width: 14%; }
+    .b014-checklist-table col.b001-requirement-col { width: 34%; }
+    .b014-checklist-table col.b001-evidence-col { width: 35%; }
+    .b014-checklist-table col.b001-status-col { width: 13%; }
+    .b014-checklist-table col.b001-category-col { width: 16%; }
+    .b014-checklist-table col.b001-question-col { width: 54%; }
+    .b014-checklist-table col.b001-comment-col { width: 30%; }
+    .b014-checklist-table .b001-followup-table { border-top: 1px solid var(--bscic-border); }
+    .b014-checklist-table .b001-section-header td { padding: 16px; border-bottom: 1px solid var(--bscic-border); background: linear-gradient(180deg, var(--bscic-light) 0%, var(--bscic-light) 100%); color: var(--bscic-navy); font-weight: 800; }
+    .b014-checklist-table .b001-section-header:first-child td:first-child { border-top-left-radius: 11px; }
+    .b014-checklist-table .b001-section-header:first-child td:last-child { border-top-right-radius: 11px; }
+    .b014-checklist-table .b001-section-bar { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+    .b014-checklist-table .b001-section-title { font-size: .95rem; }
+    .b014-checklist-table .b001-section-controls { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .55rem; }
+    .b014-checklist-table .b001-control-pill { display: inline-flex; align-items: center; gap: .4rem; min-height: 34px; margin: 0; padding: .42rem .78rem; border: 1px solid var(--bscic-border); border-radius: 999px; background: var(--bscic-white); color: var(--bscic-text); font-size: .76rem; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .b014-checklist-table .b001-control-pill input { width: 14px; height: 14px; margin: 0; accent-color: var(--bscic-action); }
+    .b014-checklist-table .b001-control-pill:has(input:checked) { border-color: var(--bscic-action); background: var(--bscic-selected-bg); color: var(--bscic-action-hover); }
+    .b014-checklist-table .b001-column-head th { padding: 14px 16px; border-bottom: 1px solid var(--bscic-border); border-right: 1px solid var(--bscic-border); background: var(--bscic-surface); color: var(--bscic-navy); font-size: .8rem; font-weight: 800; text-align: left; }
+    .b014-checklist-table .b001-column-head th:last-child { border-right: 0; }
+    .b014-checklist-table .b001-column-head th:nth-child(3) { text-align: left; }
+    .b014-checklist-table .b001-category { padding: 16px; border-right: 1px solid var(--bscic-border); border-bottom: 1px solid var(--bscic-border); background: var(--bscic-surface); color: var(--bscic-navy); font-size: .86rem; font-weight: 800; line-height: 1.35; text-align: center; vertical-align: middle; }
+    .b014-checklist-table .b001-question-cell { padding: 15px 16px; border-right: 1px solid var(--bscic-border); border-bottom: 1px solid var(--bscic-border); color: var(--bscic-text); font-size: .86rem; line-height: 1.35; text-align: left; vertical-align: middle; }
+    .b014-checklist-table .b001-comment-cell { padding: 11px 12px; border-right: 1px solid var(--bscic-border); border-bottom: 1px solid var(--bscic-border); text-align: left; vertical-align: middle; }
+    .b014-checklist-table .b001-comment-cell:last-child { border-right: 0; }
+    .b014-checklist-table .b001-serial-cell,
+    .b014-checklist-table .b001-document-cell,
+    .b014-checklist-table .b001-status-cell { padding: 11px 12px; border-right: 1px solid var(--bscic-border); border-bottom: 1px solid var(--bscic-border); color: var(--bscic-text); font-size: .82rem; line-height: 1.35; vertical-align: top; }
+    .b014-checklist-table .b001-serial-cell,
+    .b014-checklist-table .b001-document-cell { background: var(--bscic-surface); color: var(--bscic-navy); font-weight: 800; }
+    .b014-checklist-table .b001-serial-cell { text-align: center; }
+    .b014-checklist-table .b001-status-cell { border-right: 0; vertical-align: middle; }
+    .b014-checklist-table .b001-status-legend { display: block; font-size: .72rem; font-weight: 800; line-height: 1.35; }
+    .b014-checklist-table .b001-approval-cell { padding: 14px; border-right: 0; border-bottom: 1px solid var(--bscic-border); vertical-align: top; }
+    .b014-checklist-table .b001-approval-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .b014-checklist-table .b001-approval-block { padding: 1rem; border: 1px solid var(--bscic-border); border-radius: 8px; background: var(--bscic-surface); }
+    .b014-checklist-table .b001-approval-role { margin: 0 0 .75rem; color: var(--bscic-navy); font-size: .84rem; font-weight: 900; }
+    .b014-checklist-table .b001-approval-field { margin-bottom: .75rem; }
+    .b014-checklist-table .b001-approval-field:last-child { margin-bottom: 0; }
+    .b014-checklist-table .b001-approval-field label { display: block; margin-bottom: .35rem; color: var(--bscic-text); font-size: .76rem; font-weight: 800; }
+    .b014-checklist-table .b001-approval-field input { width: 100%; min-height: 40px; padding: .48rem .65rem; border: 1px solid var(--bscic-border); border-radius: 7px; background: var(--bscic-white); color: var(--bscic-text); font-size: .82rem; }
+    .b014-checklist-table .b001-decision-panel { display: flex; flex-direction: column; gap: 1rem; }
+    .b014-checklist-table .b001-decision-block { overflow: hidden; border: 1px solid var(--bscic-border); border-radius: 8px; background: var(--bscic-white); }
+    .b014-checklist-table .b001-decision-block.is-muted { opacity: .55; }
+    .b014-checklist-table .b001-decision-title { display: flex; align-items: center; gap: .55rem; margin: 0; padding: .75rem .9rem; background: var(--bscic-navy); color: var(--bscic-white); font-size: .84rem; font-weight: 900; line-height: 1.3; }
+    .b014-checklist-table .b001-decision-title input { flex: 0 0 auto; width: 16px; height: 16px; margin: 0; accent-color: var(--bscic-action); }
+    .b014-checklist-table .b001-decision-body { padding: 1rem; }
+    .b014-checklist-table .b001-decision-extra { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; margin-top: 1rem; }
+    .b014-checklist-table .b001-decision-note { margin: .25rem 0 0; padding: .75rem .85rem; border: 1px solid var(--bscic-border); border-radius: 8px; background: var(--bscic-surface); color: var(--bscic-text); font-size: .78rem; line-height: 1.45; }
+    .b014-checklist-table .b001-row-comment { width: 100%; min-height: 40px; padding: .5rem .65rem; border: 1px solid var(--bscic-border); border-radius: 7px; background: var(--bscic-white); color: var(--bscic-text); font-size: .82rem; }
+    .b014-checklist-table .b001-status-select { width: 100%; min-height: 40px; padding: .45rem .5rem; border: 1px solid var(--bscic-border); border-radius: 7px; background: var(--bscic-white); color: var(--bscic-text); font-size: .78rem; line-height: 1.2; }
+    .b014-checklist-table .b001-row-comment::placeholder { color: #8A97AA; }
+    .b014-checklist-table .b001-row-comment:focus { border-color: var(--bscic-primary); box-shadow: var(--bscic-focus-ring); outline: 0; }
+    .b014-checklist-table .b001-status-select:focus { border-color: var(--bscic-primary); box-shadow: var(--bscic-focus-ring); outline: 0; }
+    .b014-checklist-table .b001-question-row:hover .b001-question-cell,
+    .b014-checklist-table .b001-question-row:hover .b001-comment-cell,
+    .b014-checklist-table .b001-question-row:hover .b001-category { background: var(--bscic-surface); }
+    .b014-checklist-table .b001-inline-note { display: none; margin-top: .7rem; }
+    .b014-checklist-table .b001-inline-note.is-visible { display: block; }
+    .b014-checklist-table .b001-inline-note label { display: block; margin-bottom: .35rem; color: var(--bscic-navy); font-size: .74rem; font-weight: 800; }
+    .b014-checklist-table .b001-inline-note input { width: 100%; min-height: 38px; padding: .45rem .65rem; border: 1px solid var(--bscic-border); border-radius: 7px; color: var(--bscic-text); font-size: .82rem; }
+    .b014-checklist-table .b001-validation-alert { margin-bottom: 1rem; padding: .85rem 1rem; border: 1px solid var(--bscic-error-border); border-radius: 9px; background: var(--bscic-error-bg); color: var(--bscic-error-text); font-size: .82rem; font-weight: 800; }
+    .b014-checklist-table [data-b014-hidden="true"] { display: none; }
+    .b014-checklist-table .b001-question-row.is-section-disabled .b001-category,
+    .b014-checklist-table .b001-question-row.is-section-disabled .b001-question-cell,
+    .b014-checklist-table .b001-question-row.is-section-disabled .b001-comment-cell { background: var(--bscic-input-disabled); opacity: .48; }
+    .b014-checklist-table .b001-question-row.is-section-disabled input { cursor: not-allowed; }
+    .reviewer-decision-section { margin-top: 28px; }
+    .reviewer-decision-section .reviewer-card { overflow: hidden; border-top: 4px solid var(--bscic-primary); }
+    .reviewer-decision-section .reviewer-banner { margin: -1.25rem -1.25rem 1.15rem; padding: 1rem 1.25rem; background: var(--bscic-navy); color: var(--bscic-white); font-size: 1rem; font-weight: 900; letter-spacing: .12em; text-transform: uppercase; }
+    .reviewer-decision-section .reviewer-choice-row { display: flex; flex-wrap: wrap; gap: .75rem; margin-bottom: 1rem; }
+    .reviewer-decision-section .reviewer-choice { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: .62rem 1rem; border: 1px solid var(--bscic-border); border-radius: 999px; background: var(--bscic-white); color: var(--bscic-text); font-size: .84rem; font-weight: 900; cursor: pointer; }
+    .reviewer-decision-section .reviewer-choice:hover { border-color: var(--bscic-primary); }
+    .reviewer-decision-section .reviewer-choice input { width: 16px; height: 16px; margin: 0; accent-color: var(--bscic-action); }
+    .reviewer-decision-section .reviewer-choice:has(input:checked) { border-color: var(--bscic-action); background: var(--bscic-selected-bg); color: var(--bscic-action-hover); }
+    .reviewer-decision-section .decision-block { margin-top: 1rem; border: 1px solid var(--bscic-border); border-radius: 12px; background: var(--bscic-white); overflow: hidden; }
+    .reviewer-decision-section .decision-block:not(.is-inactive) { border-color: var(--bscic-action); background: var(--bscic-surface); }
+    .reviewer-decision-section .decision-block.is-inactive { opacity: .5; }
+    .reviewer-decision-section .decision-head { padding: .9rem 1rem; background: linear-gradient(180deg, var(--bscic-light) 0%, var(--bscic-light) 100%); border-bottom: 1px solid var(--bscic-border); }
+    .reviewer-decision-section .decision-head h6 { margin: 0; color: var(--bscic-navy); font-size: .95rem; font-weight: 900; }
+    .reviewer-decision-section .decision-head p { margin: .35rem 0 0; color: var(--bscic-muted); font-size: .82rem; }
+    .reviewer-decision-section .approval-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; padding: 1rem; }
+    .reviewer-decision-section .approval-panel { border: 1px solid var(--bscic-border); border-radius: 10px; padding: 1rem; background: var(--bscic-surface); }
+    .reviewer-decision-section .approval-role { margin: 0 0 .85rem; color: var(--bscic-navy); font-size: .86rem; font-weight: 900; }
+    .reviewer-decision-section .reviewer-field { margin-bottom: .85rem; }
+    .reviewer-decision-section .reviewer-field label { display: block; margin-bottom: .35rem; color: var(--bscic-text); font-size: .78rem; font-weight: 900; }
+    .reviewer-decision-section .reviewer-field input { width: 100%; min-height: 42px; padding: .55rem .7rem; border: 1px solid var(--bscic-border); border-radius: 7px; color: var(--bscic-text); font-size: .86rem; }
+    .reviewer-decision-section .reviewer-subsection { margin-top: 1rem; padding: 1rem; border: 1px solid var(--bscic-border); border-radius: 12px; background: var(--bscic-white); }
+    .reviewer-decision-section .reviewer-subsection h6 { margin: 0 0 .75rem; color: var(--bscic-navy); font-size: .95rem; font-weight: 900; }
+    .reviewer-decision-section .b014-mdqms-certification-panel { margin-top: 0; }
+    .reviewer-decision-section .b001-decision-panel { display: flex; flex-direction: column; gap: 1rem; }
+    .reviewer-decision-section .b001-decision-block { overflow: hidden; border: 1px solid var(--bscic-border); border-radius: 8px; background: var(--bscic-white); }
+    .reviewer-decision-section .b001-decision-block.is-muted { opacity: .55; }
+    .reviewer-decision-section .b001-decision-title { display: flex; align-items: center; gap: .55rem; margin: 0; padding: .75rem .9rem; background: var(--bscic-navy); color: var(--bscic-white); font-size: .84rem; font-weight: 900; line-height: 1.3; }
+    .reviewer-decision-section .b001-decision-title input { flex: 0 0 auto; width: 16px; height: 16px; margin: 0; accent-color: var(--bscic-action); }
+    .reviewer-decision-section .b001-decision-body { padding: 1rem; }
+    .reviewer-decision-section .b001-approval-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .reviewer-decision-section .b001-approval-block { padding: 1rem; border: 1px solid var(--bscic-border); border-radius: 8px; background: var(--bscic-surface); }
+    .reviewer-decision-section .b001-approval-role { margin: 0 0 .75rem; color: var(--bscic-navy); font-size: .84rem; font-weight: 900; }
+    .reviewer-decision-section .b001-approval-field { margin-bottom: .75rem; }
+    .reviewer-decision-section .b001-approval-field:last-child { margin-bottom: 0; }
+    .reviewer-decision-section .b001-approval-field label { display: block; margin-bottom: .35rem; color: var(--bscic-text); font-size: .76rem; font-weight: 800; }
+    .reviewer-decision-section .b001-approval-field input { width: 100%; min-height: 40px; padding: .48rem .65rem; border: 1px solid var(--bscic-border); border-radius: 7px; background: var(--bscic-white); color: var(--bscic-text); font-size: .82rem; }
+    .reviewer-decision-section .b001-decision-extra { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; margin-top: 1rem; }
+    .reviewer-decision-section .b001-decision-note { margin: .25rem 0 0; padding: .75rem .85rem; border: 1px solid var(--bscic-border); border-radius: 8px; background: var(--bscic-surface); color: var(--bscic-text); font-size: .78rem; line-height: 1.45; }
+    .reviewer-decision-section .reviewer-reason-row { display: flex; flex-wrap: wrap; gap: .65rem; margin-bottom: .85rem; }
+    .reviewer-decision-section .reviewer-checkbox { display: inline-flex; align-items: center; gap: .45rem; padding: .5rem .75rem; border: 1px solid var(--bscic-border); border-radius: 999px; color: var(--bscic-text); font-size: .82rem; font-weight: 800; }
+    .reviewer-decision-section .reviewer-checkbox:hover { border-color: var(--bscic-primary); }
+    .reviewer-decision-section .reviewer-checkbox input { width: 15px; height: 15px; margin: 0; accent-color: var(--bscic-action); }
+    .b030-page .b014-standard-pill input,
+    .b030-page .b014-checklist-table .b001-control-pill input,
+    .b030-page .reviewer-decision-section .b001-decision-title input,
+    .b030-page .reviewer-decision-section .reviewer-choice input,
+    .b030-page .reviewer-decision-section .reviewer-checkbox input {
+        appearance: auto;
+        -webkit-appearance: auto;
+        display: inline-block !important;
+        flex: 0 0 auto;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 1px solid #7A8494;
+        box-shadow: none;
+        transform: none;
+    }
+    .b030-page .b014-standard-pill input,
+    .b030-page .reviewer-decision-section .reviewer-checkbox input {
+        width: 15px !important;
+        height: 15px !important;
+        min-width: 15px !important;
+        min-height: 15px !important;
+        max-width: 15px !important;
+        max-height: 15px !important;
+    }
+    .b030-page .b014-checklist-table .b001-control-pill input {
+        width: 14px !important;
+        height: 14px !important;
+        min-width: 14px !important;
+        min-height: 14px !important;
+        max-width: 14px !important;
+        max-height: 14px !important;
+    }
+    .b030-page .reviewer-decision-section .reviewer-choice input {
+        width: 16px !important;
+        height: 16px !important;
+        min-width: 16px !important;
+        min-height: 16px !important;
+        max-width: 16px !important;
+        max-height: 16px !important;
+    }
+    .b030-page .reviewer-decision-section .b001-decision-title input {
+        width: 16px !important;
+        height: 16px !important;
+        min-width: 16px !important;
+        min-height: 16px !important;
+        max-width: 16px !important;
+        max-height: 16px !important;
+    }
+    .reviewer-decision-section [data-reviewer-hidden="true"] { display: none; }
+    .reviewer-decision-section .reaffirmation-panel.is-prominent { border-color: var(--bscic-primary); box-shadow: 0 12px 28px rgba(7, 143, 229, .14); }
+    @media (max-width: 767.98px) {
+        .b014-mdqms-client-grid { grid-template-columns: 1fr; }
+        .b014-mdqms-client-grid .b030-field label { min-height: 0; }
+        .b014-checklist-table .b001-approval-grid { grid-template-columns: 1fr; }
+        .b014-checklist-table .b001-decision-extra { grid-template-columns: 1fr; }
+        .b014-checklist-table .b001-section-bar { align-items: flex-start; flex-direction: column; }
+        .b014-checklist-table .b001-section-controls { justify-content: flex-start; }
+        .reviewer-decision-section .approval-grid { grid-template-columns: 1fr; }
+        .reviewer-decision-section .b001-approval-grid,
+        .reviewer-decision-section .b001-decision-extra { grid-template-columns: 1fr; }
+    }
+</style>
+
+<div class="container-fluid py-4 b030-page">
+    <div class="b030-shell">
+        <div class="b030-topbar">
+            <div>
+                <p class="b030-kicker">{{ b014_labels.kicker|default:"B014 MDQMS Checklist" }}</p>
+                <h4 class="b030-title">{{ b014_labels.title|default:"B014 MDQMS Checklist" }}</h4>
+            </div>
+            <a href="{% url b014_labels.back_url %}" class="btn b030-back-btn mb-0"><i class="ri-arrow-left-line"></i> Back to List</a>
+        </div>
+
+        {% if not selected_plan %}
+        <div class="b030-card b030-select-card">
+            <form method="GET" action="">
+                <div class="b030-section-head">
+                    <span class="b030-section-icon"><i class="ri-building-4-line"></i></span>
+                    <div>
+                        <h6>Select Company to Proceed</h6>
+                        <p>{{ b014_labels.select_help|default:"Only acknowledged B004 clients for ISO 13485:2016 / MDQMS are available." }}</p>
+                    </div>
+                </div>
+                {% if b014_selection_error %}
+                <div class="alert alert-danger mb-3" role="alert">{{ b014_selection_error }}</div>
+                {% endif %}
+                <div class="row b014-select-row">
+                    <div class="col-lg-4 col-md-5">
+                        <label for="plan_id" class="form-control-label">Company Name <span class="text-danger">*</span></label>
+                        <select class="form-control b030-control" id="plan_id" name="plan_id" required>
+                            <option value="">-- Select Company --</option>
+                            {% for plan in plans %}
+                                <option value="{{ plan.id }}" data-standard="{{ plan.b001_standard_display|default:'' }}">{{ plan.company_name|default:plan.cpn|default:plan.arn|default:"Unnamed Client" }}{% if plan.cpn and plan.company_name %} ({{ plan.cpn }}){% endif %}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-lg-4 col-md-5 mt-3 mt-md-0">
+                        <label for="selected_standard" class="form-control-label">Standard</label>
+                        <input type="text" class="form-control b030-control" id="selected_standard" value="" readonly>
+                    </div>
+                    <div class="col-lg-2 col-md-2 mt-3 mt-md-0 b014-next-col">
+                        <button type="submit" class="btn b030-ai-btn mb-0">Next</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        {% else %}
+        <form method="POST" action="" class="b030-form">
+            {% csrf_token %}
+            <input type="hidden" name="b004_plan_id" value="{{ selected_plan.id }}">
+
+            <div class="b030-card b030-client-card">
+                <div class="b030-client-title">
+                    <div>
+                        <p class="b030-kicker">Selected B004 Client</p>
+                        <h5>{{ selected_plan.company_name|default:selected_plan.cpn|default:selected_plan.arn|default:"Unnamed Client" }}</h5>
+                    </div>
+                    <a href="{% url b014_labels.add_url %}" class="btn btn-sm btn-outline-info mb-0">Change Company</a>
+                </div>
+                <input type="hidden" name="applicable_standard" value="{{ b014_labels.standard_value|default:'MDQMS' }}">
+                <div class="b014-mdqms-client-grid">
+                    <div class="b030-field">
+                        <label>Client Name</label>
+                        <input type="text" class="form-control b030-control" name="client_name" value="{{ selected_plan.company_name|default:selected_plan.cpn|default:selected_plan.arn }}" readonly required>
+                    </div>
+                    <div class="b030-field">
+                        <label>Client Permanent No.</label>
+                        <input type="text" class="form-control b030-control" name="client_permanent_no" value="{{ selected_plan.cpn|default:'' }}" readonly>
+                    </div>
+                    <div class="b030-field">
+                        <label>Audit Report Number</label>
+                        <input type="text" class="form-control b030-control" name="audit_report_no" value="{{ selected_plan.arn|default:'' }}" readonly>
+                    </div>
+                    <div class="b030-field">
+                        <label>Audit Team (Including Observers, Translators cum Interpreters)</label>
+                        <input type="text" class="form-control b030-control" name="audit_team" value="">
+                    </div>
+                    <div class="b030-field">
+                        <label>Audit Cycle</label>
+                        <select class="form-control b030-control" name="audit_cycle">
+                            <option value="">-- Select Audit Cycle --</option>
+                            <option value="Stage-1">Stage-1</option>
+                            <option value="Stage-2">Stage-2</option>
+                            <option value="SA">SA</option>
+                            <option value="REA">REA</option>
+                            <option value="SPA">SPA</option>
+                        </select>
+                    </div>
+                    <div class="b030-field">
+                        <label>Audit Type</label>
+                        <select class="form-control b030-control" name="audit_type">
+                            <option value="">-- Select Audit Type --</option>
+                            <option value="Single">Single</option>
+                            <option value="Integrated">Integrated</option>
+                            <option value="Joint">Joint</option>
+                            <option value="Combined">Combined</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div class="b014-checklist-table">
+                <div class="b030-card b001-card">
+                    {% if b014_validation_error %}
+                    <div class="b001-validation-alert">{{ b014_validation_error }}</div>
+                    {% endif %}
+                    <div class="b001-heading">
+                        <p class="b001-eyebrow">AUDIT QUESTIONNAIRE</p>
+                        <h5 class="b001-title">B001 Company Profile Checklist</h5>
+                        <p class="b001-helper">Add comments for each audit question where required.</p>
+                    </div>
+                    <div class="b001-table-wrap" data-mdqms-cycle-panel="regular">
+                        <table class="b001-table b001-mdqms-table">
+                            <colgroup>
+                                <col class="b001-serial-col">
+                                <col class="b001-document-col">
+                                <col class="b001-requirement-col">
+                                <col class="b001-evidence-col">
+                                <col class="b001-status-col">
+                            </colgroup>
+                            <tbody>
+                                {% for section in mdqms_b001_sections %}
+                                <tr class="b001-section-header">
+                                    <td colspan="5">
+                                        <div class="b001-section-bar">
+                                            <span class="b001-section-title">{{ section.title }}</span>
+                                            <span class="b001-section-controls">
+                                                <label class="b001-control-pill" for="{{ section.status_key }}_applicable">
+                                                    <input type="radio" id="{{ section.status_key }}_applicable" name="{{ section.status_key }}" value="applicable">
+                                                    <span>Applicable</span>
+                                                </label>
+                                                <label class="b001-control-pill" for="{{ section.status_key }}_not_applicable">
+                                                    <input type="radio" id="{{ section.status_key }}_not_applicable" name="{{ section.status_key }}" value="not_applicable">
+                                                    <span>Not Applicable</span>
+                                                </label>
+                                            </span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr class="b001-column-head"><th>S. No.</th><th>Document Title</th><th>Requirements to be Checked</th><th>Comments / Notes / Evidence noted in CDR Review</th><th>Status</th></tr>
+                                {% for key, requirement in section.rows %}
+                                <tr class="b001-question-row">
+                                    {% if forloop.first %}
+                                    <td class="b001-serial-cell" rowspan="{{ section.rows|length }}">{{ section.serial }}</td>
+                                    <td class="b001-document-cell" rowspan="{{ section.rows|length }}">{{ section.document_title|linebreaksbr }}</td>
+                                    {% endif %}
+                                    <td class="b001-question-cell">{{ requirement|linebreaksbr }}</td>
+                                    <td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="{{ key }}_comment" name="{{ key }}"></td>
+                                    <td class="b001-status-cell">
+                                        <select class="b001-status-select" id="{{ key }}_status" name="{{ key }}_status">
+                                            <option value="">Status</option>
+                                            {% for option in mdqms_status_options %}<option value="{{ option }}">{{ option }}</option>{% endfor %}
+                                        </select>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                                {% endfor %}
+                                {% for section in mdqms_stage_checklist_sections %}
+                                    {% if section.serial == "13" %}
+                                <tr>
+                                    <td class="b001-serial-cell">12</td>
+                                    <td class="b001-document-cell">CDR Panel Approval for Stage-2 Audit</td>
+                                    <td class="b001-approval-cell" colspan="3">
+                                        <div class="b001-approval-grid">
+                                            <div class="b001-approval-block">
+                                                <p class="b001-approval-role">BSCIC Accreditation Manager</p>
+                                                <div class="b001-approval-field"><label>Name</label><input type="text" name="b014_mdqms_section_14_accreditation_manager_name"></div>
+                                                <div class="b001-approval-field"><label>Signature</label><input type="text" name="b014_mdqms_section_14_accreditation_manager_signature"></div>
+                                                <div class="b001-approval-field"><label>Date</label><input type="date" name="b014_mdqms_section_14_accreditation_manager_date"></div>
+                                            </div>
+                                            <div class="b001-approval-block">
+                                                <p class="b001-approval-role">Scheme Lead Auditor</p>
+                                                <div class="b001-approval-field"><label>Name</label><input type="text" name="b014_mdqms_section_14_scheme_lead_auditor_name"></div>
+                                                <div class="b001-approval-field"><label>Signature</label><input type="text" name="b014_mdqms_section_14_scheme_lead_auditor_signature"></div>
+                                                <div class="b001-approval-field"><label>Date</label><input type="date" name="b014_mdqms_section_14_scheme_lead_auditor_date"></div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                    {% endif %}
+                                {% for key, requirement in section.rows %}
+                                <tr class="b001-question-row">
+                                    {% if forloop.first %}
+                                    <td class="b001-serial-cell" rowspan="{{ section.rows|length }}">{{ section.serial }}</td>
+                                    <td class="b001-document-cell" rowspan="{{ section.rows|length }}">{{ section.document_title|linebreaksbr }}</td>
+                                    {% endif %}
+                                    <td class="b001-question-cell">{{ requirement|linebreaksbr }}</td>
+                                    <td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="{{ key }}_comment" name="{{ key }}"></td>
+                                    <td class="b001-status-cell">
+                                        <select class="b001-status-select" id="{{ key }}_status" name="{{ key }}_status">
+                                            <option value="">Status</option>
+                                            {% for option in mdqms_status_options %}<option value="{{ option }}">{{ option }}</option>{% endfor %}
+                                        </select>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="b001-table-wrap" data-mdqms-cycle-panel="spa" data-b014-hidden="true">
+                        <table class="b001-table b001-mdqms-table">
+                            <colgroup>
+                                <col class="b001-serial-col">
+                                <col class="b001-document-col">
+                                <col class="b001-requirement-col">
+                                <col class="b001-evidence-col">
+                                <col class="b001-status-col">
+                            </colgroup>
+                            <tbody>
+                                <tr class="b001-column-head"><th>S. No.</th><th>Document Title</th><th>Requirements to be Checked</th><th>Comments / Notes / Evidence noted in CDR Review</th><th>Status</th></tr>
+                                {% for section in mdqms_spa_checklist_sections %}
+                                {% for key, requirement in section.rows %}
+                                <tr class="b001-question-row">
+                                    {% if forloop.first %}
+                                    <td class="b001-serial-cell" rowspan="{{ section.rows|length }}">{{ section.serial }}</td>
+                                    <td class="b001-document-cell" rowspan="{{ section.rows|length }}">{{ section.document_title|linebreaksbr }}</td>
+                                    {% endif %}
+                                    <td class="b001-question-cell">{{ requirement|linebreaksbr }}</td>
+                                    <td class="b001-comment-cell"><input class="b001-row-comment" type="text" id="{{ key }}_comment" name="{{ key }}"></td>
+                                    <td class="b001-status-cell">
+                                        <select class="b001-status-select" id="{{ key }}_status" name="{{ key }}_status">
+                                            <option value="">Status</option>
+                                            {% for option in mdqms_status_options %}<option value="{{ option }}">{{ option }}</option>{% endfor %}
+                                        </select>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="reviewer-decision-section">
+                <div class="b030-card reviewer-card">
+                    <div class="reviewer-banner">Reviewer’s Decision</div>
+
+                    <div class="reviewer-subsection b014-mdqms-certification-panel">
+                        <h6>20. Certification Decision</h6>
+                        <div class="b001-decision-panel">
+                            {% for decision_key, decision_title in mdqms_certification_decisions %}
+                            <div class="b001-decision-block" data-cert-decision-block="{{ decision_key }}">
+                                <label class="b001-decision-title">
+                                    <input type="radio" name="b014_mdqms_certification_decision" value="{{ decision_key }}" required>
+                                    <span>{{ decision_title }}</span>
+                                </label>
+                                <div class="b001-decision-body">
+                                    <div class="b001-approval-grid">
+                                        <div class="b001-approval-block">
+                                            <p class="b001-approval-role">BSCIC Accreditation Manager</p>
+                                            <div class="b001-approval-field"><label>Name</label><input type="text" name="b014_mdqms_certification_{{ decision_key }}_accreditation_manager_name"></div>
+                                            <div class="b001-approval-field"><label>Signature</label><input type="text" name="b014_mdqms_certification_{{ decision_key }}_accreditation_manager_signature"></div>
+                                            <div class="b001-approval-field"><label>Date</label><input type="date" name="b014_mdqms_certification_{{ decision_key }}_accreditation_manager_date"></div>
+                                        </div>
+                                        <div class="b001-approval-block">
+                                            <p class="b001-approval-role">Scheme Lead Auditor</p>
+                                            <div class="b001-approval-field"><label>Name</label><input type="text" name="b014_mdqms_certification_{{ decision_key }}_scheme_lead_auditor_name"></div>
+                                            <div class="b001-approval-field"><label>Signature</label><input type="text" name="b014_mdqms_certification_{{ decision_key }}_scheme_lead_auditor_signature"></div>
+                                            <div class="b001-approval-field"><label>Date</label><input type="date" name="b014_mdqms_certification_{{ decision_key }}_scheme_lead_auditor_date"></div>
+                                        </div>
+                                    </div>
+                                    {% if decision_key == "decision_4" %}
+                                    <div class="b001-decision-extra">
+                                        <div class="b001-approval-field"><label>Reason of Re-affirmation</label><input type="text" name="b014_mdqms_certification_decision_4_reaffirmation_reason"></div>
+                                        <div class="b001-approval-field"><label>Any CAP verification pending</label><input type="text" name="b014_mdqms_certification_decision_4_cap_verification_pending"></div>
+                                        <div class="b001-approval-field"><label>Pending payment causing delay of certificate</label><input type="text" name="b014_mdqms_certification_decision_4_payment_delay"></div>
+                                        <div class="b001-approval-field"><label>Final Date of Re-affirmation</label><input type="date" name="b014_mdqms_certification_decision_4_final_date"></div>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                            <p class="b001-decision-note">Note: Apart from above, if any concern or clarification is raised by CDR, Form B021 filled by Team BSCIC and/or concerned Auditor will be taken.</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="b030-sticky-actions">
+                <a href="{% url 'b014_list' %}" class="btn btn-outline-secondary mb-0">Cancel</a>
+                <button type="submit" class="btn b030-ai-btn mb-0">{% if b014_record %}{{ b014_labels.save_edit|default:"Update B014 MDQMS" }}{% else %}{{ b014_labels.save_new|default:"Save B014 MDQMS" }}{% endif %}</button>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+{% if b014_form_values %}
+{{ b014_form_values|json_script:"b014-form-values" }}
+{% endif %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const select = document.getElementById('plan_id');
+        const standard = document.getElementById('selected_standard');
+
+        if (select && standard) {
+            const syncStandard = () => {
+                const option = select.options[select.selectedIndex];
+                standard.value = option ? (option.dataset.standard || '') : '';
+            };
+            syncStandard();
+            select.addEventListener('change', syncStandard);
+        }
+
+        const savedValuesNode = document.getElementById('b014-form-values');
+        if (savedValuesNode) {
+            const values = JSON.parse(savedValuesNode.textContent || '{}');
+            Object.keys(values).forEach((name) => {
+                const field = document.querySelector(`[name="${name}"]`);
+                if (!field) return;
+                if (field.type === 'radio') {
+                    const radio = document.querySelector(`[name="${name}"][value="${values[name]}"]`);
+                    if (radio) radio.checked = true;
+                } else if (field.type === 'checkbox') {
+                    field.checked = values[name] === 'checked' || values[name] === 'yes' || values[name] === true;
+                } else {
+                    field.value = values[name] || '';
+                }
+            });
+        }
+
+        const auditCycle = document.querySelector('[name="audit_cycle"]');
+        const transferRadios = document.querySelectorAll('[name="b014_section_5_status"]');
+        const normalizedAuditCycle = () => {
+            const value = auditCycle ? auditCycle.value : '';
+            if (value === 'SPA') return 'spa';
+            if (value === 'Stage-1' || value === 'Stage-2') return 'initial';
+            if (value === 'SA') return 'surveillance';
+            if (value === 'REA') return 'recertification';
+            return '';
+        };
+
+        const setRowHidden = (row, isHidden) => {
+            row.dataset.b014Hidden = isHidden ? 'true' : 'false';
+        };
+
+        const rowHasQuestionPrefix = (row, prefix) => {
+            if (prefix === 'b014_q_2_' && row.querySelector('input[name="b014_q_2_7"]')) return false;
+            return !!row.querySelector(`input[name^="${prefix}"]`);
+        };
+
+        const rowHasTitle = (row, title) => {
+            return row.textContent.trim().includes(title);
+        };
+
+        const setExistingSectionVisibility = (title, questionPrefix, show) => {
+            const rows = Array.from(document.querySelectorAll('.b014-checklist-table tr'));
+            rows.forEach((row, index) => {
+                if (rowHasTitle(row, title)) {
+                    setRowHidden(row, !show);
+                    const next = rows[index + 1];
+                    if (next && next.classList.contains('b001-column-head')) setRowHidden(next, !show);
+                }
+                if (rowHasQuestionPrefix(row, questionPrefix)) setRowHidden(row, !show);
+            });
+        };
+
+        const selectedRadioValue = (name) => {
+            const selected = document.querySelector(`[name="${name}"]:checked`);
+            return selected ? selected.value : '';
+        };
+
+        const syncConditionalNotes = () => {
+            document.querySelectorAll('[data-b014-note-for]').forEach((note) => {
+                const sourceName = note.dataset.b014NoteFor;
+                note.classList.toggle('is-visible', selectedRadioValue(sourceName) === 'applicable');
+            });
+        };
+
+        const sectionQuestionRows = (sectionStatusName) => {
+            const selectedSectionRadio = document.querySelector(`[name="${sectionStatusName}"]`);
+            if (!selectedSectionRadio) return [];
+            const headerRow = selectedSectionRadio.closest('tr');
+            if (!headerRow) return [];
+
+            const rows = [];
+            let row = headerRow.nextElementSibling;
+            while (row && !row.classList.contains('b001-section-header')) {
+                if (row.classList.contains('b001-question-row')) rows.push(row);
+                row = row.nextElementSibling;
+            }
+            return rows;
+        };
+
+        const syncSectionDisabledStates = () => {
+            document.querySelectorAll('.b014-checklist-table .b001-section-header input[type="radio"][name$="_status"]').forEach((sectionRadio) => {
+                const sectionName = sectionRadio.name;
+                const disabled = selectedRadioValue(sectionName) === 'not_applicable';
+                sectionQuestionRows(sectionName).forEach((row) => {
+                    row.classList.toggle('is-section-disabled', disabled);
+                    row.querySelectorAll('input, select, textarea').forEach((field) => {
+                        field.disabled = disabled;
+                    });
+                });
+            });
+        };
+
+        const syncChecklistVisibility = () => {
+            const cycle = normalizedAuditCycle();
+            document.querySelectorAll('[data-mdqms-cycle-panel]').forEach((panel) => {
+                const isSpaPanel = panel.dataset.mdqmsCyclePanel === 'spa';
+                const shouldShow = cycle === 'spa' ? isSpaPanel : !isSpaPanel;
+                panel.dataset.b014Hidden = shouldShow ? 'false' : 'true';
+            });
+            if (cycle === 'spa') return;
+            setExistingSectionVisibility('B001 for Initial Only', 'b014_q_1_', !cycle || cycle === 'initial');
+            setExistingSectionVisibility('B001-C for Surveillance and Recertification Only', 'b014_q_2_', !cycle || cycle === 'surveillance' || cycle === 'recertification');
+
+            document.querySelectorAll('[data-b014-cycle]').forEach((row) => {
+                const allowed = (row.dataset.b014Cycle || '').split(/\s+/).filter(Boolean);
+                setRowHidden(row, !!cycle && allowed.length > 0 && !allowed.includes(cycle));
+            });
+
+            const transferApplies = selectedRadioValue('b014_section_5_status') === 'applicable';
+            document.querySelectorAll('[data-b014-transfer-only]').forEach((row) => setRowHidden(row, !transferApplies));
+            syncConditionalNotes();
+            syncSectionDisabledStates();
+        };
+
+        const syncReviewerDecision = () => {
+            const decisionType = selectedRadioValue('decision_type');
+            document.querySelectorAll('[data-decision-block]').forEach((block) => {
+                const isActive = !decisionType || block.dataset.decisionBlock === decisionType;
+                block.classList.toggle('is-inactive', !isActive);
+            });
+
+            const finalRecommendation = selectedRadioValue('technical_reviewer_final_recommendation');
+            const finalDecisionNotGranted = document.querySelector('[name="final_decision_authority"][value="not_granted"]');
+            const currentFinalDecision = selectedRadioValue('final_decision_authority');
+            if (finalRecommendation === 'not_recommended' && finalDecisionNotGranted && !currentFinalDecision) {
+                finalDecisionNotGranted.checked = true;
+            }
+
+            const finalDecision = selectedRadioValue('final_decision_authority');
+            const reaffirmationPanel = document.querySelector('[data-reaffirmation-panel]');
+            if (reaffirmationPanel) {
+                reaffirmationPanel.classList.toggle('is-prominent', decisionType === 'hold' || finalDecision === 'not_granted');
+            }
+
+            const otherSelected = document.querySelector('[name="reaffirmation_other_selected"]');
+            const otherDetails = document.querySelector('[data-reaffirmation-other]');
+            if (otherDetails) otherDetails.dataset.reviewerHidden = otherSelected && otherSelected.checked ? 'false' : 'true';
+        };
+
+        const syncCertificationDecision = () => {
+            const selectedDecision = selectedRadioValue('b014_mdqms_certification_decision');
+            document.querySelectorAll('[data-cert-decision-block]').forEach((block) => {
+                const isActive = block.dataset.certDecisionBlock === selectedDecision;
+                block.classList.toggle('is-muted', !isActive);
+                block.querySelectorAll('input:not([type="radio"])').forEach((field) => {
+                    field.disabled = !isActive;
+                    field.required = !!selectedDecision && isActive;
+                });
+            });
+        };
+
+        if (auditCycle) auditCycle.addEventListener('change', function() {
+            syncChecklistVisibility();
+        });
+        document.querySelectorAll('[name="decision_type"], [name="technical_reviewer_final_recommendation"], [name="final_decision_authority"], [name="reaffirmation_other_selected"]').forEach((field) => {
+            field.addEventListener('change', syncReviewerDecision);
+        });
+        transferRadios.forEach((radio) => radio.addEventListener('change', syncChecklistVisibility));
+        document.querySelectorAll('[name="b014_q_2_7"]').forEach((radio) => radio.addEventListener('change', syncConditionalNotes));
+        document.querySelectorAll('.b014-checklist-table .b001-section-header input[type="radio"][name$="_status"]').forEach((radio) => {
+            radio.addEventListener('change', syncSectionDisabledStates);
+        });
+        document.querySelectorAll('[name="b014_q_6_8"], [name="b014_q_7_7"]').forEach((radio) => radio.addEventListener('change', syncConditionalNotes));
+        document.querySelectorAll('[name="b014_mdqms_certification_decision"]').forEach((radio) => radio.addEventListener('change', syncCertificationDecision));
+        syncChecklistVisibility();
+        syncReviewerDecision();
+        syncCertificationDecision();
+    });
+</script>
+{% endblock %}
+
+
+
+

@@ -1,0 +1,206 @@
+{% load static %}
+    <div class="container-fluid py-4">
+
+      <div class="row">
+        <div class="col-xl-6 col-sm-6 mb-xl-0 mb-4">
+          <div class="card">
+            <div class="card-body p-3">
+              <div class="row">
+                <div class="col-8">
+                  <div class="numbers">
+                    <p class="text-sm mb-0 text-capitalize font-weight-bold">Pending learners to be allocated to a batch</p>
+                    <h5 class="font-weight-bolder mb-0">{{unassigned_leads_count}}</h5>
+                  </div>
+                </div>
+                <div class="col-4 text-end">
+                  <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
+                    <i class="ri-time-zone-line text-lg opacity-10" aria-hidden="true"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-3 col-sm-6 mb-xl-0 mb-4">
+          <div class="card">
+            <div class="card-body p-3">
+              <div class="row">
+                <div class="col-8">
+                  <div class="numbers">
+                    <p class="text-sm mb-0 text-capitalize font-weight-bold">Pending Certificates</p>
+                    <h5 class="font-weight-bolder mb-0">{{pending_certi_count}}</h5>
+                  </div>
+                </div>
+                <div class="col-4 text-end">
+                  <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
+                    <i class="ri-file-user-line text-lg opacity-10" aria-hidden="true"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <!-- <div class="col-xl-3 col-sm-6">
+          <div class="card">
+            <div class="card-body p-3">
+              <div class="row">
+                <div class="col-8">
+                  <div class="numbers">
+                    <p class="text-sm mb-0 text-capitalize font-weight-bold">Sales</p>
+                    <h5 class="font-weight-bolder mb-0">
+                      $103,430
+                      <span class="text-success text-sm font-weight-bolder">+5%</span>
+                    </h5>
+                  </div>
+                </div>
+                <div class="col-4 text-end">
+                  <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
+                    <i class="ri-discount-percent-line text-lg opacity-10" aria-hidden="true"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div> -->
+      </div>
+
+      <div class="row mt-4">
+        <div class="col-lg-6">
+          <div class="card z-index-2">
+            <!-- <div class="card-header pb-0">
+              <h6>Number of Courses <span class="font-weight-bold">{{year}}</span></h6>
+            </div> -->
+            <div class="row">
+              <div class="col-8">
+                <h6 class="ms-4 mt-4 mb-0 font-weight-bolder">Number of Courses - {{current_month}} {{year}}</h6>
+              </div>
+            <div class="col-4">
+              <div class="courseBtns mt-2 me-4">
+                <label for="month">Month:</label>
+                <select id="month" onchange="updateChart(this.value)">
+                  {% for m in month %}
+                  <option value="{{ m }}" {% if current_month == m %} selected {% endif %}>{{ m }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+          </div>
+            <div class="card-body p-3">
+              <div class="chart">
+                <!-- <canvas id="chart-line" class="chart-canvas" height="300"></canvas> -->
+                <canvas id="courseChart" width="400" height="350"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-6">
+          <div class="card z-index-2">
+            <!-- <div class="card-header pb-0">
+              <h6>Number of learners <span class="font-weight-bold">{{year}}</span></h6>
+            </div> -->
+            <div class="row">
+              <div class="col-8">
+                <h6 class="ms-4 mt-4 mb-0 font-weight-bolder">Number of learners - {{current_month}} {{year}}</h6>
+              </div>
+            <div class="col-4">
+              <div class="businessCountryBtns mt-2 me-4">
+                <label for="month">Month:</label>
+                <select id="month" onchange="learnersChart(this.value)">
+                  {% for m in month %}
+                  <option value="{{ m }}" {% if current_month == m %} selected {% endif %}>{{ m }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+          </div>
+            <div class="card-body p-3">
+              <div class="chart">
+                <!-- <canvas id="chart-line" class="chart-canvas" height="300"></canvas> -->
+                <canvas id="learnerChart" width="400" height="350"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="row mt-4">
+        <div class="col-lg-5">
+          <div class="card z-index-2">
+            <!-- <div class="card-header pb-0">
+              <h6>Total Pass/Fail Every Month <span class="font-weight-bold">{{year}}</span></h6>
+            </div> -->
+            <div class="row">
+              <div class="col-8">
+                <h6 class="ms-4 mt-4 mb-0 font-weight-bolder">Total Pass/Fail Every Month {{current_month}} {{year}}</h6>
+              </div>
+            <div class="col-4">
+              <div class="businessCountryBtns mt-2 me-4">
+                <label for="month">Month:</label>
+                <select id="month" onchange="resultMonth(this.value)">
+                  {% for m in month %}
+                  <option value="{{ m }}" {% if current_month == m %} selected {% endif %}>{{ m }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+          </div>
+            <div class="card-body p-3">
+              <div class="chart">
+                <!-- <canvas id="chart-line" class="chart-canvas" height="300"></canvas> -->
+                <canvas id="resultChart" width="400" height="350"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <div class="card z-index-2">
+            <!-- <div class="card-header pb-0">
+              <h6>Pass/Fail Every month Standard Wise <span class="font-weight-bold">{{year}}</span></h6>
+            </div> -->
+            <div class="row">
+              <div class="col-8">
+                <h6 class="ms-4 mt-4 mb-0 font-weight-bolder">Pass/Fail Every month Standard Wise {{current_month}} {{year}}</h6>
+              </div>
+            <div class="col-4">
+              <div class="businessCountryBtns mt-2 me-4">
+                <label for="month">Month:</label>
+                <select id="month" onchange="resultStandardChart(this.value)">
+                  {% for m in month %}
+                  <option value="{{ m }}" {% if current_month == m %} selected {% endif %}>{{ m }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+          </div>
+            <div class="card-body p-3">
+              <div class="chart">
+                <!-- <canvas id="chart-line" class="chart-canvas" height="300"></canvas> -->
+                <canvas id="resultStandardChart" width="400" height="350"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  <script src="{% static 'js/plugins/chartjs.min.js' %}"></script>
+  <script src="{% static 'js/dashboard/operations/course.js' %}"></script>
+  <script src="{% static 'js/dashboard/operations/learners.js' %}"></script>
+  <script src="{% static 'js/dashboard/operations/resultMonth.js' %}"></script>
+  <script src="{% static 'js/dashboard/operations/resultMonthStandard.js' %}"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async function () {
+      try {
+        const dataMonth = document.querySelector('.courseBtns select').value;
+          await Promise.all([
+              updateCourse(dataMonth), 
+              learnersChart(dataMonth), 
+              resultMonth(dataMonth), 
+              resultStandardChart(dataMonth), 
+          ]);
+
+      } catch (error) {
+          console.error("Error in parallel execution:", error);
+      }
+    });
+  </script>

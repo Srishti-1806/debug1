@@ -1,0 +1,208 @@
+<div class="container my-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+     <h4 class="mb-4">B059 (FSMS/HACCP Questionnaire)</h4>
+
+    <!-- Filled By Text Display (hidden by default) -->
+    <!-- <div id="filled-by-wrapper">
+  <div id="filled-by-fsms-content" style="display:none;">
+    <span class="fw-bold"><strong>Filled By:</strong></span>
+    <span id="filled-fsms-by-value">lead_36</span>
+  </div>
+</div> -->
+  </div>
+  <table class="table-responsive-md table-bordered" id="fsms-haccp-table">
+    <thead class="thead-light">
+      <tr>
+        <th style="width: 5%">S.No.</th>
+        <th style="width: 65%">Description</th>
+        <th style="width: 30%">Response</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1.</td>
+        <td>Are there designated personnel who have defined responsibility and authority to ensure effective operation and maintenance of FSMS/HACCP System? (Ref: Food Safety Team, HACCP Team)</td>
+        <td><input type="text" class="form-control form-control-sm" name="q1" /></td>
+      </tr>
+      <tr>
+        <td>2.</td>
+        <td>Pl. Mention the details of the Food safety Team.</td>
+        <td><input type="text" class="form-control form-control-sm" name="q2" /></td>
+      </tr>
+      <tr>
+        <td>3.</td>
+        <td>How many No. Of HACCP studies are there?</td>
+        <td><input type="text" class="form-control form-control-sm" name="q3" /></td>
+      </tr>
+      <tr>
+        <td>4.</td>
+        <td>Enlist the CCPs identified and included in your Hazard Control plan?</td>
+        <td><input type="text" class="form-control form-control-sm" name="q4" /></td>
+      </tr>
+      <tr>
+        <td>5.</td>
+        <td>When was your hazard analysis completed?</td>
+        <td><input type="text" class="form-control form-control-sm" name="q5" /></td>
+      </tr>
+      <tr>
+        <td>6.</td>
+        <td>List down critical Limits, control measures of CCPs, oPRP’s and PRP’s identified and included in your hazard control plan?</td>
+        <td><input type="text" class="form-control form-control-sm" name="q6" /></td>
+      </tr>
+      <tr>
+        <td>7.</td>
+        <td>Is there a procedure for control of non-conformity when critical limits are exceeded?</td>
+        <td><input type="text" class="form-control form-control-sm" name="q7" /></td>
+      </tr>
+      <tr>
+        <td>8.</td>
+        <td>Has your Hazard Control plan been validated? Please state how the validation was performed.</td>
+        <td><input type="text" class="form-control form-control-sm" name="q8" /></td>
+      </tr>
+      <tr>
+        <td>9.</td>
+        <td>Is the organization involved in importing or exporting food products? Please state the exporting/importing country regulations as applicable to your organization.</td>
+        <td><input type="text" class="form-control form-control-sm" name="q9" /></td>
+      </tr>
+      <tr>
+        <td>10.</td>
+        <td>Are intended and unintended uses of the product described in FSMS/HACCP Manual?</td>
+        <td><input type="text" class="form-control form-control-sm" name="q10" /></td>
+      </tr>
+      <tr>
+        <td>11.</td>
+        <td>When did you last conduct internal audits/verifications of your Food Safety System?</td>
+        <td><input type="text" class="form-control form-control-sm" name="q11" /></td>
+      </tr>
+      <tr>
+        <td>12.</td>
+        <td>When was the last management review of your Food Safety System?</td>
+        <td><input type="text" class="form-control form-control-sm" name="q12" /></td>
+      </tr>
+    </tbody>
+     <tfoot>
+      <tr>
+        <td colspan="3" class="text-muted small">
+          <strong>Note:</strong> This information is collected, processed and stored to adhere with the Information Technology Act, 2008 and the (Indian) Contract Act, 1872. Information will be held and used throughout the BSCIC.
+        </td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+<div class="container text-end my-4">
+  <button class="btn btn-danger" id="lock-fsms" name="lock-fsms">
+    Save FSMS
+  </button>
+</div>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  document.getElementById('lock-fsms').addEventListener('click', function () {
+    const fsmsTable = document.getElementById('fsms-haccp-table');
+    const fsmsQuestions = [];
+    const fsmsAnswers = {};
+
+    // Get column headers (e.g., S.No., Description, Response)
+    fsmsTable.querySelectorAll("thead th").forEach(th => {
+      fsmsQuestions.push(th.textContent.trim());
+    });
+
+    // Get answers row-by-row
+    const descriptions = [];
+    const answers = [];
+
+    fsmsTable.querySelectorAll("tbody tr").forEach(tr => {
+      const desc = tr.querySelectorAll("td")[1]?.textContent.trim() || "";
+      const input = tr.querySelector("input");
+      const value = input?.value.trim() || "";
+
+      descriptions.push(desc);
+      answers.push(value);
+    });
+
+    const ohsmsData = {
+      lead_id: document.getElementById("lead_id")?.value || null,
+      id:b001c_id || null,
+      FSMS: {
+        Questions: {
+          Headers: fsmsQuestions,
+          Descriptions: descriptions
+        },
+        Answers: answers
+      }
+    };
+
+    // Submit via AJAX
+    const formData = new FormData();
+    formData.append("data", JSON.stringify(ohsmsData));
+
+    $.ajax({
+      url: url,
+      type: "POST",
+      data: formData,
+      processData: false,
+      contentType: false,
+      headers: headers,
+      success: function (response) {
+        console.log("✅ FSMS saved", response);
+        alert("FSMS section locked and saved.");
+      },
+      error: function (xhr, status, error) {
+        console.error("❌ FSMS save failed", error);
+        alert("Failed to save FSMS data.");
+      }
+    });
+  });
+});
+</script>
+
+{% if b001_data.FSMS %}
+  {{ b001_data.FSMS|json_script:"fsms-data" }}
+{% elif b001c_data.FSMS %}
+  {{ b001c_data.FSMS|json_script:"fsms-data" }}
+{% else %}
+    <script id="fsms-data" type="application/json">{}</script>
+{% endif %}
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const fsmsData = JSON.parse(document.getElementById("fsms-data")?.textContent || "{}");
+  const filledFsmsBy = fsmsData.FilledBy;
+    console.log("FilledBy data:", filledFsmsBy);
+    if (filledFsmsBy && filledFsmsBy.name) {
+  const filledFsmsByWrapper = document.getElementById("filled-by-wrapper");
+  const filledFsmsByValue = document.getElementById("filled-fsms-by-value");
+
+  if (filledFsmsByWrapper && filledFsmsByValue) {
+    filledFsmsByValue.textContent = `${filledFsmsBy.name} (${filledFsmsBy.type})`;
+
+    // ✅ Force visible by adding class
+    document.getElementById('filled-by-fsms-content').style.display = 'inline-block';
+   
+  }
+}
+
+  if (!fsmsData.Questions || !fsmsData.Answers) return;
+
+  const table = document.getElementById("fsms-haccp-table");
+  const rows = table.querySelectorAll("tbody tr");
+  const descriptions = fsmsData.Questions.Descriptions || [];
+  const answers = fsmsData.Answers || [];
+
+  rows.forEach((tr, index) => {
+    const descCell = tr.querySelectorAll("td")[1];
+    const input = tr.querySelector("input");
+
+    if (descCell && descriptions[index]) {
+      descCell.textContent = descriptions[index];
+    }
+
+    if (input && answers[index]) {
+      input.value = answers[index];
+    }
+  });
+});
+</script>

@@ -1,0 +1,47 @@
+{% extends 'pages/Common/Assets/base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">Exam Question Bank</h1>
+    <a href="{% url 'exam_question_create' %}" class="btn btn-primary">
+        <i class="ri-add-line me-1"></i> Add New Question
+    </a>
+</div>
+
+<div class="alert alert-info py-2">
+    <i class="ri-information-line me-2"></i>
+    Total Questions in Bank: <strong>{{ questions.count }}</strong> (Minimum 15 required for exam generation).
+</div>
+
+<div class="card shadow-sm">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-dark">
+                <tr>
+                    <th style="width: 50%;">Question</th>
+                    <th>Correct Answer</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for q in questions %}
+                <tr>
+                    <td>
+                        <div class="fw-bold">{{ q.question_text|truncatewords:20 }}</div>
+                        <small class="text-muted">A: {{ q.option_a }} | B: {{ q.option_b }} | C: {{ q.option_c }} | D: {{ q.option_d }}</small>
+                    </td>
+                    <td><span class="badge bg-success">Option {{ q.correct_option }}</span></td>
+                    <td class="text-end">
+                        <a href="{% url 'exam_question_edit' q.pk %}" class="btn btn-sm btn-outline-primary"><i class="ri-edit-line"></i></a>
+                        <a href="{% url 'exam_question_delete' q.pk %}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this question?')"><i class="ri-delete-bin-line"></i></a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="3" class="text-center py-5 text-muted">No questions found. Click "Add New Question" to start.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

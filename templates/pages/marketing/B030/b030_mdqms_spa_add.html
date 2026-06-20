@@ -1,0 +1,3704 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/b030.css' %}">
+<style>
+    .b030-objective-grid {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: 1fr;
+    }
+    .b030-objective-card {
+        padding: 1rem 1.15rem;
+        border: 1px solid #d9e6f5;
+        border-radius: 8px;
+        
+    }
+    .b030-objective-title {
+        display: flex;
+        align-items: center;
+        gap: .55rem;
+        margin: 0 0 .65rem;
+        color: #092a55;
+        font-size: .88rem;
+        font-weight: 800;
+    }
+    .b030-objective-title input {
+        width: 16px;
+        height: 16px;
+        accent-color: #075ee8;
+    }
+    .b030-objective-detail {
+        margin: 0;
+        padding-left: 1.1rem;
+        color: #3d5278;
+        font-size: .78rem;
+        line-height: 1.55;
+    }
+    .b030-objective-detail li {
+        margin-bottom: .35rem;
+    }
+    .b030-spa-criteria-card {
+        margin-left: 0;
+        margin-right: auto;
+        max-width: none;
+        overflow: hidden;
+        width: 100%;
+    }
+    .b030-spa-criteria-section + .b030-spa-criteria-section {
+        border-top: 1px solid #d7e6f5;
+    }
+    .b030-spa-criteria-heading {
+        background: #d9e8f5;
+        color: #071c38;
+        font-size: .98rem;
+        font-weight: 900;
+        letter-spacing: 0;
+        line-height: 1.2;
+        margin: 0;
+        padding: .7rem 1rem;
+        text-align: center;
+    }
+    .b030-spa-checklist {
+        display: grid;
+        gap: .65rem;
+        margin: 0;
+        padding: 1rem 1.25rem 1.15rem 1.1rem;
+    }
+    .b030-spa-checkitem {
+        align-items: flex-start;
+        color: #233a59;
+        display: grid;
+        font-size: .84rem;
+        font-weight: 700;
+        gap: .65rem;
+        grid-template-columns: 22px 1fr;
+        line-height: 1.45;
+        text-align: left;
+    }
+    .b030-spa-checkitem i {
+        align-items: center;
+        background: #e8f7ee;
+        border: 1px solid #b9e5c9;
+        border-radius: 999px;
+        color: #16803b;
+        display: inline-flex;
+        font-size: .82rem;
+        height: 20px;
+        justify-content: center;
+        line-height: 1;
+        margin-top: .05rem;
+        width: 20px;
+    }
+    .b030-stage2-page .table-responsive.b030-table-wrap,
+    .b030-stage2-page .b030-table-wrap {
+        
+        border: 1px solid #dbe7f3;
+        border-radius: 8px;
+        box-shadow: 0 8px 22px rgba(15, 23, 42, .06);
+        max-height: none;
+        margin-bottom: .8rem;
+        overflow: hidden !important;
+    }
+    .b030-stage2-page .b030-table-label {
+        align-items: center;
+        color: #10213a;
+        display: flex;
+        font-size: .9rem;
+        font-weight: 900;
+        gap: .55rem;
+        letter-spacing: .03em;
+        margin: 1.45rem 0 .75rem;
+        text-align: left;
+        text-transform: uppercase;
+    }
+    .b030-stage2-page .b030-table-label::before {
+        align-items: center;
+        border: 1px solid #b9d8ff;
+        border-radius: 999px;
+        color: #0d6efd;
+        content: "i";
+        display: inline-flex;
+        font-size: .72rem;
+        font-weight: 900;
+        height: 22px;
+        justify-content: center;
+        line-height: 1;
+        width: 22px;
+    }
+    .b030-stage2-page .b030-table {
+        border-collapse: collapse;
+        border-spacing: 0;
+        margin-bottom: 0 !important;
+        width: 100%;
+        min-width: 0 !important;
+        table-layout: fixed;
+    }
+    .b030-stage2-page .b030-table th,
+    .b030-stage2-page .b030-table td {
+        border-color: #e2edf8 !important;
+        color: #24364d;
+        font-size: .76rem;
+        padding: .72rem .8rem;
+        box-shadow: none !important;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+        vertical-align: middle;
+    }
+    .b030-stage2-page .b030-table thead th {
+        background: #d9e8f5 !important;
+        color: #15243b;
+        font-size: .68rem;
+        font-weight: 900;
+        letter-spacing: .025em;
+        line-height: 1.25;
+        position: static;
+        text-transform: uppercase;
+    }
+    .b030-stage2-page .b030-table tbody td {
+        !important;
+    }
+    .b030-stage2-page .b030-table tr:first-child th:first-child {
+        border-top-left-radius: 0;
+    }
+    .b030-stage2-page .b030-table tr:first-child th:last-child {
+        border-top-right-radius: 0;
+    }
+    .b030-stage2-page .b030-table input,
+    .b030-stage2-page .b030-table textarea {
+        border-color: #d4e0ed;
+        border-radius: 6px;
+        box-shadow: none;
+        width: 100%;
+        min-width: 0;
+    }
+    .b030-stage2-page .b030-table textarea {
+        resize: vertical;
+    }
+    .b030-stage2-page .b030-food-required-field.is-invalid {
+        border-color: #dc3545 !important;
+        box-shadow: 0 0 0 .12rem rgba(220, 53, 69, .18);
+    }
+    .b030-stage2-page .b030-food-field-error {
+        color: #dc3545;
+        display: block;
+        font-size: .68rem;
+        font-weight: 800;
+        margin-top: .28rem;
+        text-align: left;
+    }
+    .b030-stage2-page .b030-table th:last-child,
+    .b030-stage2-page .b030-table td:last-child {
+        width: 8%;
+        text-align: center;
+    }
+    .b030-stage2-page .b030-table .btn {
+        border-color: #a8c5e8;
+        color: #245da0;
+        font-size: .68rem;
+        padding: .35rem .55rem;
+        white-space: nowrap;
+    }
+    .b030-stage2-page .b030-table[data-stage2-table="previous-ncr"] th:nth-child(1),
+    .b030-stage2-page .b030-table[data-stage2-table="previous-ncr"] td:nth-child(1) {
+        width: 22%;
+    }
+    .b030-stage2-page .b030-table[data-stage2-table="previous-ncr"] th:nth-child(2),
+    .b030-stage2-page .b030-table[data-stage2-table="previous-ncr"] td:nth-child(2) {
+        width: 18%;
+    }
+    .b030-stage2-page .b030-table[data-stage2-table="previous-ncr"] th:nth-child(3),
+    .b030-stage2-page .b030-table[data-stage2-table="previous-ncr"] td:nth-child(3) {
+        width: 34%;
+    }
+    .b030-stage2-page .b030-table[data-stage2-table="previous-ncr"] th:nth-child(4),
+    .b030-stage2-page .b030-table[data-stage2-table="previous-ncr"] td:nth-child(4) {
+        width: 18%;
+    }
+    .b030-stage2-page .b030-table[data-stage2-table="logo-mark"] th:first-child,
+    .b030-stage2-page .b030-table[data-stage2-table="logo-mark"] td:first-child {
+        width: 28%;
+    }
+    .b030-stage2-page .b030-table[data-stage2-table="logo-mark"] th:nth-child(2),
+    .b030-stage2-page .b030-table[data-stage2-table="logo-mark"] td:nth-child(2) {
+        width: 64%;
+    }
+    .b030-stage2-page .b030-table[data-stage2-table="location"] th:first-child,
+    .b030-stage2-page .b030-table[data-stage2-table="location"] td:first-child,
+    .b030-stage2-page .b030-table[data-stage2-table="recertification"] th:first-child,
+    .b030-stage2-page .b030-table[data-stage2-table="recertification"] td:first-child {
+        width: 36%;
+    }
+    .b030-stage2-page .b030-table[data-stage2-table="ncr"] th,
+    .b030-stage2-page .b030-table[data-stage2-table="ncr"] td {
+        font-size: .72rem;
+        padding: .45rem;
+    }
+    .b030-stage2-page .b030-table[data-stage2-table="ncr"] th:last-child,
+    .b030-stage2-page .b030-table[data-stage2-table="ncr"] td:last-child,
+    .b030-stage2-page .b030-table[data-stage2-table="location"] th:last-child,
+    .b030-stage2-page .b030-table[data-stage2-table="location"] td:last-child,
+    .b030-stage2-page .b030-table[data-stage2-table="recertification"] th:last-child,
+    .b030-stage2-page .b030-table[data-stage2-table="recertification"] td:last-child {
+        width: 7%;
+    }
+    .b030-stage2-page .b030-sa-wrap {
+        overflow-x: auto !important;
+        overflow-y: visible !important;
+    }
+    .b030-sa-table {
+        min-width: 940px !important;
+        table-layout: fixed;
+        width: 100%;
+    }
+    .b030-sa-table th,
+    .b030-sa-table td {
+        font-size: .74rem;
+        line-height: 1.24;
+        overflow-wrap: break-word;
+        padding: .45rem .55rem !important;
+        vertical-align: middle !important;
+        white-space: normal;
+        word-break: normal;
+    }
+    .b030-sa-table th {
+        text-align: center !important;
+    }
+    .b030-sa-table thead th {
+        position: sticky;
+        top: 0;
+        z-index: 4;
+    }
+    .b030-sa-table thead tr:nth-child(2) th {
+        top: 32px;
+        z-index: 4;
+    }
+    .b030-sa-table th:first-child,
+    .b030-sa-table td:first-child {
+        min-width: 300px;
+        position: sticky;
+        left: 0;
+        text-align: left !important;
+        width: 40%;
+        z-index: 3;
+    }
+    .b030-sa-table thead th:first-child {
+        z-index: 6;
+    }
+    .b030-sa-table td:first-child {
+        !important;
+        color: #24364d;
+        font-weight: 700;
+    }
+    .b030-sa-table th:not(:first-child),
+    .b030-sa-table td:not(:first-child) {
+        min-width: 90px;
+        text-align: center !important;
+        width: 10%;
+    }
+    .b030-sa-table tbody tr:hover td {
+        background: #f8fbff !important;
+    }
+    .b030-sa-table thead tr:first-child th:nth-child(2),
+    .b030-sa-table thead tr:first-child th:nth-child(3) {
+        border-right-color: #b8d1ea !important;
+        border-right-width: 2px !important;
+    }
+    .b030-sa-table thead tr:nth-child(2) th:nth-child(2),
+    .b030-sa-table thead tr:nth-child(2) th:nth-child(4),
+    .b030-sa-table tbody td:nth-child(3),
+    .b030-sa-table tbody td:nth-child(5) {
+        border-right-color: #b8d1ea !important;
+        border-right-width: 2px !important;
+    }
+    .b030-sa-table .b030-sa-check-cell {
+        text-align: center !important;
+        vertical-align: middle !important;
+    }
+    .b030-stage2-page .b030-sa-table input[type="checkbox"] {
+        accent-color: #075ee8;
+        height: 17px;
+        margin: 0;
+        vertical-align: middle;
+        width: 17px;
+    }
+    .b030-stage2-page .b030-sa-table thead tr:first-child th {
+        background: #d2e4f4 !important;
+        font-size: .76rem;
+        font-weight: 900;
+        text-align: center;
+    }
+    .b030-stage2-page .b030-sa-table thead tr:first-child th:first-child {
+        text-align: left;
+    }
+    .b030-stage2-page .b030-sa-table .b030-sa-column-title,
+    .b030-stage2-page .b030-sa-table .b030-sa-subhead {
+        display: block;
+        overflow-wrap: break-word;
+        white-space: normal;
+        word-break: normal;
+    }
+    .b030-stage2-page .b030-sa-table .b030-sa-column-title {
+        color: #15243b;
+        font-size: .72rem;
+        font-weight: 900;
+        line-height: 1.2;
+    }
+    .b030-stage2-page .b030-sa-table .b030-sa-subhead {
+        color: #52657f;
+        font-size: .62rem;
+        font-weight: 700;
+        line-height: 1.2;
+        margin-top: .12rem;
+        max-height: 2.45em;
+        overflow: hidden;
+        text-transform: none;
+    }
+    .b030-sa-summary {
+        align-items: center;
+        background: #f8fbff;
+        border: 1px solid #dbe7f3;
+        border-radius: 8px;
+        color: #52657f;
+        display: flex;
+        flex-wrap: wrap;
+        font-size: .72rem;
+        font-weight: 750;
+        gap: .45rem .9rem;
+        margin: 0 0 .65rem;
+        padding: .55rem .75rem;
+    }
+    .b030-sa-summary strong {
+        color: #17233c;
+        font-weight: 900;
+    }
+    .b030-stage2-info-card {
+        border-radius: 14px;
+        border-color: rgba(125, 148, 164, 0.18);
+        box-shadow: 0 18px 45px rgba(20, 33, 61, .07);
+        padding: 1.15rem;
+    }
+    .b030-stage2-info-head {
+        align-items: flex-start;
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+    .b030-stage2-info-head h6 {
+        color: #17233c;
+        font-size: 1.02rem;
+        font-weight: 900;
+        margin: 0;
+    }
+    .b030-stage2-info-head p {
+        color: #64748b;
+        font-size: .78rem;
+        margin: .2rem 0 0;
+    }
+    .b030-stage2-summary-title {
+        color: #14213d;
+        font-size: 1.22rem;
+        font-weight: 900;
+        margin: 0;
+    }
+    .b030-stage2-summary-grid {
+        display: grid;
+        gap: .75rem;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .b030-stage2-summary-item {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: .7rem .8rem;
+        min-width: 0;
+    }
+    .b030-stage2-summary-item span {
+        color: #64748b;
+        display: block;
+        font-size: .68rem;
+        font-weight: 900;
+        letter-spacing: .04em;
+        margin-bottom: .2rem;
+        text-transform: uppercase;
+    }
+    .b030-stage2-summary-item strong {
+        color: #17233c;
+        display: block;
+        font-size: .82rem;
+        font-weight: 800;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .b030-stage2-two-col {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .b030-stage2-one-col {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: 1fr;
+    }
+    .b030-stage2-field {
+        min-width: 0;
+    }
+    .b030-stage2-field label,
+    .b030-stage2-group-label {
+        align-items: center;
+        color: #17233c;
+        display: flex;
+        gap: .28rem;
+        font-size: .8rem;
+        font-weight: 850;
+        margin-bottom: .45rem;
+    }
+    .b030-stage2-required {
+        color: #dc2626;
+        margin-left: .1rem;
+    }
+    .b030-stage2-lock {
+        color: #94a3b8;
+        font-size: .85rem;
+    }
+    .b030-stage2-page .b030-stage2-field .b030-control,
+    .b030-stage2-page .b030-stage2-field .form-control {
+        min-height: 44px;
+        
+    }
+    .b030-stage2-page .b030-stage2-field textarea.b030-control {
+        min-height: 76px;
+    }
+    .b030-stage2-page .b030-stage2-field .b030-readonly-control {
+        background: #f1f5f9;
+        color: #64748b;
+        cursor: not-allowed;
+    }
+    .b030-stage2-chip-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .55rem;
+    }
+    .b030-stage2-chip {
+        align-items: center;
+        
+        border: 1px solid #d9e3ea;
+        border-radius: 999px;
+        color: #334155;
+        cursor: pointer;
+        display: inline-flex;
+        gap: .38rem;
+        min-height: 36px;
+        margin: 0;
+        padding: .42rem .75rem;
+        font-size: .76rem;
+        font-weight: 800;
+        transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+    }
+    .b030-stage2-chip input {
+        margin: 0;
+        accent-color: #075ee8;
+    }
+    .b030-stage2-chip:has(input:checked) {
+        background: #edf4ff;
+        border-color: #075ee8;
+        color: #075ee8;
+    }
+    .b030-stage2-temp-choice {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: .65rem;
+    }
+    .b030-stage2-na-badge {
+        align-items: center;
+        background: #f1f5f9;
+        border: 1px solid #d9e3ea;
+        border-radius: 999px;
+        color: #64748b;
+        display: inline-flex;
+        font-size: .76rem;
+        font-weight: 900;
+        min-height: 34px;
+        padding: .35rem .75rem;
+    }
+    .b030-stage2-temp-field {
+        margin-top: .75rem;
+    }
+    .b030-stage2-inline-error {
+        color: #dc2626;
+        display: none;
+        font-size: .7rem;
+        font-weight: 800;
+        margin-top: .28rem;
+    }
+    .b030-stage2-field.has-error .b030-stage2-inline-error {
+        display: block;
+    }
+    .b030-stage2-field.has-error .form-control {
+        border-color: #dc2626;
+        box-shadow: 0 0 0 .12rem rgba(220, 53, 69, .16);
+    }
+    .b030-stage2-helper {
+        color: #64748b;
+        display: block;
+        font-size: .72rem;
+        font-weight: 700;
+        margin-top: .35rem;
+    }
+    .b030-stage2-review-wrap {
+        border: 1px solid #dbe7f3;
+        border-radius: 8px;
+        box-shadow: 0 8px 22px rgba(15, 23, 42, .06);
+        margin-bottom: .7rem;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        
+    }
+    .b030-stage2-review-table {
+        border-collapse: collapse;
+        margin: 0 !important;
+        min-width: 760px;
+        table-layout: fixed;
+        width: 100%;
+    }
+    .b030-stage2-review-table th,
+    .b030-stage2-review-table td {
+        border: 1px solid #e2edf8 !important;
+        box-shadow: none !important;
+        color: #24364d;
+        font-size: .76rem;
+        line-height: 1.3;
+        padding: .62rem .7rem !important;
+        vertical-align: top !important;
+        white-space: normal;
+        word-break: normal;
+        overflow-wrap: anywhere;
+    }
+    .b030-stage2-review-table thead th {
+        background: #d9e8f5 !important;
+        color: #15243b;
+        font-size: .68rem;
+        font-weight: 900;
+        letter-spacing: .025em;
+        text-transform: uppercase;
+    }
+    .b030-stage2-review-table tbody tr {
+        border: 0;
+    }
+    .b030-stage2-review-table .form-control {
+        
+        border-color: #d4e0ed;
+        border-radius: 6px;
+        box-shadow: none;
+        color: #17233c;
+        font-size: .78rem;
+        min-height: 38px;
+        width: 100%;
+    }
+    .b030-stage2-review-table textarea.form-control {
+        min-height: 70px;
+        resize: vertical;
+    }
+    .b030-stage2-review-table .b030-readonly-cell .form-control {
+        background: #f8fafc;
+    }
+    .b030-stage2-review-action-col {
+        text-align: center !important;
+        vertical-align: middle !important;
+        width: 60px !important;
+    }
+    .b030-stage2-delete-row {
+        align-items: center;
+        
+        border: 1px solid #d7e2ef;
+        border-radius: 7px;
+        color: #64748b;
+        display: inline-flex;
+        height: 32px;
+        justify-content: center;
+        margin: 0;
+        padding: 0;
+        width: 32px;
+        transition: background-color .15s ease, border-color .15s ease, color .15s ease;
+    }
+    .b030-stage2-delete-row:hover,
+    .b030-stage2-delete-row:focus {
+        1f2;
+        border-color: #ef4444;
+        color: #dc2626;
+    }
+    .b030-stage2-table-actions {
+        display: flex;
+        justify-content: flex-end;
+        margin: .55rem 0 1.1rem;
+    }
+    .b030-stage2-add-row {
+        align-items: center;
+        border-color: #c7d7e8;
+        border-radius: 7px;
+        color: #245da0;
+        display: inline-flex;
+        font-size: .74rem;
+        font-weight: 850;
+        gap: .35rem;
+        min-height: 34px;
+        padding: .38rem .72rem;
+    }
+    .b030-stage2-add-row:hover,
+    .b030-stage2-add-row:focus {
+        background: #edf4ff;
+        border-color: #75a7e8;
+        color: #075ee8;
+    }
+    .b030-stage2-review-table[data-stage2-table="previous-ncr"] th:nth-child(1),
+    .b030-stage2-review-table[data-stage2-table="previous-ncr"] td:nth-child(1) {
+        width: 22%;
+    }
+    .b030-stage2-review-table[data-stage2-table="previous-ncr"] th:nth-child(2),
+    .b030-stage2-review-table[data-stage2-table="previous-ncr"] td:nth-child(2) {
+        width: 17%;
+    }
+    .b030-stage2-review-table[data-stage2-table="previous-ncr"] th:nth-child(3),
+    .b030-stage2-review-table[data-stage2-table="previous-ncr"] td:nth-child(3) {
+        width: 35%;
+    }
+    .b030-stage2-review-table[data-stage2-table="previous-ncr"] th:nth-child(4),
+    .b030-stage2-review-table[data-stage2-table="previous-ncr"] td:nth-child(4) {
+        width: 18%;
+    }
+    .b030-stage2-review-table[data-stage2-table="previous-ncr"] th:nth-child(5),
+    .b030-stage2-review-table[data-stage2-table="previous-ncr"] td:nth-child(5) {
+        width: 8%;
+    }
+    .b030-stage2-review-table[data-stage2-table="logo-mark"] th:nth-child(1),
+    .b030-stage2-review-table[data-stage2-table="logo-mark"] td:nth-child(1) {
+        width: 36%;
+    }
+    .b030-stage2-review-table[data-stage2-table="logo-mark"] th:nth-child(2),
+    .b030-stage2-review-table[data-stage2-table="logo-mark"] td:nth-child(2) {
+        width: 58%;
+    }
+    .b030-stage2-review-table[data-stage2-table="logo-mark"] th:nth-child(3),
+    .b030-stage2-review-table[data-stage2-table="logo-mark"] td:nth-child(3) {
+        width: 6%;
+    }
+    .b030-stage2-integration-wrap {
+        
+        border: 1px solid #dbe7f3;
+        border-radius: 8px;
+        box-shadow: 0 8px 22px rgba(15, 23, 42, .06);
+        margin-bottom: 1.15rem;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+    }
+    .b030-stage2-integration-table {
+        border-collapse: collapse;
+        margin: 0 !important;
+        min-width: 700px;
+        table-layout: fixed;
+        width: 100%;
+    }
+    .b030-stage2-integration-table th,
+    .b030-stage2-integration-table td {
+        border: 1px solid #d7e4f0 !important;
+        box-shadow: none !important;
+        color: #24364d;
+        font-size: .76rem;
+        line-height: 1.3;
+        padding: .52rem .7rem !important;
+        vertical-align: middle !important;
+        white-space: normal;
+        word-break: normal;
+        overflow-wrap: anywhere;
+    }
+    .b030-stage2-integration-table thead th {
+        background: #d9e8f5 !important;
+        color: #15243b;
+        font-size: .68rem;
+        font-weight: 900;
+        letter-spacing: .025em;
+        text-transform: uppercase;
+    }
+    .b030-stage2-integration-table tbody tr:nth-child(odd):not(.b030-stage2-integration-total-row) td {
+        !important;
+    }
+    .b030-stage2-integration-table tbody tr:nth-child(even):not(.b030-stage2-integration-total-row) td {
+        background: #f8fbff !important;
+    }
+    .b030-stage2-integration-table th:first-child,
+    .b030-stage2-integration-table td:first-child {
+        border-right-color: #b8d1ea !important;
+        border-right-width: 2px !important;
+        width: 80%;
+    }
+    .b030-stage2-integration-table th:nth-child(2),
+    .b030-stage2-integration-table td:nth-child(2) {
+        text-align: center;
+        width: 20%;
+    }
+    .b030-stage2-rating-input {
+        
+        border: 1px solid #d4e0ed;
+        border-radius: 6px;
+        color: #17233c;
+        display: inline-block;
+        font-size: .82rem;
+        font-weight: 800;
+        height: 42px;
+        max-width: 108px;
+        padding: .35rem .5rem;
+        text-align: center;
+        width: 100%;
+    }
+    .b030-stage2-rating-input:focus {
+        border-color: #1c7c93;
+        box-shadow: 0 0 0 .14rem rgba(28, 124, 147, .14);
+        outline: none;
+    }
+    .b030-stage2-rating-input.is-invalid {
+        border-color: #dc3545;
+        box-shadow: 0 0 0 .12rem rgba(220, 53, 69, .16);
+    }
+    .b030-stage2-rating-error {
+        color: #dc2626;
+        display: none;
+        font-size: .68rem;
+        font-weight: 800;
+        margin-top: .25rem;
+        text-align: center;
+    }
+    .b030-stage2-rating-cell.has-error .b030-stage2-rating-error {
+        display: block;
+    }
+    .b030-stage2-integration-total-row td {
+        background: #f0f7ff !important;
+        color: #10213a;
+        font-weight: 900;
+    }
+    .b030-stage2-integration-total-row .b030-stage2-rating-input {
+        background: #eef6fc;
+        color: #10213a;
+        cursor: not-allowed;
+    }
+    .b030-stage2-findings-card {
+        
+        border: 1px solid #dbe7f3;
+        border-radius: 8px;
+        box-shadow: 0 8px 22px rgba(15, 23, 42, .06);
+        margin: 1.15rem 0 1.35rem;
+        padding: 1rem;
+    }
+    .b030-stage2-findings-grid {
+        display: grid;
+        gap: .9rem;
+        grid-template-columns: 1fr;
+    }
+    .b030-stage2-finding-field label {
+        color: #17233c;
+        display: block;
+        font-size: .8rem;
+        font-weight: 850;
+        margin-bottom: .38rem;
+    }
+    .b030-stage2-finding-field textarea {
+        min-height: 96px;
+        resize: vertical;
+    }
+    .b030-stage2-review-table[data-stage2-table="ncr"] {
+        min-width: 1040px;
+    }
+    .b030-stage2-review-table[data-stage2-table="ncr"] th,
+    .b030-stage2-review-table[data-stage2-table="ncr"] td {
+        font-size: .72rem;
+        padding: .5rem .55rem !important;
+        vertical-align: top !important;
+    }
+    .b030-stage2-review-table[data-stage2-table="ncr"] th:nth-child(1),
+    .b030-stage2-review-table[data-stage2-table="ncr"] td:nth-child(1) {
+        width: 11%;
+    }
+    .b030-stage2-review-table[data-stage2-table="ncr"] th:nth-child(2),
+    .b030-stage2-review-table[data-stage2-table="ncr"] td:nth-child(2) {
+        width: 13%;
+    }
+    .b030-stage2-review-table[data-stage2-table="ncr"] th:nth-child(3),
+    .b030-stage2-review-table[data-stage2-table="ncr"] td:nth-child(3) {
+        width: 16%;
+    }
+    .b030-stage2-review-table[data-stage2-table="ncr"] th:nth-child(4),
+    .b030-stage2-review-table[data-stage2-table="ncr"] td:nth-child(4) {
+        width: 22%;
+    }
+    .b030-stage2-review-table[data-stage2-table="ncr"] th:nth-child(5),
+    .b030-stage2-review-table[data-stage2-table="ncr"] td:nth-child(5) {
+        width: 17%;
+    }
+    .b030-stage2-review-table[data-stage2-table="ncr"] th:nth-child(6),
+    .b030-stage2-review-table[data-stage2-table="ncr"] td:nth-child(6) {
+        width: 15%;
+    }
+    .b030-stage2-review-table[data-stage2-table="ncr"] th:nth-child(7),
+    .b030-stage2-review-table[data-stage2-table="ncr"] td:nth-child(7) {
+        width: 6%;
+    }
+    .b030-stage2-review-table[data-stage2-table="ncr"] textarea.form-control {
+        min-height: 74px;
+    }
+    .b030-stage2-ncr-field-error {
+        color: #dc2626;
+        display: none;
+        font-size: .66rem;
+        font-weight: 800;
+        margin-top: .25rem;
+    }
+    .b030-stage2-ncr-invalid .b030-stage2-ncr-field-error {
+        display: block;
+    }
+    .b030-stage2-ncr-invalid .form-control {
+        border-color: #dc3545 !important;
+        box-shadow: 0 0 0 .12rem rgba(220, 53, 69, .16);
+    }
+    .b030-stage2-confirm-card {
+        
+        border: 1px solid #dbe7f3;
+        border-radius: 8px;
+        box-shadow: 0 8px 22px rgba(15, 23, 42, .06);
+        margin: 1.15rem 0 1.35rem;
+        padding: 1rem;
+    }
+    .b030-stage2-confirm-grid {
+        display: grid;
+        gap: .9rem 1rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .b030-stage2-confirm-field label {
+        color: #17233c;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: .6rem;
+        font-size: .8rem;
+        font-weight: 850;
+        margin-bottom: .38rem;
+    }
+    .b030-stage2-confirm-field textarea {
+        min-height: 88px;
+        resize: vertical;
+    }
+    .b030-stage2-na-inline {
+        align-items: center;
+        background: #f1f5f9;
+        border: 1px solid #d9e3ea;
+        border-radius: 999px;
+        color: #64748b;
+        display: none;
+        flex: 0 0 auto;
+        font-size: .65rem;
+        font-weight: 900;
+        padding: .22rem .52rem;
+        text-transform: uppercase;
+    }
+    .b030-stage2-confirm-field.is-na .b030-stage2-na-inline {
+        display: inline-flex;
+    }
+    .b030-stage2-na-btn {
+        border: 1px solid #c7d7e8;
+        border-radius: 999px;
+        
+        color: #245da0;
+        font-size: .68rem;
+        font-weight: 850;
+        margin-top: .4rem;
+        min-height: 28px;
+        padding: .25rem .62rem;
+    }
+    .b030-stage2-na-btn:hover,
+    .b030-stage2-na-btn:focus {
+        background: #edf4ff;
+        color: #075ee8;
+    }
+    .b030-stage2-card {
+        
+        border: 1px solid #dbe7f3;
+        border-radius: 8px;
+        box-shadow: 0 8px 22px rgba(15, 23, 42, .06);
+        margin: 1.15rem 0 1.35rem;
+        padding: 1rem;
+    }
+    .b030-stage2-card-helper {
+        color: #64748b;
+        display: block;
+        font-size: .75rem;
+        font-weight: 700;
+        margin: -.35rem 0 .85rem 2rem;
+    }
+    .b030-stage2-recommend-grid {
+        display: grid;
+        align-items: stretch;
+        gap: 1rem;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .b030-stage2-recommend-option {
+        
+        border: 1px solid #dbe7f3;
+        border-radius: 8px;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        min-height: 100%;
+        padding: 1.15rem 1.2rem;
+        transition: background-color .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+    .b030-stage2-recommend-option:hover,
+    .b030-stage2-recommend-option:focus-within {
+        border-color: #75a7e8;
+        box-shadow: 0 0 0 .12rem rgba(7, 94, 232, .1);
+    }
+    .b030-stage2-recommend-option:has(input:checked) {
+        background: #edf4ff;
+        border-color: #075ee8;
+    }
+    .b030-stage2-recommend-title {
+        align-items: flex-start;
+        color: #10213a;
+        display: flex;
+        font-size: .8rem;
+        font-weight: 850;
+        gap: .65rem;
+        line-height: 1.35;
+        margin-bottom: 0;
+        overflow-wrap: break-word;
+        white-space: normal;
+        word-break: normal;
+    }
+    .b030-stage2-recommend-title input {
+        accent-color: #075ee8;
+        flex: 0 0 auto;
+        height: 16px;
+        margin-top: .08rem;
+        width: 16px;
+    }
+    .b030-stage2-recommend-desc {
+        color: #52657f;
+        display: block;
+        font-size: .75rem;
+        font-weight: 400;
+        line-height: 1.5;
+        margin: .7rem 0 0 1.7rem;
+        overflow-wrap: break-word;
+        white-space: normal;
+        word-break: normal;
+    }
+    .b030-stage2-rec-error {
+        color: #dc2626;
+        display: none;
+        font-size: .7rem;
+        font-weight: 800;
+        margin-top: .45rem;
+    }
+    .b030-stage2-recommend-card.has-error .b030-stage2-rec-error {
+        display: block;
+    }
+    .b030-stage2-notes-field {
+        margin-top: .9rem;
+    }
+    .b030-stage2-notes-field label,
+    .b030-stage2-supp-field label {
+        color: #17233c;
+        display: block;
+        font-size: .8rem;
+        font-weight: 850;
+        margin-bottom: .35rem;
+    }
+    .b030-stage2-notes-field textarea,
+    .b030-stage2-supp-field textarea {
+        min-height: 92px;
+        resize: vertical;
+    }
+    .b030-stage2-supp-toggle {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: .55rem .7rem;
+        margin-bottom: .85rem;
+    }
+    .b030-stage2-supp-toggle-title {
+        color: #17233c;
+        font-size: .8rem;
+        font-weight: 850;
+        margin-right: .25rem;
+    }
+    .b030-stage2-supp-choice {
+        
+        cursor: pointer;
+    }
+    .b030-stage2-supp-choice.is-active {
+        background: #edf4ff;
+        border-color: #075ee8;
+        color: #075ee8;
+    }
+    .b030-stage2-supp-body {
+        display: grid;
+        gap: .9rem 1rem;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .b030-stage2-supp-body.is-hidden {
+        display: none;
+    }
+    .b030-stage2-supp-field.span-2 {
+        grid-column: 1 / -1;
+    }
+    .b030-stage2-supp-field.has-error .form-control,
+    .b030-stage2-notes-field.has-error .form-control,
+    .b030-stage2-location-invalid .form-control {
+        border-color: #dc3545 !important;
+        box-shadow: 0 0 0 .12rem rgba(220, 53, 69, .16);
+    }
+    .b030-stage2-supp-field.has-error .b030-stage2-inline-error,
+    .b030-stage2-notes-field.has-error .b030-stage2-inline-error,
+    .b030-stage2-location-invalid .b030-stage2-location-error {
+        display: block;
+    }
+    .b030-stage2-multisite-notice {
+        align-items: flex-start;
+        background: #eef6ff;
+        border: 1px solid #cfe4ff;
+        border-radius: 8px;
+        color: #24415f;
+        display: flex;
+        gap: .65rem;
+        line-height: 1.55;
+        padding: .8rem .9rem;
+    }
+    .b030-stage2-multisite-notice i {
+        color: #0d6efd;
+        flex: 0 0 auto;
+        font-size: 1rem;
+        margin-top: .12rem;
+    }
+    .b030-stage2-review-table[data-stage2-table="location"] {
+        min-width: 720px;
+    }
+    .b030-stage2-review-table[data-stage2-table="location"] th:nth-child(1),
+    .b030-stage2-review-table[data-stage2-table="location"] td:nth-child(1) {
+        width: 40%;
+    }
+    .b030-stage2-review-table[data-stage2-table="location"] th:nth-child(2),
+    .b030-stage2-review-table[data-stage2-table="location"] td:nth-child(2) {
+        width: 52%;
+    }
+    .b030-stage2-review-table[data-stage2-table="location"] th:nth-child(3),
+    .b030-stage2-review-table[data-stage2-table="location"] td:nth-child(3) {
+        width: 8%;
+    }
+    .b030-stage2-review-table[data-stage2-table="recertification"] {
+        min-width: 760px;
+    }
+    .b030-stage2-review-table[data-stage2-table="recertification"] th:nth-child(1),
+    .b030-stage2-review-table[data-stage2-table="recertification"] td:nth-child(1) {
+        width: 36%;
+    }
+    .b030-stage2-review-table[data-stage2-table="recertification"] th:nth-child(2),
+    .b030-stage2-review-table[data-stage2-table="recertification"] td:nth-child(2) {
+        width: 58%;
+    }
+    .b030-stage2-review-table[data-stage2-table="recertification"] th:nth-child(3),
+    .b030-stage2-review-table[data-stage2-table="recertification"] td:nth-child(3) {
+        width: 6%;
+    }
+    .b030-stage2-location-error {
+        color: #dc2626;
+        display: none;
+        font-size: .66rem;
+        font-weight: 800;
+        margin-top: .25rem;
+    }
+    .b030-stage2-declaration-card {
+        background: #f8fbff;
+        border-left: 4px solid #75a7e8;
+    }
+    .b030-stage2-declaration-content {
+        align-items: flex-start;
+        display: flex;
+        gap: .8rem;
+    }
+    .b030-stage2-declaration-icon {
+        align-items: center;
+        background: #edf4ff;
+        border: 1px solid #cfe4ff;
+        border-radius: 999px;
+        color: #075ee8;
+        display: inline-flex;
+        flex: 0 0 auto;
+        font-size: 1.05rem;
+        height: 34px;
+        justify-content: center;
+        width: 34px;
+    }
+    .b030-stage2-declaration-text {
+        color: #24415f;
+        line-height: 1.58;
+        max-width: 920px;
+    }
+    .b030-stage2-declaration-text p {
+        margin: 0 0 .55rem;
+    }
+    .b030-stage2-declaration-check {
+        align-items: flex-start;
+        
+        border: 1px solid #dbe7f3;
+        border-radius: 8px;
+        color: #17233c;
+        display: flex;
+        gap: .55rem;
+        margin-top: .85rem;
+        padding: .65rem .75rem;
+    }
+    .b030-stage2-declaration-check input {
+        accent-color: #075ee8;
+        flex: 0 0 auto;
+        height: 17px;
+        margin-top: .12rem;
+        width: 17px;
+    }
+    .b030-stage2-declaration-check span {
+        font-size: .8rem;
+        font-weight: 800;
+        line-height: 1.45;
+    }
+    .b030-stage2-declaration-card.has-error .b030-stage2-declaration-check {
+        border-color: #dc3545;
+        box-shadow: 0 0 0 .12rem rgba(220, 53, 69, .12);
+    }
+    .b030-stage2-finalization-head {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: .65rem;
+        justify-content: space-between;
+        margin-bottom: .8rem;
+    }
+    .b030-stage2-finalization-head .b030-table-label {
+        margin: 0;
+    }
+    .b030-stage2-status-badge {
+        border-radius: 999px;
+        border: 1px solid #d9e3ea;
+        color: #64748b;
+        font-size: .68rem;
+        font-weight: 900;
+        padding: .28rem .65rem;
+        text-transform: uppercase;
+    }
+    .b030-stage2-status-badge.is-finalized {
+        background: #ecfdf3;
+        border-color: #b7e4c7;
+        color: #15803d;
+    }
+    .b030-stage2-status-badge.is-pending {
+        7ed;
+        border-color: #fed7aa;
+        color: #c2410c;
+    }
+    .b030-stage2-finalization-grid {
+        display: grid;
+        gap: 1rem;
+        grid-template-columns: 30fr 45fr 25fr;
+    }
+    .b030-stage2-finalization-field label {
+        align-items: center;
+        color: #17233c;
+        display: flex;
+        gap: .3rem;
+        font-size: .8rem;
+        font-weight: 850;
+        margin-bottom: .35rem;
+    }
+    .b030-stage2-finalization-field .b030-control {
+        min-height: 44px;
+    }
+    .b030-stage2-finalization-field.has-error .form-control {
+        border-color: #dc3545 !important;
+        box-shadow: 0 0 0 .12rem rgba(220, 53, 69, .16);
+    }
+    .b030-stage2-finalization-field.has-error .b030-stage2-inline-error,
+    .b030-stage2-declaration-card.has-error .b030-stage2-inline-error {
+        display: block;
+    }
+    .b030-stage2-page .b030-food-instructions {
+        align-items: flex-start;
+        background: #f8fbff;
+        border: 1px solid #dbe7f3;
+        border-left: 4px solid #075ee8;
+        border-radius: 8px;
+        box-shadow: 0 8px 22px rgba(15, 23, 42, .06);
+        color: #24415f;
+        display: flex;
+        gap: .75rem;
+        font-size: .82rem;
+        font-weight: 400;
+        line-height: 1.45;
+        margin-bottom: .75rem;
+        padding: .8rem .95rem;
+        text-transform: none;
+    }
+    .b030-stage2-page .b030-food-instructions-icon {
+        align-items: center;
+        background: #edf4ff;
+        border: 1px solid #cfe4ff;
+        border-radius: 999px;
+        color: #075ee8;
+        display: inline-flex;
+        flex: 0 0 auto;
+        font-size: 1rem;
+        height: 30px;
+        justify-content: center;
+        margin-top: .05rem;
+        width: 30px;
+    }
+    .b030-stage2-page .b030-food-instructions-title {
+        color: #17233c;
+        display: block;
+        font-size: .82rem;
+        font-weight: 900;
+        letter-spacing: .02em;
+        margin-bottom: .35rem;
+        text-transform: uppercase;
+    }
+    .b030-stage2-page .b030-food-instructions-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+    .b030-stage2-page .b030-food-instructions-list li {
+        margin: .18rem 0;
+        padding-left: .9rem;
+        position: relative;
+    }
+    .b030-stage2-page .b030-food-instructions-list li::before {
+        color: #075ee8;
+        content: "•";
+        font-weight: 900;
+        left: 0;
+        position: absolute;
+    }
+    .b030-stage2-page .b030-food-instructions-list strong {
+        color: #17233c;
+        font-weight: 900;
+    }
+    .b030-stage2-page .b030-food-instructions + .b030-table-label {
+        margin-top: .85rem;
+    }
+    .b030-stage2-page .b030-ajman-title {
+        align-items: center;
+        background: #d9e8f5;
+        border: 1px solid #dbe7f3;
+        border-bottom: 0;
+        border-radius: 8px 8px 0 0;
+        color: #15243b;
+        display: flex;
+        font-size: .82rem;
+        font-weight: 900;
+        letter-spacing: .01em;
+        margin: 0;
+        padding: .55rem .75rem;
+        text-transform: none;
+    }
+    .b030-stage2-page .b030-ajman-wrap {
+        border-top-left-radius: 0;
+        border-top-right-radius: 0;
+        margin-top: 0;
+    }
+    .b030-stage2-page .b030-ajman-table {
+        table-layout: fixed;
+        width: 100%;
+    }
+    .b030-stage2-page .b030-ajman-table th,
+    .b030-stage2-page .b030-ajman-table td {
+        border-color: #e2edf8 !important;
+        color: #24364d;
+        font-size: .76rem;
+        line-height: 1.42;
+        overflow-wrap: break-word;
+        padding: .55rem .7rem !important;
+        vertical-align: top !important;
+        white-space: normal;
+        word-break: normal;
+    }
+    .b030-stage2-page .b030-ajman-table thead th {
+        background: #d9e8f5 !important;
+        color: #15243b;
+        font-size: .7rem;
+        font-weight: 850;
+        line-height: 1.2;
+        padding: .5rem .7rem !important;
+        text-transform: none;
+        vertical-align: middle !important;
+    }
+    .b030-stage2-page .b030-ajman-table th:first-child,
+    .b030-stage2-page .b030-ajman-table td:first-child {
+        !important;
+        font-weight: 500;
+        width: 62%;
+    }
+    .b030-stage2-page .b030-ajman-table th:nth-child(2),
+    .b030-stage2-page .b030-ajman-table td:nth-child(2) {
+        width: 38%;
+    }
+    .b030-stage2-page .b030-ajman-table textarea {
+        border-color: #d4e0ed;
+        border-radius: 6px;
+        box-shadow: none;
+        display: block;
+        font-size: .78rem;
+        line-height: 1.4;
+        min-height: 88px;
+        overflow: hidden;
+        padding: .55rem .65rem;
+        resize: vertical;
+        width: 100%;
+    }
+    .b030-stage2-page .b030-ajman-table textarea:focus {
+        border-color: #1c7c93;
+        box-shadow: 0 0 0 .14rem rgba(28, 124, 147, .14);
+    }
+    .b030-food-evidence {
+        margin-top: .45rem;
+    }
+    .b030-food-evidence-actions {
+        align-items: center;
+        display: flex;
+        flex-wrap: wrap;
+        gap: .4rem;
+    }
+    .b030-food-evidence-upload {
+        align-items: center;
+        border: 1px solid #c7d7e8;
+        border-radius: 7px;
+        color: #245da0;
+        cursor: pointer;
+        display: inline-flex;
+        font-size: .7rem;
+        font-weight: 850;
+        gap: .3rem;
+        min-height: 30px;
+        padding: .3rem .6rem;
+    }
+    .b030-food-evidence-upload:hover,
+    .b030-food-evidence-upload:focus-within {
+        background: #edf4ff;
+        border-color: #75a7e8;
+        color: #075ee8;
+    }
+    .b030-food-evidence-hint {
+        color: #64748b;
+        font-size: .66rem;
+        font-weight: 700;
+    }
+    .b030-food-evidence-error {
+        color: #dc2626;
+        display: none;
+        font-size: .66rem;
+        font-weight: 800;
+        margin-top: .25rem;
+    }
+    .b030-food-evidence.has-error .b030-food-evidence-error {
+        display: block;
+    }
+    .b030-food-evidence-preview {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .4rem;
+        margin-top: .45rem;
+    }
+    .b030-food-evidence-thumb {
+        align-items: center;
+        background: #f8fafc;
+        border: 1px solid #dbe7f3;
+        border-radius: 7px;
+        display: inline-flex;
+        gap: .35rem;
+        max-width: 100%;
+        padding: .25rem .3rem;
+    }
+    .b030-food-evidence-meta {
+        color: #334155;
+        display: flex;
+        flex-direction: column;
+        font-size: .65rem;
+        line-height: 1.2;
+        max-width: 120px;
+        min-width: 0;
+    }
+    .b030-food-evidence-name {
+        font-weight: 850;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+    .b030-food-evidence-size {
+        color: #64748b;
+        font-weight: 700;
+    }
+    .b030-food-evidence-thumb img {
+        border-radius: 5px;
+        height: 42px;
+        object-fit: cover;
+        width: 52px;
+    }
+    .b030-food-evidence-remove {
+        align-items: center;
+        
+        border: 1px solid #d7e2ef;
+        border-radius: 6px;
+        color: #64748b;
+        display: inline-flex;
+        height: 26px;
+        justify-content: center;
+        padding: 0;
+        width: 26px;
+    }
+    .b030-food-evidence-remove:hover,
+    .b030-food-evidence-remove:focus {
+        1f2;
+        border-color: #ef4444;
+        color: #dc2626;
+    }
+    .b030-food-audit-card {
+        
+        border: 1px solid #dbe7f3;
+        border-radius: 8px;
+        box-shadow: 0 8px 22px rgba(15, 23, 42, .06);
+        margin: 1.05rem 0 1.2rem;
+        overflow: hidden;
+    }
+    .b030-food-audit-card-header {
+        align-items: center;
+        background: #f8fbff;
+        border-bottom: 1px solid #dbe7f3;
+        display: flex;
+        gap: .85rem;
+        justify-content: space-between;
+        padding: .65rem .8rem;
+    }
+    .b030-food-audit-card-title {
+        color: #15243b;
+        font-size: .84rem;
+        font-weight: 900;
+        line-height: 1.35;
+        margin: 0;
+    }
+    .b030-food-audit-card-title span {
+        color: #075ee8;
+        margin-right: .35rem;
+    }
+    .b030-food-applicability {
+        align-items: center;
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: .35rem;
+        justify-content: flex-end;
+    }
+    .b030-food-applicability-label {
+        color: #64748b;
+        font-size: .68rem;
+        font-weight: 900;
+        letter-spacing: .025em;
+        text-transform: uppercase;
+    }
+    .b030-food-applicability-option,
+    .b030-food-applicability-static {
+        align-items: center;
+        
+        border: 1px solid #d9e3ea;
+        border-radius: 999px;
+        color: #334155;
+        display: inline-flex;
+        font-size: .72rem;
+        font-weight: 850;
+        gap: .32rem;
+        min-height: 30px;
+        padding: .28rem .62rem;
+    }
+    .b030-food-applicability-option {
+        cursor: pointer;
+    }
+    .b030-food-applicability-option input {
+        accent-color: #075ee8;
+        margin: 0;
+    }
+    .b030-food-applicability-option:has(input:checked),
+    .b030-food-applicability-static {
+        background: #edf4ff;
+        border-color: #075ee8;
+        color: #075ee8;
+    }
+    .b030-food-applicability-option:focus-within {
+        box-shadow: 0 0 0 .14rem rgba(7, 94, 232, .14);
+    }
+    .b030-stage2-page .b030-food-standard-wrap {
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        margin: 0;
+    }
+    .b030-stage2-page .b030-food-standard-table {
+        min-width: 920px;
+        table-layout: fixed;
+    }
+    .b030-stage2-page .b030-food-standard-table th,
+    .b030-stage2-page .b030-food-standard-table td {
+        border-color: #e2edf8 !important;
+        color: #24364d;
+        font-size: .75rem;
+        line-height: 1.4;
+        overflow-wrap: break-word;
+        padding: .58rem .65rem !important;
+        vertical-align: top !important;
+        white-space: normal;
+        word-break: normal;
+    }
+    .b030-stage2-page .b030-food-standard-table thead th {
+        background: #d9e8f5 !important;
+        color: #15243b;
+        font-size: .68rem;
+        font-weight: 850;
+        line-height: 1.2;
+        padding: .52rem .65rem !important;
+        position: sticky !important;
+        text-transform: none;
+        top: 0;
+        vertical-align: middle !important;
+        z-index: 4;
+    }
+    .b030-stage2-page .b030-food-standard-table td:first-child,
+    .b030-stage2-page .b030-food-standard-table th:first-child {
+        position: sticky;
+        left: 0;
+        z-index: 3;
+    }
+    .b030-stage2-page .b030-food-standard-table thead th:first-child {
+        z-index: 5;
+    }
+    .b030-stage2-page .b030-food-standard-table tbody td:first-child {
+        !important;
+        font-weight: 500;
+    }
+    .b030-stage2-page .b030-food-table-2 th:nth-child(1),
+    .b030-stage2-page .b030-food-table-2 td:nth-child(1),
+    .b030-stage2-page .b030-food-table-2 th:nth-child(2),
+    .b030-stage2-page .b030-food-table-2 td:nth-child(2) {
+        width: 30%;
+    }
+    .b030-stage2-page .b030-food-table-2 th:nth-child(3),
+    .b030-stage2-page .b030-food-table-2 td:nth-child(3) {
+        width: 31%;
+    }
+    .b030-stage2-page .b030-food-table-2 th:nth-child(4),
+    .b030-stage2-page .b030-food-table-2 td:nth-child(4) {
+        text-align: center;
+        width: 9%;
+    }
+    .b030-stage2-page .b030-food-table-3 th:nth-child(1),
+    .b030-stage2-page .b030-food-table-3 td:nth-child(1),
+    .b030-stage2-page .b030-food-table-4 th:nth-child(1),
+    .b030-stage2-page .b030-food-table-4 td:nth-child(1) {
+        width: 27%;
+    }
+    .b030-stage2-page .b030-food-table-3 th:nth-child(2),
+    .b030-stage2-page .b030-food-table-3 td:nth-child(2),
+    .b030-stage2-page .b030-food-table-4 th:nth-child(2),
+    .b030-stage2-page .b030-food-table-4 td:nth-child(2) {
+        width: 64%;
+    }
+    .b030-stage2-page .b030-food-table-3 th:nth-child(3),
+    .b030-stage2-page .b030-food-table-3 td:nth-child(3),
+    .b030-stage2-page .b030-food-table-4 th:nth-child(3),
+    .b030-stage2-page .b030-food-table-4 td:nth-child(3) {
+        text-align: center;
+        width: 9%;
+    }
+    .b030-stage2-page .b030-food-standard-table textarea {
+        border-color: #d4e0ed;
+        border-radius: 6px;
+        box-shadow: none;
+        min-height: 96px;
+        padding: .55rem .65rem;
+        resize: vertical;
+        width: 100%;
+    }
+    .b030-stage2-page .b030-food-standard-table textarea:focus {
+        border-color: #1c7c93;
+        box-shadow: 0 0 0 .14rem rgba(28, 124, 147, .14);
+    }
+    .b030-stage2-page .b030-food-standard-table .b030-food-status-select {
+        border-color: #d4e0ed;
+        border-radius: 6px;
+        font-size: .72rem;
+        min-height: 38px;
+        padding: .32rem .35rem;
+        text-align: center;
+    }
+    .b030-stage2-page .b030-food-standard-table .b030-food-status-select.is-nc {
+        1f2;
+        border-color: #ef4444;
+        color: #991b1b;
+        font-weight: 900;
+    }
+    .b030-stage2-page .b030-food-standard-table .b030-food-status-select.is-obs {
+        7ed;
+        border-color: #fb923c;
+        color: #9a3412;
+        font-weight: 900;
+    }
+    .b030-food-group-row td {
+        background: #edf4ff !important;
+        color: #15243b !important;
+        font-weight: 850 !important;
+        padding: .5rem .65rem !important;
+    }
+    .b030-food-instruction-row td:first-child {
+        background: #f8fbff !important;
+        border-left: 3px solid #75a7e8 !important;
+        font-weight: 500 !important;
+    }
+    .b030-food-instruction-row .b030-preline::before {
+        color: #075ee8;
+        content: "i";
+        display: inline-flex;
+        font-weight: 900;
+        margin-right: .35rem;
+    }
+    .b030-food-row-invalid td {
+        8f8 !important;
+    }
+    .b030-food-audit-card.is-not-applicable .b030-food-standard-wrap {
+        opacity: .62;
+    }
+    .b030-stage2-page .b030-food-audit-table tbody tr.b030-food-data-row.is-zebra-odd td {
+        !important;
+    }
+    .b030-stage2-page .b030-food-audit-table tbody tr.b030-food-data-row.is-zebra-even td {
+        background: #f8fbff !important;
+    }
+    .b030-stage2-page .b030-food-audit-table tbody tr.b030-food-data-row:hover td {
+        background: #eef6ff !important;
+    }
+    @media (max-width: 767.98px) {
+        .b030-stage2-page .b030-ajman-wrap {
+            overflow-x: visible !important;
+        }
+        .b030-stage2-page .b030-ajman-table,
+        .b030-stage2-page .b030-ajman-table thead,
+        .b030-stage2-page .b030-ajman-table tbody,
+        .b030-stage2-page .b030-ajman-table tr,
+        .b030-stage2-page .b030-ajman-table th,
+        .b030-stage2-page .b030-ajman-table td {
+            display: block;
+            width: 100% !important;
+        }
+        .b030-stage2-page .b030-ajman-table thead {
+            display: none;
+        }
+        .b030-stage2-page .b030-ajman-table tr {
+            border-bottom: 1px solid #e2edf8;
+        }
+        .b030-stage2-page .b030-ajman-table td {
+            border-left: 0 !important;
+            border-right: 0 !important;
+        }
+        .b030-stage2-page .b030-ajman-table td::before {
+            color: #64748b;
+            content: attr(data-label);
+            display: block;
+            font-size: .68rem;
+            font-weight: 900;
+            letter-spacing: .025em;
+            margin-bottom: .25rem;
+            text-transform: uppercase;
+        }
+    }
+    .b030-stage2-page .b030-form {
+        padding-bottom: 6rem;
+    }
+    .b030-stage2-page .b030-sticky-actions {
+        align-items: center;
+        bottom: .75rem;
+        display: flex;
+        justify-content: flex-end;
+        left: 50%;
+        margin: 1.25rem auto 0;
+        max-width: 1250px;
+        padding-left: 1rem;
+        padding-right: 1rem;
+        right: auto;
+        transform: translateX(-50%);
+        width: calc(100% - 2rem);
+    }
+    @media (max-width: 991.98px) {
+        .b030-stage2-summary-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .b030-stage2-recommend-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+    @media (max-width: 767.98px) {
+        .b030-stage2-info-head,
+        .b030-client-title {
+            align-items: stretch;
+            flex-direction: column;
+        }
+        .b030-stage2-summary-grid,
+        .b030-stage2-two-col {
+            grid-template-columns: 1fr;
+        }
+        .b030-stage2-recommend-grid,
+        .b030-stage2-supp-body,
+        .b030-stage2-finalization-grid {
+            grid-template-columns: 1fr;
+        }
+        .b030-stage2-card-helper {
+            margin-left: 0;
+        }
+        .b030-stage2-confirm-grid {
+            grid-template-columns: 1fr;
+        }
+        .b030-stage2-page .b030-sticky-actions {
+            align-items: center;
+            flex-direction: row;
+            justify-content: flex-end;
+        }
+        .b030-stage2-page .b030-sticky-actions .btn {
+            width: auto;
+        }
+    }
+    
+    .stage2-save-container {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 1000;
+      width: auto;
+      padding: 0;
+      margin: 0;
+      
+      border: 0;
+      box-shadow: none;
+    }
+    
+    .save-stage2-btn {
+      width: auto !important;
+      min-width: 220px;
+      max-width: 250px;
+      min-height: 48px;
+      flex: none !important;
+      display: inline-block !important;
+      box-shadow: 0 8px 24px rgba(20, 74, 150, 0.22);
+    }
+    
+    .stage2-form {
+      padding-bottom: 100px;
+    }
+    
+    @media (max-width: 600px) {
+      .stage2-save-container {
+        right: 16px;
+        bottom: 16px;
+        left: 16px;
+      }
+    
+      .save-stage2-btn {
+        width: 100% !important;
+        max-width: none;
+      }
+    }
+    
+    @media print {
+      .stage2-save-container {
+        display: none !important;
+      }
+    }
+</style>
+
+<div class="container-fluid py-4 b030-page b030-stage2-page">
+    <div class="b030-shell">
+        <div class="b030-topbar">
+            <div>
+                <p class="b030-kicker">B030 Audit Report</p>
+                <h4 class="b030-title">{% if is_edit %}Edit {% endif %}SPA Audit Report</h4>
+            </div>
+            <a href="{% url 'b030_report' %}" class="btn b030-back-btn mb-0"><i class="ri-arrow-left-line"></i> Back to List</a>
+        </div>
+
+        {% if not selected_plan %}
+        <div class="b030-card b030-select-card">
+            <form method="GET" action="">
+                <div class="b030-section-head">
+                    <span class="b030-section-icon"><i class="ri-building-4-line"></i></span>
+                    <div>
+                        <h6>Select Company to Proceed</h6>
+                        <p>Only acknowledged B004 clients are available for B030.</p>
+                    </div>
+                </div>
+                <div class="row align-items-end">
+                    <div class="col-lg-4 col-md-4">
+                        <label for="plan_id" class="form-control-label">Company Name <span class="text-danger">*</span></label>
+                        <select class="form-control b030-control" id="plan_id" name="plan_id" required>
+                            <option value="">-- Select Company --</option>
+                            {% for plan in plans %}
+                                <option value="{{ plan.id }}" data-standard="{{ plan.b001_standard_display|default:'' }}">{{ plan.company_name|default:plan.cpn|default:plan.arn|default:"Unnamed Client" }}{% if plan.cpn and plan.company_name %} ({{ plan.cpn }}){% endif %}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-lg-4 col-md-4 mt-3 mt-md-0">
+                        <label for="selected_standard" class="form-control-label">Standard</label>
+                        <input type="text" class="form-control b030-control" id="selected_standard" value="" readonly>
+                    </div>
+                    <div class="col-lg-2 col-md-2 mt-3 mt-md-0">
+                        <label for="stage" class="form-control-label">Stage</label>
+                        <select class="form-control b030-control" id="stage" name="stage">
+                            <option value="stage_1" {% if selected_stage == "stage_1" %}selected{% endif %}>Stage 1</option>
+                            <option value="stage_2" {% if selected_stage == "stage_2" %}selected{% endif %}>Stage 2</option>
+                            <option value="spa" {% if selected_stage == "spa" %}selected{% endif %}>SPA</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-2 col-md-2 mt-3 mt-md-0">
+                        <button type="submit" class="btn b030-ai-btn mb-0">Next</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        {% else %}
+        <form method="POST" action="" class="b030-form stage2-form">
+            {% csrf_token %}
+            <input type="hidden" name="b004_plan_id" value="{{ selected_plan.id }}">
+            <input type="hidden" name="report_stage" value="spa">
+
+            <input type="hidden" name="companyName" value="{{ report.company_name|default:selected_plan.company_name|default:selected_plan.cpn|default:selected_plan.arn }}" required>
+            <input type="hidden" name="source_standard" value="{{ source_standard|default:selected_plan.b001_standard_display|default:selected_plan.ms_standards|default:'' }}">
+
+            <div class="b030-card b030-stage2-info-card b030-client-card">
+                <div class="b030-stage2-info-head">
+                    <div>
+                        <p class="b030-kicker">Selected Client Summary</p>
+                        <h5 class="b030-stage2-summary-title">{{ selected_plan.company_name|default:selected_plan.cpn|default:selected_plan.arn|default:"Unnamed Client" }}</h5>
+                    </div>
+                    {% if not is_edit %}
+                    <a href="{% url 'b030_add' %}" class="btn btn-sm btn-outline-info mb-0">Change Company</a>
+                    {% endif %}
+                </div>
+                <div class="b030-stage2-summary-grid">
+                    <div class="b030-stage2-summary-item">
+                        <span>Standard</span>
+                        <strong title="{{ source_standard|default:selected_plan.b001_standard_display|default:selected_plan.ms_standards|default:'' }}">{{ source_standard|default:selected_plan.b001_standard_display|default:selected_plan.ms_standards|default:"-" }}</strong>
+                    </div>
+                    <div class="b030-stage2-summary-item">
+                        <span>Audit Stage</span>
+                        <strong>SPA</strong>
+                    </div>
+                    <div class="b030-stage2-summary-item">
+                        <span>Client Reference</span>
+                        <strong>{{ report.cpn|default:selected_plan.cpn|default:selected_plan.arn|default:"-" }}</strong>
+                    </div>
+                    <div class="b030-stage2-summary-item">
+                        <span>Location</span>
+                        <strong title="{{ report.address|default:selected_plan.address|default:'' }}">{{ report.address|default:selected_plan.address|default:"-" }}</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div class="b030-card b030-stage2-info-card">
+                <div class="b030-stage2-info-head">
+                    <div>
+                        <h6>Client &amp; Certification Details</h6>
+                        <p>Core certificate identifiers and contact information.</p>
+                    </div>
+                </div>
+                <div class="b030-stage2-two-col">
+                    <div class="b030-stage2-field">
+                        <label>Name of the Client <i class="ri-lock-line b030-stage2-lock" title="Auto-filled and read-only"></i></label>
+                        <input type="text" class="form-control b030-control b030-readonly-control" value="{{ report.company_name|default:selected_plan.company_name|default:selected_plan.cpn|default:selected_plan.arn|default:'' }}" readonly>
+                    </div>
+                    <div class="b030-stage2-field">
+                        <label>{% if report.cpn and "TMP" in report.cpn or selected_plan.cpn and "TMP" in selected_plan.cpn %}Temporary Client Number{% else %}Client Permanent Number{% endif %} <i class="ri-lock-line b030-stage2-lock" title="Auto-filled and read-only"></i></label>
+                        <input type="text" class="form-control b030-control b030-readonly-control" name="cpn" value="{{ report.cpn|default:selected_plan.cpn|default:'' }}" readonly>
+                    </div>
+                    <div class="b030-stage2-field">
+                        <label>Audit Report Number</label>
+                        <input type="text" class="form-control b030-control" name="arn" value="{{ report.arn|default:selected_plan.arn|default:'' }}">
+                    </div>
+                    <div class="b030-stage2-field">
+                        <label>Accreditation</label>
+                        <input type="text" class="form-control b030-control" name="accreditations" value="{{ report.accreditations|default:'' }}">
+                    </div>
+                    <div class="b030-stage2-field">
+                        <label>Key Contact Person</label>
+                        <input type="text" class="form-control b030-control" name="key_contact_person" value="{{ report.key_contact_person|default:selected_plan.client_representative|default:'' }}">
+                    </div>
+                    <div class="b030-stage2-field">
+                        <label>Technical Area</label>
+                        <input type="text" class="form-control b030-control" value="{{ report.applicable_iaf_nace_codes|default:'' }}" readonly>
+                    </div>
+                    <div class="b030-stage2-field" data-b030-positive-decimal-field>
+                        <label>No. of Mandays</label>
+                        <input type="number" class="form-control b030-control" min="0" step="0.01" inputmode="decimal" value="{{ report.audit_man_days|default:selected_plan.audit_plan_man_day|default:'' }}" readonly>
+                        <span class="b030-stage2-inline-error">Enter valid mandays.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="b030-card b030-stage2-info-card">
+                <div class="b030-stage2-info-head">
+                    <div>
+                        <h6>Locations &amp; Scope</h6>
+                        <p>Audit address, temporary sites, and certified scope.</p>
+                    </div>
+                </div>
+                <div class="b030-stage2-one-col">
+                    <div class="b030-stage2-field">
+                        <label>Address of HO &amp; Site(s)</label>
+                        <textarea class="form-control b030-control" rows="2" name="address">{{ report.address|default:selected_plan.address|default:"" }}</textarea>
+                    </div>
+                    <div class="b030-stage2-field" data-b030-temp-site>
+                        <label>Confirmation on temporary site (with Address)</label>
+                        <div class="b030-stage2-temp-choice">
+                            <label class="b030-stage2-chip"><input type="radio" name="temporary_site_choice" value="no"> No</label>
+                            <label class="b030-stage2-chip"><input type="radio" name="temporary_site_choice" value="yes"> Yes</label>
+                            <span class="b030-stage2-na-badge" data-b030-temp-na>Not Applicable</span>
+                        </div>
+                        <div class="b030-stage2-temp-field" data-b030-temp-field>
+                            <textarea class="form-control b030-control" rows="2" name="temporary_site">{{ report.temporary_site|default:selected_plan.temporary_sites_to_visit|default:"NA" }}</textarea>
+                        </div>
+                    </div>
+                    <div class="b030-stage2-field">
+                        <label>Management System Scope(s)</label>
+                        <textarea class="form-control b030-control" rows="2" name="scope">{{ report.scope|default:selected_plan.audit_scope|default:"" }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="b030-card b030-stage2-info-card">
+                <div class="b030-stage2-info-head">
+                    <div>
+                        <h6>Organization Details</h6>
+                        <p>Employee and shift information for audit planning.</p>
+                    </div>
+                </div>
+                <div class="b030-stage2-two-col">
+                    <div class="b030-stage2-field" data-b030-positive-integer-field>
+                        <label>Number of Employees</label>
+                        <input type="number" class="form-control b030-control" name="no_of_employees" min="1" step="1" inputmode="numeric" value="{{ report.no_of_employees|default:'' }}">
+                        <span class="b030-stage2-inline-error">Enter a positive whole number.</span>
+                    </div>
+                    <div class="b030-stage2-field" data-b030-positive-integer-field>
+                        <label>Number of Shifts</label>
+                        <input type="number" class="form-control b030-control" name="no_of_shifts" min="1" step="1" inputmode="numeric" value="{{ report.no_of_shifts|default:selected_plan.operating_shifts|default:'' }}">
+                        <span class="b030-stage2-inline-error">Enter a positive whole number.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="b030-card b030-stage2-info-card">
+                <div class="b030-stage2-info-head">
+                    <div>
+                        <h6>Audit Schedule</h6>
+                        <p>Planned start and completion dates.</p>
+                    </div>
+                </div>
+                <div class="b030-stage2-two-col">
+                    <div class="b030-stage2-field">
+                        <label>Audit Start Date</label>
+                        <input type="date" class="form-control b030-control" name="audit_start_date" value="{% if report.audit_start_date %}{{ report.audit_start_date|date:'Y-m-d' }}{% elif selected_plan.opening_meeting %}{{ selected_plan.opening_meeting|date:'Y-m-d' }}{% endif %}">
+                    </div>
+                    <div class="b030-stage2-field" data-b030-date-range-field>
+                        <label>Audit Completion Date</label>
+                        <input type="date" class="form-control b030-control" name="audit_completion_date" value="{% if report.audit_completion_date %}{{ report.audit_completion_date|date:'Y-m-d' }}{% elif selected_plan.closing_meeting %}{{ selected_plan.closing_meeting|date:'Y-m-d' }}{% endif %}">
+                        <span class="b030-stage2-inline-error">Completion date cannot be earlier than the start date.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="b030-card b030-stage2-info-card">
+                <div class="b030-stage2-info-head">
+                    <div>
+                        <h6>Audit Classification</h6>
+                        <p>Audit cycle, audit type, and standards covered.</p>
+                    </div>
+                </div>
+                <div class="b030-stage2-one-col">
+                    <div class="b030-stage2-field">
+                        <div class="b030-stage2-group-label">Audit Cycle</div>
+                        <div class="b030-stage2-chip-group">
+                            <label class="b030-stage2-chip"><input type="checkbox" name="audit_cycle" value="Stage II" {% if not report or "Stage II" in report.audit_cycle %}checked{% endif %}> Stage II</label>
+                            <label class="b030-stage2-chip"><input type="checkbox" name="audit_cycle" value="Surveillance 1" {% if "Surveillance 1" in report.audit_cycle %}checked{% endif %}> Surveillance 1</label>
+                            <label class="b030-stage2-chip"><input type="checkbox" name="audit_cycle" value="Surveillance 2" {% if "Surveillance 2" in report.audit_cycle %}checked{% endif %}> Surveillance 2</label>
+                            <label class="b030-stage2-chip"><input type="checkbox" name="audit_cycle" value="Re-certification" {% if "Re-certification" in report.audit_cycle %}checked{% endif %}> Re-certification</label>
+                        </div>
+                    </div>
+                    <div class="b030-stage2-field">
+                        <div class="b030-stage2-group-label">Type of Audit</div>
+                        <div class="b030-stage2-chip-group">
+                            <label class="b030-stage2-chip"><input type="radio" name="audit_type" value="Single" {% if "Single" in report.audit_type %}checked{% endif %}> Single</label>
+                            <label class="b030-stage2-chip"><input type="radio" name="audit_type" value="Integrated" {% if "Integrated" in report.audit_type %}checked{% endif %}> Integrated</label>
+                            <label class="b030-stage2-chip"><input type="radio" name="audit_type" value="Combined" {% if "Combined" in report.audit_type %}checked{% endif %}> Combined</label>
+                            <label class="b030-stage2-chip"><input type="radio" name="audit_type" value="Joint" {% if "Joint" in report.audit_type %}checked{% endif %}> Joint</label>
+                        </div>
+                    </div>
+                    <div class="b030-stage2-field">
+                        <div class="b030-stage2-group-label">Management Standards Audited</div>
+                        <div class="b030-stage2-chip-group">
+                            <label class="b030-stage2-chip"><input type="checkbox" name="management_standards" value="QMS" {% if "QMS" in report.management_standards or "QMS" in source_standard %}checked{% endif %}> QMS</label>
+                            <label class="b030-stage2-chip"><input type="checkbox" name="management_standards" value="MDQMS" {% if not report or "MDQMS" in report.management_standards or "ISO 13485" in source_standard or "13485" in source_standard or "MDQMS" in source_standard %}checked{% endif %}> MDQMS</label>
+                        </div>
+                    </div>
+                    <div class="b030-stage2-field">
+                        <div class="b030-stage2-group-label">Reason for SPA</div>
+                        <div class="b030-stage2-chip-group">
+                            <label class="b030-stage2-chip"><input type="checkbox" name="spa_reason_type[]" value="Major NC" {% if "Major NC" in report.spa_reason %}checked{% endif %}> Major NC</label>
+                            <label class="b030-stage2-chip"><input type="checkbox" name="spa_reason_type[]" value="Site Addition" {% if "Site Addition" in report.spa_reason %}checked{% endif %}> Site Addition</label>
+                            <label class="b030-stage2-chip"><input type="checkbox" name="spa_reason_type[]" value="Address Change" {% if "Address Change" in report.spa_reason %}checked{% endif %}> Address Change</label>
+                            <label class="b030-stage2-chip"><input type="checkbox" name="spa_reason_type[]" value="Scope Change" {% if "Scope Change" in report.spa_reason %}checked{% endif %}> Scope Change</label>
+                            <label class="b030-stage2-chip"><input type="checkbox" name="spa_reason_type[]" value="Others" {% if "Others" in report.spa_reason %}checked{% endif %}> Others (please specify)</label>
+                        </div>
+                        <textarea class="form-control b030-control mt-2" rows="3" name="spa_reason" placeholder="Specify reason / scope for SPA">{{ report.spa_reason|default:"" }}</textarea>
+                        <span class="b030-stage2-inline-error">Reason for SPA is required.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="b030-card">
+                <div class="b030-section-head">
+                    <span class="b030-section-icon"><i class="ri-user-follow-line"></i></span>
+                    <div>
+                        <h6>Contact Personnel &amp; Auditees'</h6>
+                        <p>Attendance confirmation for opening and closing meetings.</p>
+                    </div>
+                </div>
+                <div class="b030-stage2-review-wrap">
+                    <table class="table table-bordered b030-table b030-stage2-review-table" id="auditeesTable">
+                        <colgroup>
+                            <col style="width:10%;">
+                            <col style="width:23%;">
+                            <col style="width:17%;">
+                            <col style="width:18%;">
+                            <col style="width:16%;">
+                            <col style="width:16%;">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th rowspan="2" class="text-center">Sr. No.</th>
+                                <th rowspan="2" class="text-center">Name</th>
+                                <th rowspan="2" class="text-center">Department</th>
+                                <th rowspan="2" class="text-center">Designation</th>
+                                <th colspan="2" class="text-center">Attendance Confirmation</th>
+                            </tr>
+                            <tr>
+                                <th class="text-center">Opening Meeting (Y/N)</th>
+                                <th class="text-center">Closing Meeting (Y/N)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if report and report.auditees.all %}
+                            {% for auditee in report.auditees.all %}
+                            <tr>
+                                <td class="text-center b030-row-no">{{ forloop.counter }}</td>
+                                <td><input type="text" class="form-control form-control-sm" name="auditee_name[]" value="{{ auditee.name|default:'' }}"></td>
+                                <td><input type="text" class="form-control form-control-sm" name="auditee_dept[]" value="{{ auditee.department|default:'' }}"></td>
+                                <td><input type="text" class="form-control form-control-sm" name="auditee_desig[]" value="{{ auditee.designation|default:'' }}"></td>
+                                <td><input type="text" class="form-control form-control-sm text-center" name="auditee_open[]" value="{{ auditee.opening_meeting|default:'' }}"></td>
+                                <td><input type="text" class="form-control form-control-sm text-center" name="auditee_close[]" value="{{ auditee.closing_meeting|default:'' }}"></td>
+                            </tr>
+                            {% endfor %}
+                            {% else %}
+                            {% for row_number in "1234" %}
+                            <tr>
+                                <td class="text-center b030-row-no">{{ forloop.counter }}</td>
+                                <td><input type="text" class="form-control form-control-sm" name="auditee_name[]"></td>
+                                <td><input type="text" class="form-control form-control-sm" name="auditee_dept[]"></td>
+                                <td><input type="text" class="form-control form-control-sm" name="auditee_desig[]"></td>
+                                <td><input type="text" class="form-control form-control-sm text-center" name="auditee_open[]"></td>
+                                <td><input type="text" class="form-control form-control-sm text-center" name="auditee_close[]"></td>
+                            </tr>
+                            {% endfor %}
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="b030-stage2-table-actions">
+                    <button type="button" class="btn btn-sm btn-outline-secondary b030-stage2-add-row" onclick="addAuditeeRow()"><i class="ri-add-line" aria-hidden="true"></i>Add Auditee</button>
+                </div>
+            </div>
+
+            <div class="b030-card">
+                <div class="b030-stage2-review-wrap">
+                    <table class="table table-bordered b030-table b030-stage2-review-table">
+                        <colgroup>
+                            <col style="width:20%;">
+                            <col style="width:56%;">
+                            <col style="width:13%;">
+                            <col style="width:11%;">
+                        </colgroup>
+                        <thead>
+                            <tr>
+                                <th colspan="4">Audit Team</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th>Team Leader</th>
+                                <td><input type="text" class="form-control form-control-sm" name="team_leader" value="{{ report.team_leader|default:selected_plan.team_leader|default:'' }}"></td>
+                                <th>Applicable Technical Area:</th>
+                                <td><input type="text" class="form-control form-control-sm" name="applicable_iaf_nace_codes" value="{{ report.applicable_iaf_nace_codes|default:'' }}"></td>
+                            </tr>
+                            <tr>
+                                <th>Co-Auditor(s)</th>
+                                <td colspan="3"><textarea class="form-control form-control-sm" rows="1" name="co_auditors">{{ report.co_auditors|default:selected_plan.co_auditors|default:'' }}</textarea></td>
+                            </tr>
+                            <tr>
+                                <th>Technical Expert (if any) *</th>
+                                <td colspan="3"><textarea class="form-control form-control-sm" rows="1" name="technical_experts">{{ report.technical_experts|default:selected_plan.technical_expert|default:'' }}</textarea></td>
+                            </tr>
+                            <tr>
+                                <th>Audit Observer (If any) *<br><small>Also mention role of Observer</small></th>
+                                <td><textarea class="form-control form-control-sm" rows="1" name="audit_observers">{{ report.audit_observers|default:selected_plan.audit_observer|default:'' }}</textarea></td>
+                                <th>Audit Man Day(s)</th>
+                                <td><input type="number" class="form-control form-control-sm" name="audit_man_days" min="0" step="0.01" inputmode="decimal" value="{{ report.audit_man_days|default:selected_plan.audit_plan_man_day|default:'' }}"></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <input type="hidden" name="company_key_documented_information_reference" value="{{ report.company_key_documented_information_reference|default:'' }}">
+            </div>
+
+            <div class="b030-card">
+                <div class="b030-spa-criteria-card">
+                    <div class="b030-spa-criteria-section">
+                        <h6 class="b030-spa-criteria-heading">Audit Criteria</h6>
+                        <div class="b030-spa-checklist">
+                            <div class="b030-spa-checkitem">
+                                <i class="ri-check-line" aria-hidden="true"></i>
+                                <span>Verify the amended documentation of the client's management system after the changes have been made.</span>
+                            </div>
+                            <div class="b030-spa-checkitem">
+                                <i class="ri-check-line" aria-hidden="true"></i>
+                                <span>Verify the effectiveness of corrective actions implemented by the client for the Major NC, along with objective evidence.</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="b030-spa-criteria-section">
+                        <h6 class="b030-spa-criteria-heading">Audit Objective</h6>
+                        <div class="b030-spa-checklist">
+                            <div class="b030-spa-checkitem">
+                                <i class="ri-check-line" aria-hidden="true"></i>
+                                <span>Assess the conformity of changes made by the client organization.</span>
+                            </div>
+                            <div class="b030-spa-checkitem">
+                                <i class="ri-check-line" aria-hidden="true"></i>
+                                <span>Assess and verify the effectiveness of closure for the Major NC raised during the previous audit.</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <input type="hidden" name="audit_criteria" value="Verify the amended documentation of the client's management system after the changes have been made.&#10;Verify the effectiveness of corrective actions implemented by the client for the Major NC, along with objective evidence.">
+                <input type="hidden" name="audit_objective" value="Assess the conformity of changes made by the client organization.&#10;Assess and verify the effectiveness of closure for the Major NC raised during the previous audit.">
+            </div>
+
+            <div class="b030-card">
+                <div class="b030-section-head">
+                    <span class="b030-section-icon"><i class="ri-chat-check-line"></i></span>
+                    <div>
+                        <h6>Please Comment on below</h6>
+                        <p>Document changes, deviations, termination reasons, and programme issues.</p>
+                    </div>
+                </div>
+                <div class="b030-grid">
+                    <div class="b030-field span-2">
+                        <label>Changes to the audit objectives, audit scope or audit criteria (if any)</label>
+                        <textarea class="form-control b030-control" rows="3" name="changes_to_audit_objectives_scope_criteria">{{ report.changes_to_audit_objectives_scope_criteria|default:"" }}</textarea>
+                    </div>
+                    <div class="b030-field span-2">
+                        <label>Any deviation from audit plan and their reasons</label>
+                        <textarea class="form-control b030-control" rows="3" name="audit_plan_deviation_reason">{{ report.audit_plan_deviation_reason|default:"" }}</textarea>
+                    </div>
+                    <div class="b030-field span-2">
+                        <label>Reason of Audit Time Deviation / Termination (if any)</label>
+                        <textarea class="form-control b030-control" rows="3" name="audit_time_deviation_termination_reason">{{ report.audit_time_deviation_termination_reason|default:"" }}</textarea>
+                    </div>
+                    <input type="hidden" name="audit_programme_significant_issues" value="">
+                </div>
+            </div>
+
+            <div class="b030-card">
+                <div class="b030-section-head">
+                    <span class="b030-section-icon"><i class="ri-file-list-3-line"></i></span>
+                    <div>
+                        <h6>Stage 2 Summary</h6>
+                        <p>Capture areas assessed, audit conclusion, site visit summary, and current audit findings.</p>
+                    </div>
+                </div>
+                <div class="b030-grid">
+                    <div class="b030-field span-2">
+                        <label>Areas Assessed</label>
+                        <textarea class="form-control b030-control" rows="4" name="areas_assessed">{{ report.areas_assessed|default:"" }}</textarea>
+                    </div>
+                    <div class="b030-field span-2">
+                        <label>Audit Conclusion / Summary &amp; Appropriateness of the Certification Scope</label>
+                        <textarea class="form-control b030-control" rows="5" name="audit_conclusion_summary">{{ report.audit_conclusion_summary|default:"" }}</textarea>
+                    </div>
+                    <div class="b030-field span-2">
+                        <label>Summary of Site Visit</label>
+                        <textarea class="form-control b030-control" rows="3" name="site_visit_summary">{{ report.site_visit_summary|default:"" }}</textarea>
+                    </div>
+                    <input type="hidden" name="non_applicability_justification" value="">
+                </div>
+            </div>
+
+            <div class="b030-card">
+                <div class="b030-section-head">
+                    <span class="b030-section-icon"><i class="ri-checkbox-multiple-line"></i></span>
+                    <div>
+                        <h6>SPA Review Table</h6>
+                        <p>Capture SPA findings and nonconformity details.</p>
+                    </div>
+                </div>
+
+                {% comment %}
+                <h6 class="b030-table-label">Nonconformities / Observations raised during last visit</h6>
+                <div class="b030-stage2-review-wrap">
+                    <table class="table table-bordered b030-table b030-stage2-review-table" data-stage2-table="previous-ncr">
+                        <thead>
+                            <tr>
+                                <th>Previous NCR / Observation Reference</th>
+                                <th>Type of NC</th>
+                                <th>Objective Evidence and Closure Effectiveness</th>
+                                <th>Status</th>
+                                <th class="b030-stage2-review-action-col">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in previous_ncr_reviews %}
+                            <tr>
+                                <td><input class="form-control form-control-sm" name="previous_ncr_reference[]" value="{{ row.reference }}" placeholder="Previous NCR / observation ref."></td>
+                                <td>
+                                    <select class="form-control form-control-sm" name="previous_ncr_notes[]">
+                                        <option value=""></option>
+                                        {% if row.notes and row.notes != "Minor" and row.notes != "Major" %}
+                                        <option value="{{ row.notes }}" selected>{{ row.notes }}</option>
+                                        {% endif %}
+                                        <option value="Minor" {% if row.notes == "Minor" %}selected{% endif %}>Minor</option>
+                                        <option value="Major" {% if row.notes == "Major" %}selected{% endif %}>Major</option>
+                                    </select>
+                                </td>
+                                <td><textarea class="form-control form-control-sm" rows="2" name="previous_ncr_closure[]" placeholder="Objective evidence and closure effectiveness">{{ row.closure }}</textarea></td>
+                                <td>
+                                    <select class="form-control form-control-sm" name="previous_ncr_status[]">
+                                        <option value=""></option>
+                                        {% if row.status and row.status != "Open" and row.status != "Closed" %}
+                                        <option value="{{ row.status }}" selected>{{ row.status }}</option>
+                                        {% endif %}
+                                        <option value="Open" {% if row.status == "Open" %}selected{% endif %}>Open</option>
+                                        <option value="Closed" {% if row.status == "Closed" %}selected{% endif %}>Closed</option>
+                                    </select>
+                                </td>
+                                <td class="b030-stage2-review-action-col">
+                                    <button type="button" class="b030-stage2-delete-row" onclick="removeB030Row(this)" title="Remove row" aria-label="Remove row"><i class="ri-delete-bin-line" aria-hidden="true"></i></button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="b030-stage2-table-actions">
+                    <button type="button" class="btn btn-sm btn-outline-secondary b030-stage2-add-row" onclick="addStage2Row('previous-ncr')"><i class="ri-add-line" aria-hidden="true"></i> Add Row</button>
+                </div>
+
+                <h6 class="b030-table-label">Logo / Marks / CAP / CAT / Others</h6>
+                <div class="b030-stage2-review-wrap">
+                    <table class="table table-bordered b030-table b030-stage2-review-table" data-stage2-table="logo-mark">
+                        <thead>
+                            <tr>
+                                <th>Requirement</th>
+                                <th>Auditor's Notes / Objective Evidence / Finding Reference</th>
+                                <th class="b030-stage2-review-action-col">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in logo_mark_verification %}
+                            <tr>
+                                <td class="b030-readonly-cell"><textarea class="form-control form-control-sm" rows="2" name="logo_mark_item[]" placeholder="Requirement">{{ row.item }}</textarea></td>
+                                <td><textarea class="form-control form-control-sm" rows="3" name="logo_mark_notes[]" placeholder="Auditor notes / objective evidence / finding reference">{{ row.notes }}</textarea></td>
+                                <td class="b030-stage2-review-action-col">
+                                    <input type="hidden" name="logo_mark_status[]" value="{{ row.status }}">
+                                    <button type="button" class="b030-stage2-delete-row" onclick="removeB030Row(this)" title="Remove row" aria-label="Remove row"><i class="ri-delete-bin-line" aria-hidden="true"></i></button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="b030-stage2-table-actions">
+                    <button type="button" class="btn btn-sm btn-outline-secondary b030-stage2-add-row" onclick="addStage2Row('logo-mark')"><i class="ri-add-line" aria-hidden="true"></i> Add Row</button>
+                </div>
+
+                <h6 class="b030-table-label">Integration Table Confirmation</h6>
+                <div class="b030-stage2-integration-wrap">
+                    <table class="table table-bordered b030-table b030-stage2-integration-table" data-b030-integration-table>
+                        <thead>
+                            <tr>
+                                <th>Integrated Management System Points</th>
+                                <th>Auditor's Rating</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in integration_points %}
+                            <tr class="{% if 'Total' in item.point %}b030-stage2-integration-total-row{% endif %}">
+                                <td><input type="hidden" name="integration_point[]" value="{{ item.point }}">{{ item.point }}</td>
+                                <td class="b030-stage2-rating-cell">
+                                    <input
+                                        type="number"
+                                        class="b030-stage2-rating-input"
+                                        name="integration_rating[]"
+                                        value="{{ item.rating }}"
+                                        step="1"
+                                        {% if 'Total' in item.point %}readonly data-b030-integration-total{% elif '1-15' in item.point or '1–15' in item.point %}min="1" max="15" placeholder="1-15" data-b030-rating-min="1" data-b030-rating-max="15"{% elif '1-10' in item.point or '1–10' in item.point %}min="1" max="10" placeholder="1-10" data-b030-rating-min="1" data-b030-rating-max="10"{% else %}min="0" max="100" placeholder="Rating" data-b030-rating-min="0" data-b030-rating-max="100"{% endif %}
+                                    >
+                                    <span class="b030-stage2-rating-error"></span>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% endcomment %}
+                <h6 class="b030-table-label mt-4">Current Audit Findings</h6>
+                <div class="b030-stage2-findings-card">
+                    <div class="b030-stage2-findings-grid">
+                    <div class="b030-stage2-finding-field">
+                        <label>Positive Points</label>
+                        <textarea class="form-control b030-control" rows="4" name="positive_points" placeholder="Record strengths and positive practices observed during the audit.">{{ report.positive_points|default:"" }}</textarea>
+                    </div>
+                    <div class="b030-stage2-finding-field">
+                        <label>Opportunities for Further Improvement</label>
+                        <textarea class="form-control b030-control" rows="4" name="opportunities_for_improvement" placeholder="Record suggested areas for improvement.">{{ report.opportunities_for_improvement|default:"" }}</textarea>
+                    </div>
+                    <div class="b030-stage2-finding-field">
+                        <label>Observations</label>
+                        <textarea class="form-control b030-control" rows="4" name="observations" placeholder="Record relevant audit observations.">{{ report.observations|default:"" }}</textarea>
+                    </div>
+                    </div>
+                </div>
+
+                <h6 class="b030-table-label mt-4">Nonconformity Report</h6>
+                <div class="b030-stage2-review-wrap">
+                    <table class="table table-bordered b030-table b030-stage2-review-table" data-stage2-table="ncr">
+                        <thead>
+                            <tr>
+                                <th>NCR Reference</th>
+                                <th>NCR Type</th>
+                                <th>Requirement / Standard Reference</th>
+                                <th>Nonconformity Details</th>
+                                <th>Evidence</th>
+                                <th>Responsible Department / Person</th>
+                                <th class="b030-stage2-review-action-col">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in ncr_details %}
+                            <tr>
+                                <td>
+                                    <input class="form-control form-control-sm" name="ncr_reference[]" value="{{ row.reference }}" placeholder="NCR ref.">
+                                    <span class="b030-stage2-ncr-field-error">Required.</span>
+                                </td>
+                                <td>
+                                    <select class="form-control form-control-sm" name="ncr_category[]">
+                                        <option value=""></option>
+                                        {% if row.category and row.category != "Major" and row.category != "Minor" %}
+                                        <option value="{{ row.category }}" selected>{{ row.category }}</option>
+                                        {% endif %}
+                                        <option value="Major" {% if row.category == "Major" %}selected{% endif %}>Major</option>
+                                        <option value="Minor" {% if row.category == "Minor" %}selected{% endif %}>Minor</option>
+                                    </select>
+                                    <span class="b030-stage2-ncr-field-error">Select NCR type.</span>
+                                </td>
+                                <td>
+                                    <textarea class="form-control form-control-sm" rows="2" name="ncr_requirement[]" placeholder="Requirement / standard reference">{{ row.requirement }}</textarea>
+                                    <span class="b030-stage2-ncr-field-error">Required.</span>
+                                </td>
+                                <td>
+                                    <textarea class="form-control form-control-sm" rows="2" name="ncr_description[]" placeholder="Describe the nonconformity">{{ row.description }}</textarea>
+                                    <span class="b030-stage2-ncr-field-error">Required.</span>
+                                </td>
+                                <td>
+                                    <textarea class="form-control form-control-sm" rows="2" name="ncr_evidence[]" placeholder="Objective evidence">{{ row.evidence }}</textarea>
+                                    <span class="b030-stage2-ncr-field-error">Required.</span>
+                                </td>
+                                <td>
+                                    <textarea class="form-control form-control-sm" rows="2" name="ncr_responsible[]" placeholder="Responsible department / person">{{ row.responsible }}</textarea>
+                                    <span class="b030-stage2-ncr-field-error">Required.</span>
+                                </td>
+                                <td class="b030-stage2-review-action-col">
+                                    <input type="hidden" name="ncr_clause[]" value="{{ row.clause }}">
+                                    <input type="hidden" name="ncr_action[]" value="{{ row.action }}">
+                                    <button type="button" class="b030-stage2-delete-row" onclick="removeB030Row(this)" title="Remove row" aria-label="Remove row"><i class="ri-delete-bin-line" aria-hidden="true"></i></button>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="b030-stage2-table-actions">
+                    <button type="button" class="btn btn-sm btn-outline-secondary b030-stage2-add-row" onclick="addStage2Row('ncr')"><i class="ri-add-line" aria-hidden="true"></i> Add Row</button>
+                </div>
+
+                <h6 class="b030-table-label mt-4">Confirmation</h6>
+                <div class="b030-stage2-confirm-card">
+                    <div class="b030-stage2-confirm-grid">
+                    <div class="b030-stage2-confirm-field">
+                        <label>Provide confirmation on accomplishment of Audit Criteria and Audit Objective</label>
+                        <textarea class="form-control b030-control" rows="3" name="audit_criteria_objective_confirmation" placeholder="Confirm accomplishment of audit criteria and objectives.">{{ report.audit_criteria_objective_confirmation|default:"Achieved" }}</textarea>
+                    </div>
+                    <input type="hidden" name="serious_incident_details" value="">
+                    <div class="b030-stage2-confirm-field">
+                        <label>Audit of Other Shifts (if applicable) or Review of Other Shift Records</label>
+                        <textarea class="form-control b030-control" rows="3" name="other_shift_audit_records" placeholder="Record other shifts audit or record review details.">{{ report.other_shift_audit_records|default:"NA" }}</textarea>
+                    </div>
+                    <input type="hidden" name="temporary_site_objective_evidence" value="">
+                    </div>
+                </div>
+
+                <div class="b030-stage2-card b030-stage2-recommend-card" data-b030-recommendation-card>
+                    <h6 class="b030-table-label mt-0">Recommendation for Certification / Continuation</h6>
+                    <span class="b030-stage2-card-helper">Select one recommendation based on the audit findings.</span>
+                    <div class="b030-stage2-recommend-grid">
+                        <label class="b030-stage2-recommend-option">
+                            <span class="b030-stage2-recommend-title recommendation-card__header">
+                                <input type="radio" name="recommendation_decision" value="recommended_certification_continuation" {% if not report or not report.recommendation_decision or report.recommendation_decision == "recommended_certification_continuation" %}checked{% endif %}>
+                                <span class="recommendation-card__title">Recommended for Certification / continuation / Re-certification</span>
+                            </span>
+                            <span class="b030-stage2-recommend-desc recommendation-card__description">Congratulations! We are pleased to inform you that your organization is being recommended for Certification / continuation / Re-certification for applied standard and scope.</span>
+                        </label>
+                        <label class="b030-stage2-recommend-option">
+                            <span class="b030-stage2-recommend-title recommendation-card__header">
+                                <input type="radio" name="recommendation_decision" value="minor_nc_cap" {% if report.recommendation_decision == "minor_nc_cap" %}checked{% endif %}>
+                                <span class="recommendation-card__title">Minor NC - recommended after corrective action plan submission</span>
+                            </span>
+                            <span class="b030-stage2-recommend-desc recommendation-card__description">Recommended upon successful corrective action plan submission of Minor NC within 15 working days from the closing meeting.</span>
+                        </label>
+                        <label class="b030-stage2-recommend-option">
+                            <span class="b030-stage2-recommend-title recommendation-card__header">
+                                <input type="radio" name="recommendation_decision" value="major_nc_hold" {% if report.recommendation_decision == "major_nc_hold" %}checked{% endif %}>
+                                <span class="recommendation-card__title">Major NC - certification decision on hold</span>
+                            </span>
+                            <span class="b030-stage2-recommend-desc recommendation-card__description">In case of Major NC, Certification Decision on Hold. Please fill in the SPA sheet below.</span>
+                        </label>
+                    </div>
+                    <span class="b030-stage2-rec-error" data-b030-recommendation-error>Select a recommendation.</span>
+                    <div class="b030-stage2-notes-field" data-b030-recommendation-notes-field>
+                        <label>Recommendation Notes / Reason</label>
+                        <textarea class="form-control b030-control" rows="3" name="recommendation_notes" placeholder="Provide the reason or supporting comments for the selected recommendation.">{{ report.recommendation_notes|default:"" }}</textarea>
+                        <span class="b030-stage2-inline-error">Recommendation notes are required for Minor NC or Major NC.</span>
+                    </div>
+                </div>
+
+                <input type="hidden" name="spa_recommended_mandays" value="">
+                <input type="hidden" name="spa_conduct_by_date" value="">
+                <input type="hidden" name="spa_client_readiness_notes" value="">
+
+                <div class="b030-stage2-card">
+                    <h6 class="b030-table-label mt-0">Applicable in the case of Multi Site Organizations Only</h6>
+                    <div class="b030-stage2-multisite-notice">
+                        <i class="ri-building-2-line" aria-hidden="true"></i>
+                        <div>
+                            <p>In case of Multi Site, where Non-Conformities are found at any individual site, investigation shall take place to determine whether the other sites may be affected. Therefore, BSCIC shall require the organization to review the nonconformities to determine whether or not they indicate an overall system deficiency applicable to other sites. If they are found to do so, corrective action shall be performed and verified both at the central function and at the individual affected sites. If they are found not to do so, the organization shall be able to demonstrate to BSCIC the justification for limiting its follow-up corrective action.</p>
+                            <p>BSCIC shall require evidence of these actions and may increase the sampling frequency and/or the size of sample until it is satisfied that control is reestablished.</p>
+                            <p>If any site has a major nonconformity, certification shall be denied to the whole multi-site organization of listed sites pending satisfactory corrective action.</p>
+                            <p>Subsequently this Audit Report Pack along with your satisfactory Corrective Action Plan and objective evidences (if applicable) shall be reviewed independently with in BSCIC. Once the recommendations are found as sound, BSCIC will be pleased to issue a Certificate of Registration. This will come along with the BSCIC Logo and Accreditation Mark. The conditions for use of BSCIC Logo and Accreditation Mark have been stipulated and the same will be provided to you.</p>
+                            <p class="mb-0">Where nonconformity poses an immediate threat to Occupational Health &amp; Safety, BSCIC will take an appropriate and immediate response (e.g., Suspension of the audit until the risk is removed or significantly reduced).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="b030-stage2-card">
+                    <h6 class="b030-table-label mt-0">Details of Additional Locations and Activities for certification (If applicable)</h6>
+                    <div class="b030-stage2-review-wrap">
+                        <table class="table table-bordered b030-stage2-review-table" data-stage2-table="location">
+                            <thead><tr><th>Location</th><th>Activity</th><th>Action</th></tr></thead>
+                            <tbody>
+                                {% for row in location_rows %}
+                                <tr>
+                                    <td><textarea class="form-control form-control-sm" rows="2" name="location_name[]" placeholder="Location">{{ row.name }}</textarea><span class="b030-stage2-location-error">Location is required.</span></td>
+                                    <td><textarea class="form-control form-control-sm" rows="2" name="location_activity[]" placeholder="Activity">{{ row.activity }}</textarea><span class="b030-stage2-location-error">Activity is required.</span></td>
+                                    <td class="b030-stage2-review-action-col"><button type="button" class="b030-stage2-delete-row" onclick="removeB030Row(this)" title="Remove row" aria-label="Remove row"><i class="ri-delete-bin-line" aria-hidden="true"></i></button></td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% if not location_rows %}
+                    <div class="b030-stage2-helper" data-b030-empty-state="location">No additional locations added.</div>
+                    {% endif %}
+                    <div class="b030-stage2-table-actions">
+                        <button type="button" class="btn btn-sm btn-outline-secondary b030-stage2-add-row" onclick="addStage2Row('location')"><i class="ri-add-line" aria-hidden="true"></i>Add Location</button>
+                    </div>
+                </div>
+
+
+                <div class="b030-stage2-card b030-stage2-declaration-card" data-b030-required-confirmation="non_conflict">
+                    <h6 class="b030-table-label mt-0">Declaration of Non-Conflict of Interest</h6>
+                    <div class="b030-stage2-declaration-content">
+                        <span class="b030-stage2-declaration-icon"><i class="ri-shield-check-line" aria-hidden="true"></i></span>
+                        <div class="b030-stage2-declaration-text">
+                            I confirm that I and/or our audit team have no conflict of interest, whether personal or professional, with M/S {% if report %}{{ report.company_name|default:selected_plan.company_name|default:"the organization" }}{% else %}{{ selected_plan.company_name|default:"the organization" }}{% endif %}, other than activities conducted under the direction of BSCIC in the last 2 years.
+                            <label class="b030-stage2-declaration-check">
+                                <input type="checkbox" data-b030-required-confirmation-input>
+                                <span>I confirm that neither I nor any member of the audit team has a personal or professional conflict of interest with this organization.</span>
+                            </label>
+                            <span class="b030-stage2-inline-error">This declaration is required before saving or finalizing.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="b030-stage2-card b030-stage2-declaration-card" data-b030-required-confirmation="acceptance">
+                    <h6 class="b030-table-label mt-0">BSCIC Audit Report Acceptance</h6>
+                    <div class="b030-stage2-declaration-content">
+                        <span class="b030-stage2-declaration-icon"><i class="ri-file-check-line" aria-hidden="true"></i></span>
+                        <div class="b030-stage2-declaration-text">
+                            <p>The onsite audit of M/S {% if report %}{{ report.company_name|default:selected_plan.company_name|default:"the organization" }}{% else %}{{ selected_plan.company_name|default:"the organization" }}{% endif %} has been completed.</p>
+                            <p>BSCIC, through its Team Leader / Lead Auditor, confirms the confidentiality of the information received, observed, and reported by the BSCIC audit team.</p>
+                            <p>The Team Leader / Lead Auditor confirms that this report and its full contents have been reviewed, understood, and accepted.</p>
+                            <label class="b030-stage2-declaration-check">
+                                <input type="checkbox" data-b030-required-confirmation-input>
+                                <span>I confirm that the audit report has been reviewed, understood, and accepted.</span>
+                            </label>
+                            <span class="b030-stage2-inline-error">Audit report acceptance is required before saving or finalizing.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="b030-stage2-card">
+                    <div class="b030-stage2-finalization-head">
+                        <h6 class="b030-table-label mt-0">Audit Report Finalization</h6>
+                        {% if report.report_finalized_date %}
+                        <span class="b030-stage2-status-badge is-finalized">Finalized</span>
+                        {% elif report %}
+                        <span class="b030-stage2-status-badge is-pending">Pending Finalization</span>
+                        {% else %}
+                        <span class="b030-stage2-status-badge">Draft</span>
+                        {% endif %}
+                    </div>
+                    <div class="b030-stage2-finalization-grid">
+                        <div class="b030-stage2-finalization-field">
+                            <label>Audit Report Number <i class="ri-lock-line b030-stage2-lock" aria-hidden="true"></i></label>
+                            <input class="form-control b030-control" name="arn" value="{{ report.arn|default:selected_plan.arn|default:"" }}">
+                        </div>
+                        <div class="b030-stage2-finalization-field">
+                            <label>Finalized By <i class="ri-lock-line b030-stage2-lock" aria-hidden="true"></i></label>
+                            <input class="form-control b030-control" name="report_finalized_by" value="{% if report %}{{ report.report_finalized_by|default:report.team_leader|default:selected_plan.team_leader|default:"" }}{% else %}{{ selected_plan.team_leader|default:"" }}{% endif %}">
+                        </div>
+                        <div class="b030-stage2-finalization-field" data-b030-finalization-date-field>
+                            <label>Finalization Date</label>
+                            <input class="form-control b030-control" type="date" name="report_finalized_date" value="{{ report.report_finalized_date|date:"Y-m-d" }}">
+                            <span class="b030-stage2-inline-error">Finalization date is required.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="b030-stage2-card">
+                    <h6 class="b030-table-label mt-0">AUDIT COMMENTARY &amp; OBJECTIVE EVIDENCE</h6>
+                    <div class="b030-stage2-review-wrap">
+                        <table class="table table-bordered b030-table b030-stage2-review-table" data-stage2-table="commentary-evidence">
+                            <colgroup>
+                                <col style="width:23%;">
+                                <col style="width:65%;">
+                                <col style="width:12%;">
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <th>Detail of Changes/ Major NCR</th>
+                                    <th>Auditor's Notes of Objective Evidences / Finding Reference</th>
+                                    <th>C/ NC/ Obs.</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if report and report.audit_trail_qms %}
+                                {% for row in report.audit_trail_qms %}
+                                <tr>
+                                    <td><textarea class="form-control form-control-sm" rows="4" name="qms_requirement[]" placeholder="Detail of changes / Major NCR">{{ row.requirement }}</textarea></td>
+                                    <td>
+                                        <textarea class="form-control form-control-sm" rows="4" name="qms_notes[]" placeholder="Auditor notes / objective evidence / finding reference">{{ row.auditor_notes }}</textarea>
+                                        <input type="hidden" name="qms_images[]" value="{{ row.evidence_images|default:'[]' }}">
+                                    </td>
+                                    <td>
+                                        <select class="form-control form-control-sm" name="qms_result[]">
+                                            <option value="" {% if not row.result %}selected{% endif %}></option>
+                                            <option value="C" {% if row.result == "C" %}selected{% endif %}>C</option>
+                                            <option value="NC" {% if row.result == "NC" %}selected{% endif %}>NC</option>
+                                            <option value="Obs." {% if row.result == "Obs." %}selected{% endif %}>Obs.</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                                {% else %}
+                                {% for row_number in "123" %}
+                                <tr>
+                                    <td><textarea class="form-control form-control-sm" rows="4" name="qms_requirement[]" placeholder="Detail of changes / Major NCR"></textarea></td>
+                                    <td>
+                                        <textarea class="form-control form-control-sm" rows="4" name="qms_notes[]" placeholder="Auditor notes / objective evidence / finding reference"></textarea>
+                                        <input type="hidden" name="qms_images[]" value="[]">
+                                    </td>
+                                    <td>
+                                        <select class="form-control form-control-sm" name="qms_result[]">
+                                            <option value=""></option>
+                                            <option value="C">C</option>
+                                            <option value="NC">NC</option>
+                                            <option value="Obs.">Obs.</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="b030-stage2-table-actions">
+                        <button type="button" class="btn btn-sm btn-outline-secondary b030-stage2-add-row" onclick="addStage2Row('commentary-evidence')"><i class="ri-add-line" aria-hidden="true"></i>Add Row</button>
+                    </div>
+                    <div class="b030-stage2-helper">Please add more rows if required.</div>
+                </div>
+
+                {% if b030_show_stage2_food_tables %}
+                <div class="b030-food-stage2-block mt-4" data-b030-food-required-section>
+                    <div class="b030-food-instructions">
+                        <span class="b030-food-instructions-icon"><i class="ri-information-line" aria-hidden="true"></i></span>
+                        <div>
+                            <strong class="b030-food-instructions-title">INSTRUCTIONS:</strong>
+                            <ul class="b030-food-instructions-list">
+                                <li><strong>Table 1</strong> is mandatory for Ajman Specific Audit</li>
+                                <li><strong>Table 2</strong> is mandatory for all scheme audit reports (either single standard or integrated);</li>
+                                <li>Additionally, below tables are required to be filled as per standard:</li>
+                                <li><strong>Table 3</strong> is mandatory for FSMS.</li>
+                                <li><strong>Table 4</strong> is mandatory for HACCP.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="b030-food-audit-card">
+                        <div class="b030-food-audit-card-header">
+                            <h6 class="b030-food-audit-card-title"><span>Table 1</span>Specifics for Ajman Audit</h6>
+                        </div>
+                    <div class="table-responsive b030-table-wrap b030-food-table-wrap b030-ajman-wrap">
+                        <table class="table table-bordered b030-table b030-food-audit-table b030-food-explicit-table b030-ajman-table">
+                            <colgroup>
+                                <col style="width:62%;">
+                                <col style="width:38%;">
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <th>Requirements</th>
+                                    <th>Auditor's Notes of Objective Evidence / Finding Reference</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in food_specific_audit_rows %}
+                                <tr class="b030-food-data-row">
+                                    <td data-label="Requirements">
+                                        <input type="hidden" name="food_specific_requirement[]" value="{{ row.requirement }}">
+                                        <div class="b030-preline">{{ row.requirement }}</div>
+                                    </td>
+                                    <td data-label="Auditor's Notes / Objective Evidence / Finding Reference">
+                                        <textarea class="form-control form-control-sm b030-food-required-field b030-ajman-notes" rows="3" name="food_specific_notes[]" placeholder="Record objective evidence, findings, and relevant references." data-b030-required-message="Table 1 auditor notes are required.">{{ row.auditor_notes }}</textarea>
+                                        <textarea class="d-none" name="food_specific_images[]">{{ row.evidence_images|default:"[]" }}</textarea>
+                                        <div class="b030-food-evidence" data-b030-food-evidence>
+                                            <div class="b030-food-evidence-actions">
+                                                <label class="b030-food-evidence-upload"><i class="ri-image-add-line" aria-hidden="true"></i>Upload Evidence<input type="file" class="d-none" accept="image/*" multiple data-b030-food-image-input></label>
+                                                <span class="b030-food-evidence-hint">Maximum 1 MB per file. Paste screenshots using Ctrl+V.</span>
+                                            </div>
+                                            <div class="b030-food-evidence-error"></div>
+                                            <div class="b030-food-evidence-preview" data-b030-food-image-preview></div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    </div>
+
+                    <div class="b030-food-audit-card">
+                        <div class="b030-food-audit-card-header">
+                            <h6 class="b030-food-audit-card-title"><span>Table 2</span>Audit of Common Clauses for FSMS and HACCP Certification</h6>
+                            <div class="b030-food-applicability" aria-label="Table 2 applicability">
+                                <span class="b030-food-applicability-label">Applicability</span>
+                                <span class="b030-food-applicability-static">Applicable</span>
+                            </div>
+                        </div>
+                    <div class="table-responsive b030-table-wrap b030-food-table-wrap b030-food-standard-wrap">
+                        <table class="table table-bordered b030-table b030-food-audit-table b030-food-common-table b030-food-standard-table b030-food-table-2">
+                            <colgroup>
+                                <col style="width:30%;">
+                                <col style="width:30%;">
+                                <col style="width:31%;">
+                                <col style="width:9%;">
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <th>ISO 22000:2018 Requirement</th>
+                                    <th>HACCP Codex Requirement</th>
+                                    <th>Auditor Notes / Objective Evidence</th>
+                                    <th class="b030-status-col">Conformity Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in food_common_clauses %}
+                                    {% if row.section %}
+                                    <tr class="b030-food-section-row b030-food-group-row">
+                                        <td colspan="4">{{ row.section }}</td>
+                                    </tr>
+                                    {% endif %}
+                                    <tr class="{% if row.height == 'tall' %}b030-food-tall-row{% endif %} {% if 'Please add any other audit trail' in row.iso %}b030-food-instruction-row{% else %}b030-food-data-row{% endif %}">
+                                        <td>
+                                            <input type="hidden" name="food_common_section[]" value="{{ row.section }}">
+                                            <input type="hidden" name="food_common_requirement[]" value="{{ row.iso }}">
+                                            <div class="b030-preline">{{ row.iso }}</div>
+                                        </td>
+                                        <td>
+                                            <input type="hidden" name="food_common_secondary_requirement[]" value="{{ row.haccp }}">
+                                            <div class="b030-preline">{{ row.haccp }}</div>
+                                        </td>
+                                        <td>
+                                            <textarea class="form-control form-control-sm b030-food-required-field" rows="3" name="food_common_notes[]" placeholder="Record objective evidence, findings, and relevant references." data-b030-required-message="Table 2 auditor notes are required.">{{ row.auditor_notes }}</textarea>
+                                            <textarea class="d-none" name="food_common_images[]">{{ row.evidence_images|default:"[]" }}</textarea>
+                                            <div class="b030-food-evidence" data-b030-food-evidence>
+                                                <div class="b030-food-evidence-actions">
+                                                    <label class="b030-food-evidence-upload"><i class="ri-image-add-line" aria-hidden="true"></i>Upload Evidence<input type="file" class="d-none" accept="image/*" multiple data-b030-food-image-input></label>
+                                                    <span class="b030-food-evidence-hint">Maximum 1 MB per file. Paste screenshots using Ctrl+V.</span>
+                                                </div>
+                                                <div class="b030-food-evidence-error"></div>
+                                                <div class="b030-food-evidence-preview" data-b030-food-image-preview></div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <select class="form-control form-control-sm b030-food-required-field b030-food-status-select" name="food_common_result[]" aria-label="Table 2 conformity status" title="C: Conformity; NC: Nonconformity; OBS: Observation" data-b030-required-message="Table 2 result is required.">
+                                                <option value="">Select</option>
+                                                <option value="C" {% if row.result == "C" %}selected{% endif %}>C - Conformity</option>
+                                                <option value="NC" {% if row.result == "NC" %}selected{% endif %}>NC - Nonconformity</option>
+                                                <option value="Obs." {% if row.result == "Obs." %}selected{% endif %}>OBS - Observation</option>
+                                            </select>
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    </div>
+
+                    <div class="b030-food-audit-card" data-b030-food-applicable-card>
+                        <div class="b030-food-audit-card-header">
+                            <h6 class="b030-food-audit-card-title"><span>Table 3</span>Audit of Clauses Explicitly for ISO 22000:2018</h6>
+                            <div class="b030-food-applicability" aria-label="Table 3 applicability">
+                                <span class="b030-food-applicability-label">Applicability</span>
+                                <label class="b030-food-applicability-option"><input type="radio" name="food_iso22000_applicable" value="applicable" {% if b030_stage2_requires_fsms_table %}checked{% endif %}>Applicable</label>
+                                <label class="b030-food-applicability-option"><input type="radio" name="food_iso22000_applicable" value="not_applicable" {% if not b030_stage2_requires_fsms_table %}checked{% endif %}>Not Applicable</label>
+                            </div>
+                        </div>
+                    <div class="table-responsive b030-table-wrap b030-food-table-wrap b030-food-standard-wrap">
+                        <table class="table table-bordered b030-table b030-food-audit-table b030-food-explicit-table b030-food-standard-table b030-food-table-3">
+                            <colgroup>
+                                <col style="width:27%;">
+                                <col style="width:64%;">
+                                <col style="width:9%;">
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <th>Requirement</th>
+                                    <th>Auditor Notes / Objective Evidence</th>
+                                    <th class="b030-status-col">Conformity Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for requirement in food_iso_22000_clauses %}
+                                {% if requirement.type == "section" %}
+                                <tr class="b030-food-group-row">
+                                    <td colspan="3">
+                                        <input type="hidden" name="food_iso22000_section[]" value="">
+                                        <input type="hidden" name="food_iso22000_requirement[]" value="{{ requirement.requirement }}">
+                                        <input type="hidden" name="food_iso22000_secondary_requirement[]" value="">
+                                        <textarea class="d-none" name="food_iso22000_notes[]">{{ requirement.auditor_notes }}</textarea>
+                                        <textarea class="d-none" name="food_iso22000_images[]">{{ requirement.evidence_images|default:"[]" }}</textarea>
+                                        <input type="hidden" name="food_iso22000_result[]" value="{{ requirement.result }}">
+                                        {{ requirement.title|default:requirement.requirement }}
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr class="{% if 'Please add any other audit trail' in requirement.requirement %}b030-food-instruction-row{% else %}b030-food-data-row{% endif %}">
+                                    <td>
+                                        <input type="hidden" name="food_iso22000_section[]" value="">
+                                        <input type="hidden" name="food_iso22000_requirement[]" value="{{ requirement.requirement }}">
+                                        <input type="hidden" name="food_iso22000_secondary_requirement[]" value="">
+                                        <div class="b030-preline">{{ requirement.requirement }}</div>
+                                    </td>
+                                    <td>
+                                        <textarea class="form-control form-control-sm {% if b030_stage2_requires_fsms_table %}b030-food-required-field{% endif %}" rows="3" name="food_iso22000_notes[]" placeholder="Record objective evidence, findings, and relevant references." data-b030-required-message="Table 3 auditor notes are required.">{{ requirement.auditor_notes }}</textarea>
+                                        <textarea class="d-none" name="food_iso22000_images[]">{{ requirement.evidence_images|default:"[]" }}</textarea>
+                                        <div class="b030-food-evidence" data-b030-food-evidence>
+                                            <div class="b030-food-evidence-actions">
+                                                <label class="b030-food-evidence-upload"><i class="ri-image-add-line" aria-hidden="true"></i>Upload Evidence<input type="file" class="d-none" accept="image/*" multiple data-b030-food-image-input></label>
+                                                <span class="b030-food-evidence-hint">Maximum 1 MB per file. Paste screenshots using Ctrl+V.</span>
+                                            </div>
+                                            <div class="b030-food-evidence-error"></div>
+                                            <div class="b030-food-evidence-preview" data-b030-food-image-preview></div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <select class="form-control form-control-sm {% if b030_stage2_requires_fsms_table %}b030-food-required-field{% endif %} b030-food-status-select" name="food_iso22000_result[]" aria-label="Table 3 conformity status" title="C: Conformity; NC: Nonconformity; OBS: Observation" data-b030-required-message="Table 3 result is required.">
+                                            <option value="">Select</option>
+                                            <option value="C" {% if requirement.result == "C" %}selected{% endif %}>C - Conformity</option>
+                                            <option value="NC" {% if requirement.result == "NC" %}selected{% endif %}>NC - Nonconformity</option>
+                                            <option value="Obs." {% if requirement.result == "Obs." %}selected{% endif %}>OBS - Observation</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                {% endif %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    </div>
+
+                    <div class="b030-food-audit-card" data-b030-food-applicable-card>
+                        <div class="b030-food-audit-card-header">
+                            <h6 class="b030-food-audit-card-title"><span>Table 4</span>Audit of Clauses Explicitly for HACCP Codex</h6>
+                            <div class="b030-food-applicability" aria-label="Table 4 applicability">
+                                <span class="b030-food-applicability-label">Applicability</span>
+                                <label class="b030-food-applicability-option"><input type="radio" name="food_haccp_codex_applicable" value="applicable" {% if b030_stage2_requires_haccp_table %}checked{% endif %}>Applicable</label>
+                                <label class="b030-food-applicability-option"><input type="radio" name="food_haccp_codex_applicable" value="not_applicable" {% if not b030_stage2_requires_haccp_table %}checked{% endif %}>Not Applicable</label>
+                            </div>
+                        </div>
+                    <div class="table-responsive b030-table-wrap b030-food-table-wrap b030-food-standard-wrap">
+                        <table class="table table-bordered b030-table b030-food-audit-table b030-food-explicit-table b030-food-standard-table b030-food-table-4">
+                            <colgroup>
+                                <col style="width:27%;">
+                                <col style="width:64%;">
+                                <col style="width:9%;">
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <th>Requirement</th>
+                                    <th>Auditor Notes / Objective Evidence</th>
+                                    <th class="b030-status-col">Conformity Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for requirement in food_haccp_codex_clauses %}
+                                {% if requirement.type == "section" %}
+                                <tr class="b030-food-group-row">
+                                    <td colspan="3">
+                                        <input type="hidden" name="food_haccp_codex_section[]" value="">
+                                        <input type="hidden" name="food_haccp_codex_requirement[]" value="{{ requirement.requirement }}">
+                                        <input type="hidden" name="food_haccp_codex_secondary_requirement[]" value="">
+                                        <textarea class="d-none" name="food_haccp_codex_notes[]">{{ requirement.auditor_notes }}</textarea>
+                                        <textarea class="d-none" name="food_haccp_codex_images[]">{{ requirement.evidence_images|default:"[]" }}</textarea>
+                                        <input type="hidden" name="food_haccp_codex_result[]" value="{{ requirement.result }}">
+                                        {{ requirement.title|default:requirement.requirement }}
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr class="{% if 'Please add any other audit trail' in requirement.requirement %}b030-food-instruction-row{% else %}b030-food-data-row{% endif %}">
+                                    <td>
+                                        <input type="hidden" name="food_haccp_codex_section[]" value="">
+                                        <input type="hidden" name="food_haccp_codex_requirement[]" value="{{ requirement.requirement }}">
+                                        <input type="hidden" name="food_haccp_codex_secondary_requirement[]" value="">
+                                        <div class="b030-preline">{{ requirement.requirement }}</div>
+                                    </td>
+                                    <td>
+                                        <textarea class="form-control form-control-sm {% if b030_stage2_requires_haccp_table %}b030-food-required-field{% endif %}" rows="3" name="food_haccp_codex_notes[]" placeholder="Record objective evidence, findings, and relevant references." data-b030-required-message="Table 4 auditor notes are required.">{{ requirement.auditor_notes }}</textarea>
+                                        <textarea class="d-none" name="food_haccp_codex_images[]">{{ requirement.evidence_images|default:"[]" }}</textarea>
+                                        <div class="b030-food-evidence" data-b030-food-evidence>
+                                            <div class="b030-food-evidence-actions">
+                                                <label class="b030-food-evidence-upload"><i class="ri-image-add-line" aria-hidden="true"></i>Upload Evidence<input type="file" class="d-none" accept="image/*" multiple data-b030-food-image-input></label>
+                                                <span class="b030-food-evidence-hint">Maximum 1 MB per file. Paste screenshots using Ctrl+V.</span>
+                                            </div>
+                                            <div class="b030-food-evidence-error"></div>
+                                            <div class="b030-food-evidence-preview" data-b030-food-image-preview></div>
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <select class="form-control form-control-sm {% if b030_stage2_requires_haccp_table %}b030-food-required-field{% endif %} b030-food-status-select" name="food_haccp_codex_result[]" aria-label="Table 4 conformity status" title="C: Conformity; NC: Nonconformity; OBS: Observation" data-b030-required-message="Table 4 result is required.">
+                                            <option value="">Select</option>
+                                            <option value="C" {% if requirement.result == "C" %}selected{% endif %}>C - Conformity</option>
+                                            <option value="NC" {% if requirement.result == "NC" %}selected{% endif %}>NC - Nonconformity</option>
+                                            <option value="Obs." {% if requirement.result == "Obs." %}selected{% endif %}>OBS - Observation</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                {% endif %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="stage2-save-container">
+                <button type="submit" class="btn b030-ai-btn save-stage2-btn mb-0">Save Stage 2 Report</button>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    function updateSelectedB030Standard() {
+        const select = document.getElementById('plan_id');
+        const input = document.getElementById('selected_standard');
+        if (!select || !input) return;
+        const option = select.options[select.selectedIndex];
+        input.value = option ? (option.dataset.standard || '') : '';
+    }
+
+    function removeB030Row(button) {
+        const row = button.closest('tr');
+        const tbody = row && row.parentElement;
+        if (!tbody || tbody.querySelectorAll('tr').length <= 1) return;
+        row.remove();
+    }
+
+    function addAuditeeRow() {
+        const tbody = document.querySelector('#auditeesTable tbody');
+        if (!tbody) return;
+        const rowCount = tbody.querySelectorAll('tr').length + 1;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td class="text-center b030-row-no">${rowCount}</td>
+            <td><input type="text" class="form-control form-control-sm" name="auditee_name[]"></td>
+            <td><input type="text" class="form-control form-control-sm" name="auditee_dept[]"></td>
+            <td><input type="text" class="form-control form-control-sm" name="auditee_desig[]"></td>
+            <td><input type="text" class="form-control form-control-sm text-center" name="auditee_open[]"></td>
+            <td><input type="text" class="form-control form-control-sm text-center" name="auditee_close[]"></td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    const stage2Rows = {
+        'previous-ncr': '<td><input class="form-control form-control-sm" name="previous_ncr_reference[]" placeholder="Previous NCR / observation ref."></td><td><select class="form-control form-control-sm" name="previous_ncr_notes[]"><option value=""></option><option value="Minor">Minor</option><option value="Major">Major</option></select></td><td><textarea class="form-control form-control-sm" rows="2" name="previous_ncr_closure[]" placeholder="Objective evidence and closure effectiveness"></textarea></td><td><select class="form-control form-control-sm" name="previous_ncr_status[]"><option value=""></option><option value="Open">Open</option><option value="Closed">Closed</option></select></td><td class="b030-stage2-review-action-col"><button type="button" class="b030-stage2-delete-row" onclick="removeB030Row(this)" title="Remove row" aria-label="Remove row"><i class="ri-delete-bin-line" aria-hidden="true"></i></button></td>',
+        'logo-mark': '<td class="b030-readonly-cell"><textarea class="form-control form-control-sm" rows="2" name="logo_mark_item[]" placeholder="Requirement"></textarea></td><td><textarea class="form-control form-control-sm" rows="3" name="logo_mark_notes[]" placeholder="Auditor notes / objective evidence / finding reference"></textarea></td><td class="b030-stage2-review-action-col"><input type="hidden" name="logo_mark_status[]"><button type="button" class="b030-stage2-delete-row" onclick="removeB030Row(this)" title="Remove row" aria-label="Remove row"><i class="ri-delete-bin-line" aria-hidden="true"></i></button></td>',
+        'ncr': '<td><input class="form-control form-control-sm" name="ncr_reference[]" placeholder="NCR ref."><span class="b030-stage2-ncr-field-error">Required.</span></td><td><select class="form-control form-control-sm" name="ncr_category[]"><option value=""></option><option value="Major">Major</option><option value="Minor">Minor</option></select><span class="b030-stage2-ncr-field-error">Select NCR type.</span></td><td><textarea class="form-control form-control-sm" rows="2" name="ncr_requirement[]" placeholder="Requirement / standard reference"></textarea><span class="b030-stage2-ncr-field-error">Required.</span></td><td><textarea class="form-control form-control-sm" rows="2" name="ncr_description[]" placeholder="Describe the nonconformity"></textarea><span class="b030-stage2-ncr-field-error">Required.</span></td><td><textarea class="form-control form-control-sm" rows="2" name="ncr_evidence[]" placeholder="Objective evidence"></textarea><span class="b030-stage2-ncr-field-error">Required.</span></td><td><textarea class="form-control form-control-sm" rows="2" name="ncr_responsible[]" placeholder="Responsible department / person"></textarea><span class="b030-stage2-ncr-field-error">Required.</span></td><td class="b030-stage2-review-action-col"><input type="hidden" name="ncr_clause[]"><input type="hidden" name="ncr_action[]"><button type="button" class="b030-stage2-delete-row" onclick="removeB030Row(this)" title="Remove row" aria-label="Remove row"><i class="ri-delete-bin-line" aria-hidden="true"></i></button></td>',
+        'location': '<td><textarea class="form-control form-control-sm" rows="2" name="location_name[]" placeholder="Location"></textarea><span class="b030-stage2-location-error">Location is required.</span></td><td><textarea class="form-control form-control-sm" rows="2" name="location_activity[]" placeholder="Activity"></textarea><span class="b030-stage2-location-error">Activity is required.</span></td><td class="b030-stage2-review-action-col"><button type="button" class="b030-stage2-delete-row" onclick="removeB030Row(this)" title="Remove row" aria-label="Remove row"><i class="ri-delete-bin-line" aria-hidden="true"></i></button></td>',
+        'recertification': '<td><textarea class="form-control form-control-sm" rows="2" name="recertification_item[]" placeholder="Requirement"></textarea></td><td><textarea class="form-control form-control-sm" rows="2" name="recertification_notes[]" placeholder="Auditor notes / objective evidence / finding reference"></textarea></td><td class="b030-stage2-review-action-col"><button type="button" class="b030-stage2-delete-row" onclick="removeB030Row(this)" title="Remove row" aria-label="Remove row"><i class="ri-delete-bin-line" aria-hidden="true"></i></button></td>',
+        'commentary-evidence': '<td><textarea class="form-control form-control-sm" rows="4" name="qms_requirement[]" placeholder="Detail of changes / Major NCR"></textarea></td><td><textarea class="form-control form-control-sm" rows="4" name="qms_notes[]" placeholder="Auditor notes / objective evidence / finding reference"></textarea><input type="hidden" name="qms_images[]" value="[]"></td><td><select class="form-control form-control-sm" name="qms_result[]"><option value=""></option><option value="C">C</option><option value="NC">NC</option><option value="Obs.">Obs.</option></select></td>'
+    };
+
+    function addStage2Row(type) {
+        const tbody = document.querySelector(`[data-stage2-table="${type}"] tbody`);
+        if (!tbody || !stage2Rows[type]) return;
+        const tr = document.createElement('tr');
+        tr.innerHTML = stage2Rows[type];
+        tbody.appendChild(tr);
+        const emptyState = document.querySelector(`[data-b030-empty-state="${type}"]`);
+        if (emptyState) emptyState.style.display = 'none';
+    }
+
+    function clearB030FoodFieldError(field) {
+        field.classList.remove('is-invalid');
+        const cell = field.closest('td') || field.parentElement;
+        const error = cell && cell.querySelector('.b030-food-field-error');
+        if (error) error.remove();
+    }
+
+    function showB030FoodFieldError(field) {
+        field.classList.add('is-invalid');
+        const cell = field.closest('td') || field.parentElement;
+        if (!cell || cell.querySelector('.b030-food-field-error')) return;
+        const error = document.createElement('span');
+        error.className = 'b030-food-field-error';
+        error.textContent = field.dataset.b030RequiredMessage || 'This field is required.';
+        cell.appendChild(error);
+    }
+
+    function validateB030Stage2FoodTables(form) {
+        const fields = form.querySelectorAll('[data-b030-food-required-section] .b030-food-required-field');
+        let firstMissing = null;
+
+        fields.forEach((field) => {
+            const card = field.closest('[data-b030-food-applicable-card]');
+            const isNotApplicable = card && card.querySelector('input[type="radio"][value="not_applicable"]:checked');
+            if (isNotApplicable) {
+                clearB030FoodFieldError(field);
+                const row = field.closest('tr');
+                if (row) row.classList.remove('b030-food-row-invalid');
+                return;
+            }
+            const isMissing = !String(field.value || '').trim();
+            if (isMissing) {
+                showB030FoodFieldError(field);
+                const row = field.closest('tr');
+                if (row) row.classList.add('b030-food-row-invalid');
+                if (!firstMissing) firstMissing = field;
+            } else {
+                clearB030FoodFieldError(field);
+                const row = field.closest('tr');
+                if (row) row.classList.remove('b030-food-row-invalid');
+            }
+        });
+
+        if (firstMissing) {
+            firstMissing.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            window.setTimeout(() => firstMissing.focus({ preventScroll: true }), 250);
+            return false;
+        }
+        return true;
+    }
+
+    function syncB030FoodApplicabilityCards() {
+        document.querySelectorAll('[data-b030-food-applicable-card]').forEach((card) => {
+            const radios = card.querySelectorAll('input[type="radio"]');
+            const applyState = () => {
+                const isNotApplicable = Boolean(card.querySelector('input[type="radio"][value="not_applicable"]:checked'));
+                card.classList.toggle('is-not-applicable', isNotApplicable);
+                if (isNotApplicable) {
+                    card.querySelectorAll('.b030-food-required-field').forEach(clearB030FoodFieldError);
+                    card.querySelectorAll('.b030-food-row-invalid').forEach((row) => row.classList.remove('b030-food-row-invalid'));
+                }
+            };
+            radios.forEach((radio) => radio.addEventListener('change', applyState));
+            applyState();
+        });
+    }
+
+    function syncB030FoodStatusSelects() {
+        document.querySelectorAll('.b030-food-status-select').forEach((select) => {
+            const applyState = () => {
+                select.classList.toggle('is-nc', select.value === 'NC');
+                select.classList.toggle('is-obs', select.value === 'Obs.');
+            };
+            select.addEventListener('change', applyState);
+            applyState();
+        });
+    }
+
+    function syncB030FoodZebraRows() {
+        document.querySelectorAll('.b030-food-audit-table tbody').forEach((tbody) => {
+            let index = 0;
+            tbody.querySelectorAll('tr.b030-food-data-row').forEach((row) => {
+                index += 1;
+                row.classList.toggle('is-zebra-odd', index % 2 === 1);
+                row.classList.toggle('is-zebra-even', index % 2 === 0);
+            });
+        });
+    }
+
+    function setB030FieldError(field, hasError) {
+        const wrapper = field.closest('.b030-stage2-field');
+        if (!wrapper) return;
+        wrapper.classList.toggle('has-error', hasError);
+    }
+
+    function validateB030PositiveIntegerField(field) {
+        const value = String(field.value || '').trim();
+        const isValid = !value || (/^[1-9]\d*$/.test(value));
+        setB030FieldError(field, !isValid);
+        return isValid;
+    }
+
+    function validateB030Stage2Dates(form) {
+        const start = form.querySelector('input[name="audit_start_date"]');
+        const end = form.querySelector('input[name="audit_completion_date"]');
+        if (!start || !end || !start.value || !end.value) {
+            if (end) setB030FieldError(end, false);
+            return true;
+        }
+        const isValid = end.value >= start.value;
+        setB030FieldError(end, !isValid);
+        return isValid;
+    }
+
+    function validateB030Stage2Info(form) {
+        const integerFields = form.querySelectorAll('[data-b030-positive-integer-field] input');
+        let firstInvalid = null;
+
+        integerFields.forEach((field) => {
+            if (!validateB030PositiveIntegerField(field) && !firstInvalid) {
+                firstInvalid = field;
+            }
+        });
+
+        if (!validateB030Stage2Dates(form)) {
+            firstInvalid = firstInvalid || form.querySelector('input[name="audit_completion_date"]');
+        }
+
+        if (firstInvalid) {
+            firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            window.setTimeout(() => firstInvalid.focus({ preventScroll: true }), 250);
+            return false;
+        }
+        return true;
+    }
+
+    function setB030RatingError(input, message) {
+        const cell = input.closest('.b030-stage2-rating-cell');
+        const error = cell && cell.querySelector('.b030-stage2-rating-error');
+        input.classList.toggle('is-invalid', Boolean(message));
+        if (cell) cell.classList.toggle('has-error', Boolean(message));
+        if (error) error.textContent = message || '';
+    }
+
+    function updateB030IntegrationTotal() {
+        const table = document.querySelector('[data-b030-integration-table]');
+        if (!table) return true;
+
+        const totalInput = table.querySelector('[data-b030-integration-total]');
+        const ratingInputs = table.querySelectorAll('.b030-stage2-rating-input:not([data-b030-integration-total])');
+        let total = 0;
+        let isValid = true;
+
+        ratingInputs.forEach((input) => {
+            const rawValue = String(input.value || '').trim();
+            const min = Number(input.dataset.b030RatingMin || input.min || 0);
+            const max = Number(input.dataset.b030RatingMax || input.max || 100);
+
+            if (!rawValue) {
+                setB030RatingError(input, '');
+                return;
+            }
+
+            const value = Number(rawValue);
+            if (!Number.isFinite(value) || !Number.isInteger(value)) {
+                setB030RatingError(input, 'Use a whole number.');
+                isValid = false;
+                return;
+            }
+
+            if (value < min || value > max) {
+                setB030RatingError(input, `Allowed range: ${min}-${max}.`);
+                isValid = false;
+                return;
+            }
+
+            setB030RatingError(input, '');
+            total += value;
+        });
+
+        if (totalInput) {
+            totalInput.value = total ? String(total) : '';
+            if (total > 100) {
+                setB030RatingError(totalInput, 'Total cannot exceed 100.');
+                isValid = false;
+            } else {
+                setB030RatingError(totalInput, '');
+            }
+        }
+
+        return isValid;
+    }
+
+    function validateB030IntegrationRatings() {
+        const isValid = updateB030IntegrationTotal();
+        if (!isValid) {
+            const firstInvalid = document.querySelector('[data-b030-integration-table] .b030-stage2-rating-input.is-invalid');
+            if (firstInvalid) {
+                firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                window.setTimeout(() => firstInvalid.focus({ preventScroll: true }), 250);
+            }
+        }
+        return isValid;
+    }
+
+    function validateB030NcrRows() {
+        const rows = document.querySelectorAll('[data-stage2-table="ncr"] tbody tr');
+        let firstInvalid = null;
+
+        rows.forEach((row) => {
+            const fields = Array.from(row.querySelectorAll('input[name="ncr_reference[]"], select[name="ncr_category[]"], textarea[name="ncr_requirement[]"], textarea[name="ncr_description[]"], textarea[name="ncr_evidence[]"], textarea[name="ncr_responsible[]"]'));
+            const hasAnyValue = fields.some((field) => String(field.value || '').trim());
+
+            fields.forEach((field) => {
+                const cell = field.closest('td');
+                const isInvalid = hasAnyValue && !String(field.value || '').trim();
+                if (cell) cell.classList.toggle('b030-stage2-ncr-invalid', isInvalid);
+                if (isInvalid && !firstInvalid) firstInvalid = field;
+            });
+        });
+
+        if (firstInvalid) {
+            firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            window.setTimeout(() => firstInvalid.focus({ preventScroll: true }), 250);
+            return false;
+        }
+        return true;
+    }
+
+    function clearB030NcrFieldError(field) {
+        const cell = field.closest('td');
+        if (cell) cell.classList.remove('b030-stage2-ncr-invalid');
+    }
+
+    function setB030InlineFieldError(field, hasError) {
+        const wrapper = field.closest('[data-b030-supp-field], [data-b030-recommendation-notes-field]');
+        if (!wrapper) return;
+        wrapper.classList.toggle('has-error', hasError);
+    }
+
+    function validateB030Recommendation(form) {
+        const card = form.querySelector('[data-b030-recommendation-card]');
+        const selected = form.querySelector('input[name="recommendation_decision"]:checked');
+        const notes = form.querySelector('textarea[name="recommendation_notes"]');
+        let firstInvalid = null;
+
+        if (card) card.classList.toggle('has-error', !selected);
+        if (!selected) {
+            firstInvalid = form.querySelector('input[name="recommendation_decision"]');
+        }
+
+        const notesRequired = selected && (selected.value === 'minor_nc_cap' || selected.value === 'major_nc_hold');
+        const notesInvalid = Boolean(notesRequired && notes && !String(notes.value || '').trim());
+        if (notes) setB030InlineFieldError(notes, notesInvalid);
+        if (notesInvalid && !firstInvalid) firstInvalid = notes;
+
+        if (firstInvalid) {
+            firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            window.setTimeout(() => firstInvalid.focus({ preventScroll: true }), 250);
+            return false;
+        }
+        return true;
+    }
+
+    function isB030SupplementaryRequired() {
+        const requiredButton = document.querySelector('[data-b030-spa-choice="required"]');
+        return Boolean(requiredButton && requiredButton.classList.contains('is-active'));
+    }
+
+    function syncB030SupplementaryAuditControl() {
+        const card = document.querySelector('[data-b030-supplementary-card]');
+        if (!card) return;
+        const body = card.querySelector('[data-b030-supplementary-body]');
+        const requiredButton = card.querySelector('[data-b030-spa-choice="required"]');
+        const notRequiredButton = card.querySelector('[data-b030-spa-choice="not_required"]');
+        const reason = document.querySelector('textarea[name="spa_reason"]');
+        const fields = Array.from(card.querySelectorAll('input[name="spa_recommended_mandays"], input[name="spa_conduct_by_date"], textarea[name="spa_client_readiness_notes"]'));
+        if (reason) fields.push(reason);
+        if (!body || !requiredButton || !notRequiredButton) return;
+
+        const hasSavedValue = fields.some((field) => String(field.value || '').trim());
+
+        function setRequiredState(isRequired) {
+            requiredButton.classList.toggle('is-active', isRequired);
+            requiredButton.setAttribute('aria-pressed', isRequired ? 'true' : 'false');
+            notRequiredButton.classList.toggle('is-active', !isRequired);
+            notRequiredButton.setAttribute('aria-pressed', !isRequired ? 'true' : 'false');
+            body.classList.toggle('is-hidden', !isRequired);
+        }
+
+        requiredButton.addEventListener('click', () => setRequiredState(true));
+        notRequiredButton.addEventListener('click', () => setRequiredState(false));
+        setRequiredState(hasSavedValue);
+    }
+
+    function validateB030SupplementaryAudit(form) {
+        const card = form.querySelector('[data-b030-supplementary-card]');
+        if (!card || !isB030SupplementaryRequired()) return true;
+
+        const reason = form.querySelector('textarea[name="spa_reason"]');
+        const mandays = card.querySelector('input[name="spa_recommended_mandays"]');
+        const conductDate = card.querySelector('input[name="spa_conduct_by_date"]');
+        const readiness = card.querySelector('textarea[name="spa_client_readiness_notes"]');
+        const auditCompletion = form.querySelector('input[name="audit_completion_date"]');
+        let firstInvalid = null;
+
+        const checks = [
+            [reason, Boolean(reason && !String(reason.value || '').trim())],
+            [mandays, Boolean(mandays && (!String(mandays.value || '').trim() || Number(mandays.value) <= 0))],
+            [conductDate, Boolean(conductDate && (!conductDate.value || (auditCompletion && auditCompletion.value && conductDate.value < auditCompletion.value)))],
+            [readiness, Boolean(readiness && !String(readiness.value || '').trim())]
+        ];
+
+        checks.forEach(([field, invalid]) => {
+            if (!field) return;
+            setB030InlineFieldError(field, invalid);
+            if (invalid && !firstInvalid) firstInvalid = field;
+        });
+
+        if (firstInvalid) {
+            firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            window.setTimeout(() => firstInvalid.focus({ preventScroll: true }), 250);
+            return false;
+        }
+        return true;
+    }
+
+    function validateB030LocationRows() {
+        const rows = document.querySelectorAll('[data-stage2-table="location"] tbody tr');
+        let firstInvalid = null;
+
+        rows.forEach((row) => {
+            const location = row.querySelector('textarea[name="location_name[]"]');
+            const activity = row.querySelector('textarea[name="location_activity[]"]');
+            const hasAnyValue = [location, activity].some((field) => field && String(field.value || '').trim());
+
+            [[location, 'location'], [activity, 'activity']].forEach(([field]) => {
+                if (!field) return;
+                const cell = field.closest('td');
+                const invalid = hasAnyValue && !String(field.value || '').trim();
+                if (cell) cell.classList.toggle('b030-stage2-location-invalid', invalid);
+                if (invalid && !firstInvalid) firstInvalid = field;
+            });
+        });
+
+        if (firstInvalid) {
+            firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            window.setTimeout(() => firstInvalid.focus({ preventScroll: true }), 250);
+            return false;
+        }
+        return true;
+    }
+
+    function clearB030LocationFieldError(field) {
+        const cell = field.closest('td');
+        if (cell) cell.classList.remove('b030-stage2-location-invalid');
+    }
+
+    function validateB030LowerConfirmations(form) {
+        const cards = form.querySelectorAll('[data-b030-required-confirmation]');
+        let firstInvalid = null;
+
+        cards.forEach((card) => {
+            const checkbox = card.querySelector('[data-b030-required-confirmation-input]');
+            const invalid = Boolean(checkbox && !checkbox.checked);
+            card.classList.toggle('has-error', invalid);
+            if (invalid && !firstInvalid) firstInvalid = checkbox;
+        });
+
+        const finalizationField = form.querySelector('[data-b030-finalization-date-field]');
+        const finalizationDate = finalizationField && finalizationField.querySelector('input[name="report_finalized_date"]');
+        const missingDate = Boolean(finalizationDate && !String(finalizationDate.value || '').trim());
+        if (finalizationField) finalizationField.classList.toggle('has-error', missingDate);
+        if (missingDate && !firstInvalid) firstInvalid = finalizationDate;
+
+        if (firstInvalid) {
+            firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            window.setTimeout(() => firstInvalid.focus({ preventScroll: true }), 250);
+            return false;
+        }
+        return true;
+    }
+
+    function resizeB030AjmanTextarea(field) {
+        if (!field) return;
+        field.style.height = 'auto';
+        field.style.height = Math.max(88, field.scrollHeight) + 'px';
+    }
+
+    function syncB030AjmanTextareas() {
+        document.querySelectorAll('.b030-ajman-notes').forEach((field) => {
+            resizeB030AjmanTextarea(field);
+            field.addEventListener('input', () => resizeB030AjmanTextarea(field));
+        });
+    }
+
+    const B030_FOOD_IMAGE_MAX_BYTES = 1024 * 1024;
+
+    function getB030FoodEvidenceHidden(widget) {
+        const cell = widget && widget.closest('td');
+        return cell && cell.querySelector('textarea[name="qms_images[]"], textarea[name="food_specific_images[]"], textarea[name="food_common_images[]"], textarea[name="food_iso22000_images[]"], textarea[name="food_haccp_codex_images[]"]');
+    }
+
+    function parseB030FoodImages(hidden) {
+        try {
+            const images = JSON.parse(hidden && hidden.value ? hidden.value : '[]');
+            return Array.isArray(images) ? images.filter((image) => image && image.dataUrl) : [];
+        } catch (error) {
+            return [];
+        }
+    }
+
+    function setB030FoodEvidenceError(widget, message) {
+        if (!widget) return;
+        const error = widget.querySelector('.b030-food-evidence-error');
+        widget.classList.toggle('has-error', Boolean(message));
+        if (error) error.textContent = message || '';
+    }
+
+    function renderB030FoodEvidence(widget) {
+        const hidden = getB030FoodEvidenceHidden(widget);
+        const preview = widget && widget.querySelector('[data-b030-food-image-preview]');
+        if (!hidden || !preview) return;
+        const images = parseB030FoodImages(hidden);
+        preview.innerHTML = '';
+        images.forEach((image, index) => {
+            const item = document.createElement('span');
+            item.className = 'b030-food-evidence-thumb';
+
+            const img = document.createElement('img');
+            img.src = image.dataUrl;
+            img.alt = image.name || 'Evidence image';
+            item.appendChild(img);
+
+            const meta = document.createElement('span');
+            meta.className = 'b030-food-evidence-meta';
+            const name = document.createElement('span');
+            name.className = 'b030-food-evidence-name';
+            name.textContent = image.name || 'Evidence image';
+            const size = document.createElement('span');
+            size.className = 'b030-food-evidence-size';
+            size.textContent = formatB030EvidenceSize(image.size);
+            meta.appendChild(name);
+            meta.appendChild(size);
+            item.appendChild(meta);
+
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'b030-food-evidence-remove';
+            remove.title = 'Remove image';
+            remove.setAttribute('aria-label', 'Remove image');
+            remove.innerHTML = '<i class="ri-close-line" aria-hidden="true"></i>';
+            remove.addEventListener('click', () => {
+                const nextImages = parseB030FoodImages(hidden);
+                nextImages.splice(index, 1);
+                hidden.value = JSON.stringify(nextImages);
+                renderB030FoodEvidence(widget);
+            });
+            item.appendChild(remove);
+            preview.appendChild(item);
+        });
+    }
+
+    function formatB030EvidenceSize(size) {
+        const bytes = Number(size) || 0;
+        if (!bytes) return '';
+        if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        return Math.max(1, Math.round(bytes / 1024)) + ' KB';
+    }
+
+    function readB030ImageFile(file) {
+        return new Promise((resolve, reject) => {
+            if (!file || !file.type || !file.type.startsWith('image/')) {
+                reject(new Error('Only image files are allowed.'));
+                return;
+            }
+            if (file.size > B030_FOOD_IMAGE_MAX_BYTES) {
+                reject(new Error('Image must be 1 MB or smaller.'));
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+                resolve({
+                    name: file.name || 'Evidence image',
+                    type: file.type,
+                    size: file.size,
+                    dataUrl: reader.result
+                });
+            };
+            reader.onerror = () => reject(new Error('Could not read image.'));
+            reader.readAsDataURL(file);
+        });
+    }
+
+    async function addB030FoodEvidenceFiles(widget, files) {
+        const hidden = getB030FoodEvidenceHidden(widget);
+        if (!hidden || !files || !files.length) return;
+        const currentImages = parseB030FoodImages(hidden);
+        const accepted = [];
+        let errorMessage = '';
+
+        for (const file of files) {
+            try {
+                accepted.push(await readB030ImageFile(file));
+            } catch (error) {
+                errorMessage = error.message || 'Image could not be added.';
+            }
+        }
+
+        if (accepted.length) {
+            hidden.value = JSON.stringify(currentImages.concat(accepted));
+            renderB030FoodEvidence(widget);
+        }
+        setB030FoodEvidenceError(widget, errorMessage);
+    }
+
+    function syncB030FoodEvidenceUploads() {
+        document.querySelectorAll('[data-b030-food-evidence]').forEach((widget) => {
+            const input = widget.querySelector('[data-b030-food-image-input]');
+            renderB030FoodEvidence(widget);
+            if (input) {
+                input.addEventListener('change', () => {
+                    addB030FoodEvidenceFiles(widget, Array.from(input.files || []));
+                    input.value = '';
+                });
+            }
+        });
+
+        document.addEventListener('paste', (event) => {
+            const target = event.target;
+            const cell = target && target.closest && target.closest('td');
+            const widget = cell && cell.querySelector('[data-b030-food-evidence]');
+            if (!widget || !event.clipboardData) return;
+
+            const files = Array.from(event.clipboardData.items || [])
+                .filter((item) => item.kind === 'file' && item.type && item.type.startsWith('image/'))
+                .map((item) => item.getAsFile())
+                .filter(Boolean);
+            if (!files.length) return;
+
+            event.preventDefault();
+            addB030FoodEvidenceFiles(widget, files);
+        });
+    }
+
+    function syncB030ConfirmationNAStates() {
+        document.querySelectorAll('.b030-stage2-confirm-field').forEach((field) => {
+            const textarea = field.querySelector('textarea');
+            const button = field.querySelector('[data-b030-mark-na]');
+            if (!textarea) return;
+
+            const applyState = () => {
+                const value = String(textarea.value || '').trim();
+                field.classList.toggle('is-na', /^(na|n\/a|not applicable)$/i.test(value));
+            };
+
+            if (button) {
+                button.addEventListener('click', () => {
+                    textarea.value = 'NA';
+                    textarea.dispatchEvent(new Event('input', { bubbles: true }));
+                    applyState();
+                });
+            }
+            textarea.addEventListener('input', applyState);
+            applyState();
+        });
+    }
+
+    function syncB030TemporarySiteControl() {
+        const container = document.querySelector('[data-b030-temp-site]');
+        if (!container) return;
+        const textarea = container.querySelector('textarea[name="temporary_site"]');
+        const yes = container.querySelector('input[name="temporary_site_choice"][value="yes"]');
+        const no = container.querySelector('input[name="temporary_site_choice"][value="no"]');
+        const field = container.querySelector('[data-b030-temp-field]');
+        const badge = container.querySelector('[data-b030-temp-na]');
+        if (!textarea || !yes || !no || !field || !badge) return;
+
+        const rawValue = String(textarea.value || '').trim();
+        const hasTemporarySite = rawValue && !/^(na|n\/a|not applicable)$/i.test(rawValue);
+        yes.checked = hasTemporarySite;
+        no.checked = !hasTemporarySite;
+
+        function applyState() {
+            const showField = yes.checked;
+            field.style.display = showField ? '' : 'none';
+            badge.style.display = showField ? 'none' : 'inline-flex';
+            if (!showField) {
+                textarea.value = 'NA';
+            } else if (/^(na|n\/a|not applicable)$/i.test(String(textarea.value || '').trim())) {
+                textarea.value = '';
+            }
+        }
+
+        yes.addEventListener('change', applyState);
+        no.addEventListener('change', applyState);
+        applyState();
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const select = document.getElementById('plan_id');
+        if (select) {
+            updateSelectedB030Standard();
+            select.addEventListener('change', updateSelectedB030Standard);
+        }
+        syncB030TemporarySiteControl();
+        syncB030ConfirmationNAStates();
+        syncB030SupplementaryAuditControl();
+        syncB030AjmanTextareas();
+        syncB030FoodEvidenceUploads();
+        syncB030FoodApplicabilityCards();
+        syncB030FoodStatusSelects();
+        syncB030FoodZebraRows();
+
+        const form = document.querySelector('.b030-stage2-page form[method="POST"]');
+        if (form) {
+            form.addEventListener('submit', function(event) {
+                const infoIsValid = validateB030Stage2Info(form);
+                const foodIsValid = validateB030Stage2FoodTables(form);
+                const integrationIsValid = validateB030IntegrationRatings();
+                const ncrIsValid = validateB030NcrRows();
+                const recommendationIsValid = validateB030Recommendation(form);
+                const supplementaryIsValid = validateB030SupplementaryAudit(form);
+                const locationsAreValid = validateB030LocationRows();
+                const lowerConfirmationsAreValid = validateB030LowerConfirmations(form);
+                if (!infoIsValid || !foodIsValid || !integrationIsValid || !ncrIsValid || !recommendationIsValid || !supplementaryIsValid || !locationsAreValid || !lowerConfirmationsAreValid) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+            });
+            form.querySelectorAll('.b030-food-required-field').forEach((field) => {
+                field.addEventListener('input', () => clearB030FoodFieldError(field));
+                field.addEventListener('change', () => clearB030FoodFieldError(field));
+            });
+            form.querySelectorAll('[data-b030-positive-integer-field] input').forEach((field) => {
+                field.addEventListener('input', () => validateB030PositiveIntegerField(field));
+                field.addEventListener('change', () => validateB030PositiveIntegerField(field));
+            });
+            ['audit_start_date', 'audit_completion_date'].forEach((name) => {
+                const field = form.querySelector(`input[name="${name}"]`);
+                if (field) field.addEventListener('change', () => validateB030Stage2Dates(form));
+            });
+            form.querySelectorAll('[data-b030-integration-table] .b030-stage2-rating-input:not([data-b030-integration-total])').forEach((field) => {
+                field.addEventListener('input', updateB030IntegrationTotal);
+                field.addEventListener('change', updateB030IntegrationTotal);
+            });
+            form.querySelectorAll('input[name="recommendation_decision"]').forEach((field) => {
+                field.addEventListener('change', () => {
+                    const card = form.querySelector('[data-b030-recommendation-card]');
+                    if (card) card.classList.remove('has-error');
+                    validateB030Recommendation(form);
+                });
+            });
+            const recommendationNotes = form.querySelector('textarea[name="recommendation_notes"]');
+            if (recommendationNotes) {
+                recommendationNotes.addEventListener('input', () => validateB030Recommendation(form));
+            }
+            form.querySelectorAll('[data-b030-supplementary-card] textarea, [data-b030-supplementary-card] input').forEach((field) => {
+                field.addEventListener('input', () => setB030InlineFieldError(field, false));
+                field.addEventListener('change', () => validateB030SupplementaryAudit(form));
+            });
+            form.querySelectorAll('[data-b030-required-confirmation-input]').forEach((field) => {
+                field.addEventListener('change', () => {
+                    const card = field.closest('[data-b030-required-confirmation]');
+                    if (card) card.classList.toggle('has-error', !field.checked);
+                });
+            });
+            const finalizationDate = form.querySelector('input[name="report_finalized_date"]');
+            if (finalizationDate) {
+                finalizationDate.addEventListener('change', () => {
+                    const wrapper = finalizationDate.closest('[data-b030-finalization-date-field]');
+                    if (wrapper) wrapper.classList.toggle('has-error', !String(finalizationDate.value || '').trim());
+                });
+            }
+            form.addEventListener('input', function(event) {
+                if (event.target && event.target.closest('[data-stage2-table="ncr"]')) {
+                    clearB030NcrFieldError(event.target);
+                }
+                if (event.target && event.target.closest('[data-stage2-table="location"]')) {
+                    clearB030LocationFieldError(event.target);
+                }
+            });
+            form.addEventListener('change', function(event) {
+                if (event.target && event.target.closest('[data-stage2-table="ncr"]')) {
+                    clearB030NcrFieldError(event.target);
+                }
+                if (event.target && event.target.closest('[data-stage2-table="location"]')) {
+                    clearB030LocationFieldError(event.target);
+                }
+            });
+            updateB030IntegrationTotal();
+        }
+    });
+</script>
+{% endblock %}

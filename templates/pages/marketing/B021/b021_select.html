@@ -1,0 +1,282 @@
+{% extends '../../Common/Assets/base.html' %}
+{% block content %}
+<style>
+    .b021-select-page {
+        padding: 24px 0 18px;
+        background: #F4F7FA;
+        color: #1F2937;
+        font-family: Inter, Roboto, Arial, sans-serif;
+        overflow-x: hidden;
+    }
+
+    .b021-select-page .app-layout-container {
+        width: calc(100% - 64px);
+        max-width: 1480px;
+        margin-left: auto;
+        margin-right: auto;
+        box-sizing: border-box;
+    }
+
+    body:has(.create-b021-page) #navbarBlur {
+        width: calc(100% - 64px);
+        max-width: 1480px;
+        margin-left: auto !important;
+        margin-right: auto !important;
+    }
+
+    body:has(.create-b021-page) #navbarBlur .app-layout-container {
+        width: 100%;
+        max-width: 1480px;
+        margin-left: auto;
+        margin-right: auto;
+        box-sizing: border-box;
+    }
+
+    .b021-select-page .create-b021-page {
+        width: calc(100% - 64px);
+        max-width: 1480px;
+        margin: 28px auto;
+        box-sizing: border-box;
+    }
+
+    .b021-select-page .create-b021-card {
+        width: 100%;
+        max-width: none;
+        padding: 34px 36px;
+        border-radius: 10px;
+        background: #FFFFFF;
+        box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+        box-sizing: border-box;
+    }
+
+    .b021-select-page .select-header {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: flex-start;
+        margin-bottom: 24px;
+    }
+
+    .b021-select-page .select-title {
+        margin: 0;
+        color: #194F78;
+        font-size: 22px;
+        font-weight: 800;
+    }
+
+    .b021-select-page .select-helper {
+        margin: 6px 0 0;
+        color: #64748B;
+        font-size: 13px;
+        line-height: 1.45;
+    }
+
+    .b021-select-page .create-b021-form-section {
+        width: 100%;
+        padding: 26px;
+        border: 1px solid #DCE4ED;
+        border-radius: 8px;
+        background: #FFFFFF;
+        box-sizing: border-box;
+    }
+
+    .b021-select-page .create-b021-form-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr);
+        gap: 28px;
+        align-items: end;
+    }
+
+    .b021-select-page .form-field {
+        min-width: 0;
+    }
+
+    .b021-select-page label {
+        display: block;
+        margin-bottom: 6px;
+        color: #1F2937;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .b021-select-page .field-helper {
+        margin: 0 0 9px;
+        color: #64748B;
+        font-size: 12px;
+        line-height: 1.4;
+    }
+
+    .b021-select-page select {
+        width: 100%;
+        height: 46px;
+        padding: 10px 42px 10px 14px;
+        border: 1px solid #CBD5E1;
+        border-radius: 7px;
+        background-color: #FFFFFF;
+        background-image:
+            linear-gradient(45deg, transparent 50%, #64748B 50%),
+            linear-gradient(135deg, #64748B 50%, transparent 50%);
+        background-position:
+            calc(100% - 20px) 20px,
+            calc(100% - 14px) 20px;
+        background-size: 6px 6px, 6px 6px;
+        background-repeat: no-repeat;
+        color: #1F2937;
+        font-size: 15px;
+        box-sizing: border-box;
+        appearance: none;
+        -webkit-appearance: none;
+        transition: border-color .2s ease, box-shadow .2s ease, background-color .2s ease;
+    }
+
+    .b021-select-page select:hover {
+        border-color: #94A3B8;
+    }
+
+    .b021-select-page select:focus {
+        border-color: #2563A6;
+        box-shadow: 0 0 0 3px rgba(37, 99, 166, 0.12);
+        outline: none;
+    }
+
+    .b021-select-page select:disabled {
+        background-color: #F1F5F9;
+        color: #64748B;
+        cursor: not-allowed;
+    }
+
+    .b021-select-page .empty-state {
+        margin-top: 14px;
+        padding: 12px 14px;
+        border: 1px solid #F79009;
+        border-radius: 7px;
+        background: #FFF7ED;
+        color: #B54708;
+        font-size: 13px;
+        line-height: 1.45;
+    }
+
+    .b021-select-page .select-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 24px;
+        padding-top: 20px;
+        border-top: 1px solid #E2E8F0;
+    }
+
+    .b021-select-page .btn-primary,
+    .b021-select-page .btn-outline {
+        min-height: 44px;
+        margin: 0;
+        padding: 11px 24px;
+        border-radius: 7px;
+        font-size: 14px;
+        font-weight: 600;
+        text-transform: none;
+        box-shadow: none;
+    }
+
+    .b021-select-page .btn-primary {
+        border: 0;
+        background: #1F5D89;
+        color: #FFFFFF;
+    }
+
+    .b021-select-page .btn-primary:hover {
+        background: #17496D;
+        color: #FFFFFF;
+    }
+
+    .b021-select-page .btn-primary:disabled {
+        background: #94A3B8;
+        cursor: not-allowed;
+    }
+
+    .b021-select-page .btn-outline {
+        border: 1px solid #CBD5E1;
+        background: #FFFFFF;
+        color: #334155;
+    }
+
+    .b021-select-page .btn-outline:hover {
+        background: #F8FAFC;
+        color: #334155;
+    }
+
+    body:has(.b021-select-page) .navbar-main .navbar-nav,
+    body:has(.b021-select-page) #navbarBlur .navbar-nav {
+        flex-shrink: 0;
+        min-width: 0;
+    }
+
+    @media (max-width: 1200px) {
+        .b021-select-page .app-layout-container,
+        .b021-select-page .create-b021-page,
+        body:has(.create-b021-page) #navbarBlur {
+            width: calc(100% - 40px);
+        }
+    }
+
+    @media (max-width: 767.98px) {
+        .b021-select-page .app-layout-container,
+        .b021-select-page .create-b021-page,
+        body:has(.create-b021-page) #navbarBlur {
+            width: calc(100% - 24px);
+        }
+        .b021-select-page .create-b021-card { padding: 22px 18px; }
+        .b021-select-page .select-header { flex-direction: column; }
+        .b021-select-page .create-b021-form-grid { grid-template-columns: 1fr; }
+        .b021-select-page .select-actions { flex-direction: column-reverse; }
+        .b021-select-page .btn-primary,
+        .b021-select-page .btn-outline { width: 100%; }
+    }
+</style>
+
+<div class="b021-select-page">
+    <div class="create-b021-page app-layout-container">
+    <div class="create-b021-card">
+        <div class="select-header">
+            <div>
+                <h5 class="select-title">Create B021</h5>
+                <p class="select-helper">Select the company and choose whether you want to create an AOC or NC record.</p>
+            </div>
+            <a href="{% url 'b021_list' %}" class="btn btn-outline">Back to List</a>
+        </div>
+
+        <form method="GET" action="{% url 'b021_add' %}">
+            <div class="create-b021-form-section">
+                <div class="create-b021-form-grid">
+                    <div class="form-field">
+                        <label for="b021-plan-select">Company Name / B004 Audit Plan</label>
+                        <p class="field-helper">Only acknowledged B004 audit plans are shown.</p>
+                        <select id="b021-plan-select" name="plan_id" required {% if not plans %}disabled{% endif %}>
+                            <option value="">Select company</option>
+                            {% for plan in plans %}
+                            <option value="{{ plan.id }}" {% if selected_plan_id|stringformat:"s" == plan.id|stringformat:"s" %}selected{% endif %}>{{ plan.company_name|default:plan.cpn|default:plan.arn|default:plan.id }}{% if plan.arn %} - {{ plan.arn }}{% endif %}</option>
+                            {% endfor %}
+                        </select>
+                        {% if not plans %}
+                        <div class="empty-state">No acknowledged B004 audit plans are available yet. Please acknowledge a B004 audit plan before creating B021.</div>
+                        {% endif %}
+                    </div>
+                    <div class="form-field">
+                        <label for="b021-type-select">Type of B021</label>
+                        <p class="field-helper">Choose the separate form type.</p>
+                        <select id="b021-type-select" name="b021_type" required>
+                            <option value="NC" {% if selected_b021_type == "NC" %}selected{% endif %}>NC</option>
+                            <option value="AOC" {% if selected_b021_type == "AOC" %}selected{% endif %}>AOC</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="select-actions">
+                <a href="{% url 'b021_list' %}" class="btn btn-outline">Cancel</a>
+                <button type="submit" class="btn btn-primary" {% if not plans %}disabled{% endif %}>Continue</button>
+            </div>
+        </form>
+    </div>
+    </div>
+</div>
+{% endblock %}

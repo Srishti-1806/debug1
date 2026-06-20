@@ -1,0 +1,166 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+{% block content %}
+<style>
+
+.tableFixHead {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+
+.tableFixHead th, .tableFixHead td {
+  padding: 8px 16px;
+  min-width: 120px; /* Prevent columns from collapsing */
+  word-wrap: break-word;
+  white-space: normal !important;
+}
+
+
+td:first-child, th:first-child { left: 0; }
+td:nth-child(2), th:nth-child(2) { left: 10%; }
+td:last-child, th:last-child { right: 0; }
+td:first-child, td:nth-child(2), td:last-child,
+th:first-child, th:nth-child(2), th:last-child {
+  position: sticky;
+  z-index: 1;
+  background: white;
+}
+
+.tableFixHead th {
+  position: sticky;
+  top: 0;
+  background: #eee;
+  z-index: 2;
+}
+th:first-child, th:nth-child(2), th:last-child {
+  z-index: 3;
+}
+
+
+@media (max-width: 768px) {
+  .filterSidenav {
+    width: 100% !important;
+  }
+}
+
+.edit-link {
+    color: blue;
+    font-weight: bold;
+    text-decoration: none;
+}
+
+.edit-link:hover {
+    text-decoration: underline;
+    color: darkblue;
+}
+
+</style>
+
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-12">
+      <!-- Header row -->
+      <div class="row">
+        <div class="col-xl-10 col-sm-10 mb-xl-0 mb-4">
+          <div class="row">
+            <div class="col-1">
+              <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
+                <i class="ri-attachment-line text-lg opacity-10"></i>
+              </div>
+            </div>
+            <div class="col-11 d-flex align-items-center">
+              <h5 class="font-weight-bolder mb-0">Student Details</h5>
+            </div>
+          </div>
+        </div>
+        <div class="col-xl-1"></div>
+        <div class="col-xl-1 col-sm-1">
+          <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md" style="cursor:pointer" onclick="window.location.href='/training_status/'">
+            <i class="ri-user-add-line text-lg opacity-10"></i>
+          </div>
+        </div>
+      </div>
+
+      <div class="card mt-4">
+        <div class="card-body">
+          {% if messages %}
+          <div class="form-group">
+            <div class="col-12">
+              {% for message in messages %}
+              {% if message.tags == "error" %}
+                <div class="alert alert-danger">{{ message }}</div>
+              {% elif message.tags == "success" %}
+                <div class="alert alert-success">{{ message }}</div>
+              {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+          <div id="toolbar">
+            <button class="btn filterBtn bg-gradient-primary" onclick="openNav()">
+              <i class="ri-filter-3-line"></i> Filters
+            </button>
+          </div>
+
+          <div class="tableFixHead table-responsive p-0">
+            <table
+              id="table"
+              data-toolbar="#toolbar"
+              data-search="true"
+              data-show-refresh="true"
+              data-show-toggle="true"
+              data-show-columns="true"
+              data-show-columns-toggle-all="true"
+              data-detail-view="false"
+              data-show-export="true"
+              data-click-to-select="true"
+              data-minimum-count-columns="2"
+              data-show-pagination-switch="true"
+              data-pagination="true"
+              data-id-field="id"
+              data-page-list="[10, 25, 50, 100, all]"
+              data-side-pagination="server"
+              data-url="{% url 'certificate_list_data' %}"
+              data-pagination-v-align="top"
+            >
+              <thead>
+                <tr>
+                  <th data-field="sno" data-sortable="true">S No.</th>
+                  <th data-field="candidate_name" data-sortable="true">Candidate Name</th>
+                  <th data-field="certificate_no" data-sortable="true">Certificate No</th>
+                  <th data-field="certificate_awarded" data-sortable="true">Certificate Awarded</th>
+                  <th data-field="standard" data-sortable="true">Standard</th>
+                  <th data-field="course_no" data-sortable="true">Course No</th>
+                  <th data-field="course_date_from" data-sortable="true">Course Date From</th>
+                  <th data-field="course_to_date" data-sortable="true">Course To Date</th>
+                  <th data-field="original_issue_dt" data-sortable="true">Original Issue Date</th>
+                  <th data-field="cqi_irca_course_no" data-sortable="true">CQI IRCA Course No</th>
+                  <th data-field="country" data-sortable="true">Country</th>
+                  <th data-field="edit" data-formatter="editFormatter">Action</th>
+                </tr>
+              </thead>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+
+<script>
+$(function () {
+  $('#table').bootstrapTable({
+    locale: 'en-US'
+  });
+});
+
+  function editFormatter(value, row, index) {
+    return '<a href="/training_status/' + row.id + '" class="edit-link">' + value + '</a>';
+  }
+</script>
+
+{% endblock content %}

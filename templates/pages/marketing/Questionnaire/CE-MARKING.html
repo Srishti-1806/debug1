@@ -1,0 +1,700 @@
+{% load static %}
+{% block content %}
+<!-- Add before </body> -->
+<!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+
+  <!-- Bootstrap Select CSS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.13.18/css/bootstrap-select.min.css" />
+
+  <!-- Font Awesome CDN -->
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+      integrity="sha512-Avb2QiuDEEvB4bZJYdft2mNjVShBftLdPG8FJ0V7irTLQ8Uo0qcPxh4Plq7G5tGm0rU+1SPhVotteLpBERwTkw=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer" />
+
+  <!-- jQuery -->
+  <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+
+  <!-- Popper -->
+  <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+
+  <!-- Bootstrap Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Bootstrap Select JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.13.18/js/bootstrap-select.min.js"></script>
+<style>
+  .input-group textarea {
+    resize: vertical;
+  }
+  
+  .input-group .btn {
+    min-width: 40px;
+    height: 38px;
+    padding: 0;
+  }
+  </style>
+
+<div id="ce-marking-section" class="container my-5" style="display: none;">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-4">CE-Marking Verification Form</h4>
+
+    <!-- Filled By Text Display (hidden by default) -->
+     <div id="filled-by-wrapper">
+  <div id="filled-by-content" style="display:none;">
+    <span class="fw-bold"><strong>Filled By:</strong></span>
+    <span id="filled-by-value">lead_36</span>
+  </div>
+</div>
+  </div>
+
+  <!-- Scope -->
+  <div class="row mb-3">
+     <div class="col-md-4">
+      <label for="certification_srl"><strong>Ente Certificazione Macchine srl :</strong></label>
+      <input type="text" class="form-control" id="certification_srl" name="certification_srl">
+    </div>
+    <div class="col-md-4">
+      <label for="scope"><strong>Scope:</strong></label>
+      <select class="form-control" id="scope" name="scope" required>
+        <option value="">-- Select Scope --</option>
+        <option value="Certificate of Compliance">Certificate of Compliance</option>
+        <option value="Quality Assurance">Quality Assurance</option>
+        <option value="Other">Other (Please specify)</option>
+      </select>
+    </div>
+    <div class="col-md-4" id="other_scope_div" style="display: none;">
+      <label for="other_scope"><strong>Other Scope:</strong></label>
+      <input type="text" class="form-control" id="other_scope" name="other_scope">
+    </div>
+  </div>
+
+  <!-- General Info -->
+  <div class="row mb-3">
+    <div class="col-md-6">
+      <label for="applicant_holder"><strong>Applicant/Holder:</strong></label>
+      <input type="text" class="form-control" id="applicant_holder" name="applicant_holder">
+    </div>
+   
+  </div>
+  
+<!-- PRODUCT TYPE -->
+<div class="row mb-3">
+  <div class="col-12">
+    <label class="form-label"><strong>Product Type:</strong></label>
+    <div id="product-wrapper">
+      <div class="input-group mb-2 product-item">
+        <textarea class="form-control" name="product[]" rows="2" placeholder="Enter product type"></textarea>
+        <button class="btn btn-outline-success add-product ms-2" type="button" title="Add">
+          <i class="fas fa-plus"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODELS -->
+<div class="row mb-3">
+  <div class="col-12">
+    <label class="form-label"><strong>Models:</strong></label>
+    <div id="models-wrapper">
+      <div class="input-group mb-2 models-item">
+        <textarea class="form-control" name="models[]" rows="2" placeholder="Enter model"></textarea>
+        <button class="btn btn-outline-success add-model ms-2" type="button" title="Add">
+          <i class="fas fa-plus"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TECHNICIANS -->
+<div class="row mb-3">
+  <div class="col-12">
+    <label class="form-label"><strong>Technicians:</strong></label>
+    <div id="technicians-wrapper">
+      <div class="input-group mb-2 technicians-item">
+        <textarea class="form-control" name="technicians[]" rows="2" placeholder="Enter technician name"></textarea>
+        <button class="btn btn-outline-success add-technician ms-2" type="button" title="Add">
+          <i class="fas fa-plus"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+  
+  <div class="row mb-3">
+   <div class="col-md-6">
+  <label for="verification_to"><strong>Verification to (Standards):</strong></label>
+  <textarea class="form-control" id="verification_to" name="verification_to"></textarea>
+</div>
+<div class="col-md-6">
+  <label for="directives"><strong>Verification to Related to Directive(s):</strong></label>
+  <textarea class="form-control" id="directives" name="directives"></textarea>
+</div>
+  </div>
+
+  <!-- Verified Documentation Header -->
+  <h5 class="mt-4 mb-3">Verified Documentation</h5>
+
+  <div class="row mb-3">
+    <div class="col-md-6">
+      <label for="tcf_evaluation"><strong>TCF - Evaluation:</strong></label>
+      <select class="form-control" id="tcf_evaluation" name="tcf_evaluation">
+        <option value="">-- Select --</option>
+        <option value="Positive">Positive</option>
+        <option value="Negative">Negative</option>
+        <option value="N.A.">N.A.</option>
+      </select>
+    </div>
+    <div class="col-md-6">
+      <label for="test_eval"><strong>Test Reports no. Evaluation:</strong></label>
+      <select class="form-control" id="test_eval" name="test_eval">
+        <option value="">-- Select --</option>
+        <option value="Positive">Positive</option>
+        <option value="Negative">Negative</option>
+        <option value="N.A.">N.A.</option>
+      </select>
+    </div>
+  </div>
+
+ 
+
+  <div class="row mb-3">
+    <div class="col-md-4">
+      <label for="audit_eval"><strong>Audit Report No. Evaluation:</strong></label>
+      <select class="form-control" id="audit_eval" name="audit_eval">
+        <option value="">-- Select --</option>
+        <option value="Positive">Positive</option>
+        <option value="Negative">Negative</option>
+        <option value="N.A.">N.A.</option>
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label for="risk_assessment"><strong>Risk Assessment:</strong></label>
+      <select class="form-control" id="risk_assessment" name="risk_assessment">
+        <option value="">-- Select --</option>
+        <option value="Positive">Positive</option>
+        <option value="Negative">Negative</option>
+        <option value="N.A.">N.A.</option>
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label for="other_doc"><strong>Other Document:</strong></label>
+      <select class="form-control" id="other_doc" name="other_doc">
+        <option value="">-- Select --</option>
+        <option value="Positive">Positive</option>
+        <option value="Negative">Negative</option>
+        <option value="N.A.">N.A.</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Notes -->
+  <div class="row mb-3">
+    <div class="col-12">
+      <label for="notes"><strong>Notes:</strong></label>
+      <textarea class="form-control" id="notes" name="notes" rows="3"></textarea>
+    </div>
+  </div>
+  <div class="row mt-4">
+    <div class="col-sm-6">
+      <div class="form-group">
+        <label>Client Signature*</label>
+        <input type="file" class="form-control" name="signature_file" accept="image/*">
+        <div id="signature-preview" class="mt-2"></div> 
+      </div>
+    </div>
+    <div class="col-sm-6">
+      <div class="form-group">
+        <label>Date*</label>
+        <input type="date" class="form-control always-readonly" name="signed_date" id="signed_date" readonly>
+      </div>
+    </div>
+  </div>
+
+  <!-- ✅ Acknowledgment section -->
+  <div class="form-check text-center mt-4">
+    <input type="checkbox" class="form-check-input" id="acknowledgment">
+    <label class="form-check-label" for="acknowledgment">
+      I acknowledge that I have reviewed and confirmed all the information provided in this Ce-Marking form.
+    </label>
+  </div>
+  <div class="container text-end my-4">
+  <button type="button" class="btn btn-danger" id="lock-cemarking" name="lock-cemarking">
+  <i class="fas fa-lock mr-1"></i>Save CE-Marking
+</button>
+
+
+</div>
+</div>
+  <!-- Hidden field to pass lead_id -->
+<input type="hidden" id="lead_id" name="lead_id" value="{{ lead.id }}">
+<input type="hidden" id="enteredBy" name="enteredBy" value="{{ lead.id }}">
+
+
+<!-- Password Modal -->
+<div class="modal fade" id="passwordModal" tabindex="-1" role="dialog" aria-labelledby="passwordModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="passwordModalLabel">Enter Access Password</h5>
+      </div>
+      <div class="modal-body">
+        <input type="password" id="formAccessPassword" class="form-control" placeholder="Enter your password">
+        <small id="errorText" class="text-danger d-none mt-2">Incorrect password. Please try again.</small>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" onclick="validatePassword()">Submit</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- password modal  -->
+<script>
+  const expectedPassword = "{{ password|default:'' }}";
+  console.log("Expected Password:", expectedPassword); // Debugging line to check the password
+
+// Show modal on page load
+window.addEventListener('load', function () {
+  $('#passwordModal').modal('show');
+});
+
+function validatePassword() {
+  const input = $("#formAccessPassword").val().trim();
+  if (input === "{{ password|default:'' }}") {
+    $('#passwordModal').modal('hide');
+    $("#ce-marking-section").show();
+  } else {
+    $("#errorText").removeClass("d-none");
+  }
+}
+// Validate password
+
+</script>
+
+<script>
+  const IS_PANEL = {{ is_panel|yesno:"true,false" }};
+  const url = IS_PANEL
+   ? `${BASE_URL}update_b001_form_save/`
+  : `${BASE_URL}api/update_b001_form/`;
+
+const headers = IS_PANEL
+  ? {
+    'X-CSRFToken': getCSRFToken()
+} // no auth header for panel
+  : {
+      Authorization: "Bearer 746accd7-e928-4c51-939d-97f15ba2ac12",
+    };
+</script>
+<!-- Script for Conditional "Other" Scope Field -->
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const scopeSelect = document.getElementById("scope");
+    const otherDiv = document.getElementById("other_scope_div");
+
+    scopeSelect.addEventListener("change", function () {
+      otherDiv.style.display = (this.value === "Other") ? "block" : "none";
+    });
+  });
+</script>
+
+<script>
+function setFormReadOnly() {
+  const allElements = document.querySelectorAll("input, select, textarea, button");
+  allElements.forEach(el => {
+    if (el.closest('#passwordModal')) return;
+
+    if (el.type === "file" || el.tagName === "BUTTON" || el.classList.contains("btn")) {
+      el.disabled = true;
+    } else if (el.tagName === "SELECT") {
+      el.disabled = true;
+    } else {
+      el.readOnly = true;
+    }
+  });
+
+  // Disable custom action buttons
+  document.querySelectorAll(".addStackedRow, .removeStackedRow, .addTempSiteRow, .removeTempSiteRow, #addAddressBtn, .remove-btn")
+    .forEach(btn => {
+      if (btn.closest('#passwordModal')) return;
+      btn.disabled = true;
+      btn.classList.add("disabled");
+      btn.style.pointerEvents = "none";
+    });
+
+  // 🛑 Disable custom standard dropdown interaction
+  const dropdownContainer = document.getElementById("standard-dropdown");
+  if (dropdownContainer) {
+    dropdownContainer.classList.add("readonly");
+    dropdownContainer.querySelectorAll('.option').forEach(opt => {
+      opt.style.pointerEvents = 'none';
+      opt.classList.add('disabled-option');  // Optional: visually gray out
+    });
+
+    // Prevent clicking on the input to toggle dropdown
+    const inputTrigger = document.querySelector("#optionSelect");
+    if (inputTrigger) {
+      inputTrigger.parentElement.onclick = null; // remove toggle function
+    }
+  }
+
+  // 🔒 Lock "Others" input field if shown
+  const othersField = document.getElementById("others");
+  if (othersField) {
+    othersField.readOnly = true;
+  }
+}
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    // Set the current date
+    const today = new Date().toISOString().split("T")[0];
+    const dateInput = document.getElementById("signed_date");
+    if (dateInput) {
+        dateInput.value = today;
+    }
+
+    const lockBtn = document.getElementById("lock-cemarking");
+    if (lockBtn) {
+        lockBtn.addEventListener("click", function () {
+            const leadId = document.getElementById("lead_id")?.value || null;
+
+            // Checkbox reference
+            const acknowledgmentCheckbox = document.getElementById("acknowledgment");
+
+            // ⭐ Signature file input
+            const signatureFileInput = document.querySelector('input[name="signature_file"]');
+
+            // 🔎 Validation: if file selected → checkbox must be ticked
+            if (signatureFileInput && signatureFileInput.files.length > 0) {
+                if (!acknowledgmentCheckbox.checked) {
+                    alert("⚠️ Please tick the acknowledgment checkbox before submitting.");
+                    return; // stop submit
+                }
+            }
+
+            // Define fields
+            const fields = [
+                ["certification_srl", "Ente Certificazione Macchine srl"],
+                ["scope", "Scope"],
+                ["other_scope", "Other Scope"],
+                ["applicant_holder", "Applicant/Holder"],
+                ["product", "Product Type"],
+                ["models", "Models"],
+                ["verification_to", "Verification to (Standards)"],
+                ["directives", "Verification to Related to Directive(s)"],
+                ["technicians", "Technicians"],
+                ["tcf_evaluation", "TCF - Evaluation"],
+                ["test_eval", "Test Reports no. Evaluation"],
+                ["audit_eval", "Audit Report No. Evaluation"],
+                ["risk_assessment", "Risk Assessment"],
+                ["other_doc", "Other Document"],
+                ["notes", "Notes"]
+            ];
+
+            const questions = {};
+            const answers = {};
+
+            const getTextareaValues = (selector) => {
+                return Array.from(document.querySelectorAll(selector))
+                    .map(el => el.value.trim())
+                    .filter(val => val !== "");
+            };
+
+            fields.forEach(([id, label]) => {
+                const input = document.getElementById(id);
+                if (!input && id !== "product" && id !== "models" && id !== "technicians") return;
+                if (id === "other_scope" && document.getElementById("other_scope_div").style.display === "none") return;
+
+                questions[label] = label;
+
+                if (id === "product") {
+                    answers[label] = getTextareaValues(".product-item textarea");
+                } else if (id === "models") {
+                    answers[label] = getTextareaValues(".models-item textarea");
+                } else if (id === "technicians") {
+                    answers[label] = getTextareaValues(".technicians-item textarea");
+                } else {
+                    answers[label] = input?.value.trim() || "";
+                }
+            });
+
+            // ⭐ Footer Data + File
+            const signedDateInput = document.getElementById("signed_date");
+            let signatureFileName = null;
+            const formData = new FormData();
+
+            if (signatureFileInput && signatureFileInput.files.length > 0) {
+                const file = signatureFileInput.files[0];
+                signatureFileName = file.name;
+                formData.append("signature_file", file);
+            }
+                 else if (window.existingSignaturePath) {
+    // No new file, but existing signature exists → keep it
+    const labelElem = document.querySelector(`label[for="signature_file"]`);
+    const label = labelElem ? labelElem.innerText.trim() : "Signature";
+    signatureFileName = window.existingSignaturePath; // preserve
+}
+
+            // Footer object with acknowledgment value
+            const footer = {
+                signature_file: signatureFileName,
+                signed_date: signedDateInput?.value || "",
+                acknowledgment: acknowledgmentCheckbox.checked ? "Yes" : "No"
+            };
+
+            // Final JSON
+            const ceMarkingData = {
+                "lead_id": leadId,
+                "CE MARKING": {
+                    Questions: questions,
+                    Answers: answers,
+                    footer: footer
+                }
+            };
+
+            formData.append("data", JSON.stringify(ceMarkingData));
+
+            // Submit AJAX
+            $.ajax({
+                url: url,
+                type: "POST",
+                data: formData,
+                processData: false,
+                contentType: false,
+                headers: headers,
+                success: function (response) {
+                    console.log("✅ CE-Marking saved", response);
+                    alert("CE-Marking section locked and saved.");
+                },
+                error: function (xhr, status, error) {
+                    console.error("❌ CE-Marking save failed", error);
+                    alert("Failed to save CE-Marking data.");
+                }
+            });
+        });
+    }
+});
+</script>
+
+
+{{ b001_data.CE_MARKING|json_script:"cemarking-data" }}
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    // Helper function to create and append a new item
+    // 'value' is the text for the textarea.
+    // 'isLast' determines if the button should be a '+' (for adding more) or a '-' (for removing).
+   // Helper function to create and append a new item
+function addNewItem(wrapper, itemClass, value, isLast = false) {
+    const newItem = document.createElement('div');
+    newItem.className = `input-group mb-2 ${itemClass}`; 
+    
+    const newTextarea = document.createElement('textarea');
+    newTextarea.className = "form-control";
+
+    // Use a regular expression to replace both '-item' and '_item'
+    const nameAttr = itemClass.replace(/(-|_|)item$/, '');
+    newTextarea.setAttribute("name", `${nameAttr}[]`);
+    newTextarea.setAttribute("rows", "2");
+    newTextarea.setAttribute("placeholder", `Enter ${nameAttr.replace('-', ' ')}`);
+    newTextarea.value = value || "";
+
+    const newBtn = document.createElement('button');
+    newBtn.classList.add("btn", "ms-2");
+    newBtn.setAttribute("type", "button");
+
+    if (isLast) {
+        newBtn.classList.add("btn-outline-success", `add-${nameAttr}`);
+        newBtn.innerHTML = '<i class="fas fa-plus"></i>';
+        newBtn.setAttribute("title", "Add");
+    } else {
+        newBtn.classList.add("btn-outline-danger", "remove-btn");
+        newBtn.innerHTML = '<i class="fas fa-trash"></i>';
+        newBtn.setAttribute("title", "Remove");
+    }
+    
+    newItem.appendChild(newTextarea);
+    newItem.appendChild(newBtn);
+
+    wrapper.appendChild(newItem);
+    console.log(`➕ Added and set item for class "${itemClass}": "${value}"`);
+}
+    // Repeater setup script (combined logic for adding and removing)
+    function setupRepeater(wrapperId, itemClass) {
+        const wrapper = document.getElementById(wrapperId);
+        if (!wrapper) return;
+
+        wrapper.addEventListener("click", function (e) {
+            const addBtn = e.target.closest(`.add-${itemClass.replace('-item', '')}`);
+            const removeBtn = e.target.closest(".remove-btn");
+
+            if (addBtn) {
+                // Add a new empty item with a remove button
+                addNewItem(wrapper, itemClass, "", false);
+                // After adding, change the button on the *new last item* to a plus button
+                const lastItem = wrapper.lastElementChild;
+                const lastBtn = lastItem.querySelector("button");
+                lastBtn.className = `btn btn-outline-success add-${itemClass.replace('-item', '')} ms-2`;
+                lastBtn.innerHTML = '<i class="fas fa-plus"></i>';
+                lastBtn.setAttribute("title", "Add");
+
+                // Change the button on the *previous last item* to a trash button
+                const secondToLastItem = lastItem.previousElementSibling;
+                if (secondToLastItem) {
+                    const secondToLastBtn = secondToLastItem.querySelector("button");
+                    secondToLastBtn.className = `btn btn-outline-danger remove-btn ms-2`;
+                    secondToLastBtn.innerHTML = '<i class="fas fa-trash"></i>';
+                    secondToLastBtn.setAttribute("title", "Remove");
+                }
+            }
+            if (removeBtn) {
+                const items = wrapper.querySelectorAll(`.${itemClass}`);
+                if (items.length > 1) {
+                    const itemToRemove = removeBtn.closest(`.${itemClass}`);
+                    
+                    // If the item being removed is the last one (with the '+' button), 
+                    // ensure the new last item gets the '+' button.
+                    if (itemToRemove === items[items.length - 1]) {
+                        const newLastItem = items[items.length - 2];
+                        if (newLastItem) {
+                            const newLastBtn = newLastItem.querySelector("button");
+                            newLastBtn.className = `btn btn-outline-success add-${itemClass.replace('-item', '')} ms-2`;
+                            newLastBtn.innerHTML = '<i class="fas fa-plus"></i>';
+                            newLastBtn.setAttribute("title", "Add");
+                        }
+                    }
+                    itemToRemove.remove();
+                }
+            }
+        });
+    }
+
+    // --- Population logic ---
+    console.log("🔁 Starting CE Marking field population...");
+    const today = new Date().toISOString().split("T")[0];
+    const dateInput = document.getElementById("signed_date");
+    if (dateInput) {
+        dateInput.value = today;
+    }
+
+    const data = JSON.parse(document.getElementById("cemarking-data")?.textContent || "{}");
+    if (!data.Answers && !data.footer) return;
+
+    const labelToIdMap = {
+        "Ente Certificazione Macchine srl": "certification_srl",
+        "Scope": "scope",
+        "Other Scope": "other_scope",
+        "Applicant/Holder": "applicant_holder",
+        "Product Type": "product",
+        "Models": "models",
+        "Verification to (Standards)": "verification_to",
+        "Verification to Related to Directive(s)": "directives",
+        "Technicians": "technicians",
+        "TCF - Evaluation": "tcf_evaluation",
+        "Test Reports no. Evaluation": "test_eval",
+        "Audit Report No. Evaluation": "audit_eval",
+        "Risk Assessment": "risk_assessment",
+        "Other Document": "other_doc",
+        "Notes": "notes"
+    };
+
+    if (data.Answers) {
+        Object.entries(data.Answers).forEach(([label, value]) => {
+            const inputId = labelToIdMap[label];
+            if (!inputId) return;
+
+            console.log(`➡️ Processing: ${label} → ${inputId}`, value);
+
+            if (["product", "models", "technicians"].includes(inputId)) {
+                const wrapperId = inputId + "-wrapper";
+                const itemClass = inputId + "-item";
+                const wrapper = document.getElementById(wrapperId);
+                const values = Array.isArray(value) ? value : [value];
+                console.log(`🔄 Populating repeater for ${wrapperId} with values:`, values);
+                console.log(`Wrapper ID: ${wrapperId}, Item Class: ${itemClass}`);
+                console.log("Wrapper Element:", wrapper);
+                if (!wrapper) {
+                    console.warn(`⚠️ Wrapper not found for ${wrapperId}`);
+                    return;
+                }
+                
+                // Clear all existing items before populating
+                wrapper.querySelectorAll(`.${itemClass}`).forEach(el => el.remove());
+                
+                if (values.length > 0) {
+                    // Populate the fields
+                    values.forEach((val, index) => {
+                         // The last item gets the '+' button, others get a '-' button.
+                        addNewItem(wrapper, itemClass, val, (index === values.length - 1));
+                    });
+                } else {
+                    // If no values, add an empty field with a '+' button.
+                    addNewItem(wrapper, itemClass, "", true);
+                }
+            } else {
+                const input = document.getElementById(inputId);
+                if (input) {
+                    input.value = value;
+                    console.log(`✅ Set input ${inputId}: ${value}`);
+                }
+                if (inputId === "scope" && value === "Other") {
+                    const otherScopeDiv = document.getElementById("other_scope_div");
+                    if (otherScopeDiv) otherScopeDiv.style.display = "block";
+                }
+            }
+        });
+    }
+
+    // Populate footer fields (date and signature image)
+if (data.footer) {
+    if (data.footer.signed_date) {
+        dateInput.value = data.footer.signed_date;
+    }
+    if (data.footer.signature_file) {
+        const previewContainer = document.getElementById("signature-preview");
+        const existingImage = previewContainer.querySelector("img");
+        if (!existingImage) {
+            const img = document.createElement("img");
+            img.src = `${BASE_URL}media/${data.footer.signature_file}`;
+            img.classList.add("img-fluid", "mt-2");
+            img.style.maxWidth = "200px";
+            previewContainer.appendChild(img);
+            console.log(`🖼️ Displaying signature image from: ${img.src}`);
+        }
+      window.existingSignaturePath = data.footer.signature_file;
+
+    }
+
+    // ⭐ Populate acknowledgment checkbox
+    const acknowledgmentCheckbox = document.getElementById("acknowledgment");
+    if (acknowledgmentCheckbox && data.footer.acknowledgment) {
+        acknowledgmentCheckbox.checked = data.footer.acknowledgment === "Yes";
+        console.log(`☑️ Acknowledgment set to: ${data.footer.acknowledgment}`);
+    }
+}
+console.log("✅ All fields processed");
+
+    // Initial repeater setup
+    setupRepeater("product-wrapper", "product-item");
+    setupRepeater("models-wrapper", "models-item");
+    setupRepeater("technicians-wrapper", "technicians-item");
+});
+var formstatus = {{ b001_status| default:0 }};
+  console.log("Form status:", formstatus);
+document.addEventListener("DOMContentLoaded", function () {
+  if (formstatus === 1) {
+    setFormReadOnly();
+  }
+});
+</script>
+
+
+ {% endblock content %}

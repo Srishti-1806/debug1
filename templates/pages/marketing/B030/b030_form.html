@@ -1,0 +1,227 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+{% block content %}
+<style>
+    .b030-list-card { overflow: hidden; border: 1px solid #e6edf7; border-radius: 12px; background: #fff; box-shadow: 0 8px 28px rgba(15, 23, 42, .06); }
+    .b030-list-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.15rem 1.35rem .9rem; }
+    .b030-list-title { position: relative; margin: 0; padding-bottom: .65rem; color: #1b2b49; font-size: 1.15rem; font-weight: 800; }
+    .b030-list-title::after { position: absolute; bottom: 0; left: 0; width: 32px; height: 2px; border-radius: 99px; background: #075ee8; content: ""; }
+    .b030-add-report { display: inline-flex; align-items: center; gap: .45rem; margin: 0; padding: .65rem .95rem; border-radius: 7px; background: #075ee8; box-shadow: 0 6px 14px rgba(7, 94, 232, .2); color: #fff; font-size: .7rem; font-weight: 700; text-transform: uppercase; }
+    .b030-add-report:hover { background: #0754ce; color: #fff; }
+    .b030-list-body { padding: 0 1rem .8rem; }
+    .b030-list-table-wrap { max-height: 440px; overflow: auto; border: 1px solid #e3ebf5; border-radius: 9px; background: #fff; scrollbar-color: #9aa8bc #eef3f9; scrollbar-width: thin; }
+    .b030-list-table-wrap::-webkit-scrollbar { width: 10px; height: 10px; }
+    .b030-list-table-wrap::-webkit-scrollbar-track { background: #eef3f9; border-radius: 999px; }
+    .b030-list-table-wrap::-webkit-scrollbar-thumb { border: 2px solid #eef3f9; border-radius: 999px; background: #9aa8bc; }
+    .b030-list-table-wrap::-webkit-scrollbar-thumb:hover { background: #7f8ea3; }
+    .b030-list-table { margin: 0; border: 0; border-radius: 0; border-collapse: separate; border-spacing: 0; overflow: visible; table-layout: auto; }
+    .b030-list-table thead,
+    .b030-list-table thead tr { border-top: hidden !important; border-bottom: 0 !important; }
+    .b030-list-table thead th { position: sticky; top: 0; z-index: 8; padding: .58rem .68rem !important; border-top: hidden !important; border-right: 1px solid #d7dfed !important; border-bottom: 1px solid #dce7f5 !important; background: #eaf2ff !important; box-shadow: none !important; color: #20314f; font-size: .68rem; font-weight: 800; line-height: 1.15; text-transform: none; white-space: nowrap; }
+    .b030-list-table thead th:last-child { right: 0; z-index: 9; border-right: 0 !important; box-shadow: -1px 0 0 #d7dfed !important; }
+    .b030-list-table tbody td { padding: .42rem .68rem !important; border-top: 1px solid #edf2f7 !important; border-right: 1px solid #eef2f7 !important; border-bottom: 0 !important; background: #fff; color: #33445f; font-size: .71rem; line-height: 1.25; vertical-align: middle; }
+    .b030-list-table tbody td:last-child { position: sticky; right: 0; z-index: 4; border-right: 0 !important; box-shadow: -1px 0 0 #eef2f7; }
+    .b030-list-table tbody tr:nth-child(even) td,
+    .b030-list-table tbody tr:nth-child(even) td:last-child { background: #fbfdff; }
+    .b030-stage-badges { display: flex; flex-wrap: wrap; gap: .25rem; }
+    .b030-badge { padding: .2rem .55rem; border-radius: 99px; font-size: .65rem; font-weight: 700; white-space: nowrap; line-height: 1.2; }
+    .b030-badge-stage1 { background: #eaf2ff; color: #075ee8; border: 1px solid #cbe0ff; }
+    .b030-badge-stage2 { background: #eaf8ef; color: #16703b; border: 1px solid #c3ebd2; }
+    .b030-badge-spa { background: #f3e8ff; color: #7e22ce; border: 1px solid #e9d5ff; }
+    .b030-badge-default { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }
+    .b030-stage-filter-head { position: relative; display: inline-flex; align-items: center; gap: .45rem; min-height: 30px; vertical-align: middle; }
+    .b030-stage-filter-head span { line-height: 1; }
+    .b030-stage-filter-wrap { position: relative; display: inline-flex; align-items: center; }
+    .b030-stage-filter-button { display: inline-flex; align-items: center; justify-content: space-between; gap: .42rem; min-width: 72px; height: 26px; margin: 0; padding: .2rem .52rem; border: 1px solid #cbe0ff; border-radius: 999px; background: linear-gradient(180deg, #fff 0%, #f8fbff 100%); box-shadow: 0 1px 2px rgba(15, 23, 42, .04); color: #075ee8; font-size: .66rem; font-weight: 800; line-height: 1; cursor: pointer; }
+    .b030-stage-filter-button:hover,
+    .b030-stage-filter-button[aria-expanded="true"] { border-color: #9cc4ff; background: #fff; }
+    .b030-stage-filter-button:focus { outline: 0; border-color: #075ee8; box-shadow: 0 0 0 3px rgba(7, 94, 232, .12); }
+    .b030-stage-filter-caret { width: 6px; height: 6px; border-right: 1.6px solid #075ee8; border-bottom: 1.6px solid #075ee8; transform: rotate(45deg) translateY(-2px); }
+    .b030-stage-filter-menu { position: fixed; z-index: 3000; width: 160px; overflow: hidden; border: 1px solid #d5dee9; border-radius: 5px; background: #fff; box-shadow: 0 10px 26px rgba(15, 23, 42, .18); }
+    .b030-stage-filter-menu[hidden] { display: none; }
+    .b030-stage-filter-option { position: relative; display: block; width: 100%; min-height: 42px; padding: .62rem 2.2rem .62rem 1rem; border: 0; border-bottom: 1px solid #e5edf5; background: #fff; color: #1f2937; font-size: .88rem; font-weight: 500; line-height: 1.1; text-align: left; cursor: pointer; }
+    .b030-stage-filter-option:last-child { border-bottom: 0; }
+    .b030-stage-filter-option:hover,
+    .b030-stage-filter-option.is-selected { background: #edf6ff; color: #075ee8; }
+    .b030-stage-filter-option.is-selected::after { position: absolute; top: 50%; right: 1rem; width: 9px; height: 16px; border-right: 2px solid #075ee8; border-bottom: 2px solid #075ee8; content: ""; transform: translateY(-60%) rotate(45deg); }
+    .b030-action-buttons { display: flex; align-items: center; gap: .3rem; flex-wrap: nowrap; }
+    .b030-action-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0 !important; padding: 0; border: 1px solid #dfeaff; border-radius: 50%; background: #fff !important; box-shadow: none; color: #075ee8 !important; transition: transform .15s ease, background-color .15s ease; }
+    .b030-action-btn i { font-size: .82rem; line-height: 1; }
+    .b030-action-btn:hover { background: #edf4ff !important; color: #075ee8 !important; transform: translateY(-1px); }
+    .b030-action-btn::after { position: absolute; bottom: calc(100% + 6px); left: 50%; z-index: 20; padding: .22rem .45rem; border-radius: 5px; background: #243044; color: #fff; content: attr(aria-label); font-size: .68rem; font-weight: 700; line-height: 1.1; opacity: 0; pointer-events: none; transform: translateX(-50%); transition: opacity .12s ease, transform .12s ease; white-space: nowrap; }
+    .b030-action-btn:hover::after { opacity: 1; transform: translateX(-50%) translateY(-2px); }
+    .b030-save-popup { position: fixed; inset: 0; z-index: 2000; display: none; align-items: center; justify-content: center; background: rgba(15, 23, 42, .32); }
+    .b030-save-popup.is-visible { display: flex; }
+    .b030-save-popup-box { width: min(360px, calc(100vw - 2rem)); padding: 1.4rem 1.25rem 1.2rem; border-radius: 12px; background: #fff; box-shadow: 0 24px 60px rgba(15, 23, 42, .22); text-align: center; }
+    .b030-save-popup-icon { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; margin-bottom: .85rem; border-radius: 50%; background: #eaf8ef; color: #16703b; font-size: 1.5rem; }
+    .b030-save-popup-title { margin: 0 0 .35rem; color: #17233c; font-size: 1rem; font-weight: 800; }
+    .b030-save-popup-message { margin: 0 0 1rem; color: #53647d; font-size: .78rem; }
+    .b030-save-popup-btn { min-width: 86px; min-height: 36px; margin: 0; padding: .45rem .95rem; border: 0; border-radius: 6px; background: #075ee8; color: #fff; font-size: .72rem; font-weight: 800; text-transform: uppercase; }
+    @media (max-width: 767.98px) {
+        .b030-list-header { align-items: stretch; flex-direction: column; }
+        .b030-add-report { justify-content: center; }
+    }
+</style>
+<div class="container-fluid py-4">
+    <div class="card b030-list-card">
+        <div class="b030-list-header">
+            <h5 class="b030-list-title">B030 Audit Reports</h5>
+            <a href="{% url 'b030_add' %}" class="btn b030-add-report"><span aria-hidden="true">+</span> Add B030 Audit Report</a>
+        </div>
+        <div class="b030-list-body">
+            <div class="table-responsive b030-list-table-wrap">
+                <table class="table table-hover b030-list-table">
+                    <thead>
+                        <tr>
+                            <th>Client Name</th>
+                            <th>CPN</th>
+                            <th>ARN</th>
+                            <th>Standard</th>
+                            <th>
+                                <div class="b030-stage-filter-head">
+                                    <span>Stage</span>
+                                    <span class="b030-stage-filter-wrap">
+                                        <button type="button" class="b030-stage-filter-button" data-b030-stage-filter-button aria-haspopup="listbox" aria-expanded="false">
+                                            <span data-b030-stage-filter-label>All</span>
+                                            <span class="b030-stage-filter-caret" aria-hidden="true"></span>
+                                        </button>
+                                        <div class="b030-stage-filter-menu" data-b030-stage-filter-menu role="listbox" hidden>
+                                            <button type="button" class="b030-stage-filter-option is-selected" data-b030-stage-filter-option data-value="" role="option" aria-selected="true">All</button>
+                                            <button type="button" class="b030-stage-filter-option" data-b030-stage-filter-option data-value="stage_1" role="option" aria-selected="false">Stage 1</button>
+                                            <button type="button" class="b030-stage-filter-option" data-b030-stage-filter-option data-value="stage_2" role="option" aria-selected="false">Stage 2</button>
+                                            <button type="button" class="b030-stage-filter-option" data-b030-stage-filter-option data-value="spa" role="option" aria-selected="false">SPA</button>
+                                        </div>
+                                    </span>
+                                </div>
+                            </th>
+                            <th>Audit Start Date</th>
+                            <th>Audit Completion Date</th>
+                            <th>Created On</th>
+                            <th style="width: 120px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for report in reports %}
+                        <tr data-b030-stage-row="{{ report.report_variant|default:'stage_1' }}">
+                            <td>{{ report.company_name|default:report.b004_plan.company_name|default:report.cpn|default:report.arn|default:"-" }}</td>
+                            <td>{{ report.cpn|default:report.b004_plan.cpn|default:"-" }}</td>
+                            <td>{{ report.arn|default:report.b004_plan.arn|default:"-" }}</td>
+                            <td>{{ report.display_standard|default:"-" }}</td>
+                            <td>
+                                <div class="b030-stage-badges">
+                                    {% if report.display_stages %}
+                                        {% for stage in report.display_stages %}
+                                            <span class="b030-badge {{ stage.css_class }}">{{ stage.name }}</span>
+                                        {% endfor %}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>{{ report.audit_start_date|date:"d-m-Y"|default:"-" }}</td>
+                            <td>{{ report.audit_completion_date|date:"d-m-Y"|default:"-" }}</td>
+                            <td>{{ report.created_at|date:"d-m-Y H:i"|default:"-" }}</td>
+                            <td>
+                                <div class="b030-action-buttons">
+                                    <a href="{% url 'b030_view' report.id %}" class="b030-action-btn" aria-label="View"><i class="ri-eye-line" aria-hidden="true"></i></a>
+                                    <a href="{% url 'b030_edit' report.id %}" class="b030-action-btn" aria-label="Edit"><i class="ri-pencil-line" aria-hidden="true"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="9" class="text-center">No B030 audit reports found.</td>
+                        </tr>
+                        {% endfor %}
+                        <tr data-b030-stage-empty hidden>
+                            <td colspan="9" class="text-center">No B030 audit reports match this stage.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% if b030_save_message %}
+<div class="b030-save-popup is-visible" data-b030-save-popup>
+    <div class="b030-save-popup-box" role="dialog" aria-modal="true" aria-labelledby="b030SavePopupTitle">
+        <div class="b030-save-popup-icon"><i class="ri-check-line" aria-hidden="true"></i></div>
+        <h6 class="b030-save-popup-title" id="b030SavePopupTitle">Saved</h6>
+        <p class="b030-save-popup-message">{{ b030_save_message }}</p>
+        <button type="button" class="b030-save-popup-btn" data-b030-save-popup-close>OK</button>
+    </div>
+</div>
+{% endif %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const popup = document.querySelector('[data-b030-save-popup]');
+        if (popup) {
+            const closeButton = popup.querySelector('[data-b030-save-popup-close]');
+            const closePopup = () => popup.classList.remove('is-visible');
+            if (closeButton) closeButton.addEventListener('click', closePopup);
+            popup.addEventListener('click', function(event) {
+                if (event.target === popup) closePopup();
+            });
+            window.setTimeout(closePopup, 3000);
+        }
+
+        const stageFilterButton = document.querySelector('[data-b030-stage-filter-button]');
+        const stageFilterMenu = document.querySelector('[data-b030-stage-filter-menu]');
+        const stageFilterLabel = document.querySelector('[data-b030-stage-filter-label]');
+        const stageFilterOptions = Array.from(document.querySelectorAll('[data-b030-stage-filter-option]'));
+        const rows = Array.from(document.querySelectorAll('[data-b030-stage-row]'));
+        const emptyRow = document.querySelector('[data-b030-stage-empty]');
+        let selectedStage = '';
+        const closeStageMenu = () => {
+            if (!stageFilterMenu || !stageFilterButton) return;
+            stageFilterMenu.hidden = true;
+            stageFilterButton.setAttribute('aria-expanded', 'false');
+        };
+        const positionStageMenu = () => {
+            if (!stageFilterMenu || !stageFilterButton) return;
+            const rect = stageFilterButton.getBoundingClientRect();
+            stageFilterMenu.style.top = `${rect.bottom + 8}px`;
+            stageFilterMenu.style.left = `${rect.left}px`;
+        };
+        const applyStageFilter = () => {
+            let visibleCount = 0;
+            rows.forEach((row) => {
+                const show = !selectedStage || row.dataset.b030StageRow === selectedStage;
+                row.hidden = !show;
+                if (show) visibleCount += 1;
+            });
+            if (emptyRow) emptyRow.hidden = visibleCount !== 0;
+        };
+        const setStageFilter = (value, label) => {
+            selectedStage = value;
+            if (stageFilterLabel) stageFilterLabel.textContent = label;
+            stageFilterOptions.forEach((option) => {
+                const isSelected = option.dataset.value === value;
+                option.classList.toggle('is-selected', isSelected);
+                option.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+            });
+            applyStageFilter();
+            closeStageMenu();
+        };
+        if (stageFilterButton && stageFilterMenu) {
+            stageFilterButton.addEventListener('click', (event) => {
+                event.stopPropagation();
+                const isOpen = !stageFilterMenu.hidden;
+                stageFilterMenu.hidden = isOpen;
+                stageFilterButton.setAttribute('aria-expanded', isOpen ? 'false' : 'true');
+                if (!isOpen) positionStageMenu();
+            });
+            stageFilterOptions.forEach((option) => {
+                option.addEventListener('click', () => setStageFilter(option.dataset.value || '', option.textContent.trim()));
+            });
+            document.addEventListener('click', closeStageMenu);
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') closeStageMenu();
+            });
+            window.addEventListener('resize', positionStageMenu);
+            window.addEventListener('scroll', positionStageMenu, true);
+            applyStageFilter();
+        }
+    });
+</script>
+{% endblock %}

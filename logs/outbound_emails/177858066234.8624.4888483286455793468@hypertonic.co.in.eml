@@ -1,0 +1,36 @@
+Subject: PDF Test
+From: info@hypertonic.co.in
+To: dev+test@example.com
+Message-ID: <177858066234.8624.4888483286455793468@hypertonic.co.in>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============3587223710319860132=="
+
+--===============3587223710319860132==
+Content-Type: multipart/alternative;
+ boundary="===============3719208083434028173=="
+
+--===============3719208083434028173==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+body
+
+--===============3719208083434028173==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<div style=3D'font-family:Arial,sans-serif;color:#1d2939;line-height:1.6;'>bo=
+dy</div>
+
+--===============3719208083434028173==--
+
+--===============3587223710319860132==
+Content-Type: application/pdf
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="sample.pdf"
+MIME-Version: 1.0
+
+JVBERi0xLjQ=
+
+--===============3587223710319860132==--

@@ -1,0 +1,212 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <link rel="apple-touch-icon" sizes="76x76" href="{% static 'img/logo.jpg' %}">
+  <link rel="icon" type="image/png" href="{% static 'img/logo.jpg' %}">
+
+  <title>
+    BSCIC Auditor Login
+  </title>
+
+  <!--     Fonts and icons     -->
+  <link href="https://fonts.googleapis.com/css2?family=Allura&family=Caveat:wght@400..700&family=Dancing+Script:wght@400..700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700" rel="stylesheet" />
+  <!-- Nucleo Icons -->
+  <link href="/static/css/nucleo-icons.css" rel="stylesheet" />
+  <link href="/static/css/nucleo-svg.css" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.min.css" rel="stylesheet" />
+  <link href="/static/css/nucleo-svg.css" rel="stylesheet" />
+  <!-- CSS Files -->
+  <link id="pagestyle" href="/static/css/soft-ui-dashboard.css" rel="stylesheet" />
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <!-- Specific CSS goes HERE -->
+  
+
+</head>
+<style>
+  .button-close
+  {
+    float:right;
+    background:tranparent;
+    color:white;
+    font-weight:600;
+  }
+  .icon-login{
+    font-size: 25px;
+    padding-top:9px;
+  }
+  .bsc-flx
+  {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap:20px;
+  }
+  .logo-img
+  {
+    /* position: absolute; */
+    top: -94px;
+    left: 40%;
+    width: 70px;
+    filter: drop-shadow(6px 6px 4px grey);
+  }
+  .back-img
+  {
+    background-image: url("{% static 'img/back.jpg'%}");
+    height: auto;
+      margin-top: 0px;
+      /* padding: 40px 60px; */
+      width: 100%;
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+      position:relative;
+  }
+  .overlay_theme
+  {
+    position: absolute;
+    opacity: 0.7;
+    background: #000000;
+    color: #f1f1f1;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 40px;
+    height: 100%;
+    
+  }
+  .bscic-log-card
+  {
+    margin-left:7%;
+    margin-right:7%;
+  }
+
+  
+</style>  
+<body class="">
+  <main class="main-content  mt-0 back-img" >
+    <div class="overlay_theme"></div>
+    <section style="height:inherit;">
+      <div class="page-header min-vh-100">
+        <div class="container">
+          <div class="row ">
+            <div class="col-lg-3"></div>
+            <div class="col-lg-6">
+              <div class="card card-plain bscic-log-card" style="background: white;">
+            <div class="row">
+            <div class="col-xl-12 col-lg-12 col-md-12 ">
+              <div class="card-header pb-0 text-center bg-transparent bsc-flx">
+                  <img src="{% static 'img/logo.jpg' %}" class="logo-img">
+                  <div>
+                    <h3 class="font-weight-bolder text-info text-gradient">
+                      Auditor Login Portal
+                    </h3>
+                    <h6>
+                      "Ensuring Quality, Upholding Standards."
+                    </h6>
+                  </div>
+                </div>
+                <div class="card-body">
+                  <form role="form" method="post" action="{% url 'auditor_login' %}">
+                    {% csrf_token %}
+                    {% if messages %}
+                    <div class="form-group">
+                    <div class="col-12">
+                        {% for message in messages %}
+                        {% if message.tags == "error" %}
+                            <div class="alert alert-danger alert-dismissible fade show" role="alert" style="color:white; font-weight:600;">
+                            {{ message }}
+                            </div>
+                        {% elif message.tags == "success" %}
+                            <div class="alert alert-success alert-dismissible fade show" role="alert" style="color:white; font-weight:600;">
+                            {{ message }}
+                            </div>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                    </div>
+                    {% endif %}
+ 
+                  <div class="row">
+                    <div class="col-sm-1" style="display: flex; align-items: center; justify-content: center;">
+                      <div class="icon-login text-gradient text-info">
+                        <i class="ri-user-3-fill"></i>
+                      </div>
+                    </div>
+                    <div class="col-sm-11">
+                      <label for="id_auditor_id">Auditor ID / Email:</label>
+                      <div class="mb-3">
+                        <input type="text" name="auditor_id" class="form-control" placeholder="Auditor ID or Email" autocapitalize="none" autocomplete="off" maxlength="150" required="" id="id_auditor_id">
+                      </div>
+                  </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-sm-1" style="display: flex; align-items: center; justify-content: center;">
+                      <div class="icon-login text-gradient text-info">
+                        <i class="ri-key-fill"></i>
+                      </div>
+                    </div>
+                    <div class="col-sm-11">
+                      <label for="id_password">Password:</label>
+                      <div class="mb-3">
+                        <input type="password" name="password" class="form-control" placeholder="Password" required="" id="id_password">
+                      </div>
+                  </div>
+                  </div>
+                    <div class="mb-3">
+                      <input type="checkbox"placeholder="Password" id="show" onchange ="show_password(this.id)">
+                      <label for="show">Show Password</label>
+                      <button type="submit" class="btn bg-gradient-info mt-1 mb-0" style="float:right;">Log in</button>
+                    </div>
+
+                  </form>
+                </div>
+            </div>
+            </div>
+            </div>
+            </div>
+            <div class="col-lg-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<script src="/static/js/core/popper.min.js"></script>
+<script src="/static/js/core/bootstrap.min.js"></script>
+
+  <!-- Specific JS goes HERE --> 
+  <script>
+    var win = navigator.platform.indexOf('Win') > -1;
+    if (win && document.querySelector('#sidenav-scrollbar')) {
+      var options = {
+        damping: '0.5'
+      }
+      Scrollbar.init(document.querySelector('#sidenav-scrollbar'), options);
+    }
+  </script>
+<script>
+var show_password = function(id){
+  var id_atr = $("#"+id).prop("checked");
+  if($("#"+id).prop("checked"))
+  {
+    $("#id_password").attr("type", "text");
+  }
+  else{
+    $("#id_password").attr("type", "password");
+  }
+}
+</script>
+  <!-- Github buttons -->
+  <script async defer src="https://buttons.github.io/buttons.js"></script>
+  <!-- Control Center for Soft Dashboard: parallax effects, scripts for the example pages etc -->
+
+</body>
+</html>

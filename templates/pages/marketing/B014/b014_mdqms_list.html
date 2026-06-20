@@ -1,0 +1,116 @@
+{% extends '../../Common/Assets/base.html' %}
+{% block content %}
+<style>
+    :root {
+        --bscic-primary: #078FE5;
+        --bscic-navy: #243B68;
+        --bscic-action: #2563EB;
+        --bscic-light: #DCEBFA;
+        --bscic-surface: #F4F9FF;
+        --bscic-border: #C9DDF2;
+        --bscic-text: #12213F;
+        --bscic-muted: #5F6F86;
+        --bscic-white: #FFFFFF;
+        --bscic-action-hover: #1D4ED8;
+        --bscic-selected-bg: #EAF5FF;
+        --bscic-error-text: #B42318;
+        --bscic-error-border: #D92D20;
+        --bscic-error-bg: #FFF4F2;
+        --bscic-shadow: 0 8px 24px rgba(36, 59, 104, 0.08);
+    }
+    .b014-page { background: var(--bscic-surface); min-height: 100vh; }
+    .b014-card { overflow: hidden; border: 1px solid var(--bscic-border); border-radius: 12px; background: var(--bscic-white); box-shadow: var(--bscic-shadow); }
+    .b014-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.15rem 1.35rem .9rem; }
+    .b014-title { position: relative; margin: 0; padding-bottom: .65rem; color: var(--bscic-navy); font-size: 1.15rem; font-weight: 800; }
+    .b014-title::after { position: absolute; bottom: 0; left: 0; width: 32px; height: 2px; border-radius: 99px; background: var(--bscic-primary); content: ""; }
+    .b014-add { display: inline-flex; align-items: center; gap: .45rem; margin: 0; padding: .65rem .95rem; border: 1px solid var(--bscic-action); border-radius: 7px; background: var(--bscic-action); box-shadow: 0 6px 14px rgba(37, 99, 235, .18); color: var(--bscic-white); font-size: .7rem; font-weight: 700; text-transform: uppercase; }
+    .b014-add:hover { background: var(--bscic-action-hover); border-color: var(--bscic-action-hover); color: var(--bscic-white); }
+    .b014-body { padding: 0 1rem .8rem; }
+    .b014-table-wrap { max-height: 440px; overflow: auto; border: 1px solid var(--bscic-border); border-radius: 9px; background: var(--bscic-white); scrollbar-color: #8A97AA var(--bscic-surface); scrollbar-width: thin; }
+    .b014-table-wrap::-webkit-scrollbar { width: 10px; height: 10px; }
+    .b014-table-wrap::-webkit-scrollbar-track { background: var(--bscic-surface); border-radius: 999px; }
+    .b014-table-wrap::-webkit-scrollbar-thumb { border: 2px solid var(--bscic-surface); border-radius: 999px; background: #8A97AA; }
+    .b014-table-wrap::-webkit-scrollbar-thumb:hover { background: var(--bscic-muted); }
+    .b014-table { margin: 0; border: 0; border-radius: 0; border-collapse: separate; border-spacing: 0; overflow: visible; table-layout: auto; }
+    .b014-table thead,
+    .b014-table thead tr { border-top: hidden !important; border-bottom: 0 !important; }
+    .b014-table thead th { position: sticky; top: 0; z-index: 8; padding: .58rem .68rem !important; border-top: hidden !important; border-right: 1px solid var(--bscic-border) !important; border-bottom: 1px solid var(--bscic-border) !important; background: var(--bscic-light) !important; box-shadow: none !important; color: var(--bscic-navy); font-size: .68rem; font-weight: 800; line-height: 1.15; white-space: nowrap; }
+    .b014-table tbody td { padding: .42rem .68rem !important; border-top: 1px solid var(--bscic-border) !important; border-right: 1px solid var(--bscic-border) !important; border-bottom: 0 !important; background: var(--bscic-white); color: var(--bscic-text); font-size: .71rem; line-height: 1.25; vertical-align: middle; }
+    .b014-table tbody tr:nth-child(even) td { background: var(--bscic-surface); }
+    .b014-actions { display: flex; align-items: center; gap: .3rem; flex-wrap: nowrap; }
+    .b014-action { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0 !important; padding: 0; border: 1px solid var(--bscic-border); border-radius: 50%; background: var(--bscic-white) !important; box-shadow: none; color: var(--bscic-action) !important; transition: transform .15s ease, background-color .15s ease; }
+    .b014-action:hover { border-color: var(--bscic-primary); background: var(--bscic-selected-bg) !important; color: var(--bscic-action-hover) !important; transform: translateY(-1px); }
+    .b014-popup { position: fixed; inset: 0; z-index: 2000; display: none; align-items: center; justify-content: center; background: rgba(15, 23, 42, .32); }
+    .b014-popup.is-visible { display: flex; }
+    .b014-popup-box { width: min(360px, calc(100vw - 2rem)); padding: 1.4rem 1.25rem 1.2rem; border-radius: 12px; background: var(--bscic-white); box-shadow: var(--bscic-shadow); text-align: center; }
+    .b014-popup-title { margin: 0 0 .35rem; color: var(--bscic-text); font-size: 1rem; font-weight: 800; }
+    .b014-popup-message { margin: 0 0 1rem; color: var(--bscic-muted); font-size: .78rem; }
+    .b014-popup-btn { min-width: 86px; min-height: 36px; margin: 0; padding: .45rem .95rem; border: 0; border-radius: 6px; background: var(--bscic-action); color: var(--bscic-white); font-size: .72rem; font-weight: 800; text-transform: uppercase; }
+    @media (max-width: 767.98px) { .b014-header { align-items: stretch; flex-direction: column; } .b014-add { justify-content: center; } }
+</style>
+
+<div class="container-fluid py-4 b014-page">
+    <div class="card b014-card">
+        <div class="b014-header">
+            <h5 class="b014-title">{{ b014_labels.title|default:"B014 MDQMS Checklist" }}</h5>
+            <a href="{% url b014_labels.add_url %}" class="btn b014-add"><span aria-hidden="true">+</span> {{ b014_labels.add_button|default:"Add B014 MDQMS" }}</a>
+        </div>
+        <div class="b014-body">
+            <div class="table-responsive b014-table-wrap">
+                <table class="table table-hover b014-table">
+                    <thead>
+                        <tr>
+                            <th>Client Name</th>
+                            <th>CPN</th>
+                            <th>Audit Report No.</th>
+                            <th>Standard</th>
+                            <th>Audit Cycle</th>
+                            <th>Created On</th>
+                            <th style="width: 90px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in checklist_rows %}
+                        <tr>
+                            <td>{{ row.client_name|default:row.b004_plan.company_name|default:row.client_permanent_no|default:row.audit_report_no|default:"-" }}</td>
+                            <td>{{ row.client_permanent_no|default:row.b004_plan.cpn|default:"-" }}</td>
+                            <td>{{ row.audit_report_no|default:row.b004_plan.arn|default:"-" }}</td>
+                            <td>{{ row.applicable_standard|default:row.b004_plan.ms_standards|default:"-" }}</td>
+                            <td>{{ row.get_audit_cycle_display|default:"-" }}</td>
+                            <td>{{ row.created_at|date:"d-m-Y H:i"|default:"-" }}</td>
+                            <td>
+                                <div class="b014-actions">
+                                    <a href="{% url b014_labels.edit_url row.id %}" class="b014-action" aria-label="Edit {{ b014_labels.title|default:'B014 MDQMS Checklist' }}"><i class="ri-pencil-line" aria-hidden="true"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="7" class="text-center">{{ b014_labels.empty|default:"No B014 MDQMS checklist records found." }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% if b014_save_message %}
+<div class="b014-popup is-visible" data-b014-popup>
+    <div class="b014-popup-box" role="dialog" aria-modal="true">
+        <h6 class="b014-popup-title">Saved</h6>
+        <p class="b014-popup-message">{{ b014_save_message }}</p>
+        <button type="button" class="b014-popup-btn" data-b014-popup-close>OK</button>
+    </div>
+</div>
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const popup = document.querySelector('[data-b014-popup]');
+        if (!popup) return;
+        const closePopup = () => popup.classList.remove('is-visible');
+        const closeButton = popup.querySelector('[data-b014-popup-close]');
+        if (closeButton) closeButton.addEventListener('click', closePopup);
+        popup.addEventListener('click', (event) => { if (event.target === popup) closePopup(); });
+        window.setTimeout(closePopup, 3000);
+    });
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,327 @@
+<div class="container my-4" id="annex2Container">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="mb-0">B092 Remote Audit Questionnaire</h4>
+  </div>
+
+  <p class="mb-3">
+    Please provide the maximum accurate information in the following table to enable remote audit services for ISO Certificate Registration.
+  </p>
+
+  <style>
+    #annex2Container .b092-table {
+      table-layout: fixed;
+      width: 100%;
+    }
+
+    #annex2Container .b092-table .b092-serial-col {
+      width: 80px;
+    }
+
+    #annex2Container .b092-table th,
+    #annex2Container .b092-table td {
+      white-space: normal;
+      overflow-wrap: anywhere;
+      word-break: normal;
+      vertical-align: top;
+    }
+
+    #annex2Container .b092-table th:first-child,
+    #annex2Container .b092-table td:first-child {
+      text-align: center;
+      white-space: nowrap;
+      overflow-wrap: normal;
+      word-break: normal;
+    }
+
+    #annex2Container .b092-table .form-control {
+      min-width: 0;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
+    }
+
+    @media (max-width: 768px) {
+      #annex2Container {
+        padding-left: 0;
+        padding-right: 0;
+      }
+
+      #annex2Container .b092-table {
+        font-size: 12px;
+      }
+
+      #annex2Container .b092-table .b092-serial-col {
+        width: 58px;
+      }
+
+      #annex2Container .b092-table th,
+      #annex2Container .b092-table td {
+        padding: 0.35rem;
+      }
+
+      #annex2Container .b092-table .form-control-sm {
+        font-size: 12px;
+        padding: 0.25rem 0.35rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      #annex2Container .b092-table {
+        font-size: 11px;
+      }
+
+      #annex2Container .b092-table .b092-serial-col {
+        width: 52px;
+      }
+
+      #annex2Container .b092-table th,
+      #annex2Container .b092-table td {
+        padding: 0.3rem;
+      }
+    }
+  </style>
+
+    <table class="table table-bordered table-sm b092-table">
+      <colgroup>
+        <col class="b092-serial-col">
+        <col>
+        <col>
+      </colgroup>
+      <thead class="thead-light">
+        <tr>
+          <th>S. No.</th>
+          <th>Requirements</th>
+          <th>To be filled by Client</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="table-secondary">
+          <th colspan="3">Use of ICT</th>
+        </tr>
+        <tr>
+          <td>1.</td>
+          <td>E-Platform to be used such as Go-To-Meeting, Screen sharing, Skype, WhatsApp, Zoom, MS Team, G-Meet, e-mail attachments, etc.</td>
+          <td>
+            <div class="form-group mb-0">
+              <label class="sr-only" for="b092_ict_platform">E-Platform to be used such as Go-To-Meeting, Screen sharing, Skype, WhatsApp, Zoom, MS Team, G-Meet, e-mail attachments, etc.</label>
+              <textarea class="form-control form-control-sm" name="b092_ict_platform" id="b092_ict_platform" rows="2"></textarea>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td>2.</td>
+          <td>E-Platform allows access to relevant documentation like uploading, sharing, and viewing of software, database, SOPs, Records</td>
+          <td>
+            <div class="form-group mb-0">
+              <label class="sr-only" for="b092_doc_access">E-Platform allows access to relevant documentation like uploading, sharing, and viewing of software, database, SOPs, Records</label>
+              <select class="form-control form-control-sm" name="b092_doc_access" id="b092_doc_access">
+                <option value="" selected>---Please Choose an option---</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="NA">NA</option>
+              </select>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td>3.</td>
+          <td>Online Connection Quality</td>
+          <td>
+            <div class="form-group mb-0">
+              <label class="sr-only" for="b092_connection_quality">Online Connection Quality</label>
+              <textarea class="form-control form-control-sm" name="b092_connection_quality" id="b092_connection_quality" rows="2"></textarea>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td>4.</td>
+          <td>Speed Test Screenshot</td>
+          <td>
+            <div class="form-group mb-0">
+              <label class="sr-only" for="b092_speed_test">Speed Test Screenshot</label>
+              <input type="file" class="form-control form-control-sm" name="speed_test" id="b092_speed_test" accept="image/*,.pdf,.doc,.docx">
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td>5.</td>
+          <td>E-Platform allows audio and video with good quality for activities like Site Tour, Interview etc.</td>
+          <td>
+            <div class="form-group mb-0">
+              <label class="sr-only" for="b092_audio_video_quality">E-Platform allows audio and video with good quality for activities like Site Tour, Interview etc.</label>
+              <select class="form-control form-control-sm" name="b092_audio_video_quality" id="b092_audio_video_quality">
+                <option value="" selected>---Please Choose an option---</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="NA">NA</option>
+              </select>
+            </div>
+          </td>
+        </tr>
+
+        <tr class="table-secondary">
+          <th colspan="3">Availability of Personnel</th>
+        </tr>
+        <tr>
+          <td>1.</td>
+          <td>Top Management and the relevant HODs availability during the remote audit</td>
+          <td>
+            <div class="form-group mb-0">
+              <label class="sr-only" for="b092_top_management_availability">Top Management and the relevant HODs availability during the remote audit</label>
+              <select class="form-control form-control-sm" name="b092_top_management_availability" id="b092_top_management_availability">
+                <option value="" selected>---Please Choose an option---</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="NA">NA</option>
+              </select>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td>2.</td>
+          <td>Supervisors and workers availability during the remote audit</td>
+          <td>
+            <div class="form-group mb-0">
+              <label class="sr-only" for="b092_supervisors_workers_availability">Supervisors and workers availability during the remote audit</label>
+              <select class="form-control form-control-sm" name="b092_supervisors_workers_availability" id="b092_supervisors_workers_availability">
+                <option value="" selected>---Please Choose an option---</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="NA">NA</option>
+              </select>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td>3.</td>
+          <td>Any limitation in availability of personnel, if yes, please specify here</td>
+          <td>
+            <div class="form-group mb-0">
+              <label class="sr-only" for="b092_personnel_limitations">Any limitation in availability of personnel, if yes, please specify here</label>
+              <textarea class="form-control form-control-sm" name="b092_personnel_limitations" id="b092_personnel_limitations" rows="2"></textarea>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td>4.</td>
+          <td>Availability of client personnel for all screen video enabling sharing</td>
+          <td>
+            <div class="form-group mb-0">
+              <label class="sr-only" for="b092_screen_video_sharing">Availability of client personnel for all screen video enabling sharing</label>
+              <select class="form-control form-control-sm" name="b092_screen_video_sharing" id="b092_screen_video_sharing">
+                <option value="" selected>---Please Choose an option---</option>
+                <option value="Yes">Yes</option>
+                <option value="No">No</option>
+                <option value="NA">NA</option>
+              </select>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td>5.</td>
+          <td>Competence of the persons of the client, who are involved in the remote audit</td>
+          <td>
+            <div class="form-group mb-0">
+              <label class="sr-only" for="b092_client_personnel_competence">Competence of the persons of the client, who are involved in the remote audit</label>
+              <textarea class="form-control form-control-sm" name="b092_client_personnel_competence" id="b092_client_personnel_competence" rows="2"></textarea>
+            </div>
+          </td>
+        </tr>
+
+        <tr class="table-secondary">
+          <th colspan="3">Operations</th>
+        </tr>
+        <tr>
+          <td>1.</td>
+          <td>Is your organization operating regularly? If No, do the processes/activities being performed at site (including temporary or multi-site) demonstrate the full scope of the organization and allow fulfilment of the audit objectives.</td>
+          <td>
+            <div class="form-group mb-0">
+              <label class="sr-only" for="b092_operating_regularly">Is your organization operating regularly? If No, do the processes/activities being performed at site (including temporary or multi-site) demonstrate the full scope of the organization and allow fulfilment of the audit objectives.</label>
+              <textarea class="form-control form-control-sm" name="b092_operating_regularly" id="b092_operating_regularly" rows="2"></textarea>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td>2.</td>
+          <td>Management Operations</td>
+          <td>
+            <div class="form-group mb-0">
+              <label class="sr-only" for="b092_management_operations">Management Operations</label>
+              <textarea class="form-control form-control-sm" name="b092_management_operations" id="b092_management_operations" rows="2"></textarea>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td>3.</td>
+          <td>Supplier Operations</td>
+          <td>
+            <div class="form-group mb-0">
+              <label class="sr-only" for="b092_supplier_operations">Supplier Operations</label>
+              <textarea class="form-control form-control-sm" name="b092_supplier_operations" id="b092_supplier_operations" rows="2"></textarea>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td>4.</td>
+          <td>Information Security aspects of Business Continuity Management</td>
+          <td>
+            <div class="form-group mb-0">
+              <label class="sr-only" for="b092_info_security_bcm">Information Security aspects of Business Continuity Management</label>
+              <textarea class="form-control form-control-sm" name="b092_info_security_bcm" id="b092_info_security_bcm" rows="2"></textarea>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td>5.</td>
+          <td>Physical and Environmental Security</td>
+          <td>
+            <div class="form-group mb-0">
+              <label class="sr-only" for="b092_physical_environmental_security">Physical and Environmental Security</label>
+              <textarea class="form-control form-control-sm" name="b092_physical_environmental_security" id="b092_physical_environmental_security" rows="2"></textarea>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td>6.</td>
+          <td>System Acquisition, Development and Maintenance</td>
+          <td>
+            <div class="form-group mb-0">
+              <label class="sr-only" for="b092_system_acquisition_development_maintenance">System Acquisition, Development and Maintenance</label>
+              <textarea class="form-control form-control-sm" name="b092_system_acquisition_development_maintenance" id="b092_system_acquisition_development_maintenance" rows="2"></textarea>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td>7.</td>
+          <td>Maintenance Operations, if any</td>
+          <td>
+            <div class="form-group mb-0">
+              <label class="sr-only" for="b092_maintenance_operations">Maintenance Operations, if any</label>
+              <textarea class="form-control form-control-sm" name="b092_maintenance_operations" id="b092_maintenance_operations" rows="2"></textarea>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td>8.</td>
+          <td>HR and Training Operations</td>
+          <td>
+            <div class="form-group mb-0">
+              <label class="sr-only" for="b092_hr_training_operations">HR and Training Operations</label>
+              <textarea class="form-control form-control-sm" name="b092_hr_training_operations" id="b092_hr_training_operations" rows="2"></textarea>
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+  <p class="small mb-2">
+    BSCIC may request documented information such as manuals, procedures and relevant records through e-mails or document transfer tools.
+  </p>
+  <p class="small mb-3">
+    This information is collected, processed and stored to be held and used throughout the BSCIC Certification Process.
+  </p>
+
+  <div class="text-center mt-4">
+    <button type="button" class="btn btn-primary submit-b001-form">Save Remote Audit</button>
+  </div>
+</div>

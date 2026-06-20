@@ -1,0 +1,282 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb bg-transparent mb-0 pb-0 pt-1 px-0">
+                    <li class="breadcrumb-item text-sm"><a class="opacity-5 text-dark" href="/codeMatrixView/">Dashboard</a></li>
+                    <li class="breadcrumb-item text-sm text-dark active">E & O Matrix</li>
+                </ol>
+                <h6 class="font-weight-bolder mb-0">Business Cluster (BC) Matrix Overview</h6>
+            </nav>
+            <div class="d-flex gap-2">
+                <a href="/bcCode/" class="btn btn-sm btn-white border mb-0 shadow-sm"><i class="ri-edit-line"></i> Edit Matrix</a>
+                <a href="/codeMatrixView/" class="btn btn-sm btn-dark mb-0 shadow-sm">Back</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search Toolbar -->
+    <div class="card shadow-sm mb-4 border-0" style="border-radius: 12px;">
+        <div class="card-body p-3">
+            <div class="row align-items-center">
+                <div class="col-md-9 text-sm opacity-7">Full hierarchical overview of industry groups, required auditor skills, and standard-specific complexity levels.</div>
+                <div class="col-md-3">
+                    <input type="text" id="searchInput" class="form-control" placeholder="Search clusters...">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="card shadow-sm border-0" style="border-radius: 12px; overflow: hidden;">
+        <div class="table-responsive">
+            <table class="table align-items-center mb-0" id="iafTable">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="text-uppercase text-dark text-xxs font-weight-bolder opacity-9 ps-4">IAF</th>
+                        <th class="text-uppercase text-dark text-xxs font-weight-bolder opacity-9">Areas</th>
+                        <th class="text-uppercase text-dark text-xxs font-weight-bolder opacity-9">NACE - Description</th>
+                        <th class="text-uppercase text-dark text-xxs font-weight-bolder opacity-9">NACE 2 Sectors w.r.t Codes</th>
+                        <th class="text-uppercase text-dark text-xxs font-weight-bolder opacity-9 text-center">BSCIC EO Code</th>
+                        <th class="text-uppercase text-dark text-xxs font-weight-bolder opacity-9">Common Env. Aspects</th>
+                        <th class="text-uppercase text-dark text-xxs font-weight-bolder opacity-9">Common OHS Hazards</th>
+                        <th class="text-uppercase text-dark text-xxs font-weight-bolder opacity-9">Knowledge & Skills</th>
+                        <th class="text-center text-uppercase text-dark text-xxs font-weight-bolder opacity-9">EMS Complexity</th>
+                        <th class="text-center text-uppercase text-dark text-xxs font-weight-bolder opacity-9">OHS Complexity</th>
+                        <th class="text-center text-uppercase text-dark text-xxs font-weight-bolder opacity-9">BC Complexity</th>
+                        <th class="text-center text-uppercase text-dark text-xxs font-weight-bolder opacity-9">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="text-sm"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    #iafTable tbody td { padding: 12px 10px; vertical-align: middle; border-bottom: 1px solid #f8f9fa; color: #444; }
+    .bg-grouped-bc { background-color: #fcfdfe; font-weight: 800; color: #2152ff !important; border-left: 1px solid #eee !important; border-right: 1px solid #eee !important; font-size: 1.2rem; text-align: center; }
+    
+    .badge-complex { padding: 4px 8px; border-radius: 6px; font-size: 10px; font-weight: 800; text-transform: uppercase; display: block; margin-bottom: 3px; width: 100%; text-align: center;}
+    .c-high { background: #fde6e8; color: #ea0606; }
+    .c-medium { background: #fff8e1; color: #f5b102; }
+    .c-low { background: #e6f9f0; color: #17ad37; }
+
+    /* New Truncation logic */
+    .truncate-text {
+        display: block;
+        max-width: 180px; /* Base width for most columns */
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        cursor: help;
+        color: #67748e;
+        font-size: 0.8rem;
+    }
+    .truncate-text:hover { color: #2152ff; }
+
+    /* Professional Tooltip */
+    .custom-tooltip {
+        position: fixed;
+        background: #1f2937;
+        color: #ffffff;
+        border-radius: 8px;
+        padding: 14px;
+        font-size: 12.5px;
+        line-height: 1.6;
+        width: 350px;
+        z-index: 9999;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        border: 1px solid #374151;
+        pointer-events: none;
+        word-wrap: break-word;
+        white-space: normal;
+    }
+    .tooltip-header {
+        color: #9ca3af;
+        text-transform: uppercase;
+        font-size: 10px;
+        font-weight: 800;
+        margin-bottom: 5px;
+        display: block;
+        border-bottom: 1px solid #4b5563;
+        padding-bottom: 4px;
+    }
+</style>
+
+<script>
+(() => {
+    // --- Data Parsing ---
+    const rawData = `{{ bcCode|escapejs }}`;
+    let bcData = [];
+    try {
+        if (rawData && rawData !== '""') {
+            const clean = rawData.replace(/None/g, 'null').replace(/'/g, '"');
+            bcData = JSON.parse(clean);
+        }
+    } catch (e) { console.error("Data Parsing Error:", e); }
+
+    const tbody = document.querySelector('#iafTable tbody');
+
+    // --- Helpers ---
+    function getComplexBadge(v, label) {
+        const val = String(v || '').toLowerCase();
+        let cls = 'badge-complex ';
+        if (val === 'high') cls += 'c-high';
+        else if (val === 'medium') cls += 'c-medium';
+        else cls += 'c-low';
+        return `<span class="${cls}">${label}: ${v || '-'}</span>`;
+    }
+
+    // Wrap text in truncation span
+    function wrapTruncate(text, header) {
+        if(!text || text === '-' || text === 'null') return '-';
+        // Remove existing HTML/Newlines for the data-full attribute
+        const cleanText = text.toString().replace(/"/g, '&quot;');
+        return `<span class="truncate-text" data-header="${header}" data-full="${cleanText}">${text}</span>`;
+    }
+
+    // Inside renderTable function in viewBCcode.html
+
+function renderTable(data) {
+    tbody.innerHTML = '';
+    data.forEach(bc => {
+        let totalRows = 0;
+        bc.iaf.forEach(i => { totalRows += (i.nace.length || 1); });
+
+        let bcFirstRowPrinted = false;
+        bc.iaf.forEach((iaf, iafIdx) => {
+            const naces = iaf.nace.length ? iaf.nace : [null];
+            naces.forEach((n, naceIdx) => {
+                const tr = document.createElement('tr');
+                tr.dataset.bccodeId = bc.id;
+
+                // 1. IAF
+                if (naceIdx === 0) {
+                    tr.innerHTML += `<td rowspan="${naces.length}" class="font-weight-bold text-primary ps-4">${iaf.code}</td>`;
+                }
+
+                // 2. Areas
+                if (!bcFirstRowPrinted) {
+                    tr.innerHTML += `<td rowspan="${totalRows}">${bc.description}</td>`;
+                }
+
+                // 3. NACE Code - Description
+                tr.innerHTML += `<td class="text-xs">
+                    ${n ? `<span class="font-weight-bold text-dark">${n.code}</span> - ${n.description}` : '-'}
+                </td>`;
+
+                // 4. NEW: NACE 2 SECTOR (linked from the mapping)
+                tr.innerHTML += `<td class="text-xs text-info font-weight-bold">
+                    ${(n && n.nace2Sector) ? n.nace2Sector : '-'}
+                </td>`;
+
+                // 5. BC Code (Grouped)
+                if (!bcFirstRowPrinted) {
+                    tr.innerHTML += `
+                        <td rowspan="${totalRows}" class="bg-grouped-bc">${bc.code}</td>
+                        <td rowspan="${totalRows}">${wrapTruncate(bc.commonEnvAspects, 'Env Aspects')}</td>
+                        <td rowspan="${totalRows}">${wrapTruncate(bc.commonOhsHazards, 'OHS Hazards')}</td>
+                        <td rowspan="${totalRows}">${wrapTruncate(bc.knowledgeSkills, 'Skills')}</td>
+                        <td rowspan="${totalRows}" class="text-center">${bc.ems}</td>
+                        <td rowspan="${totalRows}" class="text-center">${bc.ohsms}</td>
+                        <td rowspan="${totalRows}" class="text-center">${bc.bcCode}</td>
+                        <td rowspan="${totalRows}" class="text-center">
+                            <button class="btn btn-link text-primary p-1 edit-bc-entry" data-id="${bc.id}"><i class="ri-edit-2-line"></i></button>
+                            <button class="btn btn-link text-danger p-1 delete-bc-entry" data-id="${bc.id}"><i class="ri-delete-bin-line"></i></button>
+                        </td>
+                    `;
+                    bcFirstRowPrinted = true;
+                }
+                tbody.appendChild(tr);
+            });
+        });
+    });
+}
+    // --- Tooltip Logic ---
+    function enableTooltips() {
+        let activeTip = null;
+        document.querySelectorAll('.truncate-text').forEach(el => {
+            el.addEventListener('mouseenter', function(e) {
+                if (activeTip) activeTip.remove();
+
+                activeTip = document.createElement('div');
+                activeTip.className = 'custom-tooltip';
+                activeTip.innerHTML = `
+                    <span class="tooltip-header">${this.dataset.header}</span>
+                    <div>${this.dataset.full.replace(/\n/g, '<br>')}</div>
+                `;
+                document.body.appendChild(activeTip);
+                
+                const rect = this.getBoundingClientRect();
+                let topPos = rect.top - activeTip.offsetHeight - 10;
+                let leftPos = rect.left;
+
+                if (topPos < 10) topPos = rect.bottom + 10;
+                if (leftPos + 350 > window.innerWidth) leftPos = window.innerWidth - 370;
+
+                activeTip.style.top = `${topPos}px`;
+                activeTip.style.left = `${leftPos}px`;
+            });
+
+            el.addEventListener('mouseleave', () => { if(activeTip) activeTip.remove(); });
+        });
+    }
+
+    // --- Action Handlers & Delete ---
+    function performDelete(id) {
+        fetch("/delete_bccode_entry/", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-CSRFToken": "{{ csrf_token }}" },
+            body: JSON.stringify({ id: id }),
+        }).then(res => res.json()).then(res => {
+            if (res.success) {
+                document.querySelectorAll(`[data-bccode-id="${id}"]`).forEach(r => r.remove());
+                Swal.fire('Deleted!', '', 'success');
+            }
+        });
+    }
+
+    let handlersInitialized = false;
+
+    function initActionHandlers() {
+        console.log("Initializing action handlers...");
+        if (handlersInitialized) return;
+        tbody.addEventListener('click', function(e) {
+            const editBtn = e.target.closest('.edit-bc-entry');
+            const delBtn = e.target.closest('.delete-bc-entry');
+            console.log("Clicked Edit:", editBtn, "Clicked Delete:", delBtn);
+            if (editBtn) window.location.href = `/bcCode/?edit_id=${editBtn.dataset.id}`;
+            if (delBtn) {
+                Swal.fire({
+                    title: 'Are you sure?',
+                    icon: 'warning',
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes, delete it!'
+                }).then((result) => { if (result.isConfirmed) performDelete(delBtn.dataset.id); });
+            }
+        });
+        handlersInitialized = true;
+    }
+
+    renderTable(bcData); 
+    initActionHandlers();
+    enableTooltips();
+        
+    document.getElementById('searchInput').addEventListener('input', function() {
+        const q = this.value.toLowerCase();
+        tbody.querySelectorAll('tr').forEach(tr => {
+            tr.style.display = tr.innerText.toLowerCase().includes(q) ? '' : 'none';
+        });
+    });
+})();
+</script>
+{% endblock content %}

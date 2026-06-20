@@ -1,0 +1,348 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Include Select2 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<style>
+/* Professional Select2 Styling to match Theme */
+.select2-container--default .select2-selection--multiple {
+    border: 1px solid #d2d6da !important;
+    border-radius: 8px !important;
+    min-height: 40px;
+    padding: 2px 5px;
+}
+.select2-container--default.select2-container--focus .select2-selection--multiple {
+    border-color: #2152ff !important;
+}
+.select2-container--default .select2-selection--multiple .select2-selection__choice {
+    background-color: #eef2ff !important;
+    border: 1px solid #2152ff !important;
+    color: #2152ff !important;
+    border-radius: 4px !important;
+    font-size: 12px;
+    font-weight: 600;
+}
+.select2-dropdown { border: 1px solid #e9ecef !important; box-shadow: 0 4px 15px rgba(0,0,0,0.1); z-index: 1070; }
+
+.card-professional { border-radius: 12px; border: none; box-shadow: 0 4px 12px rgba(0,0,0,0.05); margin-bottom: 20px; }
+.panel { border: 1px solid #e9ecef; border-radius: 12px; padding: 15px; margin: 15px 0; position: relative; background: #fff;}
+.level-badge { position:absolute; top: -10px; left: 12px; background: #22d3ee; color:#0a0f1a; font-weight:700; padding:3px 8px; border-radius: 999px; font-size: 11px; }
+
+input[type="text"], textarea, select { width: 100% !important; border: 1px solid #ced4da !important; border-radius: 8px !important; font-size: 13px !important; color: black !important; }
+</style>
+
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb bg-transparent mb-0 pb-0 pt-1 px-0">
+                    <li class="breadcrumb-item text-sm"><a class="opacity-5 text-dark" href="/codeMatrixView/">Dashboard</a></li>
+                    <li class="breadcrumb-item text-sm text-dark active">Food Schemes</li>
+                </ol>
+                <h6 class="font-weight-bolder mb-0" id="pageTitle">Add New Food Cluster</h6>
+            </nav>
+            <div class="d-flex gap-2">
+                <button type="button" id="saveBtn" class="btn btn-sm btn-dark mb-0 shadow-sm px-4">
+                   <i class="ri-save-line me-1"></i> Save Cluster
+                </button>
+                <a href="/codeMatrixView/?view=viewCluster" class="btn btn-sm btn-white border mb-0">Cancel</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="loadingIndicator" class="text-center py-5 d-none">
+        <div class="spinner-border text-primary" role="status"></div>
+        <p class="mt-2 text-sm text-muted">Loading cluster data...</p>
+    </div>
+
+    <div id="root"></div>
+
+    <div class="text-center mt-4 mb-5">
+      <button id="addCluster" class="btn btn-outline-primary btn-round px-5">
+          <i class="ri-add-circle-line me-1"></i> Add Cluster Panel
+      </button>
+    </div>
+</div>
+
+<!-- TEMPLATES -->
+
+<template id="tpl-cluster">
+  <div class="panel cluster">
+    <span class="level-badge">CLUSTER</span>
+    <div class="row">
+      <div class="col-md-9"><label>Cluster Name</label><input type="text" class="desc" placeholder="Enter Cluster Name (e.g. Farming)" /></div>
+      <div class="col-md-3 text-end pt-4">
+        <button class="btn btn-sm btn-outline-dark add-category">+ Category</button>
+        <button class="btn btn-link text-dark collapse-btn"><i class="ri-subtract-line"></i></button>
+        <button class="btn btn-link text-danger remove-btn"><i class="ri-delete-bin-line"></i></button>
+      </div>
+    </div>
+    <div class="children categories-container"></div>
+  </div>
+</template>
+
+<template id="tpl-category">
+  <div class="panel category">
+    <span class="level-badge">CATEGORY</span>
+    <div class="row">
+      <div class="col-md-2"><label>Code</label>
+        <!-- Simple text input is often more flexible than hardcoded select, assuming code can be anything -->
+        <input type="text" class="category-code" placeholder="Code (A, B...)" />
+      </div>
+      <div class="col-md-7"><label>Description</label><input type="text" class="desc" placeholder="Category Description" /></div>
+      <div class="col-md-3 text-end pt-4">
+        <button class="btn btn-xs btn-white border add-subcategory">+ Sub-Category</button>
+        <button class="btn btn-link text-danger remove-btn"><i class="ri-delete-bin-line"></i></button>
+      </div>
+    </div>
+    <div class="children subcategories-container"></div>
+  </div>
+</template>
+
+<template id="tpl-subcategory">
+  <div class="panel subcategory">
+    <span class="level-badge">SUB-CATEGORY</span>
+    <div class="row">
+      <div class="col-md-2"><label>Code</label><input type="text" class="code" placeholder="Code" /></div>
+      <div class="col-md-7"><label>Description</label><input type="text" class="desc" placeholder="Description" /></div>
+      <div class="col-md-3 text-end pt-4">
+        <button class="btn btn-xs btn-outline-secondary add-subsub">+ Sub-Sub</button>
+        <button class="btn btn-link text-danger remove-btn"><i class="ri-delete-bin-line"></i></button>
+      </div>
+    </div>
+    <div class="row mt-2">
+      <div class="col-md-6"><label>Knowledge & Skills</label><textarea class="knowledge" rows="1" placeholder="Skills"></textarea></div>
+      <div class="col-md-6"><label>Examples</label><textarea class="examples" rows="1" placeholder="Examples"></textarea></div>
+    </div>
+    <div class="row mt-2">
+        <div class="col-md-6">
+            <label>Standard:</label>
+            <select class="select2-multiple standard-select" multiple="multiple">
+              {% for standard in standards %}<option value="{{ standard.standardName }}">{{ standard.standardName }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label>Accreditation:</label>
+            <select class="select2-multiple accre-select" multiple="multiple">
+              {% for acc in accreditations %}<option value="{{ acc.name }}">{{ acc.name }}</option>{% endfor %}
+            </select>
+        </div>
+    </div>
+    <div class="children subsubs-container mt-3"></div>
+  </div>
+</template>
+
+<template id="tpl-subsub">
+  <div class="panel subsub">
+    <span class="level-badge">SUB-SUB</span>
+    <div class="row align-items-center">
+      <div class="col-md-2"><input type="text" class="code" placeholder="Code" /></div>
+      <div class="col-md-8"><input type="text" class="desc" placeholder="Description" /></div>
+      <div class="col-md-2 text-end"><button class="btn btn-link text-danger remove-btn"><i class="ri-delete-bin-line"></i></button></div>
+    </div>
+    <div class="row mt-2">
+      <div class="col-md-3"><label class="text-xxs">Product</label><textarea class="product-type" rows="1"></textarea></div>
+      <div class="col-md-3"><label class="text-xxs">Processes</label><textarea class="processes" rows="1"></textarea></div>
+      <div class="col-md-3"><label class="text-xxs">Hazards</label><textarea class="hazards" rows="1"></textarea></div>
+      <div class="col-md-3"><label class="text-xxs">Knowledge</label><textarea class="knowledge" rows="1"></textarea></div>
+    </div>
+    <div class="row mt-2">
+        <div class="col-md-6"><select class="select2-multiple standard-select" multiple="multiple">{% for standard in standards %}<option>{{ standard.standardName }}</option>{% endfor %}</select></div>
+        <div class="col-md-6"><select class="select2-multiple accre-select" multiple="multiple">{% for acc in accreditations %}<option>{{ acc.name }}</option>{% endfor %}</select></div>
+    </div>
+  </div>
+</template>
+
+<!-- Include Select2 JS -->
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<script>
+(() => {
+  const root = document.getElementById('root');
+  const tpl = id => document.getElementById(id).content.firstElementChild.cloneNode(true);
+  const urlParams = new URLSearchParams(window.location.search);
+  const editId = urlParams.get('id');
+
+  // Helper to initialize Select2
+  function initSelect2(container) {
+    $(container).find('.select2-multiple').each(function() {
+      if ($(this).data('select2')) return; // Avoid re-init
+      $(this).select2({ placeholder: "Select options...", allowClear: true, width: '100%' });
+    });
+  }
+
+  // --- Manual Add Logic (Click Handlers) ---
+  document.getElementById('addCluster').addEventListener('click', () => {
+    const node = tpl('tpl-cluster');
+    root.appendChild(node);
+  });
+
+  root.addEventListener('click', e => {
+    const btn = e.target.closest('button'); if (!btn) return;
+    const panel = e.target.closest('.panel');
+
+    if (btn.classList.contains('add-category')) { 
+        panel.querySelector('.categories-container').appendChild(tpl('tpl-category')); 
+    }
+    if (btn.classList.contains('add-subcategory')) {
+      const child = tpl('tpl-subcategory');
+      panel.querySelector('.subcategories-container').appendChild(child);
+      initSelect2(child);
+    }
+    if (btn.classList.contains('add-subsub')) {
+      const child = tpl('tpl-subsub');
+      panel.querySelector('.subsubs-container').appendChild(child);
+      initSelect2(child);
+    }
+    if (btn.classList.contains('remove-btn')) { if (confirm('Remove this section?')) panel.remove(); }
+    if (btn.classList.contains('collapse-btn')) {
+      const kids = panel.querySelectorAll(':scope > .row ~ *');
+      kids.forEach(k => k.style.display = k.style.display === 'none' ? '' : 'none');
+    }
+  });
+
+  // --- SAVE Logic ---
+  document.getElementById('saveBtn').addEventListener('click', () => {
+    // We scrape the DOM to build the JSON
+    const clusters = [...root.querySelectorAll('.cluster')].map(c => ({
+      code: c.querySelector('.desc').value,
+      categories: [...c.querySelectorAll('.category')].map(cat => ({
+        code: cat.querySelector('.category-code').value,
+        description: cat.querySelector('.desc').value,
+        subcategories: [...cat.querySelectorAll('.subcategory')].map(sub => ({
+          code: sub.querySelector('.code').value,
+          description: sub.querySelector('.desc').value,
+          knowledge: sub.querySelector('.knowledge').value,
+          examples: sub.querySelector('.examples').value,
+          standards: $(sub.querySelector('.standard-select')).val() || [],
+          accreditation: $(sub.querySelector('.accre-select')).val() || [],
+          subsubs: [...sub.querySelectorAll('.subsub')].map(ss => ({
+            code: ss.querySelector('.code').value,
+            description: ss.querySelector('.desc').value,
+            productType: ss.querySelector('.product-type').value,
+            processes: ss.querySelector('.processes').value,
+            hazards: ss.querySelector('.hazards').value,
+            knowledge: ss.querySelector('.knowledge').value,
+            standards: $(ss.querySelector('.standard-select')).val() || [],
+            accreditation: $(ss.querySelector('.accre-select')).val() || [],
+          }))
+        }))
+      }))
+    }));
+
+    // If needed, we can also scrape the weightage/qualification table here if you re-enable it
+
+    // In Edit mode, we want to update the existing entry. 
+    // The backend 'save_clusters' logic iterates and does update_or_create by Name.
+    // If the user changed the name, it creates a new one. 
+    // If we want to strictly edit, we might need to delete the old one first if the name changed, 
+    // but for now let's stick to the prompt's provided backend logic.
+    
+    const payload = { clusters };
+
+    fetch('/save_clusters/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+      body: JSON.stringify(payload)
+    }).then(res => res.json()).then(res => {
+      if (res.success) {
+        alert('Saved successfully!');
+        window.location.href = "/viewCluster/"; // Redirect to view
+      } else {
+        alert("Error: " + res.message);
+      }
+    });
+  });
+
+  // --- EDIT MODE Logic ---
+  if(editId) {
+      document.getElementById('pageTitle').innerText = "Edit Food Cluster";
+      document.getElementById('addCluster').style.display = 'none'; // Hide manual add button in edit mode to avoid confusion
+      document.getElementById('loadingIndicator').classList.remove('d-none');
+
+      fetch(`/get_single_foodcluster_entry_by_id/?id=${editId}`)
+        .then(res => res.json())
+        .then(response => {
+            document.getElementById('loadingIndicator').classList.add('d-none');
+            if(response.success) {
+                populateForm(response.data);
+            } else {
+                alert("Error loading data: " + response.message);
+            }
+        });
+  } else {
+      // Default State: Add one empty cluster panel
+      document.getElementById('addCluster').click();
+  }
+
+  function populateForm(data) {
+      // 1. Create Cluster Panel
+      const clusterNode = tpl('tpl-cluster');
+      clusterNode.querySelector('.desc').value = data.code; // Cluster Name
+      root.appendChild(clusterNode);
+      const catContainer = clusterNode.querySelector('.categories-container');
+
+      // The backend returns { category: {...}, subcategories: [...] } 
+      // Note: The variable name from backend might be 'subcategories' or 'subMatrix'. 
+      // Based on view: 'category': entry.category, 'subcategories': entry.subMatrix
+      
+      // Since the frontend structure supports multiple categories per cluster visual, 
+      // but the DB model seems to store 1 Cluster -> 1 Category Object -> SubMatrix,
+      // We will treat the DB entry as ONE category inside the visual cluster wrapper.
+      
+      const catNode = tpl('tpl-category');
+      catNode.querySelector('.category-code').value = data.category.code || '';
+      catNode.querySelector('.desc').value = data.category.desc || '';
+      catContainer.appendChild(catNode);
+      const subContainer = catNode.querySelector('.subcategories-container');
+
+      // 2. Loop Subcategories
+      if(data.subcategories && Array.isArray(data.subcategories)) {
+          data.subcategories.forEach(sub => {
+              const subNode = tpl('tpl-subcategory');
+              subNode.querySelector('.code').value = sub.code || '';
+              subNode.querySelector('.desc').value = sub.description || '';
+              subNode.querySelector('.knowledge').value = sub.knowledge || '';
+              subNode.querySelector('.examples').value = sub.examples || '';
+              
+              // Select2 Set Values
+              if(sub.standards) $(subNode.querySelector('.standard-select')).val(sub.standards);
+              if(sub.accreditation) $(subNode.querySelector('.accre-select')).val(sub.accreditation);
+              
+              subContainer.appendChild(subNode);
+              initSelect2(subNode); // Initialize AFTER appending and setting values
+              $(subNode.querySelector('.standard-select')).trigger('change');
+              $(subNode.querySelector('.accre-select')).trigger('change');
+
+              const subsubContainer = subNode.querySelector('.subsubs-container');
+
+              // 3. Loop Sub-Subs
+              if(sub.subsubs && Array.isArray(sub.subsubs)) {
+                  sub.subsubs.forEach(ss => {
+                      const ssNode = tpl('tpl-subsub');
+                      ssNode.querySelector('.code').value = ss.code || '';
+                      ssNode.querySelector('.desc').value = ss.description || '';
+                      ssNode.querySelector('.product-type').value = ss.productType || '';
+                      ssNode.querySelector('.processes').value = ss.processes || '';
+                      ssNode.querySelector('.hazards').value = ss.hazards || '';
+                      ssNode.querySelector('.knowledge').value = ss.knowledge || '';
+
+                      if(ss.standards) $(ssNode.querySelector('.standard-select')).val(ss.standards);
+                      if(ss.accreditation) $(ssNode.querySelector('.accre-select')).val(ss.accreditation);
+
+                      subsubContainer.appendChild(ssNode);
+                      initSelect2(ssNode);
+                      $(ssNode.querySelector('.standard-select')).trigger('change');
+                      $(ssNode.querySelector('.accre-select')).trigger('change');
+                  });
+              }
+          });
+      }
+  }
+
+})();
+</script>
+{% endblock content %}

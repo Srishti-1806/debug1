@@ -1,0 +1,366 @@
+<div class="card b019-view-card b019-type-{{ form_instance.form_type|slugify }}" style="padding:30px;">
+    <h4 class="text-center font-weight-bolder">B019 
+        {% if form_instance.form_type == 'SA-2' %}SURVEILLANCE AUDITOR ALLOCATION ({{ form_instance.sa_cycle|default:"SA1" }}){% elif form_instance.form_type == 'RA' %}REGISTRATION ASSESSMENT AUDITOR ALLOCATION{% elif form_instance.form_type == 'PRA' %}PRE-ASSESSMENT AUDITOR ALLOCATION{% else %}AUDITOR ALLOCATION{% endif %}
+    </h4>
+    <hr>
+
+    <!-- SECTION 1: Client Details -->
+    <fieldset>
+        <legend>Client & Form Details</legend>
+        <div class="table-responsive">
+            <table class="table table-bordered form-table fixed-table b019-client-details-table">
+                <tbody>
+                    <tr>
+                        <th style="width: 18%;">Client Name</th>
+                        <td style="width: 32%;" class="text-wrapper">{{ form_instance.client_name|default:"-" }}</td>
+                        <th style="width: 18%;">Contact No</th>
+                        <td style="width: 32%;" class="text-wrapper">{{ form_instance.client_contact_no|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Company Name</th>
+                        <td class="text-wrapper">{{ form_instance.client_company_name|default:"-" }}</td>
+                        <th>Email ID</th>
+                        <td class="text-wrapper">{{ form_instance.client_email|default:"-" }}</td>
+                    </tr>
+                    <tr>
+                        <th>Address</th>
+                        <td class="text-wrapper">{{ form_instance.client_address|default:"-" }}</td>
+                        <th>Ref No / Date</th>
+                        <td class="text-wrapper">
+                            <strong>Ref No:</strong> {{ form_instance.ref_no|default:"-" }}<br>
+                            <strong>Date:</strong> {{ form_instance.form_date|default:"-" }}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </fieldset>
+    
+    <p class="mt-3"><strong>Dear <span class="text-wrapper d-inline">{{ form_instance.client_name }}</span>,</strong></p>
+    <div class="mb-3">
+        <strong>Subject:</strong> <span class="text-wrapper d-inline">{{ form_instance.subject }}</span>
+    </div>
+    <p>Thank you for choosing BSCIC as your Certification Body.</p>
+    <p>We wish to confirm the Audits as per following Schedule:</p>
+
+    <!-- SECTION 2: Main Details Table -->
+    <fieldset>
+        <legend>Audit Schedule & Details</legend>
+        <div class="table-responsive">
+        <table class="table table-bordered form-table fixed-table">
+            <tbody>
+                <tr>
+                    <th style="width: 15%;">CPN NO.</th>
+                    <td style="width: 15%;" class="text-wrapper">{{ form_instance.cpn_no }}</td>
+                    <th rowspan="2" style="width: 15%;">Employee strength</th>
+                    <td style="width: 15%;" class="text-wrapper">Actual: {{ form_instance.employee_strength_actual }}</td>
+                    <td style="width: 15%;" class="text-wrapper">Shift: {{ form_instance.shift }}</td>
+                </tr>
+                <tr>
+                    <th style="width: 150px;">IAF/NACE Code/ Technical Area /Category</th>
+                    <td class="text-wrapper">{{ form_instance.iaf_nace_code }}</td>
+                    <td class="text-wrapper">Converted: {{ form_instance.employee_strength_converted }}</td>
+                    <td class="text-wrapper">Accreditation: {{ form_instance.accreditation }}</td>
+                </tr>
+                <tr>
+                    <th style="width: 15%;">Audit Category</th>
+                    <td style="width: 15%;" class="text-wrapper">{{ form_instance.audit_category }}</td>
+                    <th colspan="2">Audit Mode: <span class="text-wrapper d-inline">{{ form_instance.audit_mode }}</span></th>
+                    <td></td>
+                </tr>
+                <tr>
+                    <th>Start Date &amp; Time</th>
+                    <th>End Date &amp; Time</th>
+                    <td colspan="3" class="text-wrapper">
+                        <div><strong>Start:</strong>
+                            {% if form_instance.start_datetime %}{{ form_instance.start_datetime|date:"d-m-Y H:i" }}{% else %}-{% endif %}
+                        </div>
+                        <div><strong>End:</strong>
+                            {% if form_instance.end_datetime %}{{ form_instance.end_datetime|date:"d-m-Y H:i" }}{% else %}-{% endif %}
+                        </div>
+                    </td>
+                </tr>
+                <tr>
+                    <th class="b019-md-label">Man-day Distribution<br><span>(Scheme Wise)</span></th>
+                    <td colspan="4" class="b019-md-cell">
+                        <div class="b019-md-view-scroll">
+                            <table class="table table-sm table-bordered b019-md-view-table">
+                                <thead>
+                                    <tr>
+                                        <th>QMS</th>
+                                        <th>EMS</th>
+                                        <th>OHSMS</th>
+                                        <th>EnMS</th>
+                                        <th>FSMS</th>
+                                        <th>HACCP</th>
+                                        <th>MD-QMS</th>
+                                        <th>ISMS</th>
+                                        <th>ITSMS</th>
+                                        <th>BCMS</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>{{ form_instance.man_day_distribution.qms|default:"0" }}</td>
+                                        <td>{{ form_instance.man_day_distribution.ems|default:"0" }}</td>
+                                        <td>{{ form_instance.man_day_distribution.ohsms|default:"0" }}</td>
+                                        <td>{{ form_instance.man_day_distribution.enms|default:"0" }}</td>
+                                        <td>{{ form_instance.man_day_distribution.fsms|default:"0" }}</td>
+                                        <td>{{ form_instance.man_day_distribution.haccp|default:"0" }}</td>
+                                        <td>{{ form_instance.man_day_distribution.mdqms|default:"0" }}</td>
+                                        <td>{{ form_instance.man_day_distribution.isms|default:"0" }}</td>
+                                        <td>{{ form_instance.man_day_distribution.itsms|default:"0" }}</td>
+                                        <td>{{ form_instance.man_day_distribution.bcms|default:"0" }}</td>
+                                        <td><strong>{{ form_instance.man_day_distribution.total|default:"0" }}</strong></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </td>
+                </tr>
+                {% if form_instance.team_leader_name or form_instance.team_members or form_instance.technical_expert or form_instance.observer or form_instance.iaf_nace_holder_in_team or form_instance.observers_roles %}
+                <tr>
+                    <th style="vertical-align: top;">BSCIC Audit Team Also mention name of observer (if any) & role of observer(Qualification Upgradation/Auditor Qualifier)</th>
+                    <td colspan="4">
+                        {% if form_instance.team_leader_name %}
+                            <strong>Team Leader:</strong> {{ form_instance.team_leader_name }}<br>
+                        {% endif %}
+                        {% if form_instance.team_members %}
+                            <strong class="mt-2">Team Members:</strong> <span class="text-wrapper">{{ team_members_formatted|safe }}</span><br>
+                        {% endif %}
+                        {% if form_instance.technical_expert %}
+                            <strong class="mt-2">Technical Expert:</strong> <span class="text-wrapper">{{ form_instance.technical_expert }}</span><br>
+                        {% endif %}
+                        {% if form_instance.observer %}
+                            <strong class="mt-2">Observer:</strong> <span class="text-wrapper">{{ form_instance.observer }}</span><br>
+                        {% endif %}
+                        {% if form_instance.observers_roles %}
+                            <strong class="mt-2">Observers & Roles:</strong> <span class="text-wrapper">{{ form_instance.observers_roles }}</span><br>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endif %}
+                <tr>
+                    <th>IAF/NACE Holder in Team</th>
+                    <td colspan="4" class="text-wrapper">{{ form_instance.iaf_nace_holder_in_team }}</td>
+                </tr>
+
+                {% if form_instance.form_type == 'SA-2' %}
+                <tr>
+                    <th class="py-3">Certificate No.</th>
+                    <td class="py-3 text-wrapper">{{ form_instance.certificate_no }}</td>
+                    <th class="py-3">ARN</th>
+                    <td class="py-3 text-wrapper" colspan="2">{{ form_instance.arn_no }}</td>
+                </tr>
+                <tr>
+                    <th class="py-3" style="vertical-align: top;">SA Programme</th>
+                    <td class="py-3 text-wrapper" colspan="4" style="text-align: justify;">{{ form_instance.sa_programme_summary }}</td>
+                </tr>
+                {% else %}
+                <tr>
+                    <th class="py-3">ARN</th>
+                    <td class="py-3 text-wrapper" colspan="4">{{ form_instance.arn_no }}</td>
+                </tr>
+                {% endif %}
+
+                {% if form_instance.form_type == 'PRA' %}
+                <tr>
+                    <th class="py-3">Registration Audit Mandays</th>
+                    <td class="py-3 text-wrapper" colspan="4">{{ form_instance.registration_audit_mandays }}</td>
+                </tr>
+                {% endif %}
+
+                {% if form_instance.form_type == 'RA' %}
+                <tr>
+                    <th class="py-3">Surveillance Audits Programme</th>
+                    <td class="py-3" colspan="4">
+                        <table class="table table-sm mb-0">
+                            <thead><tr><th>Stage</th><th>Mandays</th><th>MM/YYYY</th></tr></thead>
+                            <tbody>
+                                <tr><td>SA (1st)</td><td>{{ form_instance.ra_surveillance_programme.ra_sa1_md|default:"-" }}</td><td>{{ form_instance.ra_surveillance_programme.ra_sa1_date|default:"-" }}</td></tr>
+                                <tr><td>SA (2nd)</td><td>{{ form_instance.ra_surveillance_programme.ra_sa2_md|default:"-" }}</td><td>{{ form_instance.ra_surveillance_programme.ra_sa2_date|default:"-" }}</td></tr>
+                                <tr><td>REA</td><td>{{ form_instance.ra_surveillance_programme.ra_rea_md|default:"-" }}</td><td>{{ form_instance.ra_surveillance_programme.ra_rea_date|default:"-" }}</td></tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+        </div>
+    </fieldset>
+
+    <!-- SECTION 3: NCR Table -->
+    {% if form_instance.form_type != 'PRA' %}
+    <fieldset>
+        <legend>
+            {% if form_instance.form_type == 'RA' %}Details of Findings from Stage 1 audit{% else %}Non-Conformity Report (NCR){% endif %}
+        </legend>
+        <div class="table-responsive">
+            <table class="table table-bordered form-table fixed-table">
+                <thead>
+                    <tr>
+                        <th style="width: 25%;">NCR Reference</th>
+                        <th style="width: 50%;">Details of NON-Conformity</th>
+                        <th style="width: 25%;">Standard Ref.</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for ncr in ncr_details %}
+                    <tr>
+                        <td class="text-wrapper" style="vertical-align: top;">{{ ncr.ncr_reference }}</td>
+                        <td class="text-wrapper" style="vertical-align: top; text-align: justify;">{{ ncr.details_of_non_conformity }}</td>
+                        <td class="text-wrapper" style="vertical-align: top;">{{ ncr.management_standard_reference }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="3" class="text-center">No details recorded.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </fieldset>
+    {% endif %}
+
+    <!-- SECTION 4: Scope and Requirements -->
+    <fieldset class="scope-requirements-section">
+        <legend>Audit Scope & Requirements</legend>
+        <div class="mb-3">
+            <strong>Audit Objectives & Criteria:</strong>
+            <div class="text-wrapper mt-1 scope-objective" style="text-align: justify;">
+                {% if form_instance.man_day_distribution.fsms %}
+                    To assess the effectiveness of the management system, verify that the client has identified the necessary controls based on a risk assessment and to evaluate whether the established information security objectives have been met. The audit criteria will be based on the standards outlined in FSMS with respect to FSMS , ensuring that all relevant practices and requirements are examined to confirm compliance and effectiveness, including applicable statutory and regulatory requirements relevant to the scope......
+                {% elif form_instance.man_day_distribution.fssc %}
+                    To assess the effectiveness of the management system, verify that the client has identified the necessary controls based on a risk assessment and to evaluate whether the established information security objectives have been met. The audit criteria will be based on the standards outlined in FSSC with respect to FSSC , ensuring that all relevant practices and requirements are examined to confirm compliance and effectiveness, including applicable statutory and regulatory requirements relevant to the scope......
+                {% elif form_instance.man_day_distribution.haccp %}
+                    To assess the effectiveness of the management system, verify that the client has identified the necessary controls based on a risk assessment and to evaluate whether the established information security objectives have been met. The audit criteria will be based on the standards outlined in HACCP with respect to HACCP , ensuring that all relevant practices and requirements are examined to confirm compliance and effectiveness, including applicable statutory and regulatory requirements relevant to the scope......
+                {% elif form_instance.form_type == 'SA-2' %}
+                    To assess the continuing Conformity & Effectiveness and Potential areas of Improvement of the MD-QMS with respect to and Applicable Statutory and Regulatory Requirement(relevant to scope) & maintenance of registration along with defined processess and documentation of the MD-QMS developed by client
+                {% elif form_instance.form_type == 'PRA' %}
+                    To assess the Conformity of the IMS documented information meeting the requirement of ISO 9001:2015/ISO 14001:2015 & ISO 45001:2018 documented information requirements and assessing readiness of the organization towards stage 2 planning along with defined process and documentation of the IMS developped by the client
+                {% else %}
+                    To assess the effectiveness of the management system, verify that the client has identified the necessary controls based on a risk assessment and to evaluate whether the established information security objectives have been met.
+                {% endif %}
+            </div>
+        </div>
+        <p class="scope-note"><em>***Please ensure that for registered scope activity, the complete process of production other processes are available to be assessed during Audit Visit</em></p>
+        <hr>
+        <div class="row scope-grid">
+            <div class="col-md-6">
+                <p><strong>Scope for Audit:</strong><span class="view-value text-wrapper">{{ form_instance.scope_for_audit }}</span></p>
+                <p><strong>Specific Requirement:</strong><span class="view-value text-wrapper">{{ form_instance.specific_requirement }}</span></p>
+            </div>
+            <div class="col-md-6">
+                <p><strong>Note:</strong><span class="view-value text-wrapper">{{ form_instance.note }}</span></p>
+                {% if form_instance.form_type != 'PRA' %}
+                <p><strong>Temporary Sites to Visit:</strong><span class="view-value text-wrapper">{{ form_instance.temporary_sites_to_visit }}</span></p>
+                {% endif %}
+            </div>
+        </div>
+    </fieldset>
+
+    <!-- SECTION 5: SA Programme Checklist (SA-2 ONLY) -->
+    {% if form_instance.form_type == 'SA-2' %}
+    <fieldset>
+        <legend>Surveillance Audit (SA) Programme</legend>
+        <table class="table table-bordered form-table">
+            <thead><tr><th>S.A. Conduct Number</th><th>SA 1</th><th>SA 2</th><th>SA 3</th><th>REA</th></tr></thead>
+            <tbody>
+                <tr>
+                    <th>Audit Conduct No.</th>
+                    <td class="text-wrapper">{{ form_instance.sa_programme_header.sa_header_conduct_sa1|default:"-" }}</td>
+                    <td class="text-wrapper">{{ form_instance.sa_programme_header.sa_header_conduct_sa2|default:"-" }}</td>
+                    <td class="text-wrapper">{{ form_instance.sa_programme_header.sa_header_conduct_sa3|default:"-" }}</td>
+                    <td class="text-wrapper">{{ form_instance.sa_programme_header.sa_header_conduct_rea|default:"-" }}</td>
+                </tr>
+                <tr>
+                    <th>Man Day(s)</th>
+                    <td class="text-wrapper">{{ form_instance.sa_programme_header.sa_header_man_day_sa1|default:"-" }}</td>
+                    <td class="text-wrapper">{{ form_instance.sa_programme_header.sa_header_man_day_sa2|default:"-" }}</td>
+                    <td class="text-wrapper">{{ form_instance.sa_programme_header.sa_header_man_day_sa3|default:"-" }}</td>
+                    <td class="text-wrapper">{{ form_instance.sa_programme_header.sa_header_man_day_rea|default:"-" }}</td>
+                </tr>
+                <tr>
+                    <th>MM/YYYY</th>
+                    <td class="text-wrapper">{{ form_instance.sa_programme_header.sa_header_date_sa1|default:"-" }}</td>
+                    <td class="text-wrapper">{{ form_instance.sa_programme_header.sa_header_date_sa2|default:"-" }}</td>
+                    <td class="text-wrapper">{{ form_instance.sa_programme_header.sa_header_date_sa3|default:"-" }}</td>
+                    <td class="text-wrapper">{{ form_instance.sa_programme_header.sa_header_date_rea|default:"-" }}</td>
+                </tr>
+            </tbody>
+        </table>
+        <hr>
+        <div class="table-responsive">
+            <table class="table table-bordered form-table fixed-table">
+                <thead>
+                    <tr>
+                        <th style="width: 60%;">Audit Registration Number (ARN)</th>
+                        <th class="text-center-v text-wrapper">{{ form_instance.sa_programme_header.sa_header_conduct_sa1|default:"SA 1" }}</th>
+                        <th class="text-center-v text-wrapper">{{ form_instance.sa_programme_header.sa_header_conduct_sa2|default:"SA 2" }}</th>
+                        <th class="text-center-v text-wrapper">{{ form_instance.sa_programme_header.sa_header_conduct_rea|default:"REA" }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in processed_checklist %}
+                    <tr>
+                        <td class="text-wrapper">{{ row.name }}</td>
+                        <td class="text-center-v">{% if row.cell_type == 'text' %}<span class="text-wrapper">{{ row.col3_value }}</span>{% elif row.col3 %}<i class="ri-check-fill"></i>{% endif %}</td>
+                        <td class="text-center-v">{% if row.cell_type == 'text' %}<span class="text-wrapper">{{ row.col4_value }}</span>{% elif row.col4 %}<i class="ri-check-fill"></i>{% endif %}</td>
+                        <td class="text-center-v">{% if row.cell_type == 'text' %}<span class="text-wrapper">{{ row.col5_value }}</span>{% elif row.col5 %}<i class="ri-check-fill"></i>{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </fieldset>
+    {% endif %}
+
+    <!-- SECTION: Instructions -->
+    <fieldset>
+        <legend>Auditor Instructions & Guidelines</legend>
+        <p class="text-muted small">(Auditors are requested to please keep the same scope in the report, in case if any change is to be first approved with the hqs)</p>
+        <p>BSCIC team leader will come in contact with you and provide you the audit plan b004 for above audits.</p>
+        <p>Night shift to be audited (if applicable) if night shift audit is not feasible then Auditor may plan to verify night shift records.</p>
+        <p><strong>BSCIC head quarters wishes you a pleasant interaction and best of luck.</strong></p>
+    </fieldset>
+
+    <!-- SECTION: Signatories -->
+    <fieldset>
+        <legend>Final Confirmation</legend>
+        <div class="row">
+            <div class="col-md-12">
+                <p>Should you have any query, please contact 
+                    <strong>{% if form_instance.form_type == 'SA-2' %}Harsh Vardhan, Coordinator - Surveillance Assessment{% else %}Mr. Nitesh Kumar, Assessment Coordinator{% endif %}</strong>.
+                </p>
+                <p class="mt-4">Best Regards,</p>
+                <p><strong>{% if form_instance.form_type == 'SA-2' %}Harsh Vardhan{% else %}Nitesh Kumar{% endif %}</strong><br>
+                    {% if form_instance.form_type == 'SA-2' %}(Coordinator - Surveillance Assessment){% else %}Assessment Coordinator{% endif %}
+                </p>
+            </div>
+        </div>
+    </fieldset>
+
+    <fieldset>
+        <legend>Signatories</legend>
+        <div class="row">
+            <div class="col-md-4">
+                <p><strong>Authorized Signatory:</strong><span class="view-value text-wrapper">{{ form_instance.authorized_signatory_applicant|default:"(Not signed)" }}</span></p>
+            </div>
+            <div class="col-md-4">
+                <p><strong>Audit Lead Signature:</strong><span class="view-value text-wrapper">{{ form_instance.audit_team_lead_signature|default:"(Not signed)" }}</span></p>
+            </div>
+            <div class="col-md-4">
+                <p><strong>Audit Member Signature:</strong><span class="view-value text-wrapper">{{ form_instance.audit_team_member_signature|default:"(Not signed)" }}</span></p>
+            </div>
+        </div>
+    </fieldset>
+
+    <div class="pdf-footer mt-4">
+        <div class="d-flex justify-content-between small">
+            <span>{% if form_instance.form_type == 'SA-2' %}As per Audit Cycle{% endif %}</span>
+            <span>
+                {% if form_instance.form_type == 'SA-2' %}B019 SA Rev.12 05-Sep-2023{% elif form_instance.form_type == 'PRA' %}B019 PRA R20, 05-Nov-2024{% else %}B019 RA R21, 05-Nov-2024{% endif %}
+            </span>
+        </div>
+    </div>
+</div>

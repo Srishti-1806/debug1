@@ -1,0 +1,2019 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+{% block content %}
+<style>
+  .custom-selectyu {
+    display: none;
+    position: absolute;
+    width: 100%;
+    padding: 15px;
+    max-height: 200px;
+    /* Set a max height for scrolling */
+    background-color: #f9f9f9;
+    overflow-y: scroll;
+    box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+    z-index: 2;
+    /* Make sure the dropdown appears above other content */
+  }
+
+  .custom-selectyu.show {
+    display: block;
+    z-index: 2;
+    overflow-y: scroll;
+  }
+
+  .inp {
+    height: 40px;
+    width: 100%;
+    border: 1px solid #b2b2b2;
+    outline: none;
+    padding-left: 15px;
+    position: relative;
+    /* Ensures the input is positioned correctly relative to parent */
+    z-index: 1;
+    /* Ensures the input is above the background but below the options */
+  }
+
+
+  .tick-icon {
+    display: none;
+    /* Initially hide the tick icon */
+  }
+
+  .tick-icon.show {
+    display: block;
+    /* Show the tick icon when the "show" class is present */
+    color: white;
+    font-size: 15px;
+    padding-right: 10px;
+  }
+
+
+  .option {
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    padding-left: 10px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+    margin-bottom: 2px;
+  }
+
+  .option.active {
+    color: white;
+    background-color: #006eff;
+    display: flex;
+    justify-content: space-between;
+    padding-left: 10px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+    margin-bottom: 2px;
+  }
+
+  .line-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .line {
+    flex: 1;
+    height: 1px;
+    background-color: #000;
+    /* Change to desired color */
+    margin: 0 10px;
+  }
+
+  .or-text {
+    padding: 0 10px;
+    font-weight: bold;
+    color: #000;
+    /* Change to desired color */
+  }
+
+  .redborder {
+    border: 1px red solid !important;
+  }
+
+  .my-swal-title {
+    font-size: 16px !important;
+  }
+
+  .my-swal-button,
+  .my-small-button,
+  .my-red-button {
+    font-size: 12px !important;
+    padding: 6px 12px !important;
+  }
+
+  .my-red-button {
+    background-color: #dc3545 !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 4px !important;
+  }
+
+  .mainbflex {
+    display: flex;
+    justify-content: flex-start;
+    align-items: flex-start;
+  }
+
+  .mainbflex>label {
+    margin-right: 10px;
+    font-size: 30px;
+    margin-bottom: 0px;
+
+  }
+
+  .amn {
+    font-size: 11px;
+    margin-top: 3px;
+  }
+
+  .quotation-b002-title {
+    text-align: center;
+    text-decoration: underline;
+    margin-top: 30px;
+  }
+
+  .quotation-b002-table {
+    table-layout: fixed;
+    width: 100%;
+  }
+
+  .quotation-b002-table th {
+    width: 30%;
+  }
+
+  .quotation-b002-table th,
+  .quotation-b002-table td,
+  .quotation-b002-table span,
+  .quotation-b002-table table th,
+  .quotation-b002-table table td {
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    vertical-align: top;
+  }
+
+  .quotation-b002-table span {
+    display: inline-block;
+    max-width: 100%;
+  }
+
+  .quotation-b002-table input {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .quotation-b002-table table {
+    table-layout: fixed;
+    width: 100%;
+    margin-bottom: 0;
+  }
+
+  @media (max-width: 768px) {
+    #field {
+      padding: 16px !important;
+    }
+
+    .quotation-b002-title {
+      font-size: 1.15rem;
+      line-height: 1.35;
+    }
+
+    .quotation-b002-table th,
+    .quotation-b002-table td {
+      padding: 0.45rem;
+      font-size: 13px;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .quotation-b002-table > tbody > tr > th,
+    .quotation-b002-table > tbody > tr > td {
+      display: block;
+      width: 100% !important;
+    }
+
+    .quotation-b002-table > tbody > tr > th {
+      border-bottom: 0;
+    }
+  }
+</style>
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="row">
+        <div class="col-xl-11 col-sm-10 col-8 mb-xl-0 mb-4">
+          {% comment %} <div class="card"> {% endcomment %}
+            {% comment %} <div class="card-body p-3"> {% endcomment %}
+              <div class="row">
+                <div class="col-md-1 col-3">
+                  <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
+                    <i class="ri-attachment-line text-lg opacity-10" aria-hidden="true"></i>
+                  </div>
+                </div>
+                <div class="col-md-11 col-9" style="display:flex; align-items:center;">
+                  <div class="numbers">
+                    <h5 class="font-weight-bolder mb-0">Edit Quotation:</h5>
+                  </div>
+                </div>
+              </div>
+              {% comment %}
+            </div> {% endcomment %}
+            {% comment %} </div> {% endcomment %}
+        </div>
+        <div class="col-xl-1 col-sm-2 col-4 mb-xl-0 mb-4">
+          <div id="loading"></div>
+        </div>
+      </div>
+      <form method="post" action="{% url 'addLead_save' %}" id="addLead">
+        <div class="card mt-4" style="padding:30px;" id="field">
+          {% if messages %}
+          <div class="form-group">
+            <div class="col-12">
+              {% for message in messages %}
+              {% if message.tags == "error" %}
+              <div class="alert alert-danger alert-dismissible fade show" role="alert"
+                style="color:white; font-weight:600;">
+                {{ message }}
+              </div>
+              {% elif message.tags == "success" %}
+              <div class="alert alert-success alert-dismissible fade show" role="alert"
+                style="color:white; font-weight:600;">
+                {{ message }}
+              </div>
+              {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+
+          {% csrf_token %}
+          <input type="hidden" class="form-control" name="enteredBy" value={{user.id}} readonly>
+          <!-- Common Selectors -->
+          <div class="row">
+    <div class="col-sm-6">
+    <div class="form-group">
+        <label for="lead_id" class="dd">Select Lead</label>
+        <select class="form-control item_required_lead" name="lead_id" id="lead_id" disabled>
+            <option value="">---Please Choose an option---</option>
+
+            {% for lead in leads_list %}
+                <option value="{{ lead.lead_select_value }}"
+                    {% if quotation.lead_type == lead.lead_type and quotation.lead_id == lead.lead_id %}
+                        selected
+                    {% endif %}
+                >
+                    {{ lead.select_label }}
+                </option>
+            {% endfor %}
+        </select>
+    </div>
+</div>
+
+
+    <div class="col-sm-6">
+        <div class="form-group">
+            <label for="quotation_type" class="col-form-label">Select Quotation Type</label>
+            <select class="form-control item_required_lead" name="quotation_type" id="quotation_type" disabled>
+                <option value="">---Please Choose an option---</option>
+                {% for qt in leads_list %}
+                    {% if qt.lead_id == quotation.lead_id %}
+                        {% for qtype in qt.quotation_types %}
+                            <option value="{{ qtype }}" {% if quotation.quotation_type == qtype %}selected{% endif %}>
+                                {{ qtype }}
+                            </option>
+                        {% endfor %}
+                    {% endif %}
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+</div>
+
+
+
+          <!-- ================= ISO FIELDS ================= -->
+       <div id="iso_letter" style="display:none; border:1px solid #ccc; padding:20px; margin-top:20px; background:white;">
+
+    <p>Dear Mr. <span id="iso_client_name"></span> 
+<span style="float:right;">Ref: <span id="iso_reference"></span></span>
+    </p>
+
+    <p>
+        <strong>Company Name:</strong> <span id="iso_company"></span>
+        <span style="float:right;">Date: <span id="iso_date"></span></span>
+    </p>
+
+    <p><strong>Address:</strong> <span id="iso_address"></span></p>
+
+    <br>
+
+    <p>Dear Sir / Madam,</p>
+
+<p><strong id="iso_ref_line">Ref: ISO 9001:2015 Registration</strong></p>
+
+    <p>We thank you for your confidence shown in BSCIC.</p>
+
+   <p id="iso_best_quote">
+    On the basis of the information received in our company profile Questionnaire,
+    we are pleased to offer you our best quote for your ISO 9001:2015 Registration to BSCIC.
+</p>
+
+
+    <p><strong>Scope:</strong> <span id="iso_scope"></span></p>
+    <p><strong>No. of Locations:</strong> <span id="iso_locations"></span></p>
+    <h5>Accreditation & Standards</h5>
+
+<table class="table table-bordered" id="iso_accreditation_table">
+    <thead>
+        <tr>
+            <th>Accreditation</th>
+            <th>Standard</th>
+        </tr>
+    </thead>
+    <tbody id="iso_accreditation_table_body">
+        <!-- JS will insert rows here -->
+    </tbody>
+</table>
+
+
+    <br>
+
+    <h5>The Fee Schedule is as below:</h5>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr><th>S.No.</th><th>Process</th><th>Amount (Rs.)</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>i)</td>
+                <td>Application Fee</td>
+                <td><input type="number" class="form-control" name="application_fee"></td>
+            </tr>
+            <tr>
+                <td>ii)</td>
+                <td>Stage 1 Fee (Document Review)(<span id="iso_stage1_md"></span> MDs)</td>
+                
+                <td><input type="number" class="form-control" name="stage1_fee"></td>
+            </tr>
+            <tr>
+                <td>iii)</td>
+                <td>Stage 2 Fee (Registration Assessment) (<span id="iso_stage2_md"></span> MDs)</td>
+                <td><input type="number" class="form-control" name="stage2_fee"></td>
+            </tr>
+            <tr>
+                <td>iv)</td>
+                <td>Certification Fee</td>
+                <td><input type="number" class="form-control" name="certification_fee"></td>
+            </tr>
+            <tr>
+                <td>v)</td>
+                <td>Total Amount Up to Certification</td>
+                <td><strong><span id="total_certification">0</span></strong></td>            </tr>
+        </tbody>
+    </table>
+
+    <br>
+
+    <h6>Annual Surveillance for year 2026</h6>
+    <table class="table table-bordered">
+        <thead>
+            <tr><th>S.No.</th><th>Process</th><th>Amount (Rs.)</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>i)</td>
+                <td>First Annual Surveillance Assessment Fee (<span id="iso_surveillance_md_2026"></span> MDs)</td>
+                <td><input type="number" class="form-control" name="surveillance_2026"></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h6>Annual Surveillance for year 2027</h6>
+    <table class="table table-bordered">
+        <thead>
+            <tr><th>S.No.</th><th>Process</th><th>Amount (Rs.)</th></tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>i)</td>
+                <td>First Annual Surveillance Assessment Fee (<span id="iso_surveillance_md_2027"></span> MDs)</td>
+                <td><input type="number" class="form-control" name="surveillance_2027"></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <br>
+
+    <p><strong>Note:</strong> Calculation of on-site audit time is based on the number of employees ...</p>
+
+    <!-- UPDATED: Textarea -->
+    <p>
+        <label><strong>Mandays Reduction Justification (if any):</strong><span id="mandays_justification"></span></label>
+    </p>
+
+    <p>
+        We have offered you the Triennial Certification and Annual Surveillance Scheme...
+    </p>
+
+    <p>
+        In addition to the above, travel, boarding, lodging and other incidentals shall be payable.
+    </p>
+
+    <p>
+        The above fees do not include supplementary Assessment ...
+    </p>
+
+    <p>
+        An advance of 50% will be payable upon acceptance ...
+    </p>
+
+    <p><strong>Payment Details:</strong></p>
+    <ul>
+        <li>Account Name: BSCIC Certifications Pvt. Ltd.</li>
+        <li>IFSC Code: HDFC0000615</li>
+        <li>Bank Name: HDFC Bank Ltd.</li>
+        <li>Account No: 02792320001309</li>
+        <li>GST No.: 06AADCB5594L1ZA</li>
+    </ul>
+        <hr style="border: 1px solid #000; margin-top:40px; margin-bottom:25px;">
+
+    <!-- B018 FORM STARTS HERE -->
+<h4 class="quotation-b002-title">
+    B002 – Registration Application
+</h4>
+
+<br>
+
+<table class="table table-bordered quotation-b002-table">
+    <tbody>
+        <tr>
+            <th width="30%">Applicant (Organisation)</th>
+            <td><span id="b018_company"></span></td>
+        </tr>
+
+        <tr>
+            <th>Address</th>
+            <td><span id="b018_address"></span></td>
+        </tr>
+
+        <tr>
+            <th>Telephone / Mobile</th>
+            <td><span id="b018_phone"></span></td>
+        </tr>
+
+        <tr>
+            <th>Website</th>
+            <td><span id="b018_website"></span></td>
+        </tr>
+
+        <tr>
+            <th>Email</th>
+            <td><span id="b018_email"></span></td>
+        </tr>
+
+        <tr>
+            <th>Contact Person</th>
+            <td><span id="b018_contact"></span></td>
+        </tr>
+
+        <tr>
+            <th>Registration Applied For</th>
+            <td><span id="b018_registration_for"></span></td>
+        </tr>
+
+        <tr>
+            <th>BSCIC Price Quotation Ref No.</th>
+            <td><span id="b018_reference_no"></span></td>
+        </tr>
+
+        <tr>
+            <th>Date</th>
+            <td><span id="b018_date"></span></td>
+        </tr>
+
+    </tbody>
+</table>
+
+<br>
+
+<h5>Applicant’s Activities for Registration</h5>
+<table class="table table-bordered quotation-b002-table">
+    <tbody>
+        <tr>
+            <th width="30%">Scope</th>
+            <td><span id="b018_scope"></span></td>
+        </tr>
+    </tbody>
+</table>
+
+<br>
+
+<h5>If different Invoice / Mail Address</h5>
+<table class="table table-bordered quotation-b002-table">
+    <tbody>
+        <tr>
+            <th width="30%">Invoice / Mail Address</th>
+            <td><input type="text" id="b018_invoice_address"></td>
+        </tr>
+    </tbody>
+</table>
+
+<br>
+
+<h5>Application Payment Details</h5>
+<table class="table table-bordered quotation-b002-table">
+    <tbody>
+        <tr>
+            <th width="30%">Cheque / Draft No.</th>
+            <td><input type="text" id="b018_payment_number"></td>
+        </tr>
+
+        <tr>
+            <th>Amount</th>
+            <td><input type="text" id="b018_payment_amount"></td>
+        </tr>
+    </tbody>
+</table>
+
+<br>
+<div id="other_sites_section">
+
+<h5>Address of Other Sites Under Registration</h5>
+
+<table class="table table-bordered quotation-b002-table">
+    <thead>
+        <tr>
+            <th>S.No.</th>
+            <th>Site Address</th>
+        </tr>
+    </thead>
+    <tbody id="b018_other_sites_body">
+        <!-- JS will append rows here -->
+    </tbody>
+</table>
+</div>
+
+<br>
+
+<h5>Target for Registration Assessment</h5>
+
+<table class="table table-bordered quotation-b002-table">
+    <tbody>
+        <tr>
+            <th width="30%">Target Date</th>
+            <td><input type="date" id="b018_target_date"></td>
+        </tr>
+
+        <tr>
+            <th>No. of Site Locations</th>
+            <td><span id="b018_site_locations"></span></td>
+        </tr>
+    </tbody>
+</table>
+<!-- B018 FORM ENDS HERE -->
+
+</div>
+
+<div id="cemarking_letter" style="display:none; border:1px solid #ccc; padding:20px; margin-top:20px; background:white;">
+
+    <p>
+        Dear Mr. <span id="ce_contact_person"></span>
+
+        <span style="float:right;">
+            Ref: <span id="cemarking_reference_no"></span>
+        </span>
+    </p>
+
+    <p>
+        <span style="float:right;">
+            Date: <span id="ce_date"></span>
+        </span>
+    </p>
+
+    <br>
+
+    <p>Dear Sir,</p>
+
+    <p>We thank you for your confidence shown in BSCIC.</p>
+
+    <p>
+        On the basis of the information received in our company profile Questionnaire,
+        we are pleased to offer you our best quote for 
+        <strong><span id="ce_company_name"></span></strong> for CE-Marking.
+    </p>
+
+    <p><strong>Product Type:</strong> <span id="ce_product_type"></span></p>
+
+    <p><strong>Related to Directive(s):</strong> <span id="ce_directive"></span></p>
+
+    <p><strong>Standard:</strong> <span id="ce_standard"></span></p>
+
+    <p><strong>Body:</strong> ECM</p>
+
+
+    <!-- ================= MOVED & CHANGED SECTION ================= -->
+    <h5>Location Details</h5>
+
+    <p>
+        <strong>Address:</strong><br>
+        <textarea id="ce_address" class="form-control" rows="3" placeholder="Enter Address"></textarea>
+    </p>
+
+    <p>
+        <strong>No. of Locations:</strong>
+        <input type="number" id="ce_locations" class="form-control" style="width:200px; display:inline-block;">
+        
+        &nbsp;&nbsp;
+
+        <strong>No. of Site Locations:</strong>
+        <input type="number" id="ce_site_locations" class="form-control" style="width:200px; display:inline-block;">
+    </p>
+    <!-- =========================================================== -->
+
+
+    <h5>The Fee Schedule is as below:</h5>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>S. No.</th>
+                <th>Process</th>
+                <th>Amount (Rs.)</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            <tr>
+                <td>i)</td>
+                <td>CE-Marking Fee</td>
+                <td>
+                    <input type="number" 
+                           id="ce_amount" 
+                           class="form-control" 
+                           placeholder="Enter Amount">
+                </td>
+            </tr>
+
+            <tr>
+                <td>ii)</td>
+                <td>GST (18%)</td>
+                <td><span id="ce_gst_text">0</span></td>
+            </tr>
+
+            <tr>
+                <td>iii)</td>
+                <td><strong>Total</strong></td>
+                <td><strong><span id="ce_total_text">0</span></strong></td>
+            </tr>
+        </tbody>
+    </table>
+
+    <p>
+        In addition to the above, travel, boarding, lodging and other incidentals shall be payable
+        by your company. Testing as Per Actual. Certification Period: 5 yrs.
+    </p>
+
+    <p>
+        An advance of Rs <span id="ce_advance_amount">0</span> shall be payable upon
+        the acceptance of this offer.
+    </p>
+
+</div>
+
+
+<div id="mdr_letter" style="display:none; border:1px solid #ccc; padding:20px; margin-top:20px; background:white;">
+    <p>Dear Mr. <span id="mdr_client_name"></span> 
+        <span style="float:right;">Ref. No. <span id="mdr_reference"></span></span>
+    </p>
+
+    <p>
+        <strong>Company Name:</strong> <span id="mdr_company"></span>
+        <span style="float:right;">Date: <span id="mdr_date"></span></span>
+    </p>
+
+    <p><strong>Address:</strong> <span id="mdr_address"></span></p>
+
+    <br>
+
+    <p>Dear Sir,</p>
+
+    <p><strong>Ref: Services of Notification Body for Medical Devices as per MDR, 2017
+        (Fourth Schedule & Fifth Schedule)</strong></p>
+
+    <p>
+        We Thank you for showing confidence shown in services of BSCIC Certifications Private Limited
+        as a Notified Body for carrying out conformity assessment.
+    </p>
+
+    <p>
+        Based on the requirements of Fifth Schedule and Technical Review of Product(s) relevant documentation which are applied for license as mentioned in Fourth Schedule of Medical Device Rules, 2017 for the purpose of application of Medical Device license, BSCIC shall apply for an Onsite Technical Review and an Onsite assessment of manufacturer Quality Management System as Notified Body. 
+    </p>
+
+    <p><strong>No. of Locations:</strong> One</p>
+    
+    <p><strong>Reference File No. Notice Issued from DCG:</strong>
+      <input type="text" class="form-control" id="mdr_file_number">
+    </p>
+    <p>On the basis of the information received in our Profile Questionnaires, we are pleased to offer you our best quote for your Notification requirements.</p>
+
+<p>The below Fee Schedule is as per following Schedules of Medical Device Rules 2017:</p>
+
+<ul style="margin-left:20px;">
+    <li><strong>Fourth Schedule</strong> – Technical Review of product documents required for grant of License to manufacture for sale, for distribution, or for import.</li>
+    <li><strong>Fifth Schedule</strong> – On-site audit of manufacturer’s Quality Management System for Medical Devices.</li>
+</ul>
+
+   <table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>S.No.</th>
+            <th>Process</th>
+            <th>Mandays per Cost (Input)</th>
+            <th>Amount (Auto Calculated)</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>i)</td>
+            <td>Pre-visit – Validation</td>
+            <td>NA</td>
+            <td>NA</td>
+        </tr>
+
+        <tr>
+            <td>ii)</td>
+            <td>
+                Technical Review (Fourth Schedule) 
+                (<span id="mdr_mandays_tech"></span> MD)
+            </td>
+
+            <!-- user will enter mandays cost -->
+            <td>
+                <input type="number" class="form-control" id="mdr_tech_rate">
+            </td>
+
+            <!-- auto calculated text -->
+            <td>
+                <span id="mdr_tech_amount"></span>
+            </td>
+        </tr>
+
+        <tr>
+            <td>iii)</td>
+            <td>
+                On-site QMS Audit 
+                (<span id="mdr_mandays_qms"></span> MD)
+            </td>
+
+            <td>
+                <input type="number" class="form-control" id="mdr_qms_rate">
+            </td>
+
+            <td>
+                <span id="mdr_qms_amount"></span>
+            </td>
+        </tr>
+
+        <tr>
+            <td>iv)</td>
+            <td>
+                Report Writing 
+                (<span id="mdr_mandays_report"></span> MD)
+            </td>
+
+            <td>
+                <input type="number" class="form-control" id="mdr_report_rate">
+            </td>
+
+            <td>
+                <span id="mdr_report_amount"></span>
+            </td>
+        </tr>
+    </tbody>
+</table>
+
+<br><br>
+<h5><strong>Notes:</strong></h5>
+
+<p>
+    <em>
+        *Calculation of on-site audit time is based on the number of employees in the company. 
+        Where applicable, this has been reduced to the effective number of employees, based on the information you have given us. 
+        An audit day means eight hours on-site. Additional Manday will be required for Technical Review due to deficiency in documentation 
+        which shall be chargeable.
+    </em>
+</p>
+
+<p>
+    The Annual Surveillance assessment shall be <strong>1/3 man-days of total initial assessment</strong> as specified in Table – 1, 
+    as per Notice/File no. <strong>29/MISC/3/2017 – DC (288) dated 21.02.2018</strong>.
+</p>
+
+<p>
+    The above review assumes one round of Technical File review. Any <strong>additional round</strong> will require additional 
+    man-days as applicable as per Notice/File no. <strong>29/MISC/3/2017 – DC (288) dated 21.02.2018</strong>.
+</p>
+
+<p>
+    In addition to the above, <strong>travel, boarding, lodging and other incidentals</strong> shall be payable by your company 
+    depending on the number of auditors.
+</p>
+
+<p>
+    The above fees do <strong>not include the supplementary Assessment</strong>. In case major nonconformities are found and a follow-up 
+    Onsite visit is required, additional assessment will be chargeable at 
+    <strong>Rs. 12000/- (Rupees Twelve Thousand Five Hundred only) per man day</strong>.
+</p>
+
+<br>
+
+<h5><strong>List of Devices for Assessment</strong></h5>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Sr. No.</th>
+            <th>Generic Name of Device</th>
+            <th>Brand Name (Optional)</th>
+            <th>Notified Category of Medical Devices</th>
+            <th>Class of Devices</th>
+        </tr>
+    </thead>
+    <tbody id="mdr_devices_body">
+        <!-- Rows user will fill -->
+        <tr>
+            <td>1</td>
+            <td><input type="text" class="form-control"></td>
+            <td><input type="text" class="form-control"></td>
+            <td><input type="text" class="form-control"></td>
+            <td><input type="text" class="form-control"></td>
+        </tr>
+
+        <tr>
+            <td>2</td>
+            <td><input type="text" class="form-control"></td>
+            <td><input type="text" class="form-control"></td>
+            <td><input type="text" class="form-control"></td>
+            <td><input type="text" class="form-control"></td>
+        </tr>
+    </tbody>
+</table>
+
+<br>
+
+<h5><strong>Payment Details</strong></h5>
+
+<p>
+    An advance amount of <strong>Rs 00 (Rupees Zero Thousand only)</strong> shall be payable upon acceptance of this offer.
+</p>
+
+<p><strong>Kindly make payment by DD/Cheque payable at Faridabad in favour:</strong></p>
+
+<p><strong>Account Name:</strong> BSCIC Certifications Pvt Ltd.</p>
+<p><strong>Account No:</strong> 02792320001309</p>
+<p><strong>Bank Name:</strong> HDFC Bank Ltd.</p>
+<p><strong>IFSC Code:</strong> HDFC0000615</p>
+
+<p>
+    In addition, any other government levies (e.g., <strong>GST @ 18%</strong>) as applicable shall be payable.
+</p>
+
+<br>
+
+<h5><strong>Liability and Indemnification</strong></h5>
+
+<p><strong>Limitation of Liability:</strong></p>
+
+<p>
+    The Company is neither an insurer nor a guarantor and disclaims all liability in such capacity. 
+    Clients seeking a guarantee against loss or damage should obtain appropriate insurance.
+</p>
+
+<p>
+    Reports of Findings are issued on the basis of information, documents and/or samples provided by, 
+    or on behalf of, the Client and solely for the benefit of the Client, who is responsible for acting 
+    as it sees fit on the basis of such.
+</p>
+
+</div>
+
+<!-- ===========================
+      FSSAI LETTER SECTION
+============================ -->
+<div id="fssai_letter" style="display:none; border:1px solid #ccc; padding:20px; margin-top:20px; background:white;">
+
+    <p>
+        Dear Mr. <span id="fssai_client_name"></span>
+        <span style="float:right;">Ref. No. <span id="fssai_reference"></span></span>
+    </p>
+
+    <p>
+        <strong>Company Name:</strong> <span id="fssai_company"></span>
+        <span style="float:right;">Date: <span id="fssai_date"></span></span>
+    </p>
+
+    <p><strong>Address:</strong> <span id="fssai_address"></span></p>
+
+    <br>
+
+    <p>Dear Sir,</p>
+
+    <p>
+        <strong>Ref: Services for Third Party FSSAI Food Safety Audit</strong>
+    </p>
+
+    <p>
+        On the basis of the information received in our company profile Questionnaire, 
+        we are pleased to offer you our best quote for your <strong>FSSAI Registration</strong> to BSCIC.
+    </p>
+
+    <p><strong>Scope of Audit:</strong> <span id="fssai_scope"></span></p>
+
+    <p><strong>Accreditation:</strong> BSCIC</p>
+    <p><strong>No. of Locations:</strong> One</p>
+
+
+   <h5>The Fee Schedule is as below:</h5>
+
+<table class="table table-bordered" id="fssai_fee_table">
+    <thead>
+        <tr>
+            <th>S.No</th>
+            <th>Process</th>
+            <th>Mandays</th>
+            <th>Amount (Rs)</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+            <td>i)</td>
+            <td>Third Party Food Safety Audit Fee</td>
+            <td><input type="number" class="form-control" id="fssai_md_input"></td>
+            <td><input type="number" class="form-control" id="fssai_amount_input"></td>
+        </tr>
+
+        <tr>
+            <td>ii)</td>
+            <td>GST Payable (18%)</td>
+            <td>-</td>
+            <td><span id="fssai_gst_text">0</span></td>
+        </tr>
+
+        <tr>
+            <td>iii)</td>
+            <td><strong>Total Amount</strong></td>
+            <td>-</td>
+            <td><strong><span id="fssai_total_text">0</span></strong></td>
+        </tr>
+    </tbody>
+</table>
+
+
+    <p>
+        <strong>Note:</strong> Calculation of On-site Audit time is based on the number of employees in the Company/Office.
+        Where applicable, this has been reduced to the effective number of employees. An audit day means eight hours on-site.
+    </p>
+
+    <p>
+        In addition to the above, Auditor travel, boarding, lodging and other incidentals shall be payable by your company.
+    </p>
+
+    <p>
+        An advance of Rs 00 (Rupees Zero Thousand only) shall be payable upon acceptance of this offer.
+    </p>
+
+    <p><strong>Payment Details:</strong></p>
+    <p><strong>Account Name:</strong> BSCIC Certifications Pvt. Ltd.</p>
+    <p><strong>Account No:</strong> 02792320001309</p>
+    <p><strong>Bank Name:</strong> HDFC Bank Ltd.</p>
+    <p><strong>IFSC Code:</strong> HDFC0000615</p>
+    <p><strong>GST No.:</strong> 06AADCB5594L1ZA</p>
+
+    <p>
+        In addition, any government levies (e.g., GST @18%) shall be payable by your company.
+    </p>
+
+    <br>
+
+    <p><strong>Please confirm your acceptance (duly stamped) below.</strong></p>
+
+    <p>
+        We shall be pleased to serve value to your Third Party FSSAI Audit and look forward to a positive relationship.
+    </p>
+
+    <p><strong>For & On Behalf of BSCIC Certifications Pvt. Ltd.</strong></p>
+
+</div>
+
+<div id="certin_letter" style="display:none; border:1px solid #ccc; padding:20px; margin-top:20px; background:white;">
+
+    <p>
+        Dear Mr. <span id="certin_client_name"></span>
+
+        <!-- 🔥 Add this below: (Ref. No.) -->
+        <span style="float:right;">
+            Ref. No. <span id="certin_reference_no"></span>
+        </span>
+    </p>
+
+    <p>
+        <strong>Company Name:</strong> <span id="certin_company"></span>
+
+        <!-- 🔥 Date stays here on right -->
+        <span style="float:right;">Date: <span id="certin_date"></span></span>
+    </p>
+
+    <br>
+
+    <p><strong>Address:</strong> <span id="certin_address"></span></p>
+
+    <p>Dear Sir,</p>
+
+    <!-- 🔥 This is dynamic activity ref line -->
+    <p><strong><span id="certin_reference"></span></strong></p>
+
+    <p id="certin_intro"></p>
+
+    <h5>Commercials</h5>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Activity</th>
+                <th>Price (INR)</th>
+            </tr>
+        </thead>
+
+        <tbody id="certin_activity_table_body"></tbody>
+
+        <tfoot>
+            <tr>
+                <td>GST (18%)</td>
+                <td><span id="certin_gst_text">0</span></td>
+            </tr>
+            <tr>
+                <td><strong>Total</strong></td>
+                <td><strong><span id="certin_total_text">0</span></strong></td>
+            </tr>
+        </tfoot>
+    </table>
+
+</div>
+
+
+<div id="tender_letter" style="display:none; border:1px solid #ccc; padding:20px; background:white">
+
+    <p>
+        <strong>Ref No:</strong> <span id="tender_reference"></span>
+        <span style="float:right"><strong>Date:</strong> <span id="tender_date"></span></span>
+    </p>
+
+    <p><strong>To,</strong></p>
+    <p><span id="tender_company"></span></p>
+
+    <br>
+
+    <p>Dear Sir / Madam,</p>
+
+    <p>
+        <strong>Ref. Budgetary Quotation for <span id="tender_for_standard"></span></strong>
+    </p>
+
+    <p>
+        We thank you for your confidence shown in BSCIC.
+        Based on the information received through email, we are pleased to offer you our best quote for your
+        <span id="tender_for_standard_2"></span>.
+    </p>
+
+    <br>
+
+    <h5><strong>Budgetary Quotation</strong></h5>
+
+    <table class="table-bordered">
+        <thead>
+            <tr>
+                <th>Sl. No.</th>
+                <th>Name of Work</th>
+                <th>UoM</th>
+                <th>Qty</th>
+                <th>Rate (Rs)</th>
+                <th>Amount (Rs) including GST 18%</th>
+            </tr>
+        </thead>
+
+        <tbody id="tender_table_body">
+            <tr>
+                <td>1</td>
+                <td id="tender_dynamic_audit_text"></td>
+
+                <td>Job</td>
+                <td><input type="number" class="form-control tender_qty"></td>
+                <td><input type="number" class="form-control tender_rate"></td>
+<td><span class="tender_amount">0</span></td>
+            </tr>
+
+            <tr>
+                <td>2</td>
+                <td>Surveillance Audit #1 Fees (Inclusive of audit & reporting)</td>
+                <td>Job</td>
+                <td><input type="number" class="form-control tender_qty"></td>
+                <td><input type="number" class="form-control tender_rate"></td>
+<td><span class="tender_amount">0</span></td>
+            </tr>
+
+            <tr>
+                <td>3</td>
+                <td>Surveillance Audit #2 Fees (Inclusive of audit & reporting)</td>
+                <td>Job</td>
+                <td><input type="number" class="form-control tender_qty"></td>
+                <td><input type="number" class="form-control tender_rate"></td>
+<td><span class="tender_amount">0</span></td>
+            </tr>
+
+            <tr>
+                <td colspan="5"><strong>Grand Total (including GST 18%)</strong></td>
+<td><span id="tender_grand_total">0</span></td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+
+         
+
+
+          <div class="modal-footer">
+            <button type="button" class="btn bg-gradient-primary" id="quotation_save">Submit</button>
+          </div>
+          {% comment %}
+        </div> {% endcomment %}
+    </div>
+  </div>
+  </form>
+  <form id="formSubmit" method="POST" action="{% url 'uploadBulkData' %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="hidden" name="jsonData">
+  </form>
+</div>
+</div>
+{% comment %} modal {% endcomment %}
+
+<script>
+    const selectedType = "{{ quotation.quotation_type }}";
+    const selectedStatus = Number("{{ quotation.status }}"); // convert to number
+    function makeAllReadOnly(containerId) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+
+    // Make inputs readOnly
+    container.querySelectorAll("input, textarea, select").forEach(el => {
+        el.setAttribute("readonly", true);
+        el.setAttribute("disabled", true);
+    });
+}
+   
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+    // Get the selected quotation type from the hidden field or select
+    const selectedType = "{{ quotation.quotation_type }}"; // Django template variable
+    const selectedStatus = "{{ quotation.status }}";
+    console.log("Selected Quotation status:", selectedStatus);
+    const quotationData = JSON.parse('{{ quotation.quotation_data|escapejs }}');
+    console.log("Quotation Data:", quotationData);
+    const isReadOnly = (selectedStatus === 2);
+
+ populateQuotation(quotationData);
+
+    // Map quotation type to the corresponding div id
+    const typeToDiv = {
+        "ISO": "iso_letter",
+        "MDR": "mdr_letter",
+        "FSSAI": "fssai_letter",
+        "CERTIN": "certin_letter",
+        "TENDER": "tender_letter",
+        "CEMARKING": "cemarking_letter"
+    };
+    if (selectedType === "ISO") initISO();
+    if (selectedType === "FSSAI") initFSSAI();
+    if (selectedType === "CERTIN") initCERTIN();
+    if (selectedType === "CEMARKING") initCEMARKING();
+    if (["MDR", "CDSCO"].includes(selectedType)) initMDR();
+    if (selectedType === "TENDER") initTENDER();
+
+    // First hide all sections
+    Object.values(typeToDiv).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = "none";
+    });
+
+    // Show the selected section
+    const selectedDivId = typeToDiv[selectedType];
+    if (selectedDivId) {
+        const selectedDiv = document.getElementById(selectedDivId);
+        if (selectedDiv) selectedDiv.style.display = "block";
+    }
+});
+</script>
+
+
+
+<script>
+  function setText(id, value) {
+    const el = document.getElementById(id);
+    if (el) el.innerText = value || "";
+}
+
+function setValue(name, value) {
+    const el = document.querySelector(`[name='${name}']`);
+    if (el) el.value = value || "";
+}
+
+function setInput(id, value) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (el.value !== undefined) {
+        el.value = value || "";
+    } else {
+        el.innerText = value || "";
+    }
+}
+function populateQuotation(json) {
+    const standard = json.standard;
+
+    // ------------------ ISO ------------------
+    if (standard === "ISO") {
+        setText("iso_company", json.company_name);
+        setText("iso_client_name", json.client_name);
+        setText("iso_address", json.address);
+        setText("iso_reference", json.reference_no);
+        setText("iso_date", json.date);
+
+        // Fields
+        setText("iso_scope", json.content.fields.scope);
+        setText("iso_locations", json.content.fields.locations);
+        setValue("application_fee", json.content.fields.application_fee);
+        setText("iso_stage1_md", json.content.fields.stage1_md);
+        setValue("stage1_fee", json.content.fields.stage1_fee);
+        setText("iso_stage2_md", json.content.fields.stage2_md);
+        setValue("stage2_fee", json.content.fields.stage2_fee);
+        setValue("certification_fee", json.content.fields.certification_fee);
+        setText("total_certification", json.content.fields.total_certification);
+        setText("iso_surveillance_md_2026", json.content.fields.surveillance_md);
+        setValue("surveillance_2026", json.content.fields.surveillance_2026);
+        setText("iso_surveillance_md_2027", json.content.fields.surveillance_md);
+        setValue("surveillance_2027", json.content.fields.surveillance_2027);
+        setText("mandays_justification", json.content.fields.manday_justification);
+
+        // Accreditation Table
+        const accreditationBody = document.getElementById("iso_accreditation_table_body");
+        if (accreditationBody) {
+            accreditationBody.innerHTML = ""; // clear existing
+            json.content.tables.accreditation.forEach(item => {
+                const row = document.createElement("tr");
+                row.innerHTML = `<td>${item.accreditation}</td><td>${item.standard}</td>`;
+                accreditationBody.appendChild(row);
+            });
+        }
+
+        // B018 Form
+        if (json.content.fields.b018) {
+            Object.keys(json.content.fields.b018).forEach(key => {
+                setInput(`b018_${key}`, json.content.fields.b018[key]);
+            });
+        }
+
+        // B018 Other Sites Table
+        const other_sites_section = document.getElementById("other_sites_section");
+        if (json.content.tables.b018_other_sites.length === 0) {
+            other_sites_section.style.display = "none";
+        } else {
+            other_sites_section.style.display = "block";
+        }
+        const otherSitesBody = document.getElementById("b018_other_sites_body");
+        if (otherSitesBody) {
+            otherSitesBody.innerHTML = "";
+            json.content.tables.b018_other_sites.forEach(item => {
+                const row = document.createElement("tr");
+                row.innerHTML = `<td>${item.sno}</td><td>${item.address}</td>`;
+                otherSitesBody.appendChild(row);
+            });
+        }
+    }
+
+    // ------------------ FSSAI ------------------
+    if (standard === "FSSAI") {
+        setText("fssai_company", json.company_name);
+        setText("fssai_client_name", json.client_name);
+        setText("fssai_address", json.address);
+        setText("fssai_date", json.date);
+        setText("fssai_reference", json.reference_no);
+        setText("fssai_scope", json.content.fields.scope);
+        setInput("fssai_md_input", json.content.fields.manday);
+        setInput("fssai_amount_input", json.content.fields.audit_fee);
+        setText("fssai_gst_text", json.content.fields.gst_fee);
+        setText("fssai_total_text", json.content.fields.total_fee);
+    }
+
+    // ------------------ CEMARKING ------------------
+    if (standard === "CEMARKING") {
+        setText("ce_company_name", json.company_name);
+        setText("ce_contact_person", json.client_name);
+        setText("ce_address", json.address);
+        setText("ce_date", json.date);
+        setText("cemarking_reference_no", json.reference_no);
+        setText("ce_scope", json.content.fields.scope);
+        setInput("ce_amount", json.content.fields.amount);
+        setText("ce_gst_text", json.content.fields.gst);
+        setText("ce_total_text", json.content.fields.total);
+        setText("ce_product_type", json.content.fields.product_type);
+        setText("ce_directive", json.content.fields.directive);
+        setText("ce_standard", json.content.fields.standard);
+        setInput("ce_locations", json.content.fields.locations);
+        setInput("ce_site_locations", json.content.fields.site_locations);
+    }
+
+    // ------------------ MDR/CDSCO ------------------
+    if (["MDR", "CDSCO"].includes(standard)) {
+        setText("mdr_company", json.company_name);
+        setText("mdr_client_name", json.client_name);
+        setText("mdr_address", json.address);
+        setText("mdr_reference", json.reference_no);
+        setText("mdr_date", json.date);
+        setText("mdr_ref_line", json.content.fields.ref_line);
+        setInput("mdr_file_number", json.content.fields.mdr_file_number);
+
+        // Fees Table
+        if (json.content.tables.mdr_fees) {
+            setText("mdr_mandays_tech", json.content.tables.mdr_fees.tech.mandays);
+            setInput("mdr_tech_rate", json.content.tables.mdr_fees.tech.rate);
+            setText("mdr_tech_amount", json.content.tables.mdr_fees.tech.amount);
+
+            setText("mdr_mandays_qms", json.content.tables.mdr_fees.qms.mandays);
+            setInput("mdr_qms_rate", json.content.tables.mdr_fees.qms.rate);
+            setText("mdr_qms_amount", json.content.tables.mdr_fees.qms.amount);
+
+            setText("mdr_mandays_report", json.content.tables.mdr_fees.report.mandays);
+            setInput("mdr_report_rate", json.content.tables.mdr_fees.report.rate);
+            setText("mdr_report_amount", json.content.tables.mdr_fees.report.amount);
+        }
+
+        // Devices Table
+        const devicesBody = document.getElementById("mdr_devices_body");
+        if (devicesBody) {
+            devicesBody.innerHTML = "";
+            json.content.tables.devices.forEach((item,index) => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${index+1}</td>
+                    <td><input class="form-control" value="${item.generic_name}" readOnly/></td>
+                    <td><input class="form-control" value="${item.brand_name}" readOnly/></td>
+                    <td><input class="form-control" value="${item.notified_category}" readOnly/></td>
+                    <td><input class="form-control" value="${item.class_of_device}" readOnly/></td>
+                `;
+                devicesBody.appendChild(row);
+            });
+        }
+    }
+
+    // ------------------ CERTIN ------------------
+    if (standard === "CERTIN") {
+        setText("certin_company", json.company_name);
+        setText("certin_client_name", json.client_name);
+        setText("certin_date", json.date);
+        setText("certin_address", json.address);
+        setText("certin_reference_no", json.reference_no);
+        setText("certin_reference", json.content.fields.ref_line);
+
+        const activityBody = document.getElementById("certin_activity_table_body");
+        if (activityBody) {
+            activityBody.innerHTML = "";
+            json.content.tables.activities.forEach(item => {
+                const row = document.createElement("tr");
+                row.innerHTML = `<td>${item.activity}</td><td><input class="form-control certin_price" value="${item.price}" /></td>`;
+                activityBody.appendChild(row);
+            });
+        }
+    }
+
+    // ------------------ TENDER ------------------
+    if (standard === "TENDER") {
+        setText("tender_company", json.company_name);
+        setText("tender_reference", json.reference_no);
+        setText("tender_for_standard", json.content.fields.ref_line);
+        setText("tender_date", json.date);
+        setInput("tender_grand_total", json.content.fields.grand_total);
+
+        const tenderBody = document.getElementById("tender_table_body");
+        if (tenderBody) {
+            tenderBody.innerHTML = "";
+            json.content.tables.tender_rows.forEach((item,index) => {
+                const row = document.createElement("tr");
+                row.innerHTML = `
+                    <td>${index+1}</td>
+                    <td>${item.name}</td>
+                    <td></td>
+                    <td><input type="number" class="form-control tender_qty" value="${item.qty}" /></td>
+                    <td><input type="number" class="form-control tender_rate" value="${item.rate}" /></td>
+                    <td>${item.amount}</td>
+                `;
+                tenderBody.appendChild(row);
+            });
+        }
+    }
+
+    // Finally, show the selected div
+    const typeToDiv = {
+        "ISO": "iso_letter",
+        "MDR": "mdr_letter",
+        "FSSAI": "fssai_letter",
+        "CERTIN": "certin_letter",
+        "CEMARKING": "cemarking_letter",
+        "TENDER": "tender_letter"
+    };
+
+    Object.values(typeToDiv).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = "none";
+    });
+
+    const selectedDiv = document.getElementById(typeToDiv[standard]);
+    if (selectedDiv) selectedDiv.style.display = "block";
+    if (selectedStatus === 2) {
+    const typeToDiv = {
+        "ISO": "iso_letter",
+        "MDR": "mdr_letter",
+        "FSSAI": "fssai_letter",
+        "CERTIN": "certin_letter",
+        "CEMARKING": "cemarking_letter",
+        "TENDER": "tender_letter"
+    };
+
+    const blockId = typeToDiv[json.standard];
+    if (blockId) {
+        makeAllReadOnly(blockId);
+        console.log("🔒 Read-only mode enabled for:", json.standard);
+    }
+}
+}
+
+</script>
+
+<script>
+function calculateFSSAI() {
+    let md = parseFloat(document.getElementById("fssai_md_input").value) || 0;
+    let amount = parseFloat(document.getElementById("fssai_amount_input").value) || 0;
+
+    // GST = 18%
+    let gst = amount * 0.18;
+
+    // Total
+    let total = amount + gst;
+
+    document.getElementById("fssai_gst_text").innerText   = gst.toFixed(2);
+    document.getElementById("fssai_total_text").innerText = total.toFixed(2);
+}
+
+// auto-update when user types
+document.addEventListener("input", function (e) {
+    if (e.target.id === "fssai_md_input" || e.target.id === "fssai_amount_input") {
+        calculateFSSAI();
+    }
+});
+</script>
+
+
+<script>
+  function calculateISOTotal() {
+    let app = Number(document.getElementsByName("application_fee")[0]?.value) || 0;
+    let stg1 = Number(document.getElementsByName("stage1_fee")[0]?.value) || 0;
+    let stg2 = Number(document.getElementsByName("stage2_fee")[0]?.value) || 0;
+    let cert = Number(document.getElementsByName("certification_fee")[0]?.value) || 0;
+
+    let total = app + stg1 + stg2 + cert;
+    document.getElementById("total_certification").innerText = total.toFixed(2);
+}
+function initISO() {
+    calculateISOTotal(); // <-- OLD values calculate on page load
+
+    const feeInputs = ["application_fee", "stage1_fee", "stage2_fee", "certification_fee"];
+    feeInputs.forEach(name => {
+        let el = document.getElementsByName(name)[0];
+        if (el) el.addEventListener("input", calculateISOTotal);
+    });
+}
+function calculateFSSAI() {
+    let md = parseFloat(document.getElementById("fssai_md_input")?.value) || 0;
+    let amount = parseFloat(document.getElementById("fssai_amount_input")?.value) || 0;
+
+    let gst = amount * 0.18;
+    let total = amount + gst;
+
+    document.getElementById("fssai_gst_text").innerText = gst.toFixed(2);
+    document.getElementById("fssai_total_text").innerText = total.toFixed(2);
+}
+function initFSSAI() {
+    calculateFSSAI(); // <-- existing backend values
+
+    document.addEventListener("input", function (e) {
+        if (e.target.id === "fssai_md_input" || e.target.id === "fssai_amount_input") {
+            calculateFSSAI();
+        }
+    });
+}
+
+function calculateCERTIN() {
+    let prices = document.querySelectorAll(".certin_price");
+    console.log("Calculating CERTIN totals for", prices, "items");
+    let subtotal = 0;
+
+    prices.forEach(p => subtotal += parseFloat(p.value) || 0);
+
+    let gst = subtotal * 0.18;
+    let total = subtotal + gst;
+
+    document.getElementById("certin_gst_text").innerText = gst.toFixed(2);
+    document.getElementById("certin_total_text").innerText = total.toFixed(2);
+}
+function initCERTIN() {
+    calculateCERTIN(); // page load
+
+    document.querySelectorAll(".certin_price").forEach(inp => {
+        inp.addEventListener("input", calculateCERTIN);
+    });
+}
+function calculateCEMARKING() {
+    const amount = parseFloat(document.getElementById("ce_amount")?.value) || 0;
+
+    const gst = amount * 0.18;
+    const total = amount + gst;
+
+    document.getElementById("ce_gst_text").textContent = gst.toFixed(2);
+    document.getElementById("ce_total_text").textContent = total.toFixed(2);
+}
+
+function initCEMARKING() {
+    const amountInput = document.getElementById("ce_amount");
+    if (!amountInput) return;
+
+    amountInput.addEventListener("input", calculateCEMARKING);
+
+    // 🔥 First time auto calculate also
+    calculateCEMARKING();
+}
+
+function mdrCalculate() {
+    let techMandays   = parseFloat(document.getElementById("mdr_mandays_tech")?.innerText) || 0;
+    let qmsMandays    = parseFloat(document.getElementById("mdr_mandays_qms")?.innerText) || 0;
+    let reportMandays = parseFloat(document.getElementById("mdr_mandays_report")?.innerText) || 0;
+    let techRate   = parseFloat(document.getElementById("mdr_tech_rate")?.value) || 0;
+    let qmsRate    = parseFloat(document.getElementById("mdr_qms_rate")?.value) || 0;
+    let reportRate = parseFloat(document.getElementById("mdr_report_rate")?.value) || 0;
+
+    document.getElementById("mdr_tech_amount").innerText   = (techMandays * techRate).toFixed(2);
+    document.getElementById("mdr_qms_amount").innerText    = (qmsMandays * qmsRate).toFixed(2);
+    document.getElementById("mdr_report_amount").innerText = (reportMandays * reportRate).toFixed(2);
+}
+function initMDR() {
+    mdrCalculate(); // load existing values
+
+    ["mdr_tech_rate", "mdr_qms_rate", "mdr_report_rate"].forEach(id => {
+        let el = document.getElementById(id);
+        if (el) el.addEventListener("input", mdrCalculate);
+    });
+}
+
+function calculateTender() {
+    let rows = document.querySelectorAll(".tender_price");
+    let subtotal = 0;
+
+    rows.forEach(r => subtotal += parseFloat(r.value) || 0);
+
+    let gst = subtotal * 0.18;
+    let total = subtotal + gst;
+
+    document.getElementById("tender_gst_text").innerText = gst.toFixed(2);
+    document.getElementById("tender_total_text").innerText = total.toFixed(2);
+}
+function initTENDER() {
+    calculateTender();
+
+    document.querySelectorAll(".tender_price").forEach(inp => {
+        inp.addEventListener("input", calculateTender);
+    });
+}
+
+</script>
+
+<script>
+function getText(id) {
+    let el = document.getElementById(id);
+    return el ? el.innerText.trim() : "";
+}
+
+function getValue(name) {
+    let el = document.querySelector(`[name='${name}']`);
+    return el ? el.value.trim() : "";
+}
+
+function getInput(id) {
+    let el = document.getElementById(id);
+
+    if (!el) return "";
+
+    // If element has .value → it's an input
+    if (el.value !== undefined) {
+        return el.value.trim();
+    }
+
+    // Otherwise treat it like span/div
+    return el.innerText ? el.innerText.trim() : "";
+}
+
+function buildRefLine(standards) {
+    standards = standards.filter(s => s && s.trim() !== "");
+    if (standards.length === 0) return "";
+    if (standards.length === 1) return standards[0];
+    return standards.join(", ");
+}
+
+function collectQuotationJSON() {
+    let standard = document.getElementById("quotation_type").value.toUpperCase();
+
+    let json = {
+        enteredBy: getValue("enteredBy"),
+        standard: standard,
+        date: new Date().toLocaleDateString(),
+        company_name: "",
+        client_name: "",
+        address: "",
+        reference_no: "",
+        content: {
+            fields: {},
+            tables: {}
+        }
+    };
+
+    // ======================================================================
+    // =========================== ISO COLLECTOR =============================
+    // ======================================================================
+    if (standard === "ISO") {
+
+        json.company_name = getText("iso_company");
+        json.client_name = getText("iso_client_name");
+        json.address = getText("iso_address");
+        json.reference_no = getText("iso_reference");
+
+        // Base fields
+        json.content.fields.scope = getText("iso_scope");
+        json.content.fields.locations = getText("iso_locations");
+
+        // ---------------- ACCREDITATION TABLE -----------------
+        let rows = document.querySelectorAll("#iso_accreditation_table_body tr");
+        let stdList = [];
+
+        json.content.tables.accreditation = [];
+
+        rows.forEach(r => {
+            let acc = r.children[0].innerText.trim();
+            let std = r.children[1].innerText.trim();
+
+            json.content.tables.accreditation.push({
+                accreditation: acc,
+                standard: std
+            });
+
+            stdList.push(std);
+        });
+
+        // FINAL REF LINE
+        json.content.fields.ref_line = buildRefLine(stdList);
+
+        // ---------------- FEE FIELDS ----------------
+        json.content.fields.application_fee = getValue("application_fee");
+        json.content.fields.stage1_md = getText("iso_stage1_md");
+        json.content.fields.stage1_fee = getValue("stage1_fee");
+        json.content.fields.stage2_md = getText("iso_stage2_md");
+        json.content.fields.stage2_fee = getValue("stage2_fee");
+        json.content.fields.certification_fee = getValue("certification_fee");
+        json.content.fields.total_certification = document.getElementById("total_certification").innerText.trim();
+        json.content.fields.surveillance_md = getText("iso_surveillance_md_2026");
+        json.content.fields.surveillance_2026 = getValue("surveillance_2026");
+        json.content.fields.surveillance_2027 = getValue("surveillance_2027");
+        json.content.fields.manday_justification = getText("mandays_justification");
+
+        // ==================================================================
+        // =========================== B018 FORM =============================
+        // ==================================================================
+
+        json.content.fields.b018 = {
+            company: getText("b018_company"),
+            address: getText("b018_address"),
+            phone: getText("b018_phone"),
+            website: getText("b018_website"),
+            email: getText("b018_email"),
+            contact: getText("b018_contact"),
+            registration_for: getText("b018_registration_for"),
+            reference_no: getText("b018_reference_no"),
+            date: getText("b018_date"),
+            scope: getText("b018_scope"),
+            invoice_address: getInput("b018_invoice_address"),
+            payment_number: getInput("b018_payment_number"),
+            payment_amount: getInput("b018_payment_amount"),
+            target_date: getInput("b018_target_date"),
+            site_locations: getText("b018_site_locations")
+        };
+
+        // OTHER SITES
+        let siteRows = document.querySelectorAll("#b018_other_sites_body tr");
+        json.content.tables.b018_other_sites = [];
+
+        siteRows.forEach((r) => {
+            json.content.tables.b018_other_sites.push({
+                sno: r.children[0].innerText.trim(),
+                address: r.children[1].innerText.trim()
+            });
+        });
+    }
+
+    // ======================================================================
+    // ======================= FSSAI COLLECTOR ===============================
+    // ======================================================================
+    if (standard === "FSSAI") {
+        json.company_name = getText("fssai_company");
+        json.client_name = getText("fssai_client_name");
+        json.address = getText("fssai_address");
+        json.reference_no = getText("fssai_reference");
+
+
+        
+        json.content.fields.scope = getText("fssai_scope");
+
+        json.content.fields.manday = getInput("fssai_md_input");
+        json.content.fields.audit_fee = getInput("fssai_amount_input");
+        json.content.fields.gst_fee = getText("fssai_gst_text");
+        json.content.fields.total_fee = getText("fssai_total_text");
+    }
+
+    // ======================================================================
+if (["MDR", "CDSCO"].includes(standard)) {
+
+    // --- Basic Info ---
+    json.company_name = getText("mdr_company");
+    json.client_name = getText("mdr_client_name");
+    json.address = getText("mdr_address");
+    json.reference_no = getText("mdr_reference");
+    json.date = getText("mdr_date");
+
+    json.content = {};
+    json.content.fields = {};
+    json.content.tables = {};
+
+    json.content.fields.ref_line = getText("mdr_ref_line");
+    json.content.fields.mdr_file_number = getInput("mdr_file_number");
+
+    // --- Fees ---
+    json.content.tables.mdr_fees = {
+        tech: {
+            mandays: getText("mdr_mandays_tech"),
+            rate: getInput("mdr_tech_rate"),
+            amount: getText("mdr_tech_amount")
+        },
+        qms: {
+            mandays: getText("mdr_mandays_qms"),
+            rate: getInput("mdr_qms_rate"),
+            amount: getText("mdr_qms_amount")
+        },
+        report: {
+            mandays: getText("mdr_mandays_report"),
+            rate: getInput("mdr_report_rate"),
+            amount: getText("mdr_report_amount")
+        }
+    };
+
+    // --- Devices Table ---
+    json.content.tables.devices = [];
+    document.querySelectorAll("#mdr_devices_body tr").forEach((row) => {
+        const cells = row.querySelectorAll("input");
+        if(cells.length > 0) {
+            json.content.tables.devices.push({
+                generic_name: cells[0].value,
+                brand_name: cells[1].value,
+                notified_category: cells[2].value,
+                class_of_device: cells[3].value
+            });
+        }
+    });
+}
+
+    // ======================================================================
+    // =========================== CERTIN COLLECTOR ==========================
+    
+    // ======================================================================
+    if (standard === "CERTIN") {
+
+    json.company_name = getText("certin_company");
+    json.client_name = getText("certin_client_name");
+    json.address = getText("certin_address");
+
+    // ✔ Correct
+    json.reference_no = getText("certin_reference_no");
+
+    // ✔ Correct
+    json.content.fields.ref_line = getText("certin_reference");
+
+    json.content.tables.activities = [];
+
+    let rows = document.querySelectorAll("#certin_activity_table_body tr");
+
+    rows.forEach(r => {
+        json.content.tables.activities.push({
+            activity: r.children[0].innerText.trim(),
+            price: r.children[1].querySelector("input").value.trim()
+        });
+    });
+}
+
+// ======================================================================
+if (standard === "CEMARKING") {
+
+    json.company_name = getText("ce_company_name");
+    json.client_name = getText("ce_contact_person");
+
+    // textarea hai → value chahiye
+    json.address = getInput("ce_address");
+
+    json.reference_no = getText("cemarking_reference_no");
+    json.date = getText("ce_date");
+
+    json.content = {};
+    json.content.fields = {};
+    json.content.tables = {};
+
+    // --------- BASIC FIELD DATA ----------
+    json.content.fields.product_type   = getText("ce_product_type");
+    json.content.fields.directive      = getText("ce_directive");
+    json.content.fields.standard       = getText("ce_standard");
+
+    json.content.fields.locations      = getInput("ce_locations");
+    json.content.fields.site_locations = getInput("ce_site_locations");
+
+    // --------- FEES ----------
+    json.content.fields.amount = getInput("ce_amount");
+    json.content.fields.gst    = getText("ce_gst_text");
+    json.content.fields.total  = getText("ce_total_text");
+}
+
+
+
+    // ======================================================================
+    // =========================== TENDER COLLECTOR ==========================
+    // ======================================================================
+    
+    if (standard === "TENDER") {
+
+    json.company_name = getText("tender_company");
+    json.reference_no = getText("tender_reference");
+    json.client_name = json.company_name;
+    json.address = "";
+
+    json.content.fields.ref_line = getText("tender_for_standard");;
+    json.content.tables.tender_rows = [];
+
+    let rows = document.querySelectorAll("#tender_table_body tr");
+
+    rows.forEach(r => {
+        let tds = r.querySelectorAll("td");
+
+        // --------- Skip Grand Total row (it has colspan, less than 6 td) ----------
+        if (tds.length < 6) {
+            // Read grand total from span/id
+            let grand = r.querySelector("#tender_grand_total");
+            if (grand) {
+                json.content.fields.grand_total = grand.innerText.trim();
+            }
+            return; // skip pushing into tender_rows
+        }
+
+        // --------- Regular Tender Row (must have 6 columns) ---------
+        json.content.tables.tender_rows.push({
+            name: (tds[1].innerText || "").trim(),
+
+            qty: tds[3].querySelector("input")
+                ? tds[3].querySelector("input").value.trim()
+                : "",
+
+            rate: tds[4].querySelector("input")
+                ? tds[4].querySelector("input").value.trim()
+                : "",
+
+            amount: (tds[5].innerText || "").trim()
+        });
+    });
+
+    // Fallback in case not caught above
+json.content.fields.grand_total = getInput("tender_grand_total");
+}
+
+    return json;
+}
+
+// ============ FINAL SAVE FUNCTION ===========
+async function saveQuotation() {
+    let leadValue = document.getElementById("lead_id").value;
+    let standard = document.getElementById("quotation_type").value;
+    openProcessingModal();
+    // --------------- Generate new reference number ----------------
+    const refRes = await fetch("/generate-reference-api/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCSRFToken(),
+        },
+        body: JSON.stringify({
+            lead_id: leadValue.replace("lead_", "").replace("tender_", ""),
+            tender_id: leadValue.startsWith("tender_") ? leadValue.replace("tender_", "") : null,
+            standard: standard
+        }),
+    });
+
+    const refData = await refRes.json();
+    const newReferenceNo = refData.reference_no;
+console.log("Generated Reference No:", newReferenceNo);
+    // Update reference numbers in the DOM (so collectQuotationJSON gets the new one)
+    ["iso_reference",
+ "mdr_reference",
+ "fssai_reference",
+ "b018_reference_no",
+ "certin_reference_no",
+ "tender_reference",
+"cemarking_reference_no"
+].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerText = newReferenceNo;
+});
+
+
+    // ------------------ Collect JSON -----------------------
+    let payload = {
+        lead_id: leadValue.replace("lead_", "").replace("tender_", ""),
+        tender_id: leadValue.startsWith("tender_") ? leadValue.replace("tender_", "") : null,
+        enteredBy: getValue("enteredBy"),
+        quotation_type: standard,
+        quotation_json: collectQuotationJSON(),
+    };
+
+    // ------------------ Save quotation --------------------
+    const res = await fetch("/save_quotation/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCSRFToken(),
+        },
+        body: JSON.stringify(payload),
+    });
+
+    const data = await res.json();
+    if (data.status !== "success") {
+        showSuccessModal();
+
+            // OPTIONAL REDIRECT
+            setTimeout(() => {
+                window.location.href = "/getQuotation";
+            }, 1200);
+        
+    }
+    else {
+        showErrorModal(data.message || "Failed to save quotation");
+    }
+}
+
+document.getElementById("quotation_save").addEventListener("click", saveQuotation);
+
+</script>
+
+
+
+
+
+
+
+
+
+
+
+{% endblock content %}

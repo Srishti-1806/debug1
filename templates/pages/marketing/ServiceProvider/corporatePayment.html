@@ -1,0 +1,309 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+{% block content %}
+<style>
+    .toggle-next {
+        border-radius: 0; }
+      
+      label {
+        cursor: pointer; }
+      
+      .ellipsis {
+        text-overflow: ellipsis;
+        width: 100%;
+        white-space: nowrap;
+        overflow: hidden; }
+      
+      .apply-selection {
+        display: none;
+        width: 100%;
+        margin: 0;
+        padding: 5px 10px;
+        border-bottom: 1px solid #ccc; }
+        .apply-selection .ajax-link {
+          display: none; }
+      
+      .checkboxes {
+        margin: 0;
+        display: none;
+        border: 1px solid #ccc;
+        border-top: 0; }
+        .checkboxes .inner-wrap {
+          padding: 5px 10px;
+          max-height: 140px;
+          overflow: auto; }
+      
+</style>
+<style>
+    .custom-selectyu {
+      display: none;
+    }
+    .custom-selectyu.show {
+      position: relative;
+      display: block;
+      padding:15px;
+    }
+    .inp
+    {
+     height:40px;
+     width:100%;
+     border:1px solid #b2b2b2;
+     outline:none;
+     padding-left:15px;
+     
+    }
+    .tick-icon {
+      display: none; /* Initially hide the tick icon */
+    }
+    
+    .tick-icon.show {
+      display:block; /* Show the tick icon when the "show" class is present */
+      color:white;
+      font-size:15px;
+      padding-right:10px;
+    }
+    
+    .bck {
+      display: block;
+      position: static;
+      background-color: #f9f9f9;
+      box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+      padding: 0px;
+      position:fixed;
+      z-index: 1;
+    }
+    
+    .option {
+      cursor: pointer;
+      display:flex;
+      justify-content:space-between;
+      padding-left:10px;
+      padding-top:5px;
+      padding-bottom:5px;
+      margin-bottom:2px;
+    }
+    
+    .option.active {
+    color:white;
+      background-color: #006eff;
+      display:flex;
+      justify-content:space-between;
+      padding-left:10px;
+      padding-top:5px;
+      padding-bottom:5px;
+      margin-bottom:2px;
+    }
+    </style>
+    
+    
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="row">
+        <div class="col-xl-11 col-sm-10 col-8 mb-xl-0 mb-4">
+          {% comment %} <div class="card"> {% endcomment %}
+            {% comment %} <div class="card-body p-3"> {% endcomment %}
+              <div class="row">
+                <div class="col-md-1 col-3">
+                  <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
+                    <i class="ri-attachment-line text-lg opacity-10" aria-hidden="true"></i>
+                  </div> 
+                </div>
+                <div class="col-md-11 col-9" style="display:flex; align-items:center;">
+                  <div class="numbers">
+                    <h5 class="font-weight-bolder mb-0">New Payment Record:</h5>
+                  </div>
+                </div>
+              </div>
+            {% comment %} </div> {% endcomment %}
+          {% comment %} </div> {% endcomment %}
+        </div>
+        <div class="col-xl-1 col-sm-2 col-4 mb-xl-0 mb-4">
+            <div id="loading"></div>
+        </div>
+      </div>
+    <div class="card mt-4">
+        <div class="card-body">
+          {% if messages %}
+          <div class="form-group">
+          <div class="col-12">
+              {% for message in messages %}
+                  {% if message.tags == "error" %}
+                      <div class="alert alert-danger alert-dismissible fade show" role="alert" style="color:white; font-weight:600;">
+                      {{ message }}
+                      </div>
+                  {% elif message.tags == "success" %}
+                      <div class="alert alert-success alert-dismissible fade show" role="alert" style="color:white; font-weight:600;">
+                      {{ message }}
+                      </div>
+                  {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+            <div class="table-responsive p-0">
+                <div class="modal-body">
+                    {% csrf_token %}
+                    <input type="hidden" class="form-control" name="leadID" id="leadID" value={{lead}}>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label for="message-text" class="col-form-label">Quotation Number:</label>
+                            <select class="form-control" name="referenceNo" id="referenceNo" onchange="quotDetails(this.value)">
+                                <option selected="yes" disabled="yes">---Select---</option>
+                                {% for referenceNo in referenceNo %}
+                                    <option value="{{referenceNo.id}}">{{referenceNo.quotationNo}}</option>
+                                {% endfor%}                                     
+                            </select>                           
+                        </div>
+                    </div><br>
+                    <div id="itemsStore"></div>
+                    <div class="row">
+                        <div class="col-md-3">
+                            <label for="message-text" class="col-form-label">Date:</label>
+                            <input type="date" class="form-control" name="addonDate">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="message-text" class="col-form-label">Screenshot:</label>
+                            <input type="file" class="form-control" name="screenshot">
+                        </div>
+                    </div><br><br>
+                    <div class="modal-footer">
+                      <button type="button" class="btn bg-gradient-primary" onclick="combineData()">Proceed</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    </div>
+  </div>
+  {% comment %} modal {% endcomment %}
+  <script>
+    function quotDetails(val)
+    {
+        let rowCount = 1;
+        $('#loading').html(`<img src="{% static 'img/loading-gif.gif' %}"style="height:45px;">`);
+        let itemsStore = document.getElementById("itemsStore");
+        $.ajax({
+            url: '/getRefrenceDetail/',
+            type: 'GET',
+            data: {'id': val},
+            success: function(res) {
+                console.log(res.referenceNo.itemDetail);
+                $('#loading').html(``);
+                res.referenceNo.itemDetail.forEach(enter =>{
+                    itemsStore.innerHTML += `
+                        <div class="row" data-count="${rowCount}" data-standard = "${enter.standard}" data-trainingType="${enter.trainingType}" data-accrediation="${enter.accrediation}">
+                            <div class="col-sm-3">
+                                <p>${enter.standard} (${enter.accrediation}) <br>${enter.trainingType}</p>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group">
+                                    <label for="recipient-name" class="col-form-label">Total Amount:</label>
+                                    <input type="number" class="form-control" name="count" placeholder="Count" value="${enter.cost}" readonly>                        
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group">
+                                    <label for="recipient-name" class="col-form-label">Paid Amount:</label>
+                                    <input type="number" class="form-control" name="days" placeholder="Paid Amount" value="${enter.paidAmount}" readonly>                        
+                                </div>
+                            </div>
+                            <div class="col-sm-3">
+                                <div class="form-group">
+                                    <label for="recipient-name" class="col-form-label">Payment Amount:</label>
+                                    <input type="number" class="form-control" data-id="${enter.id}" name="amount" placeholder="Price">                        
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    rowCount++;
+                });
+            },
+            error: function(jqXHR, textStatus, errorThrown) {
+                $('#loading').html(``);
+                console.log("Error:", textStatus, errorThrown);
+            }
+        });   
+    }
+  </script>
+    
+  <script>
+    function combineData()
+    {
+        // amount record
+        let amountRecord = [];
+        var amount = document.querySelectorAll(`input[name="amount"]`);
+        amount.forEach((item,index)=>{
+            const value = item.getAttribute('data-id');
+            let payment = {};
+            payment["id"] = value;
+            payment["amount"] = item.value;
+            amountRecord.push(payment);
+        })
+        console.log(amountRecord)
+        createform(JSON.stringify(amountRecord));
+    }
+    function createform(amount)
+    {
+        var form = document.createElement("form");
+        form.setAttribute("method", "post");
+        form.setAttribute("action", "/addCorporateRecord/");
+        form.setAttribute("enctype", "multipart/form-data");
+        form.style.display="none";
+    
+        // Get the CSRF token value
+        var csrfToken = document.querySelector('input[name="csrfmiddlewaretoken"]').value;
+    
+        // Create a hidden input for the CSRF token
+        var csrfInput = document.createElement("input");
+        csrfInput.setAttribute("type", "hidden");
+        csrfInput.setAttribute("name", "csrfmiddlewaretoken");
+        csrfInput.setAttribute("value", csrfToken);
+    
+        // Create an input element for partialNum
+        var partialNum = document.createElement("input");
+        partialNum.setAttribute("type", "text");
+        partialNum.setAttribute("name", "amount");
+        partialNum.setAttribute("value", amount);
+    
+        // Create an input element for date
+        var date = document.querySelector('input[name="addonDate"]').value;
+        var entery = document.createElement("input");
+        entery.setAttribute("type", "date");
+        entery.setAttribute("name", "entryDate");
+        entery.setAttribute("value", date);
+    
+        // Create an input element for screenshot
+        var screenshotInput = document.querySelector('input[name="screenshot"]');
+        var screenshot = screenshotInput.files[0];
+        // var file = document.createElement("input");
+        // file.setAttribute("type", "file");
+        // file.setAttribute("name", "screenshot");
+        
+        // Set the value of the file input to the selected file
+        var fileClone = screenshotInput.cloneNode(true); // Clone the file input element
+        if (screenshot) {
+            fileClone.files = screenshotInput.files;
+        }
+
+    
+        // Create a submit button
+        var s = document.createElement("input");
+        s.setAttribute("type", "submit");
+        s.setAttribute("value", "Submit");
+    
+        // Append elements to the form
+        form.append(csrfInput);
+        form.append(partialNum);
+        form.append(entery);
+        form.append(fileClone);
+        form.append(s);
+    
+        // Append the form to the body
+        document.body.appendChild(form);
+    
+        // Submit the form
+        form.submit();        
+    }
+  </script>
+  {% endblock content %}  

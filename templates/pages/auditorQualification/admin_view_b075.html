@@ -1,0 +1,113 @@
+{% extends '../Common/Assets/base.html' %}
+{% load static %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/3.5.0/remixicon.min.css" rel="stylesheet">
+
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h2>B075 Final View</h2>
+            <p class="text-muted mb-0">{{ application.full_name }} — {{ b075.get_status_display }}</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="{% url 'admin_view_step3' application.pk %}" class="btn btn-primary">
+                <i class="ri-edit-line"></i> Edit &amp; Save
+            </a>
+            <button type="button" class="btn btn-outline-secondary" onclick="window.print()">
+                <i class="ri-printer-line"></i> Print / PDF
+            </button>
+            <a href="{% url 'step3_b075_form' application.pk %}" class="btn btn-secondary">Back to Step 3</a>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header bg-light"><strong>Interview Header</strong></div>
+        <div class="card-body">
+            <div class="row g-2 small">
+                <div class="col-md-3"><strong>Name:</strong> {{ b075.form_data.name|default:"—" }}</div>
+                <div class="col-md-3"><strong>Interviewer:</strong> {{ b075.form_data.interviewer_name|default:"—" }}</div>
+                <div class="col-md-3"><strong>Date:</strong> {{ b075.form_data.date_of_interview|default:"—" }}</div>
+                <div class="col-md-3"><strong>Filled:</strong> {{ b075.filled_date|date:"M d, Y H:i"|default:"—" }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header bg-light"><strong>Evaluation Criteria</strong></div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-sm mb-0">
+                    <thead>
+                        <tr>
+                            <th>Criterion</th>
+                            <th>NA</th>
+                            <th>S</th>
+                            <th>NS</th>
+                            <th>Answer</th>
+                            <th>Remark</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in evaluation_rows %}
+                        <tr>
+                            <td>{{ row.label }}</td>
+                            <td>{% if row.na %}✓{% endif %}</td>
+                            <td>{% if row.s %}✓{% endif %}</td>
+                            <td>{% if row.ns %}✓{% endif %}</td>
+                            <td>{{ row.answer|default:"—" }}</td>
+                            <td>{{ row.remark|default:"—" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {% if b079_rows %}
+    <div class="card mb-3">
+        <div class="card-header bg-light"><strong>B079 CDR</strong></div>
+        <div class="card-body">
+            <table class="table table-sm mb-0">
+                <tbody>
+                    {% for row in b079_rows %}
+                    <tr>
+                        <th style="width: 30%;">{{ row.label }}</th>
+                        <td>{{ row.value|default:"—" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="card mb-3">
+        <div class="card-header bg-light"><strong>Conclusion</strong></div>
+        <div class="card-body">
+            <p class="mb-0">{{ b075.form_data.evaluator_conclusion|default:"—"|linebreaksbr }}</p>
+        </div>
+    </div>
+
+    {% if b075.review_status %}
+    <div class="card">
+        <div class="card-header bg-light"><strong>Authorization</strong></div>
+        <div class="card-body small">
+            <p class="mb-1"><strong>Overall:</strong> {{ b075.review_status }}</p>
+            <p class="mb-1"><strong>Reviewer 1:</strong> {{ b075.reviewer_1_status }} {% if b075.reviewer_1_comments %}— {{ b075.reviewer_1_comments }}{% endif %}</p>
+            <p class="mb-0"><strong>Reviewer 2:</strong> {{ b075.reviewer_2_status }} {% if b075.reviewer_2_comments %}— {{ b075.reviewer_2_comments }}{% endif %}</p>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+@media print {
+    .btn, .card-header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+{% endblock %}

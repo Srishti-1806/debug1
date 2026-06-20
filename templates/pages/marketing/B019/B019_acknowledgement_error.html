@@ -1,0 +1,29 @@
+{% extends '../../Common/Assets/base.html' %}
+
+{% block title %}Invalid Link - B019 Form{% endblock %}
+
+{% block content %}
+<div style="max-width: 600px; margin: 100px auto; padding: 40px; text-align: center;">
+    <div style="margin-bottom: 30px;">
+        <h1 style="color: #dc3545; font-size: 3em; margin-bottom: 20px;">⚠ Error</h1>
+    </div>
+    
+    <div style="background: #f8d7da; color: #721c24; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+        <h2 style="margin-top: 0;">{{ error }}</h2>
+        <p>The link you're trying to access is either invalid, expired, or has been removed.</p>
+    </div>
+    
+    <div style="background: #e7f3ff; color: #004085; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+        <h3 style="margin-top: 0;">What you can do:</h3>
+        <ul style="text-align: left; display: inline-block;">
+            <li>Check that the link was copied correctly</li>
+            <li>Request a new link from the sender</li>
+            <li>Contact the B019 form creator for assistance</li>
+        </ul>
+    </div>
+    
+    <p style="color: #666; margin-top: 30px;">
+        If you believe this is an error, please contact the administrator.
+    </p>
+</div>
+{% endblock %}

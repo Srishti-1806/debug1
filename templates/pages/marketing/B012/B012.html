@@ -1,0 +1,357 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/b012.css' %}">
+<div class="container-fluid py-4">
+  <div class="b012-list-card">
+    <div class="b012-list-header">
+      <h5 class="b012-list-title">B012 Contract Reviews</h5>
+      <a href="{% url 'addB012' %}" class="btn b012-add-plan"><span aria-hidden="true">+</span> Add B012 Contract Review</a>
+    </div>
+    <div class="b012-list-body">
+      <div id="loading"></div>
+          {% if messages %}
+          <div class="form-group">
+          <div class="col-12">
+              {% for message in messages %}
+              {% if message.tags == "error" %}
+                  <div class="alert alert-danger b012-page-message alert-dismissible fade show" role="alert">
+                  {{ message }}
+                  </div>
+              {% elif message.tags == "success" %}
+                  <div class="alert alert-success b012-page-message alert-dismissible fade show" role="alert">
+                  {{ message }}
+                  </div>
+              {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+          <div class="position-fixed bottom-0 end-0 p-3">
+            <div id="toast" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+              <div class="d-flex">
+                <div id="toast-body" class="toast-body"></div>
+                {% comment %} <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button> {% endcomment %}
+              </div>
+            </div>
+          </div>
+          <div class="tableFixHead table-responsive p-0 b012-table-shell">
+            {% comment %} table {% endcomment %}
+            <div id="toolbar">
+              <button class="btn b012-filter-btn" onclick="openNav()"><i class="ri-filter-3-line"></i> Filters</button>
+            </div>
+            <table
+              id="table"
+              data-toolbar="#toolbar"
+              data-search="true"
+              {% comment %} data-show-fullscreen="true" {% endcomment %}
+              data-detail-view="false"
+              data-click-to-select="true"
+              data-detail-formatter="detailFormatter"
+              data-minimum-count-columns="2"
+              data-pagination="true"
+              data-id-field="id"
+              data-page-size="10"
+              data-page-list="[10]"
+              {% comment %} data-show-footer="true" {% endcomment %}
+              data-side-pagination="server"
+              data-url="{% url 'letB012'  %}"
+              data-response-handler="responseHandler"
+              data-query-params="queryParams"
+              data-pagination-v-align="bottom"
+              data-pagination-pre-text="Previous"
+              data-pagination-next-text="Next"
+              >
+            </table>
+          </div>
+    </div>
+  </div>
+{% comment %} payment {% endcomment %}
+  <div class="modal fade" id="payment" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog " role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="exampleModalLabel">Update Payment: </h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <form method="post" action="{% url 'updatePayment' %}" enctype="multipart/form-data">
+        <div class="modal-body">
+            {% csrf_token %}
+            <p class="text-danger b012-hidden-initial" id="amountMsg"></p>
+            <div class="row">
+              <div class="col-sm-6">
+                <div class="form-group">
+                  <label for="recipient-name" class="col-form-label">Currency:</label>
+                  <select class="form-control" name="currency">
+                    <option disabled="yes" selected="yes">--Select Currency--</option>
+                    {% for currency in currency %}
+                      <option value="{{currency.name}}">{{currency.name}}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="form-group">
+                  <label for="recipient-name" class="col-form-label">Total Amount:</label>
+                  <input type="text" class="form-control" name="total" id="total" oninput="amount(this.value,'total')"placeholder="Enter Total Amount" oninput="userCheck(this.value)">
+                  <input type="hidden" class="form-control" name="edit_id" placeholder="Enter Username">
+                  <p id="ajax_msg" class="fw-semibold"></p>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-6">
+                <div class="form-group">
+                  <label for="message-text" class="col-form-label">Date of Payment:</label>
+                  <input type="date" class="form-control" name="date">
+                  <input type="hidden" class="form-control" name="index">
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="form-group">
+                  <label for="message-text" class="col-form-label">Paid Amount:</label>
+                  <input type="text" class="form-control" name="paid" id="paid" oninput="amount(this.value,'paid')" placeholder="Enter Paid Amount">
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-8">
+                <div class="form-group">
+                  <label for="message-text" class="col-form-label">Screenshot:</label>
+                  <input type="file" class="form-control" name="screenshot" >
+                </div>
+              </div>
+              <div class="col-sm-2">
+                <div class="form-group">
+                  <label for="message-text" class="col-form-label"></label>
+                  <div class="btn" onclick="formReset()"><i class="ri-loop-left-line"></i></div>
+                </div>
+              </div>
+            </div>
+            {% comment %} <div class="form-group">
+              <label for="message-text" class="col-form-label">UnPaid Amount:</label>
+              <input type="text" class="form-control" name="unpaid" id="unpaid" placeholder="Enter Unpaid Amount">
+            </div> {% endcomment %}
+            <div class="row">
+              <div class="col-sm-12">
+                <div id="paidRecord"></div>
+              </div>
+            </div> 
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            <button type="submit" name="paymentSubmit"class="btn bg-gradient-primary">Update</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+  
+  {% comment %} FILTERS {% endcomment %}
+<div id="mySidenav" class=" filterSidenav">
+  <div class=" container">
+      <a href="javascript:void(0)"><p class="head"><i class="ri-filter-3-line"></i> Filters</p></a>
+      <button class="closebtn" onclick="closeNav()">&times;</button>
+    <hr class="horizontal-line">
+    <div class="row">
+      <div class="col-sm-12">
+        <label class="col-form-label">Standard:</label>
+        <div class="head">
+          <select class="form-control family" onchange="changeStatusButton(this.value,'standard')" name="standard">
+            <option value="" selected="yes" disabled="yes">--Select any Standard--</option>
+            {% for standard in standard %}
+            <option value="{{standard.standardName}}">{{standard.standardName}}</option>
+            {% endfor%}
+          </select>
+          </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-sm-12">
+        <label class="col-form-label">Country:</label>
+        <div class="head">
+          <select class="form-control family" onchange="changeStatusButton(this.value,'country')" name="country">
+            <option value="" selected="yes" disabled="yes">--Select any Country--</option>
+            {% for numeric, name in countries %}
+            <option value="{{name}}">{{name}}</option>
+            {% endfor%}
+          </select>
+          </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-sm-4">
+        <button class="btn btn-active" onclick="changeStatusButton('1','status')">Paid</button>
+      </div>
+      <div class="col-sm-4">
+        <button class="btn btn-passive" onclick="changeStatusButton('0','status')">Un Paid</button>
+      </div>
+    <div>
+    <div class="row">
+      <div class="col-sm-10">
+        <label class="col-form-label">Status:</label>
+        <select class="form-control family" onchange="changeStatusButton(this.value,'workingStatus')" name="workingStatus">
+          <option value="" selected="yes" disabled="yes">--Select--</option>
+          <option value="1">Assigned</option>
+          <option value="2">Won</option>
+          <option value="3">Postpone</option>
+          <option value="4">Lost</option>
+        </select>
+      </div>
+    <div>
+    <div class="row">
+      <div class="col-sm-6">
+        <label class="col-form-label">Start Date:</label>
+        <input type="date"class="form-control family" onchange="changeStatusButton(this.value,'start','date')" name="start">
+      </div>
+      <div class="col-sm-6">
+        <label class="col-form-label">End Date:</label>
+        <input type="date"class="form-control family" onchange="changeStatusButton(this.value,'end','date')" name="end">
+      </div>
+    <div>
+    <div class="row">
+      <div class="col-sm-6">
+        <label class="col-form-label">Assigned By:</label>
+        <select class="form-control family" onchange="changeStatusButton(this.value,'assignedBy')" name="assignedBy">
+          <option value="" selected="yes" disabled="yes">--Select--</option>
+          {% for assigned in assigned %}
+          <option value="{{assigned.id}}">{{assigned.first_name}}</option>
+          {% endfor%}
+        </select>
+      </div>
+      <div class="col-sm-6">
+        <label class="col-form-label">Assigned To:</label>
+        <select class="form-control family" onchange="changeStatusButton(this.value,'assignedTo')" name="assignedTo">
+          <option value="" selected="yes" disabled="yes">--Select--</option>
+          {% for assigned in assigned %}
+          <option value="{{assigned.id}}">{{assigned.first_name}}</option>
+          {% endfor%}
+        </select>
+      </div>
+    <div>
+  </div>
+</div>
+  {% comment %} FILTERS {% endcomment %}
+
+  {% comment %} delete reason  {% endcomment %}
+  <div class="modal fade" id="delete" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="exampleModalLabel">Update Reason for Deletion: </h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+    <form>
+      <div class="modal-body">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="message-text" class="col-form-label">Reason:</label>
+          <textarea class="form-control" name="delete_reason"></textarea>
+          <input type="hidden" class="form-control" name="delete_id">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            <button type="button" class="btn bg-gradient-primary" onclick="deleteFun()">Proceed</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+  {% comment %} delete reason  {% endcomment %}
+
+{% comment %} lost reason  {% endcomment %}
+  <div class="modal fade" id="lost" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="exampleModalLabel">Update Reason for Lead Lost: </h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+    <form>
+      <div class="modal-body">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="message-text" class="col-form-label">Reason:</label>
+          <select class="form-control family" name="lost_reason" onchange="lostReason(this.value)">
+            <option selected="yes" disabled="yes">--Select--</option>
+            <option value="High Fees">High Fees</option>
+            <option value="Batch not available">Batch not available</option>
+            <option value="Timings not suitable">Timings not suitable</option>
+            <option value="Wants Certificate without attending">Wants Certificate without attending</option>
+            <option value="Standard Not Available">Standard Not Available</option>
+            <option value="Trainer Not Available">Trainer Not Available</option>
+            <option value="Scope not available">Scope not available</option>
+            <option value="Geography not available">Geography not available</option>
+            <option value="Accreditation not available">Accreditation not available</option>
+            <option value="Auditor not available">Auditor not available</option>
+            <option value="Other">Any other option</option>
+          </select>
+          <input type="hidden" class="form-control" name="lost_id">
+        </div>
+        <div class="form-group b012-hidden-initial" id="lost_reason_div">
+          <label for="message-text" class="col-form-label">Other Reason:</label>
+          <textarea class="form-control" name="lost_reason_desc"></textarea>
+        </div>
+      </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            <button type="button" class="btn bg-gradient-primary" onclick="lostFun()">Update</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+{% comment %} lost reason  {% endcomment %}
+{% comment %} CPN generate  {% endcomment %}
+  <div class="modal fade" id="cpn" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="exampleModalLabel">Formate for generating CPN Number: </h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+    <form>
+      <div class="modal-body">
+        {% csrf_token %}
+        <label for="message-text" class="col-form-label">Formate:</label>
+        <div class="form-check">
+          <input type="radio" value="single" name="cpnOption" id="singleCPN" checked>
+          <label class="form-check-label" for="singleCPN">Single CPN e.g, CP001</label>
+        </div>
+        <div class="form-check">
+          <input type="radio" value="varied" name="cpnOption" id="variedCPN">
+          <label class="form-check-label" for="variedCPN">Varied CPN with individual standard</label>
+        </div>
+        <div class="form-check">
+          <input type="radio" value="dash" name="cpnOption" id="dashCPN">
+          <label class="form-check-label" for="dashCPN">Veried CPN with dash formate e.g, CP001-1</label>
+        </div>
+      </div>
+      <input type="hidden" class="form-control" name="cpn_id">
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            <button type="button" class="btn bg-gradient-primary" onclick="cpnFun()">Update</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+{% comment %} CPN generate  {% endcomment %}
+  <script>
+    window.B012_CONFIG = {
+      page: "list",
+      loadingGifUrl: "{% static 'img/loading-gif.gif' %}",
+      userType: "{{ request.session.user_type|default:''|escapejs }}"
+    };
+  </script>
+  <script src="{% static 'js/b012.js' %}"></script>
+  {% endblock content %}

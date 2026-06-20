@@ -1,0 +1,43 @@
+<!-- Review Success - Quality & Evaluation Theme -->
+<div id="review_success">
+{% load static %}
+<div style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+    <div style="background: white; border-radius: 20px; max-width: 500px; width: 100%; text-align: center; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25); overflow: hidden; position: relative;">
+        
+        <!-- Decorative Top Bar -->
+        <div style="height: 6px; background: #fbbf24; width: 100%;"></div>
+
+        <div style="padding: 40px 30px;">
+            <!-- Icon -->
+            <div style="background: #fffbeb; color: #b45309; width: 70px; height: 70px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 2.5rem; border: 2px solid #fef3c7;">
+                <i class="ri-star-smile-line"></i>
+            </div>
+
+            <!-- Text Content -->
+            <h2 style="color: #1f2937; margin: 0 0 10px 0; font-size: 1.6rem; font-weight: 700; letter-spacing: -0.025em;">
+                Review Successfully Recorded
+            </h2>
+            
+            <p style="color: #4b5563; line-height: 1.6; margin-bottom: 25px; font-size: 1.05rem;">
+                Thank you for completing the evaluation. Your professional input has been safely stored and will be used to finalize the auditor's qualification status.
+            </p>
+
+            <!-- Status Indicator -->
+            <div style="display: inline-flex; align-items: center; background: #ecfdf5; color: #065f46; padding: 6px 16px; border-radius: 9999px; font-size: 0.85rem; font-weight: 600; margin-bottom: 30px;">
+                <span style="width: 8px; height: 8px; background: #10b981; border-radius: 50%; margin-right: 8px;"></span>
+                Submission Verified
+            </div>
+
+            <!-- Footer Note -->
+            <div style="border-top: 1px solid #f3f4f6; padding-top: 20px;">
+                <p style="color: #9ca3af; font-size: 0.85rem; margin: 0;">
+                    You may now navigate away from this page or close the tab.
+                </p>
+                <p style="color: #9ca3af; font-size: 0.85rem; margin: 5px 0 0 0;">
+                    Reference ID: <span style="font-family: monospace; color: #6b7280;">#REV-{{ auditor_id|default:"SUCCESS" }}</span>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+</div>

@@ -1,0 +1,379 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+{% block content %}
+<style>
+    /* Custom styles to match the PDF and Add Form closely */
+    .container-fluid.py-4 {
+        overflow-x: hidden;
+    }
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    .form-table th, .form-table td {
+        vertical-align: middle !important;
+        padding: 0.5rem;
+        border: 1px solid #dee2e6;
+    }
+    .form-table th {
+        background-color: #f8f9fa;
+        font-weight: bold;
+    }
+    .view-value {
+        font-weight: normal;
+        display: block;
+        padding: 5px;
+    }
+    .text-center-v {
+        vertical-align: middle;
+        text-align: center;
+    }
+    fieldset {
+        border: 1px solid #ddd !important;
+        padding: 1.5rem !important;
+        margin-bottom: 1.5rem !important;
+    }
+    legend {
+        width: auto !important;
+        padding: 0 10px !important;
+        font-size: 1.2rem;
+        font-weight: bold;
+    }
+    .ri-check-fill {
+        font-size: 1.5rem;
+        color: #28a745;
+    }
+    .pdf-header, .pdf-footer {
+        text-align: center;
+        color: #6c757d;
+    }
+    .pdf-header h4 {
+        margin: 0;
+        font-weight: 900;
+    }
+    .pdf-header p {
+        margin: 0;
+        font-size: 0.9rem;
+    }
+    .fixed-table {
+        table-layout: fixed;
+        width: 100%;
+    }
+    .fixed-table th, .fixed-table td {
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+        white-space: normal;
+    }
+    .b019-md-label {
+        width: 18% !important;
+        min-width: 180px;
+        line-height: 1.35;
+    }
+    .b019-md-cell {
+        padding: 0 !important;
+    }
+    .b019-md-view-scroll {
+        width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    .b019-md-view-table {
+        table-layout: fixed;
+        width: 100%;
+        min-width: 760px;
+        margin-bottom: 0 !important;
+    }
+    .b019-md-view-table th,
+    .b019-md-view-table td {
+        text-align: center;
+        vertical-align: middle !important;
+        white-space: nowrap !important;
+        word-break: normal !important;
+        overflow-wrap: normal !important;
+        padding: 0.45rem 0.3rem !important;
+        line-height: 1.2 !important;
+        font-size: 0.9rem;
+    }
+    .b019-md-view-table th {
+        background-color: #f8f9fa;
+        font-weight: 700;
+    }
+    @media (max-width: 768px) {
+        .b019-md-label {
+            min-width: 140px;
+        }
+        .b019-md-view-table {
+            min-width: 680px;
+        }
+        .b019-md-view-table th,
+        .b019-md-view-table td {
+            font-size: 0.78rem;
+            padding: 0.35rem 0.25rem !important;
+        }
+    }
+    /* Universal Text Wrapper to handle long content without breaking tables */
+    .text-wrapper {
+        white-space: pre-wrap;
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+        max-width: 100%;
+    }
+    .scope-requirements-section,
+    .scope-requirements-section * {
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+    .scope-requirements-section .scope-objective,
+    .scope-requirements-section .scope-note,
+    .scope-requirements-section .view-value,
+    .scope-requirements-section .text-wrapper {
+        white-space: pre-wrap !important;
+        word-break: break-word !important;
+        overflow-wrap: anywhere !important;
+    }
+    .scope-requirements-section .scope-grid {
+        margin-left: 0;
+        margin-right: 0;
+    }
+    .scope-requirements-section .scope-grid > [class*="col-"] {
+        min-width: 0;
+        padding-left: 8px;
+        padding-right: 8px;
+    }
+
+    /* Print: render like a real PDF page, not an app screenshot */
+    @media print {
+        @page {
+            size: A4;
+            margin: 6mm;
+        }
+
+        /* Print scaling: 100% */
+        html {
+            zoom: 1;
+        }
+
+        html, body {
+            background: #fff !important;
+            height: auto !important;
+            width: 100% !important;
+            overflow: visible !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        /* No transform scaling fallback: keep at 100% */
+        .container-fluid.py-4 {
+            transform: none;
+            width: auto;
+        }
+
+        /* Hide app chrome */
+        aside.sidenav,
+        nav.navbar,
+        #navbarBlur,
+        #sidenav-main,
+        .btn,
+        .card-header,
+        .pdf-header,
+        .no-print {
+            display: none !important;
+        }
+
+        /* Remove layout constraints that can clip content */
+        main.main-content {
+            height: auto !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+        }
+
+        .container-fluid,
+        .row,
+        .col-12 {
+            padding: 0 !important;
+            margin: 0 !important;
+            max-width: 100% !important;
+            overflow: visible !important;
+        }
+
+        /* Make the form page look like a document and use full printable width */
+        .card {
+            box-shadow: none !important;
+            border: 0 !important;
+            width: 100% !important;
+            max-width: none !important;
+            margin: 0 !important;
+        }
+
+        /* The template uses inline padding; reduce it for print */
+        .card[style] {
+            padding: 12px !important;
+        }
+
+        /* Bootstrap wrapper can clip table output in print */
+        .table-responsive {
+            overflow: visible !important;
+            border: 0 !important;
+        }
+
+        /* Ensure tables never exceed printable width */
+        table {
+            width: 100% !important;
+            max-width: 100% !important;
+            border-collapse: collapse !important;
+        }
+
+        /* Typography + spacing for print to avoid cramped wrapping */
+        body {
+            font-size: 11pt !important;
+            line-height: 1.25 !important;
+        }
+        h4, h5 {
+            margin: 0 0 8px 0 !important;
+        }
+        .form-table th,
+        .form-table td {
+            padding: 4px !important;
+        }
+
+        .scope-requirements-section .scope-grid > [class*="col-"] {
+            flex: 0 0 50% !important;
+            max-width: 50% !important;
+        }
+
+        /* Fixed layout can force extreme wrapping in PDF */
+        .fixed-table {
+            table-layout: auto !important;
+        }
+
+        /* Main form tables should wrap, not overflow */
+        .form-table th,
+        .form-table td {
+            white-space: normal !important;
+            word-break: break-word !important;
+            overflow-wrap: anywhere !important;
+            font-size: 10pt !important;
+            line-height: 1.25 !important;
+        }
+
+        /* Man-day distribution: keep short headers on one line (only there) */
+        .form-table table.table-sm th,
+        .form-table table.table-sm td {
+            font-size: 9pt !important;
+            padding: 2px !important;
+            line-height: 1.1 !important;
+            white-space: nowrap !important;
+            word-break: normal !important;
+            overflow-wrap: normal !important;
+        }
+
+        .b019-md-view-scroll {
+            overflow: visible !important;
+        }
+
+        .b019-md-view-table {
+            min-width: 0 !important;
+            table-layout: fixed !important;
+        }
+
+        .b019-md-label {
+            min-width: 0 !important;
+            width: 16% !important;
+        }
+
+        .b019-client-details-table th,
+        .b019-client-details-table td {
+            font-size: 9pt !important;
+            padding: 3px 4px !important;
+            line-height: 1.15 !important;
+        }
+
+        .b019-type-ra h4 {
+            font-size: 14pt !important;
+            margin-bottom: 6px !important;
+        }
+
+        .b019-type-ra fieldset {
+            padding: 6px !important;
+            margin-bottom: 6px !important;
+            break-inside: auto;
+            page-break-inside: auto;
+        }
+
+        .b019-type-ra legend {
+            font-size: 10pt !important;
+            margin-bottom: 4px !important;
+        }
+
+        .b019-type-ra .form-table th,
+        .b019-type-ra .form-table td {
+            font-size: 8.5pt !important;
+            line-height: 1.15 !important;
+            padding: 3px !important;
+        }
+
+        .b019-type-ra .table-sm th,
+        .b019-type-ra .table-sm td {
+            font-size: 8pt !important;
+            padding: 2px !important;
+        }
+
+        .b019-type-ra p,
+        .b019-type-ra .view-value,
+        .b019-type-ra .text-wrapper {
+            line-height: 1.18 !important;
+        }
+
+        thead {
+            display: table-header-group;
+        }
+        tfoot {
+            display: table-footer-group;
+        }
+
+        fieldset {
+            break-inside: avoid;
+            page-break-inside: avoid;
+            border: 1px solid #ccc !important;
+        }
+
+        table {
+            page-break-inside: auto;
+        }
+        tr, td, th {
+            break-inside: avoid;
+            page-break-inside: avoid;
+        }
+
+        /* Avoid printing URL after links */
+        a[href]:after {
+            content: "";
+        }
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="row mb-4">
+                <div class="col-md-8">
+                    <h5 class="font-weight-bolder mb-0">
+                        {{ page_title }}
+                        ({% if form_instance.form_type == 'SA-2' %}{{ form_instance.form_type }} - {{ form_instance.sa_cycle|default:"SA1" }}{% else %}{{ form_instance.form_type }}{% endif %})
+                    </h5>
+                </div>
+                <div class="col-md-4 text-right">
+                    {% if not pdf_mode %}
+                    <a href="{% url 'b019_list' %}" class="btn btn-secondary">Back to List</a>
+                    <button onclick="window.print();" class="btn bg-gradient-dark">Print PDF</button>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% include 'pages/marketing/B019/b019_form_view_content.html' with form_instance=form_instance %}
+        </div>
+    </div>
+</div>
+{% endblock %}

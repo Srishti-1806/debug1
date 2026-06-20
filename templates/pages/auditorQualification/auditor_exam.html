@@ -1,0 +1,711 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Auditor Examination</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/3.5.0/remixicon.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .exam-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        .exam-header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px 10px 0 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .exam-body {
+            background: white;
+            padding: 30px;
+            min-height: 400px;
+        }
+        .exam-footer {
+            background: white;
+            padding: 20px;
+            border-radius: 0 0 10px 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        .question-item {
+            background: #f8f9ff;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        .timer {
+            background: #fff3cd;
+            padding: 10px 15px;
+            border-radius: 5px;
+            color: #856404;
+            font-weight: 600;
+        }
+        .timer.danger {
+            background: #f8d7da;
+            color: #842029;
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        /* ── TAB-SWITCH WARNING OVERLAY ── */
+        #tab-warning-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.85);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            text-align: center;
+            color: white;
+        }
+        #tab-warning-overlay.visible {
+            display: flex;
+        }
+        #tab-warning-overlay .warning-box {
+            background: #dc3545;
+            border-radius: 12px;
+            padding: 40px 50px;
+            max-width: 480px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+        #tab-warning-overlay .warning-icon {
+            font-size: 3.5rem;
+            margin-bottom: 16px;
+        }
+        #tab-warning-overlay h2 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        #tab-warning-overlay p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            margin-bottom: 24px;
+        }
+        #tab-warning-overlay .violation-count {
+            font-size: 0.85rem;
+            background: rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 4px 14px;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+
+        /* ── READ-ONLY STYLES ── */
+        .readonly-badge {
+            background: #6c757d;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        .answer-readonly {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            padding: 10px 14px;
+            color: #495057;
+        }
+        .answer-correct {
+            border-left: 4px solid #198754 !important;
+            background: #f0fff4 !important;
+        }
+        .answer-wrong {
+            border-left: 4px solid #dc3545 !important;
+            background: #fff5f5 !important;
+        }
+        .answer-essay {
+            border-left: 4px solid #0d6efd !important;
+        }
+        .result-summary {
+            border-radius: 10px;
+            padding: 24px 30px;
+            margin-bottom: 28px;
+        }
+        .result-summary.passed {
+            background: #d1e7dd;
+            border: 1px solid #a3cfbb;
+        }
+        .result-summary.failed {
+            background: #f8d7da;
+            border: 1px solid #f1aeb5;
+        }
+        /* radio/checkbox disabled still shows selection clearly */
+        .form-check-input:disabled {
+            opacity: 1;
+        }
+        .form-check-input:disabled:checked {
+            background-color: #0d6efd;
+            border-color: #0d6efd;
+        }
+        .form-check-label {
+            user-select: none;
+        }
+        .correct-indicator {
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+    </style>
+</head>
+<body>
+
+{% if not readonly %}
+<!-- ═══════════════════════════════════════════════
+     TAB-SWITCH WARNING OVERLAY (live exam only)
+════════════════════════════════════════════════ -->
+<div id="tab-warning-overlay">
+    <div class="warning-box">
+        <div class="warning-icon">⚠️</div>
+        <h2>Tab Switch Detected!</h2>
+        <p>You must not leave this exam window. Switching tabs or applications is not allowed during the exam.</p>
+        <div class="violation-count">Violation <span id="violation-num">1</span> of 3</div>
+        <p id="auto-submit-warning" style="display:none; font-weight:700; font-size:1rem;">
+            ⛔ Third violation — your exam will be submitted automatically.
+        </p>
+        <button class="btn btn-light btn-lg fw-bold" onclick="dismissWarning()">
+            Return to Exam
+        </button>
+    </div>
+</div>
+{% endif %}
+
+<div class="exam-container">
+
+    <!-- ── HEADER ── -->
+    <div class="exam-header">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+                <h4 class="mb-0">
+                    <i class="ri-question-line"></i>
+                    {% if readonly %}
+                        Exam Results
+                        <span class="readonly-badge ms-2">READ-ONLY</span>
+                    {% else %}
+                        Auditor Examination
+                    {% endif %}
+                </h4>
+                {% if readonly %}
+                    <small class="text-muted">
+                        Submitted on {{ exam_session.submitted_at|date:"d M Y, H:i" }}
+                    </small>
+                {% else %}
+                    <small class="text-muted">
+                        Total: {{ exam_total_questions|default:questions.count }} questions | Duration: {{ exam_session.duration_minutes }} minutes
+                    </small>
+                {% endif %}
+                {% if exam_sections %}
+                <div class="mt-2">
+                    {% for section in exam_sections %}
+                        <span class="badge bg-light text-dark border me-1 mb-1">{{ section.label }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            {% if not readonly %}
+            <div class="timer" id="timerBox">
+                <i class="ri-time-line"></i> Time Remaining: <span id="timer">
+                    {% with h=exam_session.duration_minutes|divisibleby:60 %}
+                        {{ exam_session.duration_minutes|floatformat:0 }}:00
+                    {% endwith %}
+                </span>
+            </div>
+            {% else %}
+            <!-- Result badge in header -->
+            {% if exam_session.status == 'PASSED' %}
+                <span class="badge bg-success fs-6 px-3 py-2">
+                    <i class="ri-checkbox-circle-line"></i> PASSED
+                </span>
+            {% else %}
+                <span class="badge bg-danger fs-6 px-3 py-2">
+                    <i class="ri-close-circle-line"></i> FAILED
+                </span>
+            {% endif %}
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- ── BODY ── -->
+    <div class="exam-body">
+
+        {% if readonly %}
+        <!-- ════════════════════════════════
+             READ-ONLY RESULT VIEW
+        ════════════════════════════════ -->
+
+        <!-- Score summary -->
+        <div class="result-summary {% if exam_session.status == 'PASSED' %}passed{% else %}failed{% endif %}">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h5 class="mb-1">
+                        {% if exam_session.status == 'PASSED' %}
+                            🎉 Congratulations! You passed the exam.
+                        {% else %}
+                            ❌ You did not pass this exam.
+                        {% endif %}
+                    </h5>
+                    <p class="mb-0 text-muted">
+                        Below are all questions with your submitted answers marked.
+                    </p>
+                </div>
+                <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                    <div style="font-size:2rem; font-weight:800; line-height:1;">
+                        {{ exam_session.obtained_marks }} / {{ exam_session.total_marks }}
+                    </div>
+                    <small class="text-muted">Passing marks: {{ exam_session.passing_marks }}</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- Questions + submitted answers -->
+        {% for section in exam_sections %}
+        <div class="mb-4">
+            <div class="alert alert-secondary mb-3">
+                <strong>{{ section.label }}</strong>
+            </div>
+            {% for subsection in section.subsections %}
+            <div class="mb-4">
+                <div class="mb-2">
+                    <span class="badge bg-primary-subtle text-primary border">{{ subsection.label }}</span>
+                    {% if subsection.standards %}
+                        <span class="text-muted small ms-2">{% for standard in subsection.standards %}{{ standard }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+                    {% endif %}
+                </div>
+
+                {% if subsection.items %}
+                    {% for ans in subsection.items %}
+        <div class="question-item
+            {% if ans.question.question_type != 'SUBJECTIVE' %}
+                {% if ans.is_correct %}answer-correct{% else %}answer-wrong{% endif %}
+            {% else %}
+                answer-essay
+            {% endif %}
+        ">
+            <h6 class="mb-3 d-flex justify-content-between align-items-center flex-wrap gap-1">
+                <span>Question {{ forloop.parentloop.parentloop.counter }}.{{ forloop.parentloop.counter }}.{{ forloop.counter }}</span>
+                <span>
+                    <span class="badge bg-secondary me-1">{{ ans.question.marks }} marks</span>
+                    {% if ans.question.question_type != 'SUBJECTIVE' %}
+                        {% if ans.is_correct %}
+                            <span class="badge bg-success">✓ Correct — {{ ans.marks_obtained }} earned</span>
+                        {% else %}
+                            <span class="badge bg-danger">✗ Wrong — 0 earned</span>
+                        {% endif %}
+                    {% else %}
+                        <span class="badge bg-info text-dark">Subjective — {{ ans.marks_obtained|default:"—" }} earned</span>
+                    {% endif %}
+                </span>
+            </h6>
+
+            <p class="mb-3"><strong>{{ ans.question.question_text }}</strong></p>
+
+            {% if ans.question.question_type == 'MCQ' %}
+            <!-- MCQ read-only: show all options, highlight selected & correct -->
+            <div class="mb-3">
+                {% with q=ans.question %}
+                    <!-- Option A -->
+                    {% if q.option_a %}
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" {% if ans.answer_text == 'A' %}checked{% endif %} disabled>
+                        <label class="form-check-label 
+                            {% if ans.answer_text == 'A' %}{% if ans.is_correct %}text-success{% else %}text-danger{% endif %} fw-bold{% endif %}
+                            {% if q.correct_answer == 'A' and ans.answer_text != 'A' %}text-success fw-bold{% endif %}">
+                            
+                            A. {{ q.option_a }}
+
+                            {% if ans.answer_text == 'A' %}
+                                {% if ans.is_correct %}
+                                    <span class="badge bg-success ms-2"><i class="ri-check-line"></i> Correct</span>
+                                {% else %}
+                                    <span class="badge bg-danger ms-2"><i class="ri-close-line"></i> Your Answer</span>
+                                {% endif %}
+                            {% endif %}
+
+                            {% if q.correct_answer == 'A' and ans.answer_text != 'A' %}
+                                <span class="text-success small ms-2"><i class="ri-arrow-left-line"></i> Correct Answer</span>
+                            {% endif %}
+                        </label>
+                    </div>
+                    {% endif %}
+
+                    <!-- Option B -->
+                    {% if q.option_b %}
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" {% if ans.answer_text == 'B' %}checked{% endif %} disabled>
+                        <label class="form-check-label 
+                            {% if ans.answer_text == 'B' %}{% if ans.is_correct %}text-success{% else %}text-danger{% endif %} fw-bold{% endif %}
+                            {% if q.correct_answer == 'B' and ans.answer_text != 'B' %}text-success fw-bold{% endif %}">
+                            
+                            B. {{ q.option_b }}
+
+                            {% if ans.answer_text == 'B' %}
+                                {% if ans.is_correct %}
+                                    <span class="badge bg-success ms-2"><i class="ri-check-line"></i> Correct</span>
+                                {% else %}
+                                    <span class="badge bg-danger ms-2"><i class="ri-close-line"></i> Your Answer</span>
+                                {% endif %}
+                            {% endif %}
+
+                            {% if q.correct_answer == 'B' and ans.answer_text != 'B' %}
+                                <span class="text-success small ms-2"><i class="ri-arrow-left-line"></i> Correct Answer</span>
+                            {% endif %}
+                        </label>
+                    </div>
+                    {% endif %}
+
+                    <!-- Option C -->
+                    {% if q.option_c %}
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" {% if ans.answer_text == 'C' %}checked{% endif %} disabled>
+                        <label class="form-check-label 
+                            {% if ans.answer_text == 'C' %}{% if ans.is_correct %}text-success{% else %}text-danger{% endif %} fw-bold{% endif %}
+                            {% if q.correct_answer == 'C' and ans.answer_text != 'C' %}text-success fw-bold{% endif %}">
+                            
+                            C. {{ q.option_c }}
+
+                            {% if ans.answer_text == 'C' %}
+                                {% if ans.is_correct %}
+                                    <span class="badge bg-success ms-2"><i class="ri-check-line"></i> Correct</span>
+                                {% else %}
+                                    <span class="badge bg-danger ms-2"><i class="ri-close-line"></i> Your Answer</span>
+                                {% endif %}
+                            {% endif %}
+
+                            {% if q.correct_answer == 'C' and ans.answer_text != 'C' %}
+                                <span class="text-success small ms-2"><i class="ri-arrow-left-line"></i> Correct Answer</span>
+                            {% endif %}
+                        </label>
+                    </div>
+                    {% endif %}
+
+                    <!-- Option D -->
+                    {% if q.option_d %}
+                    <div class="form-check mb-2">
+                        <input class="form-check-input" type="radio" {% if ans.answer_text == 'D' %}checked{% endif %} disabled>
+                        <label class="form-check-label 
+                            {% if ans.answer_text == 'D' %}{% if ans.is_correct %}text-success{% else %}text-danger{% endif %} fw-bold{% endif %}
+                            {% if q.correct_answer == 'D' and ans.answer_text != 'D' %}text-success fw-bold{% endif %}">
+                            
+                            D. {{ q.option_d }}
+
+                            {% if ans.answer_text == 'D' %}
+                                {% if ans.is_correct %}
+                                    <span class="badge bg-success ms-2"><i class="ri-check-line"></i> Correct</span>
+                                {% else %}
+                                    <span class="badge bg-danger ms-2"><i class="ri-close-line"></i> Your Answer</span>
+                                {% endif %}
+                            {% endif %}
+
+                            {% if q.correct_answer == 'D' and ans.answer_text != 'D' %}
+                                <span class="text-success small ms-2"><i class="ri-arrow-left-line"></i> Correct Answer</span>
+                            {% endif %}
+                        </label>
+                    </div>
+                    {% endif %}
+                {% endwith %}
+            </div>
+
+            {% elif ans.question.question_type == 'TRUE_FALSE' %}
+            <!-- True/False read-only -->
+            <div class="mb-1">
+                <div class="form-check">
+                    <input class="form-check-input" type="radio"
+                           {% if ans.answer_text == 'True' %}checked{% endif %} disabled>
+                    <label class="form-check-label
+                        {% if ans.answer_text == 'True' and ans.is_correct %}text-success fw-bold{% endif %}
+                        {% if ans.answer_text == 'True' and not ans.is_correct %}text-danger fw-bold{% endif %}
+                    ">
+                        True
+                        {% if ans.answer_text == 'True' and ans.is_correct %}
+                            <span class="correct-indicator text-success">✓ Your answer (correct)</span>
+                        {% elif ans.answer_text == 'True' and not ans.is_correct %}
+                            <span class="correct-indicator text-danger">✗ Your answer</span>
+                        {% endif %}
+                        {% if ans.question.correct_answer == 'True' and ans.answer_text != 'True' %}
+                            <span class="correct-indicator text-success">← Correct answer</span>
+                        {% endif %}
+                    </label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="radio"
+                           {% if ans.answer_text == 'False' %}checked{% endif %} disabled>
+                    <label class="form-check-label
+                        {% if ans.answer_text == 'False' and ans.is_correct %}text-success fw-bold{% endif %}
+                        {% if ans.answer_text == 'False' and not ans.is_correct %}text-danger fw-bold{% endif %}
+                    ">
+                        False
+                        {% if ans.answer_text == 'False' and ans.is_correct %}
+                            <span class="correct-indicator text-success">✓ Your answer (correct)</span>
+                        {% elif ans.answer_text == 'False' and not ans.is_correct %}
+                            <span class="correct-indicator text-danger">✗ Your answer</span>
+                        {% endif %}
+                        {% if ans.question.correct_answer == 'False' and ans.answer_text != 'False' %}
+                            <span class="correct-indicator text-success">← Correct answer</span>
+                        {% endif %}
+                    </label>
+                </div>
+            </div>
+
+            {% else %}
+            <!-- Subjective read-only -->
+            <div class="answer-readonly">
+                {{ ans.subjective_answer|linebreaksbr }}
+            </div>
+            {% endif %}
+        </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="alert alert-secondary">No answers were recorded for this category.</div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+        {% empty %}
+        <div class="alert alert-secondary">No answers were recorded for this session.</div>
+        {% endfor %}
+
+        {% else %}
+        <!-- ════════════════════════════════
+             LIVE EXAM FORM
+        ════════════════════════════════ -->
+        <form method="post" id="examForm">
+            {% csrf_token %}
+
+            <div class="alert alert-info">
+                <strong>Instructions:</strong>
+                <ul class="mb-0 mt-2">
+                    <li>Answer all questions</li>
+                    <li>You have {{ exam_session.duration_minutes }} minutes to complete the exam</li>
+                    <li>Do <strong>not</strong> switch tabs or leave this window</li>
+                    <li>Click "Submit Exam" when you're done</li>
+                </ul>
+            </div>
+
+            {% for section in exam_sections %}
+            <div class="mb-4">
+                <div class="alert alert-secondary mb-3">
+                    <strong>{{ section.label }}</strong>
+                </div>
+                {% for subsection in section.subsections %}
+                    <div class="mb-3">
+                        <div class="mb-2">
+                            <span class="badge bg-primary-subtle text-primary border">{{ subsection.label }}</span>
+                            {% if subsection.standards %}
+                                <span class="text-muted small ms-2">{% for standard in subsection.standards %}{{ standard }}{% if not forloop.last %}, {% endif %}{% endfor %}</span>
+                            {% endif %}
+                        </div>
+
+                        {% if subsection.items %}
+                            {% for question in subsection.items %}
+                            <div class="question-item">
+                                <h6 class="mb-3">
+                                    Question {{ forloop.parentloop.parentloop.counter }}.{{ forloop.parentloop.counter }}.{{ forloop.counter }}/{{ exam_total_questions|default:questions.count }}
+                                    <span class="badge bg-secondary float-end">{{ question.marks }} marks</span>
+                                </h6>
+
+                                <p class="mb-3"><strong>{{ question.question_text }}</strong></p>
+
+                                {% if question.question_type == 'MCQ' %}
+                                <div class="mb-3">
+                                    {% if question.option_a %}
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="answer_{{ question.id }}" id="opt_{{ question.id }}_a" value="A" required>
+                                        <label class="form-check-label" for="opt_{{ question.id }}_a">{{ question.option_a }}</label>
+                                    </div>
+                                    {% endif %}
+                                    {% if question.option_b %}
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="answer_{{ question.id }}" id="opt_{{ question.id }}_b" value="B">
+                                        <label class="form-check-label" for="opt_{{ question.id }}_b">{{ question.option_b }}</label>
+                                    </div>
+                                    {% endif %}
+                                    {% if question.option_c %}
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="answer_{{ question.id }}" id="opt_{{ question.id }}_c" value="C">
+                                        <label class="form-check-label" for="opt_{{ question.id }}_c">{{ question.option_c }}</label>
+                                    </div>
+                                    {% endif %}
+                                    {% if question.option_d %}
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="answer_{{ question.id }}" id="opt_{{ question.id }}_d" value="D">
+                                        <label class="form-check-label" for="opt_{{ question.id }}_d">{{ question.option_d }}</label>
+                                    </div>
+                                    {% endif %}
+                                </div>
+
+                                {% elif question.question_type == 'TRUE_FALSE' %}
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="answer_{{ question.id }}" id="true_{{ question.id }}" value="True" required>
+                                        <label class="form-check-label" for="true_{{ question.id }}">True</label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="answer_{{ question.id }}" id="false_{{ question.id }}" value="False">
+                                        <label class="form-check-label" for="false_{{ question.id }}">False</label>
+                                    </div>
+                                </div>
+
+                                {% else %}
+                                <textarea name="answer_{{ question.id }}" class="form-control" rows="4" required
+                                          placeholder="Write your answer here..."></textarea>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="alert alert-secondary">No questions are configured for this category yet.</div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+            {% empty %}
+            <div class="alert alert-warning">No exam questions match the standards selected for this application.</div>
+            {% endfor %}
+
+            <div class="alert alert-warning mt-3">
+                <strong>Before submitting:</strong> Make sure you have answered all questions.
+            </div>
+
+            <button type="submit" class="btn btn-success btn-lg w-100">
+                <i class="ri-send-plane-line"></i> Submit Exam
+            </button>
+        </form>
+        {% endif %}
+
+    </div>
+
+    <!-- ── FOOTER ── -->
+    <div class="exam-footer">
+        <small class="text-muted">
+            {% if readonly %}
+                This is a read-only view of your submitted exam.
+            {% else %}
+                Do not close or refresh this window. Your progress is being saved automatically.
+            {% endif %}
+        </small>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+{% if not readonly %}
+<script>
+// ═══════════════════════════════════════════════════
+//  TIMER
+// ═══════════════════════════════════════════════════
+let timeRemaining = parseInt("{{ exam_session.duration_minutes }}", 10) * 60;
+
+function updateTimer() {
+    const h = Math.floor(timeRemaining / 3600);
+    const m = Math.floor((timeRemaining % 3600) / 60);
+    const s = timeRemaining % 60;
+    const formatted =
+        `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    document.getElementById('timer').textContent = formatted;
+
+    // Turn timer red in last 5 minutes
+    if (timeRemaining <= 300) {
+        document.getElementById('timerBox').classList.add('danger');
+    }
+
+    if (timeRemaining > 0) {
+        timeRemaining--;
+        setTimeout(updateTimer, 1000);
+    } else {
+        autoSubmit('Time expired');
+    }
+}
+updateTimer();
+
+// ═══════════════════════════════════════════════════
+//  TAB-SWITCH / WINDOW BLUR DETECTION
+// ═══════════════════════════════════════════════════
+let violations = 0;
+const MAX_VIOLATIONS = 3;
+let warningVisible = false;
+
+function showWarning() {
+    if (warningVisible) return;   // don't stack
+    violations++;
+    warningVisible = true;
+
+    document.getElementById('violation-num').textContent = violations;
+
+    if (violations >= MAX_VIOLATIONS) {
+        document.getElementById('auto-submit-warning').style.display = 'block';
+        document.querySelector('#tab-warning-overlay button').style.display = 'none';
+        document.getElementById('tab-warning-overlay').classList.add('visible');
+        // Auto-submit after 3 seconds on third violation
+        setTimeout(() => autoSubmit('Tab switch limit exceeded'), 3000);
+    } else {
+        document.getElementById('auto-submit-warning').style.display = 'none';
+        document.querySelector('#tab-warning-overlay button').style.display = '';
+        document.getElementById('tab-warning-overlay').classList.add('visible');
+    }
+}
+
+function dismissWarning() {
+    if (violations < MAX_VIOLATIONS) {
+        document.getElementById('tab-warning-overlay').classList.remove('visible');
+        warningVisible = false;
+    }
+}
+
+function autoSubmit(reason) {
+    console.log('Auto-submitting:', reason);
+    document.getElementById('examForm').submit();
+}
+
+// Page visibility API — fires when user switches tabs
+document.addEventListener('visibilitychange', function () {
+    if (document.hidden) {
+        showWarning();
+    }
+});
+
+// Window blur — fires when user switches to another app/window
+window.addEventListener('blur', function () {
+    if (!document.hidden) {   // avoid double-firing with visibilitychange
+        showWarning();
+    }
+});
+
+// ═══════════════════════════════════════════════════
+//  SUBMIT CONFIRMATION
+// ═══════════════════════════════════════════════════
+document.getElementById('examForm').addEventListener('submit', function (e) {
+    // Skip confirm dialog if it's an auto-submit (violations exceeded or timer)
+    if (violations < MAX_VIOLATIONS && timeRemaining > 0) {
+        if (!confirm('Are you sure you want to submit? You cannot change your answers after submission.')) {
+            e.preventDefault();
+        }
+    }
+});
+
+// ═══════════════════════════════════════════════════
+//  AUTO-SAVE (localStorage only — not sent to server)
+// ═══════════════════════════════════════════════════
+setInterval(function () {
+    const form = document.getElementById('examForm');
+    const data = {};
+    new FormData(form).forEach((val, key) => { data[key] = val; });
+    localStorage.setItem('examData_{{ exam_session.public_token }}', JSON.stringify(data));
+}, 30000);
+</script>
+{% endif %}
+
+</body>
+</html>

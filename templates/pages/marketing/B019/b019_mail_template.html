@@ -1,0 +1,71 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ subject }}</title>
+</head>
+<body style="margin:0;padding:0;background:#f4f6f8;font-family:Arial,Helvetica,sans-serif;color:#1f2937;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f6f8;padding:24px 12px;">
+        <tr>
+            <td align="center">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:720px;background:#ffffff;border:1px solid #d8dee6;border-radius:6px;overflow:hidden;">
+                    <tr>
+                        <td style="background:#172033;color:#ffffff;padding:18px 24px;">
+                            <div style="font-size:12px;letter-spacing:.4px;text-transform:uppercase;color:#cbd5e1;">BSCIC Certification</div>
+                            <div style="font-size:20px;font-weight:700;margin-top:4px;">{{ title }}</div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="padding:24px;">
+                            <p style="margin:0 0 14px;">Dear {{ recipient_name }},</p>
+                            <p style="margin:0 0 18px;line-height:1.6;">
+                                Please use the secure public link below to view and acknowledge the finalized B019 auditor allocation form.
+                            </p>
+
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 20px;">
+                                <tr>
+                                    <th colspan="2" style="text-align:left;background:#eef2f7;border:1px solid #d0d7e2;padding:10px;font-size:14px;">B019 Summary</th>
+                                </tr>
+                                {% for row in summary_rows %}
+                                <tr>
+                                    <td style="width:38%;border:1px solid #d0d7e2;padding:9px;background:#f8fafc;font-weight:700;">{{ row.label }}</td>
+                                    <td style="border:1px solid #d0d7e2;padding:9px;">{{ row.value|linebreaksbr }}</td>
+                                </tr>
+                                {% endfor %}
+                            </table>
+
+                            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 20px;">
+                                <tr>
+                                    <th colspan="2" style="text-align:left;background:#eef2f7;border:1px solid #d0d7e2;padding:10px;font-size:14px;">Audit Details</th>
+                                </tr>
+                                {% for row in audit_rows %}
+                                <tr>
+                                    <td style="width:38%;border:1px solid #d0d7e2;padding:9px;background:#f8fafc;font-weight:700;">{{ row.label }}</td>
+                                    <td style="border:1px solid #d0d7e2;padding:9px;">{{ row.value|linebreaksbr }}</td>
+                                </tr>
+                                {% endfor %}
+                            </table>
+
+                            {% if note %}
+                            <div style="border-left:4px solid #172033;background:#f8fafc;padding:12px 14px;margin:0 0 20px;line-height:1.6;">
+                                <strong>Note:</strong><br>
+                                {{ note|linebreaksbr }}
+                            </div>
+                            {% endif %}
+
+                            <p style="margin:0 0 4px;line-height:1.6;">Regards,</p>
+                            <p style="margin:0;font-weight:700;">BSCIC Certification Team</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td style="background:#f8fafc;border-top:1px solid #e5e7eb;padding:12px 24px;color:#667085;font-size:12px;">
+                            This email includes a secure public link to view and acknowledge the B019 form.
+                        </td>
+                    </tr>
+                </table>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>

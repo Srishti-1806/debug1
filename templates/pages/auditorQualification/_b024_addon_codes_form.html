@@ -1,0 +1,37 @@
+{# B024 post-qualification addon codes — include with b024_addon_rows + b024_addon_fields #}
+<input type="hidden" name="addon_count" value="{{ b024_addon_rows|length }}">
+<div class="mt-4 pt-3 border-top">
+    <h3 class="h6 fw-bold mb-2">Post-Qualification Addon Codes</h3>
+    <p class="text-muted small mb-3">Optional IAF/NACE/TA/CAT addon rows with reevaluation date and authorization.</p>
+    {% for row in b024_addon_rows %}
+    <div class="border rounded p-3 mb-3 bg-light">
+        <div class="small text-muted mb-2">Addon row {{ forloop.counter }}</div>
+        <div class="row g-2">
+            <div class="col-md-3">
+                <label class="form-label small">IAF Code</label>
+                <input type="text" name="addon_iaf_{{ forloop.counter0 }}" class="form-control form-control-sm" value="{{ row.iaf|default:'' }}">
+            </div>
+            <div class="col-md-3">
+                <label class="form-label small">NACE Code</label>
+                <input type="text" name="addon_nace_{{ forloop.counter0 }}" class="form-control form-control-sm" value="{{ row.nace|default:'' }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">TA</label>
+                <input type="text" name="addon_ta_{{ forloop.counter0 }}" class="form-control form-control-sm" value="{{ row.ta|default:'' }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">CAT</label>
+                <input type="text" name="addon_cat_{{ forloop.counter0 }}" class="form-control form-control-sm" value="{{ row.cat|default:'' }}">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small">Reevaluation Date</label>
+                <input type="date" name="addon_reevaluation_date_{{ forloop.counter0 }}" class="form-control form-control-sm" value="{{ row.reevaluation_date|default:'' }}">
+            </div>
+            <div class="col-12">
+                <label class="form-label small">Authorization</label>
+                <textarea name="addon_authorization_{{ forloop.counter0 }}" class="form-control form-control-sm" rows="2">{{ row.authorization|default:'' }}</textarea>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>

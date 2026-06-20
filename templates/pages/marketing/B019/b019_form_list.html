@@ -1,0 +1,435 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+{% block content %}
+<style>
+    .b019-list-card { overflow: hidden; border: 1px solid #e6edf7; border-radius: 12px; background: #fff; box-shadow: 0 8px 28px rgba(15, 23, 42, .06); }
+    .b019-list-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.15rem 1.35rem .9rem; }
+    .b019-list-title { position: relative; margin: 0; padding-bottom: .65rem; color: #1b2b49; font-size: 1.15rem; font-weight: 800; }
+    .b019-list-title::after { position: absolute; bottom: 0; left: 0; width: 32px; height: 2px; border-radius: 99px; background: #075ee8; content: ""; }
+    .b019-add-form { display: inline-flex; align-items: center; gap: .45rem; margin: 0; padding: .65rem .95rem; border-radius: 7px; background: #075ee8; box-shadow: 0 6px 14px rgba(7, 94, 232, .2); color: #fff; font-size: .7rem; font-weight: 700; text-transform: uppercase; }
+    .b019-add-form:hover { background: #0754ce; color: #fff; }
+    .b019-list-body { padding: 0 1rem .8rem; }
+    .b019-list-toolbar { display: flex; align-items: center; gap: .75rem; margin-bottom: .85rem; }
+    .b019-search-field { position: relative; width: 315px; }
+    .b019-search-field i { position: absolute; top: 50%; left: .65rem; color: #8290a5; font-size: .85rem; transform: translateY(-50%); }
+    .b019-search-field input { height: 38px; padding-left: 2rem; border-color: #dfe7f1; border-radius: 6px; font-size: .75rem; box-shadow: none; }
+    .b019-search-field input:focus { border-color: #75a8ff; box-shadow: 0 0 0 3px rgba(7, 94, 232, .08); }
+    .b019-toolbar-btn { display: inline-flex; align-items: center; gap: .4rem; min-height: 38px; margin: 0 !important; padding: .45rem .8rem; border-radius: 6px; font-size: .72rem; font-weight: 700; text-transform: uppercase; }
+    .b019-list-summary { margin: 0 0 .65rem; color: #667085; font-size: .7rem; }
+    .b019-list-table-wrap { height: 390px; overflow: auto; border: 1px solid #e3ebf5; border-radius: 9px; background: #fff; scrollbar-color: #9aa8bc #eef3f9; scrollbar-width: thin; }
+    .b019-list-table-wrap::-webkit-scrollbar { width: 10px; height: 10px; }
+    .b019-list-table-wrap::-webkit-scrollbar-track { background: #eef3f9; border-radius: 999px; }
+    .b019-list-table-wrap::-webkit-scrollbar-thumb { border: 2px solid #eef3f9; border-radius: 999px; background: #9aa8bc; }
+    .b019-list-table-wrap::-webkit-scrollbar-thumb:hover { background: #7f8ea3; }
+    .b019-list-table { margin: 0; border: 0; border-radius: 0; border-collapse: separate; border-spacing: 0; overflow: visible; table-layout: auto; }
+    .b019-list-table thead,
+    .b019-list-table thead tr { border-top: hidden !important; border-bottom: 0 !important; }
+    .b019-list-table thead th { padding: .58rem .68rem !important; border-top: hidden !important; border-right: 1px solid #d7dfed !important; border-bottom: 1px solid #dce7f5 !important; background: #eaf2ff !important; box-shadow: none !important; color: #20314f; font-size: .68rem; font-weight: 800; line-height: 1.15; text-transform: none; white-space: nowrap; }
+    .b019-list-table thead th { position: sticky; top: 0; z-index: 8; }
+    .b019-list-table thead th:last-child { right: 0; z-index: 9; box-shadow: -1px 0 0 #d7dfed !important; }
+    .b019-list-table thead th:last-child { border-right: 0 !important; }
+    .b019-list-table tbody td { padding: .42rem .68rem !important; border-top: 1px solid #edf2f7 !important; border-right: 1px solid #eef2f7 !important; border-bottom: 0 !important; background: #fff; color: #33445f; font-size: .71rem; line-height: 1.25; vertical-align: middle; }
+    .b019-list-table tbody td:last-child { position: sticky; right: 0; z-index: 4; border-right: 0 !important; box-shadow: -1px 0 0 #eef2f7; }
+    .b019-list-table tbody tr:nth-child(odd) td:last-child { background: #fff; }
+    .b019-list-table tbody tr:nth-child(even) td:last-child { background: #fbfdff; }
+    .b019-list-table tbody tr:nth-child(even) td { background: #fbfdff; }
+    .b019-ack-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 78px; padding: .18rem .48rem; border: 1px solid #dfe7f1; border-radius: 5px; background: #f4f6f9; color: #667085; font-size: .62rem; font-weight: 700; line-height: 1.05; }
+    .b019-ack-badge.is-complete { border-color: #a8e0ba; background: #eaf8ef; color: #16703b; }
+    .b019-ack-status { display: inline-flex; margin-left: .25rem; padding: .18rem .45rem; border: 1px solid #b8d4ff; border-radius: 5px; background: #edf4ff; color: #075ee8; font-size: .62rem; font-weight: 700; line-height: 1.05; }
+    .b019-action-buttons { display: flex; align-items: center; gap: .3rem; flex-wrap: nowrap; }
+    .b019-action-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0 !important; padding: 0; border: 1px solid #dfeaff; border-radius: 50%; background: #fff !important; box-shadow: none; color: #075ee8 !important; transition: transform .15s ease, background-color .15s ease; }
+    .b019-action-btn i { font-size: .82rem; line-height: 1; }
+    .b019-action-btn:hover { background: #edf4ff !important; color: #075ee8 !important; transform: translateY(-1px); }
+    .b019-action-btn.is-delete { border-color: #ffe1e1; color: #ff5555 !important; }
+    .b019-action-btn.is-delete:hover { background: #fff0f0 !important; color: #ff5555 !important; }
+    .b019-action-btn::after { position: absolute; bottom: calc(100% + 6px); left: 50%; z-index: 20; padding: .22rem .45rem; border-radius: 5px; background: #243044; color: #fff; content: attr(aria-label); font-size: .68rem; font-weight: 700; line-height: 1.1; opacity: 0; pointer-events: none; transform: translateX(-50%); transition: opacity .12s ease, transform .12s ease; white-space: nowrap; }
+    .b019-action-btn:hover::after { opacity: 1; transform: translateX(-50%) translateY(-2px); }
+    .b019-pagination { align-items: center; gap: .45rem; }
+    .b019-pagination .page-item { margin: 0; }
+    .b019-pagination .page-link { display: inline-flex; align-items: center; justify-content: center; min-width: 34px; height: 34px; padding: 0 .55rem; border: 1px solid #e0e8f2; border-radius: 6px !important; background: #fff; box-shadow: none; color: #667085; font-size: .7rem; font-weight: 500; }
+    .b019-pagination .page-item:first-child .page-link,
+    .b019-pagination .page-item:last-child .page-link { min-width: 64px; padding: 0 .7rem; border-color: #d7dfed; }
+    .b019-pagination .page-item.active .page-link { border-color: #0d6efd; background: #0d6efd; box-shadow: 0 6px 14px rgba(13, 110, 253, .24); color: #fff; }
+    .b019-pagination .page-item.disabled .page-link { border-color: #e0e8f2; background: #fff; color: #98a2b3; }
+    #mailPreviewModal .modal-dialog { max-width: 920px; height: calc(100vh - 1rem); max-height: calc(100vh - 1rem); margin-top: .5rem; margin-bottom: .5rem; }
+    #mailPreviewModal .modal-content { display: flex; height: 100%; max-height: 100%; overflow: hidden; flex-direction: column; border: 1px solid #e1e9f5; border-radius: 14px; box-shadow: 0 24px 60px rgba(17, 49, 102, .18); }
+    #mailPreviewForm { display: flex; overflow: hidden; flex: 1 1 auto; flex-direction: column; min-height: 0; }
+    #mailPreviewModal .modal-header { align-items: flex-start; padding: 1.15rem 1.25rem .7rem; border: 0; }
+    .b019-mail-title-wrap { display: flex; align-items: center; gap: .75rem; }
+    .b019-mail-title-icon { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: #eaf3ff; box-shadow: 0 6px 14px rgba(7, 94, 232, .12); color: #075ee8; font-size: 1.25rem; }
+    .b019-mail-title { margin: 0 0 .18rem; color: #193766; font-size: 1rem; font-weight: 800; }
+    .b019-mail-subtitle { margin: 0; color: #71819c; font-size: .68rem; }
+    #mailPreviewModal .btn-close { margin: .25rem 0 0 auto; }
+    #mailPreviewModal .modal-body { overflow-y: auto; flex: 1 1 auto; min-height: 0; padding: .55rem 1.25rem 1.35rem; overscroll-behavior: contain; }
+    #mailPreviewModal .modal-footer { position: relative; z-index: 3; flex: 0 0 auto; gap: .6rem; padding: .9rem 1.25rem; border-top: 1px solid #e8eef6; background: #fbfdff; }
+    #mailPreviewStatus { position: relative; min-height: 76px; margin-bottom: 1rem !important; padding: 1rem 1.1rem 1rem 4rem; border: 1px solid #cbdcff; border-radius: 9px; background: linear-gradient(100deg, #f2f7ff, #eaf2ff); box-shadow: none; color: #2a4f8d; font-size: .72rem; line-height: 1.5; }
+    #mailPreviewStatus::before { position: absolute; top: 50%; left: 1.2rem; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #326df2; box-shadow: 0 5px 12px rgba(50, 109, 242, .25); color: #fff; content: "i"; font-size: .85rem; font-weight: 800; transform: translateY(-50%); }
+    #mailPreviewStatus.alert-danger { border-color: #ffd2d2; background: #fff5f5; color: #a33a3a; }
+    #mailPreviewStatus.alert-danger::before { background: #e5484d; content: "!"; }
+    .b019-mail-grid { margin-bottom: .75rem; }
+    .b019-mail-field-label { display: flex; align-items: center; gap: .35rem; margin-bottom: .35rem; color: #2c426c; font-size: .68rem; font-weight: 800; }
+    .b019-mail-field-label i { color: #075ee8; font-size: .82rem; }
+    .b019-mail-field-label.is-cc i { color: #7657e8; }
+    .b019-mail-field-label.is-subject i { color: #22ad72; }
+    .b019-mail-input-wrap { position: relative; }
+    .b019-mail-input-wrap.is-recipient::before { position: absolute; z-index: 1; top: 50%; left: .65rem; display: inline-flex; align-items: center; justify-content: center; width: 21px; height: 21px; border-radius: 50%; background: #2388e8; color: #fff; content: "A"; font-size: .62rem; font-weight: 800; transform: translateY(-50%); }
+    .b019-mail-input-wrap.is-recipient .form-control { padding-left: 2.35rem; }
+    #mailPreviewModal .form-control { min-height: 38px; border-color: #dce6f3; border-radius: 6px; background: #fff; box-shadow: none; color: #344b72; font-size: .72rem; }
+    #mailPreviewModal .form-control:focus { border-color: #75a8ff; box-shadow: 0 0 0 3px rgba(7, 94, 232, .08); }
+    .b019-mail-message-label { display: flex; align-items: center; gap: .35rem; margin-bottom: .4rem; color: #2c426c; font-size: .68rem; font-weight: 800; }
+    .b019-mail-message-label i { color: #7657e8; font-size: .82rem; }
+    .b019-mail-message-box { overflow: hidden; padding: .75rem; border: 1px solid #e0e8f3; border-radius: 9px; background: #f8faff; }
+    #mailBodyText { min-height: 260px; resize: vertical; background: #fff; line-height: 1.65; }
+    .b019-mail-cancel, .b019-mail-send { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 38px; margin: 0 !important; padding: .5rem .95rem; border-radius: 6px; font-size: .68rem; font-weight: 800; text-transform: uppercase; }
+    .b019-mail-cancel { border-color: #d9e3ef; background: #fff; color: #71819b; }
+    .b019-mail-send { min-width: 125px; border: 0; background: linear-gradient(135deg, #1686f4, #3454f5); box-shadow: 0 6px 14px rgba(38, 101, 242, .22); color: #fff; }
+    .b019-mail-send:hover { color: #fff; transform: translateY(-1px); }
+    @media (max-width: 767.98px) {
+        .b019-list-header, .b019-list-toolbar { align-items: stretch; flex-direction: column; }
+        .b019-search-field { width: 100%; }
+        .b019-add-form, .b019-toolbar-btn { justify-content: center; }
+        #mailPreviewModal .modal-footer { flex-wrap: nowrap; }
+        .b019-mail-cancel, .b019-mail-send { flex: 1; }
+    }
+</style>
+<div class="container-fluid py-4">
+    <div class="card b019-list-card">
+        <div class="b019-list-header">
+            <h5 class="b019-list-title">B019 Surveillance Audit Forms</h5>
+            <a href="{% url 'b019_add' %}" class="btn b019-add-form"><span aria-hidden="true">+</span> Add B019 Form</a>
+        </div>
+        <div class="b019-list-body">
+            <form method="get" class="b019-list-toolbar">
+                <div class="b019-search-field">
+                    <i class="ri-search-line" aria-hidden="true"></i>
+                    <input type="text" name="q" value="{{ search_query|default:'' }}" class="form-control"
+                        placeholder="Search by ref no, company, team leader, form type, email or contact">
+                </div>
+                <button type="submit" class="btn bg-gradient-primary b019-toolbar-btn"><i class="ri-search-line" aria-hidden="true"></i> Search</button>
+                <a href="{% url 'b019_list' %}" class="btn btn-outline-secondary b019-toolbar-btn"><i class="ri-refresh-line" aria-hidden="true"></i> Clear</a>
+            </form>
+
+            <div class="b019-list-summary">
+                Showing {{ page_obj.start_index }} to {{ page_obj.end_index }} of {{ paginator.count }} forms
+                {% if search_query %}for "{{ search_query }}"{% endif %}
+            </div>
+
+            <div class="table-responsive b019-list-table-wrap">
+                <table class="table table-hover b019-list-table">
+                    <thead>
+                        <tr>
+                            <th>Ref No.</th>
+                            <th>Company Name</th>
+                            <th>Form Date</th>
+                            <th>Team Leader</th>
+                            <th>Form Type</th>
+                            <th>Acknowledgement</th>
+                            <th style="width: 180px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for form in forms %}
+                        <tr>
+                            <td>{{ form.ref_no|default:"-" }}</td>
+                            <td>{{ form.client_company_name|default:"-" }}</td>
+                            <td>{{ form.form_date|default:"-" }}</td>
+                            <td>{{ form.team_leader_name|default:"-" }}</td>
+                            <td>{{ form.form_type|default:"-" }}</td>
+                            <td>
+                                {% if form.total_ack|default:0 == 0 %}
+                                    <span class="b019-ack-badge">No recipients</span>
+                                {% else %}
+                                    <span class="b019-ack-badge {% if form.ack_count == form.total_ack %}is-complete{% endif %}">{{ form.ack_count }} / {{ form.total_ack }}</span>
+                                    {% if form.ack_count == form.total_ack and form.total_ack > 0 %}
+                                        <span class="b019-ack-badge is-complete">Complete</span>
+                                    {% else %}
+                                        <a href="{% url 'b019_acknowledgement_status' form.pk %}" class="b019-ack-status">Status</a>
+                                    {% endif %}
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="b019-action-buttons">
+                                    <a href="{% url 'b019_view' form.pk %}" class="b019-action-btn" aria-label="View"><i class="ri-eye-line" aria-hidden="true"></i></a>
+                                    <a href="{% url 'b019_edit' form.pk %}" class="b019-action-btn" aria-label="Edit"><i class="ri-pencil-line" aria-hidden="true"></i></a>
+                                    <button type="button" class="b019-action-btn" aria-label="Mail" data-mail-preview
+                                        data-preview-url="{% url 'b019_mail_preview' form.pk %}"><i class="ri-mail-line" aria-hidden="true"></i></button>
+                                    <a href="{% url 'b019_delete' form.pk %}" class="b019-action-btn is-delete" aria-label="Delete"
+                                        onclick="return confirm('Are you sure you want to delete this form?');"><i class="ri-delete-bin-line" aria-hidden="true"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="text-center">No B019 forms found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if paginator.num_pages > 1 %}
+            <nav aria-label="B019 list pagination" class="mt-2">
+                <ul class="pagination b019-pagination justify-content-end mb-0">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}">Previous</a></li>
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link">Previous</span></li>
+                    {% endif %}
+                    {% for page_num in paginator.page_range %}
+                        {% if page_num == page_obj.number %}
+                        <li class="page-item active"><span class="page-link">{{ page_num }}</span></li>
+                        {% elif page_num >= page_obj.number|add:'-2' and page_num <= page_obj.number|add:'2' %}
+                        <li class="page-item"><a class="page-link" href="?page={{ page_num }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}">{{ page_num }}</a></li>
+                        {% endif %}
+                    {% endfor %}
+                    {% if page_obj.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}">Next</a></li>
+                    {% else %}
+                    <li class="page-item disabled"><span class="page-link">Next</span></li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="mailPreviewModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="b019-mail-title-wrap">
+                    <span class="b019-mail-title-icon"><i class="ri-send-plane-fill" aria-hidden="true"></i></span>
+                    <div>
+                        <h5 class="modal-title b019-mail-title">B019 Mail Preview</h5>
+                        <p class="b019-mail-subtitle">Preview the email before sending it to the audit team.</p>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" data-dismiss="modal" aria-label="Close"
+                    data-mail-modal-close></button>
+            </div>
+            <form id="mailPreviewForm" method="post">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="alert alert-info mb-3 d-none" id="mailPreviewStatus"></div>
+                    <input type="hidden" id="mailSendUrl" name="mail_send_url" value="">
+                    <div class="row g-3 b019-mail-grid">
+                        <div class="col-md-7">
+                            <label class="b019-mail-field-label" for="mailRecipient"><i class="ri-user-line" aria-hidden="true"></i> To</label>
+                            <div class="b019-mail-input-wrap is-recipient">
+                                <input type="email" class="form-control" id="mailRecipient" name="to_email"
+                                    placeholder="Recipient email">
+                            </div>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="b019-mail-field-label is-cc" for="mailCc"><i class="ri-group-line" aria-hidden="true"></i> CC (Optional)</label>
+                            <input type="text" class="form-control" id="mailCc" name="cc_email"
+                                placeholder="Optional CC email(s)">
+                        </div>
+                        <div class="col-12">
+                            <label class="b019-mail-field-label is-subject" for="mailSubject"><i class="ri-price-tag-3-line" aria-hidden="true"></i> Subject</label>
+                            <input type="text" class="form-control" id="mailSubject" name="subject">
+                        </div>
+                    </div>
+                    <label class="b019-mail-message-label" for="mailBodyText"><i class="ri-message-3-line" aria-hidden="true"></i> Message</label>
+                    <div class="b019-mail-message-box">
+                        <textarea id="mailBodyText" name="body_text" class="form-control"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary b019-mail-cancel" data-bs-dismiss="modal" data-dismiss="modal"
+                        data-mail-modal-close><i class="ri-close-line" aria-hidden="true"></i> Close</button>
+                    <button type="submit" class="btn b019-mail-send" id="mailSendButton"><i class="ri-send-plane-line" aria-hidden="true"></i> Send Mail</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        const modalElement = document.getElementById('mailPreviewModal');
+        const previewStatus = document.getElementById('mailPreviewStatus');
+        const previewForm = document.getElementById('mailPreviewForm');
+        const recipientInput = document.getElementById('mailRecipient');
+        const ccInput = document.getElementById('mailCc');
+        const subjectInput = document.getElementById('mailSubject');
+        const bodyTextInput = document.getElementById('mailBodyText');
+        const sendButton = document.getElementById('mailSendButton');
+        const mailSendUrlInput = document.getElementById('mailSendUrl');
+        const closeButtons = document.querySelectorAll('[data-mail-modal-close]');
+
+        function setSendButtonContent(label, iconClass) {
+            if (!sendButton) return;
+            sendButton.innerHTML = `<i class="${iconClass}" aria-hidden="true"></i> ${label}`;
+        }
+
+        function updateSendButtonState() {
+            if (!sendButton || !recipientInput) return;
+            sendButton.disabled = !recipientInput.value.trim();
+        }
+
+        function decodeHtml(encoded) {
+            if (!encoded) return '';
+            // Use textarea to decode HTML entities
+            const textarea = document.createElement('textarea');
+            textarea.innerHTML = encoded;
+            const decoded = textarea.value;
+            // Additional handling for common patterns
+            return decoded.replace(/&amp;/g, '&')
+                .replace(/&lt;/g, '<')
+                .replace(/&gt;/g, '>')
+                .replace(/&quot;/g, '"')
+                .replace(/&#039;/g, "'");
+        }
+
+        function setStatus(message, isError) {
+            if (!previewStatus) return;
+            previewStatus.textContent = message;
+            previewStatus.className = isError ? 'alert alert-danger mb-3' : 'alert alert-info mb-3';
+            previewStatus.classList.remove('d-none');
+        }
+
+        function hidePreviewModal() {
+            if (!modalElement) return;
+            if (window.jQuery && typeof window.jQuery(modalElement).modal === 'function') {
+                window.jQuery(modalElement).modal('hide');
+                return;
+            }
+            if (window.bootstrap && typeof window.bootstrap.Modal === 'function') {
+                const modalInstance = window.bootstrap.Modal.getInstance(modalElement) || new window.bootstrap.Modal(modalElement);
+                modalInstance.hide();
+            }
+        }
+
+        function showPreviewModal() {
+            if (!modalElement) return;
+            if (window.jQuery && typeof window.jQuery(modalElement).modal === 'function') {
+                window.jQuery(modalElement).modal('show');
+                return;
+            }
+            if (window.bootstrap && typeof window.bootstrap.Modal === 'function') {
+                const modalInstance = window.bootstrap.Modal.getOrCreateInstance ? window.bootstrap.Modal.getOrCreateInstance(modalElement) : new window.bootstrap.Modal(modalElement);
+                modalInstance.show();
+            }
+        }
+
+        function resetPreviewState() {
+            if (previewStatus) {
+                previewStatus.classList.add('d-none');
+                previewStatus.textContent = '';
+            }
+            if (previewForm) {
+                previewForm.action = '';
+            }
+            if (mailSendUrlInput) {
+                mailSendUrlInput.value = '';
+            }
+            if (sendButton) {
+                sendButton.disabled = false;
+                setSendButtonContent('Send Mail', 'ri-send-plane-line');
+            }
+            if (recipientInput) recipientInput.value = '';
+            if (ccInput) ccInput.value = '';
+            if (subjectInput) subjectInput.value = '';
+            if (bodyTextInput) bodyTextInput.value = '';
+            updateSendButtonState();
+        }
+
+        closeButtons.forEach((button) => {
+            button.addEventListener('click', (event) => {
+                event.preventDefault();
+                hidePreviewModal();
+                resetPreviewState();
+            });
+        });
+
+        document.querySelectorAll('[data-mail-preview]').forEach((button) => {
+            button.addEventListener('click', async () => {
+                const previewUrl = button.dataset.previewUrl;
+                if (!previewUrl) return;
+                setStatus('Loading preview...', false);
+                try {
+                    const response = await fetch(previewUrl, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                    const payload = await response.json();
+                    console.log('Raw payload:', JSON.stringify(payload, null, 2)); // Debug log
+                    if (!response.ok || !payload.success) {
+                        throw new Error(payload.message || 'Unable to load preview');
+                    }
+                    mailSendUrlInput.value = payload.send_url || '';
+                    recipientInput.value = payload.recipient_email || '';
+                    subjectInput.value = payload.subject || '';
+                    const bodyText = payload.body_text || '';
+                    const decodedBody = decodeHtml(bodyText);
+                    console.log('Original body_text:', bodyText.substring(0, 200)); // First 200 chars
+                    console.log('Decoded body_text:', decodedBody.substring(0, 200)); // First 200 chars
+                    bodyTextInput.value = decodedBody;
+                    ccInput.value = '';
+                    previewForm.action = payload.send_url || '';
+                    updateSendButtonState();
+                    setStatus(payload.recipient_email ? 'Preview loaded. Edit and send when ready.' : 'No client email found for this record.', !payload.recipient_email);
+                    showPreviewModal();
+                } catch (error) {
+                    console.error('Mail preview error:', error); // Debug log
+                    setStatus(error.message || 'Preview failed.', true);
+                    showPreviewModal();
+                }
+            });
+        });
+
+        if (previewForm) {
+            previewForm.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                if (!recipientInput || !recipientInput.value.trim()) {
+                    setStatus('Please enter a recipient email before sending.', true);
+                    return;
+                }
+                if (sendButton) {
+                    sendButton.disabled = true;
+                    setSendButtonContent('Sending...', 'ri-loader-4-line');
+                }
+
+                try {
+                    const formData = new FormData(previewForm);
+                    const sendUrl = previewForm.action || mailSendUrlInput.value;
+                    const csrfTokenEl = previewForm.querySelector('[name=csrfmiddlewaretoken]');
+                    const csrfToken = csrfTokenEl ? csrfTokenEl.value : '';
+                    const response = await fetch(sendUrl, {
+                        method: 'POST',
+                        headers: csrfToken ? { 'X-CSRFToken': csrfToken } : {},
+                        body: formData,
+                    });
+                    const payload = await response.json();
+                    if (payload.success) {
+                        setStatus('Mail sent successfully.', false);
+                        if (sendButton) {
+                            setSendButtonContent('Sent', 'ri-check-line');
+                        }
+                    } else {
+                        const errMsg = (payload.result && payload.result.message) || payload.message || 'Mail send failed.';
+                        throw new Error(errMsg);
+                    }
+                } catch (error) {
+                    setStatus(error.message || 'Mail send failed.', true);
+                    if (sendButton) {
+                        sendButton.disabled = false;
+                        setSendButtonContent('Send Mail', 'ri-send-plane-line');
+                    }
+                }
+            });
+        }
+
+        if (recipientInput) {
+            recipientInput.addEventListener('input', updateSendButtonState);
+        }
+
+        if (modalElement) {
+            if (window.jQuery) {
+                window.jQuery(modalElement).on('hidden.bs.modal', resetPreviewState);
+            } else {
+                modalElement.addEventListener('hidden.bs.modal', resetPreviewState);
+            }
+        }
+    })();
+</script>
+{% endblock %}

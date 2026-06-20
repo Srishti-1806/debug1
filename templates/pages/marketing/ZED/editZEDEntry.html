@@ -1,0 +1,368 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+{% block content %}
+<style>
+  .custom-selectyu {
+    display: none;
+    position: absolute;
+    width: 100%;
+    padding: 15px;
+    max-height: 200px;
+    /* Set a max height for scrolling */
+    background-color: #f9f9f9;
+    overflow-y: scroll;
+    box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+    z-index: 2;
+    /* Make sure the dropdown appears above other content */
+  }
+
+  .custom-selectyu.show {
+    display: block;
+    z-index: 2;
+    overflow-y: scroll;
+  }
+
+  .inp {
+    height: 40px;
+    width: 100%;
+    border: 1px solid #b2b2b2;
+    outline: none;
+    padding-left: 15px;
+    position: relative;
+    /* Ensures the input is positioned correctly relative to parent */
+    z-index: 1;
+    /* Ensures the input is above the background but below the options */
+  }
+
+
+  .tick-icon {
+    display: none;
+    /* Initially hide the tick icon */
+  }
+
+  .tick-icon.show {
+    display: block;
+    /* Show the tick icon when the "show" class is present */
+    color: white;
+    font-size: 15px;
+    padding-right: 10px;
+  }
+
+
+  .option {
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    padding-left: 10px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+    margin-bottom: 2px;
+  }
+
+  .option.active {
+    color: white;
+    background-color: #006eff;
+    display: flex;
+    justify-content: space-between;
+    padding-left: 10px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+    margin-bottom: 2px;
+  }
+
+  .line-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .line {
+    flex: 1;
+    height: 1px;
+    background-color: #000;
+    /* Change to desired color */
+    margin: 0 10px;
+  }
+
+  .or-text {
+    padding: 0 10px;
+    font-weight: bold;
+    color: #000;
+    /* Change to desired color */
+  }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="row">
+        <div class="col-xl-11 col-sm-10 col-8 mb-xl-0 mb-4">
+          {% comment %} <div class="card"> {% endcomment %}
+            {% comment %} <div class="card-body p-3"> {% endcomment %}
+              <div class="row">
+                <div class="col-md-1 col-3">
+                  <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
+                    <i class="ri-attachment-line text-lg opacity-10" aria-hidden="true"></i>
+                  </div>
+                </div>
+                <div class="col-md-11 col-9" style="display:flex; align-items:center;">
+                  <div class="numbers">
+                    <h5 class="font-weight-bolder mb-0">Edit ZED Entry ` {{ zedData.zedId }} `:</h5>
+                  </div>
+                </div>
+              </div>
+              {% comment %}
+            </div> {% endcomment %}
+            {% comment %} </div> {% endcomment %}
+        </div>
+        <div class="col-xl-1 col-sm-2 col-4 mb-xl-0 mb-4">
+          <div id="loading"></div>
+        </div>
+      </div>
+      <form method="post" action="{% url 'ZED_save' %}" id="addLead">
+        <div class="card mt-4" style="padding:30px;" id="field">
+          {% if messages %}
+          <div class="form-group">
+            <div class="col-12">
+              {% for message in messages %}
+              {% if message.tags == "error" %}
+              <div class="alert alert-danger alert-dismissible fade show" role="alert"
+                style="color:white; font-weight:600;">
+                {{ message }}
+              </div>
+              {% elif message.tags == "success" %}
+              <div class="alert alert-success alert-dismissible fade show" role="alert"
+                style="color:white; font-weight:600;">
+                {{ message }}
+              </div>
+              {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+          {% csrf_token %}
+          <input type="hidden" class="form-control" name="enteredBy" value={{user.id}}>
+          <div class="row">
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label for="recipient-name" class="col-form-label">Certification Type:</label>
+                <select class="form-control" name="certificationType">
+                  <option selected='yes' value="">---Select option---</option>
+                  <option value="Bronze">Bronze</option>
+                  <option value="Silver">Silver</option>
+                  <option value="Gold">Gold</option>
+                </select>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label for="recipient-name" class="col-form-label">Zed Id:</label>
+                <input type="text" class="form-control" name="zedId" placeholder="Enter Zed Id">
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label for="recipient-name" class="col-form-label">Unit Address:</label>
+                <input type="text" class="form-control" name="unitAddress" placeholder="Enter Unit Address">
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label for="message-text" class="col-form-label">Udyam Number:</label>
+                <input type="text" class="form-control" name="udyamNumber" placeholder="Enter Udyam Number">
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-sm-4">
+              <div class="form-group">
+                <label for="recipient-name" class="col-form-label">Registration Date:</label>
+                <input type="date" class="form-control" name="registrationDate" placeholder="Enter Registration Date">
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="form-group">
+                <label for="message-text" class="col-form-label">State:</label>
+                <select name="state" class="form-control">
+                  <option selected='yes' value="">---Select---</option>
+                  {% for state in states %}
+                  <option value="{{ state.name }}">{{ state.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="form-group">
+                <label for="message-text" class="col-form-label">District:</label>
+                <input type="text" class="form-control" name="district" placeholder="Enter District">
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-sm-4">
+              <div class="form-group">
+                <label for="recipient-name" class="col-form-label">Desktop Asssessor:</label>
+                <select class="form-control" name="desktopAssessor">
+                  <option selected='yes' value="">---Select option---</option>
+                  {% for user in assessor %}
+                  {% for category, values in user.rate.items %}
+                  <option value="{{ user.id }}">{{ user.name }} - {{category}} ({{ values.zedId }})</option>
+                  {% endfor %}
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label for="message-text" class="col-form-label">Desktop Asssessor Men day:</label>
+                <input type="number" class="form-control" name="desktopAssessorMenDays" placeholder="Enter Men Days">
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-sm-4">
+              <div class="form-group">
+                <label for="recipient-name" class="col-form-label">Site Asssessor:</label>
+                <select class="form-control" name="siteAssessor">
+                  <option selected='yes' value="">---Select option---</option>
+                  {% for user in assessor %}
+                  {% for category, values in user.rate.items %}
+                  <option value="{{ user.id }}">{{ user.name }} - {{category}} ({{ values.zedId }})</option>
+                  {% endfor %}
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label for="message-text" class="col-form-label">Site Asssessor Men days:</label>
+                <input type="number" class="form-control" name="siteAssessorMenDays" placeholder="Enter Men Days">
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-sm-4">
+              <div class="form-group">
+                <label for="recipient-name" class="col-form-label">Co Asssessor:</label>
+                <select class="form-control" name="coAssessor">
+                  <option selected='yes' value="">---Select option---</option>
+                  {% for user in assessor %}
+                  {% for category, values in user.rate.items %}
+                  <option value="{{ user.id }}">{{ user.name }} - {{category}} ({{ values.zedId }})</option>
+                  {% endfor %}
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label for="message-text" class="col-form-label">Co Asssessor Men days:</label>
+                <input type="number" class="form-control" name="coAssessorMenDays" placeholder="Enter Men Days">
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label for="recipient-name" class="col-form-label">Contact Person Name:</label>
+                <input type="text" class="form-control" name="fullName" placeholder="Contact Person Name">
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label for="recipient-name" class="col-form-label">Mobile Number</label>
+                <input type="number" class="form-control" name="phone" placeholder="Mobile Number">
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label for="message-text" class="col-form-label">E-Mail:</label>
+                <input type="text" class="form-control" name="email" placeholder="Enter E-Mail">
+              </div>
+            </div>
+            <div class="col-sm-3">
+              <div class="form-group">
+                <label for="recipient-name" class="col-form-label">Gender:</label>
+                <select class="form-control" name="gender">
+                  <option selected='yes' value="">---Select option---</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-sm-4">
+              <div class="form-group">
+                <label for="recipient-name" class="col-form-label">Enterprise Type:</label>
+                <select class="form-control" name="enterpriseType">
+                  <option disabled="yes" selected='yes' value="">---Select option---</option>
+                  <option value="Micro">Micro</option>
+                  <option value="Medium">Medium</option>
+                </select>
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="form-group">
+                <label for="recipient-name" class="col-form-label">Mode Of Assessment:</label>
+                <input type="text" class="form-control" name="modeOfAssessment" placeholder="Enter Mode Of Assessment">
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="form-group">
+                <label for="recipient-name" class="col-form-label">SA Assessment Date:</label>
+                <input type="date" class="form-control" name="saAssessmentDate" placeholder="Enter Sa Assessment Date">
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="form-group">
+                <label for="recipient-name" class="col-form-label">Certification Date:</label>
+                <input type="date" class="form-control" name="certificationDate" placeholder="Enter Certification Date">
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="form-group">
+                <label for="recipient-name" class="col-form-label">NC Count:</label>
+                <input type="number" class="form-control" name="ncCount" placeholder="Enter NC Count">
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="form-group">
+                <label for="recipient-name" class="col-form-label">IP:</label>
+                <select class="form-control" name="ip">
+                  <option selected='yes' value="">---Select option---</option>
+                  {% for user in ip %}
+                  <option value="{{ user.id }}">{{ user.name }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="form-group">
+                <label for="recipient-name" class="col-form-label">Total Price:</label>
+                <input type="number" class="form-control" name="totalPrice" placeholder="Enter Total Price">
+              </div>
+            </div>
+          </div>
+          <input name="getDataCollected" type="hidden">
+          <div class="modal-footer">
+            <button type="submit" class="btn bg-gradient-primary">Submit</button>
+          </div>
+        </div>
+    </div>
+  </div>
+  </form>
+</div>
+</div>
+{% comment %} modal {% endcomment %}
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const z = JSON.parse('{{ zedData|escapejs|safe }}'.replace(/'/g, '"')         // replace single with double quotes
+          .replace(/\bNone\b/g, 'null'));
+      for (const k in z) {
+        const el = document.querySelector(`[name="${k}"]`);
+        if (el) el.value = z[k] || '';
+      }
+    });
+</script>
+{% endblock content %}

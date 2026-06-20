@@ -1,0 +1,174 @@
+{% extends '../Common/Assets/base.html' %}
+{% load static %}
+
+{% block title %}{{ page_title }} - Auditor Qualification{% endblock %}
+
+{% block content %}
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/3.5.0/remixicon.min.css" rel="stylesheet">
+    <style>
+        .badge-custom {
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            font-weight: 500;
+        }
+        .question-preview {
+            max-width: 300px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    </style>
+    
+<div class="container-fluid p-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>{{ page_title }}</h2>
+            <p class="text-muted">Manage and organize exam questions</p>
+        </div>
+        <a href="{% url 'exam_question_create' %}" class="btn btn-primary btn-lg">
+            <i class="ri-add-line"></i> Add Question
+        </a>
+    </div>
+ 
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Questions</h6>
+                    <h3 class="text-primary">{{ total_questions }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="text-muted">Active Questions</h6>
+                    <h3 class="text-success">{{ active_questions }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Marks</h6>
+                    <h3 class="text-info">{{ total_marks }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+ 
+    <!-- Filters -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-3">
+                    <input type="text" name="search" class="form-control" 
+                           placeholder="Search questions..." value="{{ current_filters.search }}">
+                </div>
+                <div class="col-md-3">
+                    <select name="type" class="form-select">
+                        <option value="">All Types</option>
+                        {% for type_val, type_label in question_types %}
+                            <option value="{{ type_val }}" 
+                                    {% if current_filters.type == type_val %}selected{% endif %}>
+                                {{ type_label }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select name="active" class="form-select">
+                        <option value="">All Status</option>
+                        <option value="true" {% if current_filters.active == 'true' %}selected{% endif %}>Active</option>
+                        <option value="false" {% if current_filters.active == 'false' %}selected{% endif %}>Inactive</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="ri-search-line"></i> Filter
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+ 
+    <!-- Questions Table -->
+    {% if questions %}
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead class="table-light">
+                <tr>
+                    <th>Question</th>
+                    <th>Type</th>
+                    <th>Category</th>
+                    <th>Marks</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for question in questions %}
+                <tr>
+                    <td>
+                        <div class="question-preview" title="{{ question.question_text }}">
+                            {{ question.question_text }}
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge bg-info">{{ question.get_question_type_display }}</span>
+                    </td>
+                    <td>
+                        <span class="badge bg-secondary">{{ question.category }}</span>
+                    </td>
+                    <td>
+                        <strong>{{ question.marks }}</strong>
+                    </td>
+                    <td>
+                        {% if question.is_active %}
+                            <span class="badge badge-custom bg-success">Active</span>
+                        {% else %}
+                            <span class="badge badge-custom bg-secondary">Inactive</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <a href="{% url 'exam_question_edit' question.id %}" 
+                               class="btn btn-outline-primary" title="Edit">
+                                <i class="ri-edit-line"></i>
+                            </a>
+                            <form method="post" action="{% url 'exam_question_toggle' question.id %}" 
+                                  style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-warning" 
+                                        title="{% if question.is_active %}Deactivate{% else %}Activate{% endif %}">
+                                    <i class="ri-refresh-line"></i>
+                                </button>
+                            </form>
+                            <a href="{% url 'exam_question_delete' question.id %}" 
+                               class="btn btn-outline-danger" title="Delete"
+                               onclick="return confirm('Delete this question?')">
+                                <i class="ri-delete-line"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <i class="ri-info-line"></i>
+        <strong>No questions found.</strong><br>
+        <a href="{% url 'exam_question_create' %}">Create the first question</a>
+    </div>
+    {% endif %}
+</div>
+ 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+{% endblock content %}

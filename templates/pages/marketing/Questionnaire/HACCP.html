@@ -1,0 +1,206 @@
+<div class="container my-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+     <h4 class="mb-4">B059 (HACCP Questionnaire)</h4>
+
+    <!-- Filled By Text Display (hidden by default) -->
+    <!-- <div id="filled-by-wrapper">
+  <div id="filled-by-haccp-content" style="display:none;">
+    <span class="fw-bold"><strong>Filled By:</strong></span>
+    <span id="filled-haccp-by-value">lead_36</span>
+  </div>
+</div> -->
+  </div>
+  <table class="table-responsive-md table-bordered" id="haccp-table">
+    <thead class="thead-light">
+      <tr>
+        <th style="width: 5%">S.No.</th>
+        <th style="width: 65%">Description</th>
+        <th style="width: 30%">Response</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1.</td>
+        <td>Are there designated personnel with responsibility for HACCP implementation?</td>
+        <td><input type="text" class="form-control form-control-sm" name="haccp_q1" /></td>
+      </tr>
+      <tr>
+        <td>2.</td>
+        <td>Details of the HACCP Team members?</td>
+        <td><input type="text" class="form-control form-control-sm" name="haccp_q2" /></td>
+      </tr>
+      <tr>
+        <td>3.</td>
+        <td>Number of HACCP studies conducted?</td>
+        <td><input type="text" class="form-control form-control-sm" name="haccp_q3" /></td>
+      </tr>
+      <tr>
+        <td>4.</td>
+        <td>CCPs identified in the Hazard Control Plan?</td>
+        <td><input type="text" class="form-control form-control-sm" name="haccp_q4" /></td>
+      </tr>
+      <tr>
+        <td>5.</td>
+        <td>Date of hazard analysis completion?</td>
+        <td><input type="text" class="form-control form-control-sm" name="haccp_q5" /></td>
+      </tr>
+      <tr>
+        <td>6.</td>
+        <td>Critical limits, control measures of CCPs, oPRPs, PRPs?</td>
+        <td><input type="text" class="form-control form-control-sm" name="haccp_q6" /></td>
+      </tr>
+      <tr>
+        <td>7.</td>
+        <td>Procedure for control of non-conformity when limits are exceeded?</td>
+        <td><input type="text" class="form-control form-control-sm" name="haccp_q7" /></td>
+      </tr>
+      <tr>
+        <td>8.</td>
+        <td>Has the Hazard Control Plan been validated? How?</td>
+        <td><input type="text" class="form-control form-control-sm" name="haccp_q8" /></td>
+      </tr>
+      <tr>
+        <td>9.</td>
+        <td>Export/import involvement and applicable regulations?</td>
+        <td><input type="text" class="form-control form-control-sm" name="haccp_q9" /></td>
+      </tr>
+      <tr>
+        <td>10.</td>
+        <td>Are intended/unintended uses described in HACCP documentation?</td>
+        <td><input type="text" class="form-control form-control-sm" name="haccp_q10" /></td>
+      </tr>
+      <tr>
+        <td>11.</td>
+        <td>Date of last internal HACCP audit?</td>
+        <td><input type="text" class="form-control form-control-sm" name="haccp_q11" /></td>
+      </tr>
+      <tr>
+        <td>12.</td>
+        <td>Date of last management review of HACCP system?</td>
+        <td><input type="text" class="form-control form-control-sm" name="haccp_q12" /></td>
+      </tr>
+    </tbody>
+     <tfoot>
+      <tr>
+        <td colspan="3" class="text-muted small">
+          <strong>Note:</strong> This information is collected, processed and stored to adhere with the Information Technology Act, 2008 and the (Indian) Contract Act, 1872. Information will be held and used throughout the BSCIC.
+        </td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+<div class="container text-end my-4">
+  <button class="btn btn-danger" id="lock-haccp" name="lock-haccp">
+    Save HACCP
+  </button>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  document.getElementById('lock-haccp').addEventListener('click', function () {
+    const table = document.getElementById("haccp-table");
+    const headerss = [];
+    const descriptions = [];
+    const answers = [];
+
+    // Get headers (S.No., Description, Response)
+    table.querySelectorAll("thead th").forEach(th => {
+      headerss.push(th.textContent.trim());
+    });
+
+    // Loop rows and extract descriptions + input values
+    table.querySelectorAll("tbody tr").forEach(tr => {
+      const desc = tr.querySelectorAll("td")[1]?.textContent.trim() || "";
+      const input = tr.querySelector("input");
+      const value = input?.value.trim() || "";
+
+      descriptions.push(desc);
+      answers.push(value);
+    });
+
+    const haccpData = {
+      lead_id: document.getElementById("lead_id")?.value || null,
+      id:b001c_id || null,
+      HACCP: {
+        Questions: {
+          Headers: headerss,
+          Descriptions: descriptions
+        },
+        Answers: answers
+      }
+    };
+
+    const formData = new FormData();
+    formData.append("data", JSON.stringify(haccpData));
+
+    $.ajax({
+      url: url,
+      type: "POST",
+      data: formData,
+      processData: false,
+      contentType: false,
+      headers: headers,
+      success: function (response) {
+        console.log("✅ HACCP saved", response);
+        alert("HACCP section locked and saved.");
+      },
+      error: function (xhr, status, error) {
+        console.error("❌ HACCP save failed", error);
+        alert("Failed to save HACCP data.");
+      }
+    });
+  });
+});
+</script>
+
+{% if b001_data.HACCP %}
+  {{ b001_data.HACCP|json_script:"haccp-data" }}
+{% elif b001c_data.HACCP %}
+  {{ b001c_data.HACCP|json_script:"haccp-data" }}
+{% else %}
+    <script id="haccp-data" type="application/json">{}</script>
+{% endif %}
+<!-- {{ b001c_data.HACCP|json_script:"haccp-data" }} -->
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const haccpData = JSON.parse(document.getElementById("haccp-data")?.textContent || "{}");
+  const filledHaccpBy = haccpData.FilledBy;
+    console.log("FilledBy data:", filledHaccpBy);
+    if (filledHaccpBy && filledHaccpBy.name) {
+  const filledHaccpByWrapper = document.getElementById("filled-by-wrapper");
+  const filledHaccpByValue = document.getElementById("filled-haccp-by-value");
+
+  if (filledHaccpByWrapper && filledHaccpByValue) {
+    filledHaccpByValue.textContent = `${filledHaccpBy.name} (${filledHaccpBy.type})`;
+
+    // ✅ Force visible by adding class
+    document.getElementById('filled-by-haccp-content').style.display = 'inline-block';
+   
+  }
+}
+
+  if (!haccpData.Questions || !haccpData.Answers) return;
+
+  const headerss = haccpData.Questions.Headers || [];
+  const descriptions = haccpData.Questions.Descriptions || [];
+  const answers = haccpData.Answers || [];
+
+  const table = document.getElementById("haccp-table");
+  const rows = table.querySelectorAll("tbody tr");
+
+  rows.forEach((tr, index) => {
+    const descCell = tr.querySelectorAll("td")[1];
+    const input = tr.querySelector("input");
+
+    if (descCell && descriptions[index]) {
+      descCell.textContent = descriptions[index];
+    }
+
+    if (input && answers[index]) {
+      input.value = answers[index];
+    }
+  });
+});
+</script>

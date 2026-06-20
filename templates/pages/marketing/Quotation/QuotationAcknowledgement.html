@@ -1,0 +1,264 @@
+{% load static %}
+{% block content %}
+<!-- Add before </body> -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer" />
+
+<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/popper.js/1.16.1/dist/umd/popper.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<link href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.min.js"></script>
+<style>
+.processing-circle{
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  margin: auto;
+  border: 4px solid rgba(0,123,255,.2);
+  border-top-color:#0d6efd;
+  animation: rotate 1.1s infinite linear;
+}
+
+@keyframes rotate {
+  0% { transform: rotate(0deg);}
+  100% { transform: rotate(360deg);}
+}
+</style>
+
+<div class="container mt-5" id="quotationContainer" style="display: none;">
+
+{% if error %}
+    <div class="alert alert-danger text-center">{{ error }}</div>
+{% else %}
+
+    <h3 class="text-center mb-3">Quotation Acknowledgement</h3>
+
+    <!-- PDF Preview -->
+    <div class="card shadow-sm p-3 mb-4">
+        <iframe id="pdfFrame" width="100%" height="700px" style="border:1px solid #ccc;"></iframe>
+        <div class="text-right mb-3">
+    <a href="{{ pdf_url }}" download="Quotation.pdf" class="btn btn-success">
+        <i class="fa fa-download"></i> Download Quotation PDF
+    </a>
+</div>
+
+    </div>
+
+    <!-- Upload Section -->
+    <div class="card p-3 mb-3">
+        <h5>Upload Required Documents</h5>
+        <small class="text-muted">
+            Signature OR Stamp compulsory.  
+            If you upload final signed quotation, above are not required.
+        </small>
+
+        <hr>
+
+        <!-- ⭐ ONLY IMAGE NOW -->
+        <div class="form-group">
+            <label><b>Upload Signature (Image Only)</b></label>
+            <input type="file" id="signatureFile" accept="image/*" class="form-control">
+        </div>
+
+        <!-- ⭐ ONLY IMAGE NOW -->
+        <div class="form-group">
+            <label><b>Upload Company Stamp (Image Only)</b></label>
+            <input type="file" id="stampFile" accept="image/*" class="form-control">
+        </div>
+
+        <!-- ⭐ ONLY PDF (NO CHANGE) -->
+        <div class="form-group">
+            <label><b>Upload Signed + Stamped Quotation (PDF Only)</b></label>
+            <input type="file" id="finalQuotation" accept="application/pdf" class="form-control">
+            <small class="text-muted">
+                If you upload this, signature/stamp not required.
+            </small>
+        </div>
+    </div>
+
+    <!-- Acknowledgement -->
+    <form id="ackForm">
+        <div class="form-check mb-3">
+            <input class="form-check-input" type="checkbox" id="acknowledge">
+            <label class="form-check-label" for="acknowledge">
+                I acknowledge that I have reviewed the Quotation document.
+            </label>
+        </div>
+
+        <button type="button" class="btn btn-primary w-100" onclick="submitAcknowledgement()">
+            Submit Acknowledgement
+        </button>
+    </form>
+
+{% endif %}
+</div>
+
+<!-- Global Thank You Modal -->
+<div class="modal fade" id="thankYouModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content shadow-lg rounded-4">
+
+      <div class="modal-body text-center py-4 px-3">
+
+        <!-- 🔵 PROCESSING -->
+        <div id="thankProcessing">
+          <div class="processing-circle mb-3"></div>
+          <h6 class="fw-semibold">Please wait...</h6>
+          <p class="text-muted small mb-0">We are processing your request.</p>
+        </div>
+
+        <!-- 🟢 SUCCESS -->
+        <div id="thankSuccess" style="display:none;">
+          <i class="bi bi-check-circle-fill text-success" style="font-size: 50px;"></i>
+          <h5 class="fw-semibold mt-2">Thank You</h5>
+          <p class="text-muted small">Your form has been submitted successfully.</p>
+          <button type="button" class="btn btn-primary px-4" data-dismiss="modal">
+            Continue
+          </button>
+        </div>
+
+        <!-- 🔴 ERROR -->
+        <div id="thankError" style="display:none;">
+          <i class="bi bi-x-circle-fill text-danger" style="font-size: 50px;"></i>
+          <h5 class="fw-semibold mt-2 text-danger">Submission Failed</h5>
+          <p class="text-muted small" id="errorMsg">
+            Something went wrong. Please try again.
+          </p>
+          <button type="button" class="btn btn-danger px-4" data-dismiss="modal">
+            Close
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+<!-- PASSWORD MODAL -->
+<div class="modal fade" id="passwordModal" tabindex="-1" data-backdrop="static" data-keyboard="false">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5>Enter Access Password</h5>
+      </div>
+      <div class="modal-body">
+        <input type="password" id="formAccessPassword" class="form-control" placeholder="Enter your password">
+        <small id="errorText" class="text-danger d-none mt-1">
+          Incorrect password. Please try again.
+        </small>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" onclick="validatePassword()">Submit</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function openProcessingModal() {
+    $("#thankYouModal").modal("show");
+
+    document.getElementById("thankProcessing").style.display = "block";
+    document.getElementById("thankSuccess").style.display = "none";
+    document.getElementById("thankError").style.display = "none";
+}
+
+// SUCCESS
+function showSuccessModal() {
+    document.getElementById("thankProcessing").style.display = "none";
+    document.getElementById("thankSuccess").style.display = "block";
+}
+
+// ERROR
+function showErrorModal(message = "Something went wrong. Please try again.") {
+    document.getElementById("thankProcessing").style.display = "none";
+    document.getElementById("thankError").style.display = "block";
+    document.getElementById("errorMsg").innerText = message;
+}
+</script>
+
+<script>
+const expectedPassword = "{{ password|default:'' }}";
+const PDF_URL = "{{ pdf_url }}";
+const FINAL_URL = PDF_URL + "#toolbar=0&navpanes=0&scrollbar=0";
+
+document.getElementById("pdfFrame").src = FINAL_URL;
+
+// Show password modal
+window.addEventListener('load', function () {
+    $('#passwordModal').modal('show');
+});
+
+function validatePassword() {
+    const input = $("#formAccessPassword").val().trim();
+
+    if (input === expectedPassword) {
+        $('#passwordModal').modal('hide');
+        $("#quotationContainer").show();
+    } else {
+        $("#errorText").removeClass("d-none");
+    }
+}
+
+
+// =============================
+//  SUBMIT + VALIDATION
+// =============================
+function submitAcknowledgement() {
+
+    if (!document.getElementById("acknowledge").checked) {
+        alert("Please check the acknowledgement.");
+        return;
+    }
+
+    const sign = document.getElementById("signatureFile").files[0];
+    const stamp = document.getElementById("stampFile").files[0];
+    const finalPdf = document.getElementById("finalQuotation").files[0];
+
+    // FINAL RULE
+    if (!finalPdf && !(sign || stamp)) {
+        alert("Signature OR Stamp is required (unless you upload final signed quotation)");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("id", "{{quotation_id}}");
+    formData.append("quotation_type", "{{quotation_type}}");
+    formData.append("lead_id", "{{ lead_id }}");
+    formData.append("acknowledge", 1);
+
+    if (sign) formData.append("signature", sign);
+    if (stamp) formData.append("stamp", stamp);
+    if (finalPdf) formData.append("final_pdf", finalPdf);
+    openProcessingModal();
+    $.ajax({
+        url: "/api/upload_signed_documents/",
+        method: "POST",
+        headers: {
+            "Authorization": "Bearer 746accd7-e928-4c51-939d-97f15ba2ac12"
+        },
+        processData: false,
+        contentType: false,
+        data: formData,
+
+        success: function () {
+            showSuccessModal();
+            setTimeout(() => {
+                $('#thankYouModal').modal('hide');
+            }, 2000);
+            location.reload();
+        },
+
+        error: function (err) {
+            showErrorModal("Upload failed. Please try again.");
+            console.error(err);
+        }
+    });
+}
+</script>
+
+{% endblock content %}

@@ -1,0 +1,982 @@
+{% load static %}
+{% block content %}
+<!-- Add before </body> -->
+<!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+
+  <!-- Bootstrap Select CSS -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.13.18/css/bootstrap-select.min.css" />
+
+  <!-- Font Awesome CDN -->
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+      integrity="sha512-Avb2QiuDEEvB4bZJYdft2mNjVShBftLdPG8FJ0V7irTLQ8Uo0qcPxh4Plq7G5tGm0rU+1SPhVotteLpBERwTkw=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer" />
+
+  <!-- jQuery -->
+  <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+
+  <!-- Popper -->
+  <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+
+  <!-- Bootstrap Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Bootstrap Select JS -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-select/1.13.18/js/bootstrap-select.min.js"></script>
+
+
+<div id="certin-section" class="container my-5" style="display: none;">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-4">CERT-IN Questionnaire</h4>
+
+    <!-- Filled By Text Display (hidden by default) -->
+    <!-- <div id="filled-by-wrapper">
+  <div id="filled-by-content" style="display:none;">
+    <span class="fw-bold"><strong>Filled By:</strong></span>
+    <span id="filled-by-value">lead_36</span>
+  </div>
+</div> -->
+  </div>
+
+  <!-- Basic Inputs -->
+  <div class="row mb-3">
+    <div class="col-md-6">
+      <label for="customer_name"><strong>Name of Customer:</strong></label>
+      <input type="text" class="form-control" id="customer_name" name="customer_name">
+    </div>
+    <div class="col-md-6">
+      <label for="location"><strong>Location:</strong></label>
+      <input type="text" class="form-control" id="location" name="location">
+    </div>
+  </div>
+
+  <!-- IT Infrastructure Table -->
+   <div id="IT_Infrastructure_Details" class="certin-sub-section" data-section="IT Infrastructure Details" style="display: none;">
+  <!-- Web App Questionnaire Form here -->
+  <h5 class="mt-4">IT Infrastructure Details</h5>
+  <div class="table-responsive mb-4">
+    <table class="table table-bordered">
+      <thead>
+        <tr>
+          <th style="width: 5%;">#</th>
+          <th style="width: 80%;">Particulars</th>
+          <th style="width: 15%;">Count</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Repeat these rows with input -->
+        <tr><td>1</td><td>No. of Windows Servers</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>2</td><td>No. of Linux / Unix Servers</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>3</td><td>No. of Desktops / Laptops</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>4</td><td>No. of Firewalls</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>5</td><td>No. of IDS / IPS</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>6</td><td>No. of Routers</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>7</td><td>No. of Switches</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>8</td><td>No. of Physical/Virtual Servers</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>9</td><td>No. of Web Servers</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>10</td><td>No. of DB Servers</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>11</td><td>No. of Proxy Servers</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>12</td><td>No. of Domain Controllers</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>13</td><td>No. of Email Servers</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>14</td><td>No. of Antivirus Servers</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>15</td><td>No. of MAC Systems</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>16</td><td>No. of File Servers</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>17</td><td>Any Other Devices/Servers</td><td><input type="text" class="form-control"></td></tr>
+        <tr><td>18</td><td>SIEM (if any)</td><td><input type="text" class="form-control"></td></tr>
+        <tr><td>19</td><td>No. of Public Facing IPs</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>20</td><td>Frequency of VA/PT</td><td><input type="text" class="form-control"></td></tr>
+        <tr><td>21</td><td>Number of Office Locations</td><td><input type="number" class="form-control"></td></tr>
+      </tbody>
+    </table>
+  </div>
+  </div>
+
+  <!-- Cloud Infrastructure -->
+      <div id="Cloud_Infrastructure_Details" class="certin-sub-section" data-section="Cloud Infrastructure Details" style="display: none;">
+  <h5 class="mt-4">Cloud Infrastructure Details</h5>
+  <div class="table-responsive mb-4">
+    <table class="table table-bordered">
+      <thead>
+        <tr>
+          <th style="width: 5%;">#</th>
+          <th style="width: 80%;">Particulars</th>
+          <th style="width: 15%;">Count</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>No. of AWS Accounts</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>2</td><td>Total VMs/DB/Instances on AWS</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>3</td><td>No. of Azure Accounts</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>4</td><td>Total VMs/DB/Instances on Azure</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>5</td><td>No. of Google Cloud Platform Accounts</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>6</td><td>Total VMs/DB/Instances on GCP</td><td><input type="number" class="form-control"></td></tr>
+      </tbody>
+    </table>
+  </div>
+  </div>
+
+  <!-- AWS Component Details -->
+  <div id="AWS_Component_Details" class="certin-sub-section" data-section="AWS Component Details" style="display: none;">
+  <h5 class="mt-4">AWS Component Details</h5>
+  <div class="table-responsive mb-4">
+    <table class="table table-bordered">
+      <thead>
+        <tr>
+          <th style="width: 5%;">#</th>
+          <th style="width: 80%;">Particulars</th>
+          <th style="width: 15%;">Count</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Repeated AWS Components -->
+        <tr><td>1</td><td>Amazon EC2</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>2</td><td>Amazon RDS</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>3</td><td>Amazon S3</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>4</td><td>Amazon Lambda</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>5</td><td>Amazon CloudFront</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>6</td><td>Amazon Glacier</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>7</td><td>Amazon SNS</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>8</td><td>Amazon EBS</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>9</td><td>Amazon VPC</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>10</td><td>Amazon Kinesis</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>11</td><td>Amazon Auto-scaling</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>12</td><td>Amazon IAM</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>13</td><td>Amazon SQS</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>14</td><td>Amazon Elastic Beanstalk</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>15</td><td>Dynamo DB</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>16</td><td>Amazon ElastiCache</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>17</td><td>Other AWS Products</td><td><input type="text" class="form-control"></td></tr>
+      </tbody>
+    </table>
+  </div>
+  </div>
+
+<!--Web App Questionnaire Form  -->
+<div id="Web_App_Questionnaire_Form" class="certin-sub-section" data-section="Web App Questionnaire Form" style="display: none;">
+  <h5 class="mt-4">Web App Questionnaire Form</h5>
+<div class="table-responsive mb-4">
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th style="width: 5%;">#</th>
+        <th style="width: 70%;">Particulars</th>
+        <th style="width: 25%;">Client's Response - Application 1</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>Name & version of the application to be tested</td><td><input type="text" class="form-control"></td></tr>
+      <tr><td>2</td><td>Brief description of the application</td><td><input type="text" class="form-control"></td></tr>
+      <tr><td>3</td><td>Website / Web Application Testing URL</td><td><input type="text" class="form-control"></td></tr>
+      <tr>
+        <td>4</td>
+        <td>Application users - Who is the audience for the application?</td>
+        <td>
+          <select class="form-control">
+            <option value="">Select Audience</option>
+            <option>In-house teams</option>
+            <option>Customers</option>
+            <option>Partners</option>
+            <option>Citizens</option>
+          </select>
+        </td>
+      </tr>
+      <tr><td>5</td><td>Hosting Provider (AWS, Azure, GCP, CtrlS, Netmagic, etc.)</td><td><input type="text" class="form-control"></td></tr>
+      <tr><td>6</td><td>Use of any CMS (If yes, which one?)</td><td><input type="text" class="form-control"></td></tr>
+      <tr><td>7</td><td>Intranet / Internet facing application?</td><td><input type="text" class="form-control"></td></tr>
+      <tr><td>8</td><td>Estimated size of Application (No. of dynamic/static pages)</td><td><input type="text" class="form-control"></td></tr>
+      <tr><td>9</td><td>No. of Input Fields / Parameters</td><td><input type="number" class="form-control"></td></tr>
+      <tr><td>10</td><td>No. of Roles</td><td><input type="number" class="form-control"></td></tr>
+      <tr><td>11</td><td>No. of Login Modules</td><td><input type="number" class="form-control"></td></tr>
+      <tr><td>12</td><td>Number of APIs (Functionalities)</td><td><input type="number" class="form-control"></td></tr>
+      <tr><td>13</td><td>Authorization Matrix - roles and privileges</td><td><input type="text" class="form-control"></td></tr>
+      <tr><td>14</td><td>Is Payment Gateway / Crypto / Digital Signature involved?</td><td><input type="text" class="form-control"></td></tr>
+      <tr><td>15</td><td>Application has File Upload facility?</td><td><input type="text" class="form-control"></td></tr>
+      <tr><td>16</td><td>Is Web Application behind a Firewall (WAF)?</td><td><input type="text" class="form-control"></td></tr>
+      <tr><td>17</td><td>Testing on Test or Production environment?</td><td><input type="text" class="form-control"></td></tr>
+    </tbody>
+  </table>
+</div>
+</div>
+
+<!-- API Questionnaire Form -->
+ <div id="API_Questionnaire_Form" class="certin-sub-section" data-section="API Questionnaire Form" style="display: none;">
+<h5 class="mt-4">API Questionnaire Form</h5>
+<div class="table-responsive mb-4">
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th style="width: 5%;">#</th>
+        <th style="width: 70%;">Particulars</th>
+        <th style="width: 25%;">Client Response - API 1</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td>Name of the Organization / Dept.</td><td><input type="text" class="form-control"></td></tr>
+      <tr><td>2</td><td>Name & version of the APIs to be tested</td><td><input type="text" class="form-control"></td></tr>
+      <tr>
+        <td>3</td>
+        <td>APIs are based on</td>
+        <td>
+          <select class="form-control">
+            <option value="">Select API Type</option>
+            <option>XML</option>
+            <option>SOAP</option>
+            <option>REST</option>
+            <option>GraphQL</option>
+          </select>
+        </td>
+      </tr>
+     <tr>
+  <td>4</td>
+  <td>APIs integrated with</td>
+  <td>
+    <select class="form-control" id="api-integration-type">
+      <option value="">Select an option</option>
+      <option value="web">Web Portal</option>
+      <option value="mobile-Applications">Mobile Applications</option>
+    </select>
+
+    <!-- This select will show conditionally -->
+    <div id="mobile-sub-options" class="mt-2" style="display: none;">
+      <label><strong>Mobile Applications:</strong></label>
+      <select class="form-control">
+        <option value="">Select an option</option>
+        <option value="android">Android</option>
+        <option value="ios">IOS</option>
+        <option value="windows-mobile-os">Windows Mobile OS</option>
+        <option value="java-based-os">Java Based OS</option>
+      </select>
+    </div>
+  </td>
+</tr>
+
+      <tr><td>5</td><td>Total number of input parameters (approx)</td><td><input type="number" class="form-control"></td></tr>
+      <tr><td>6</td><td>Total number of API calls / endpoints (approx)</td><td><input type="number" class="form-control"></td></tr>
+      <tr><td>7</td><td>Programming Language used for APIs</td><td><input type="text" class="form-control"></td></tr>
+      <tr>
+        <td>8</td>
+        <td>Authentication Method used by client/web application</td>
+        <td>
+          <select class="form-control">
+            <option value="">Select Auth Method</option>
+            <option>Token Based</option>
+            <option>Authorization Header</option>
+            <option>Certificate Based</option>
+          </select>
+        </td>
+      </tr>
+      <tr><td>9</td><td>Are APIs available to 3rd party clients (OAuth, SAML)?</td><td><input type="text" class="form-control"></td></tr>
+      <tr><td>10</td><td>Do APIs have file upload facility?</td><td><input type="text" class="form-control"></td></tr>
+      <tr><td>11</td><td>Do APIs have versioning (e.g. /v1/, /v2/)?</td><td><input type="text" class="form-control"></td></tr>
+      <tr><td>12</td><td>API Documentation / URL (can be emailed too)</td><td><input type="text" class="form-control"></td></tr>
+      <tr><td>13</td><td>Is Payment Gateway / Crypto / Digital Signature used?</td><td><input type="text" class="form-control"></td></tr>
+      <tr><td>14</td><td>Testing on Test / Production / Both?</td><td><input type="text" class="form-control"></td></tr>
+    </tbody>
+  </table>
+</div>
+</div>
+
+<!--Secure Code Review Questionnaire  -->
+<div id="Secure_Code_Review_Questionnaire" class="certin-sub-section" data-section="Secure Code Review" style="display: none;">
+<h5 class="mt-4">Secure Code Review Questionnaire</h5>
+<div class="table-responsive mb-4">
+  <table class="table table-bordered" id="secure-code-table">
+    <thead>
+      <tr>
+        <th>Application Type</th>
+        <th>Application Name</th>
+        <th>Programming Stack</th>
+        <th>Line of Code</th>
+        <th style="width: 50px;">Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr class="code-row">
+        <td><input type="text" class="form-control" name="app_type[]"></td>
+        <td><input type="text" class="form-control" name="app_name[]"></td>
+        <td><input type="text" class="form-control" name="stack[]"></td>
+        <td><input type="number" class="form-control" name="loc[]"></td>
+        <td class="text-center">
+          <button type="button" class="btn btn-success btn-sm add-row" title="Add Row">
+            <i class="fas fa-plus"></i>
+          </button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+</div>
+
+
+  <!-- Mobile App Questionnaire -->
+  <div id="Mobile_App_Questionnaire" class="certin-sub-section" data-section="Mobile Android/IOS Questionnaire" style="display: none;">
+  <h5 class="mt-4">Mobile Android/IOS Questionnaire</h5>
+  <div class="table-responsive mb-4">
+    <table class="table table-bordered">
+      <thead>
+        <tr>
+          <th style="width: 5%;">#</th>
+          <th style="width: 80%;">Particulars</th>
+          <th style="width: 15%;">Client's Response - Application 1</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>Name & version of the application</td><td><input type="text" class="form-control"></td></tr>
+        <tr><td>2</td><td>Brief description of application</td><td><input type="text" class="form-control"></td></tr>
+        <tr><td>3</td><td>Supported Android OS version & architecture</td><td><input type="text" class="form-control"></td></tr>
+        <tr><td>4</td><td>Supported iOS version & architecture</td><td><input type="text" class="form-control"></td></tr>
+        <tr><td>5</td><td>No. of roles and privileges (admin, user, etc.)</td><td><input type="text" class="form-control"></td></tr>
+        <tr><td>6</td><td>Size of Mobile Application (Pages)</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>7</td><td>Number of APIs (Functionalities)</td><td><input type="number" class="form-control"></td></tr>
+        <tr><td>8</td><td>File Upload facility?</td><td><input type="text" class="form-control"></td></tr>
+        <tr><td>9</td><td>Hosting provider (AWS, Heroku, etc.)</td><td><input type="text" class="form-control"></td></tr>
+        <tr><td>10</td><td>Single Sign-On / Auth APIs used?</td><td><input type="text" class="form-control"></td></tr>
+      </tbody>
+    </table>
+  </div>
+  </div>
+
+
+  <!-- Client Signature and Date -->
+  <div class="row mt-4">
+    <div class="col-md-6">
+      <label for="signature_file" class="form-label">Client Signature*</label>
+      <input type="file" class="form-control" name="signature_file" id="signature_file" accept="image/*">
+      <div id="signature-preview" class="mt-2"></div>
+    </div>
+
+    <div class="col-md-6">
+      <label for="signed_date" class="form-label">Date*</label>
+      <input type="date" class="form-control" name="signed_date" id="signed_date" readonly>
+    </div>
+  </div>
+
+  <!-- Acknowledgment Checkbox -->
+ <div class="form-check text-center mt-4">
+    <input type="checkbox" class="form-check-input" id="acknowledgment_checkbox" required>
+    <label class="form-check-label" for="acknowledgment_checkbox">
+        I acknowledge that I have reviewed and confirmed all the information provided in this B001 form including all questionnaires.
+    </label>
+</div>
+
+  <!-- Lock Button -->
+  <div class="text-right">
+    <button type="button" class="btn btn-danger" id="lock-certin" name="lock-certin">
+      <i class="fas fa-lock mr-1"></i> Save CERT-IN
+    </button>
+  </div>
+</div>
+
+<input type="hidden" id="lead_id" name="lead_id" value="{{ lead.id }}">
+<input type="hidden" id="enteredBy" name="enteredBy" value="{{ lead.id }}">
+<!-- Password Modal -->
+<div class="modal fade" id="passwordModal" tabindex="-1" role="dialog" aria-labelledby="passwordModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="passwordModalLabel">Enter Access Password</h5>
+      </div>
+      <div class="modal-body">
+        <input type="password" id="formAccessPassword" class="form-control" placeholder="Enter your password">
+        <small id="errorText" class="text-danger d-none mt-2">Incorrect password. Please try again.</small>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" onclick="validatePassword()">Submit</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- password modal  -->
+<script>
+  const expectedPassword = "{{ password|default:'' }}";
+  console.log("Expected Password:", expectedPassword); // Debugging line to check the password
+
+// Show modal on page load
+window.addEventListener('load', function () {
+  $('#passwordModal').modal('show');
+});
+
+function validatePassword() {
+  const input = $("#formAccessPassword").val().trim();
+  if (input === "{{ password|default:'' }}") {
+    $('#passwordModal').modal('hide');
+    $("#certin-section").show();
+  } else {
+    $("#errorText").removeClass("d-none");
+  }
+}
+// Validate password
+
+</script>
+
+
+
+<!-- quetionnare diplay block -->
+
+ <script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const selectedSections = {{ cert_in_questionnaire|safe }};  // safely insert list
+    console.log("Selected Sections:", selectedSections); // Debugging line
+    const sectionMap = {
+      IT_Infrastructure_Details: "IT_Infrastructure_Details",
+      Cloud_Infrastructure_Details: "Cloud_Infrastructure_Details",
+      AWS_Component_Details: "AWS_Component_Details",
+      WEB_APP_Questionnaire_form: "Web_App_Questionnaire_Form",
+      API_QUESTIONAAIRE_FORM: "API_Questionnaire_Form",
+      Mobile_Android_IOS_Questionnarie_form: "Mobile_App_Questionnaire",
+      Secure_Code_Review_Questionnaire: "Secure_Code_Review_Questionnaire",
+    };
+
+    // Show only selected sections
+    selectedSections.forEach(type => {
+      const sectionId = sectionMap[type];
+      if (sectionId) {
+        const el = document.getElementById(sectionId);
+        if (el) {
+          el.style.display = "block";
+        }
+      }
+    });
+
+    // Show the main certin container if any section is active
+    
+  });
+</script>
+
+<script>
+  const IS_PANEL = {{ is_panel|yesno:"true,false" }};
+  const url = IS_PANEL
+ ? `${BASE_URL}update_b001_form_save/`
+  : `${BASE_URL}api/update_b001_form/`;
+
+const headers = IS_PANEL
+  ? {'X-CSRFToken': getCSRFToken()
+} // no auth header for panel
+  : {
+      Authorization: "Bearer 746accd7-e928-4c51-939d-97f15ba2ac12",
+    };
+</script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const integrationType = document.getElementById("api-integration-type");
+    const mobileSubOptions = document.getElementById("mobile-sub-options");
+
+    integrationType.addEventListener("change", function () {
+      if (this.value === "mobile-android") {
+        mobileSubOptions.style.display = "block";
+      } else {
+        mobileSubOptions.style.display = "none";
+      }
+    });
+  });
+</script>
+
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const table = document.getElementById("secure-code-table").getElementsByTagName("tbody")[0];
+
+    // Handle add row
+    table.addEventListener("click", function (e) {
+      if (e.target.closest(".add-row")) {
+        const newRow = table.rows[0].cloneNode(true);
+        // Clear input values
+        newRow.querySelectorAll("input").forEach(input => input.value = "");
+        // Change button to delete icon
+        const actionCell = newRow.cells[4];
+        actionCell.innerHTML = `
+          <button type="button" class="btn btn-danger btn-sm remove-row" title="Remove Row">
+            <i class="fas fa-trash"></i>
+          </button>
+        `;
+        table.appendChild(newRow);
+      }
+    });
+
+    // Handle remove row
+    table.addEventListener("click", function (e) {
+      if (e.target.closest(".remove-row")) {
+        const row = e.target.closest("tr");
+        if (table.rows.length > 1) {
+          row.remove();
+        }
+      }
+    });
+  });
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const today = new Date().toISOString().split("T")[0];
+    const dateInput = document.getElementById("signed_date");
+    if (dateInput) dateInput.value = today;
+    const lockBtn = document.getElementById("lock-certin");
+
+    // Load initial data from the template to a variable
+    const initialData = JSON.parse(document.getElementById("certin-data")?.textContent || "{}");
+    console.log("certindata",initialData);
+    const certinInitialData = initialData || {};
+    const footerInitialData = certinInitialData.footer || {};
+
+    lockBtn.addEventListener("click", function (event) {
+        event.preventDefault();
+
+        const signatureFile = document.getElementById("signature_file");
+        const acknowledgmentCheckbox = document.getElementById("acknowledgment_checkbox");
+
+        // ✅ Corrected and Simplified Validation Logic
+        if (signatureFile && signatureFile.files.length > 0) {
+            if (!acknowledgmentCheckbox || acknowledgmentCheckbox.checked === false) {
+                alert("Please tick the acknowledgment checkbox to confirm the provided information.");
+                return;
+            }
+        }
+        
+        const certinData = {
+            lead_id: document.getElementById("lead_id")?.value || null,
+            CERTIN: {}
+        };
+        const certinSection = document.getElementById("certin-section");
+        const generalInputs = certinSection.querySelectorAll(":scope > input, :scope > select, :scope > textarea, :scope > .row input, :scope > .row select, :scope > .row textarea");
+        const generalQuestions = {};
+        const generalAnswers = {};
+
+        generalInputs.forEach(input => {
+            if (!input.offsetParent && input.type !== "hidden") return;
+            let labelText = "";
+            const id = input.id;
+            if (id) {
+                const label = certinSection.querySelector(`label[for="${id}"]`);
+                if (label) labelText = label.innerText.trim();
+            }
+            if (!labelText) {
+                const parentDiv = input.closest("div.col-md-6");
+                if (parentDiv) {
+                    const label = parentDiv.querySelector("label");
+                    if (label) labelText = label.innerText.trim();
+                }
+            }
+            if (!labelText) return;
+            const value = input.value.trim();
+            if (value !== "") {
+                generalQuestions[labelText] = labelText;
+                generalAnswers[labelText] = value;
+            }
+        });
+
+        if (Object.keys(generalQuestions).length > 0) {
+            certinData.CERTIN["General Information"] = {
+                Questions: generalQuestions,
+                Answers: generalAnswers
+            };
+        }
+
+        const generalSections = document.querySelectorAll("#certin-section .certin-sub-section:not(#Secure_Code_Review_Questionnaire)");
+        generalSections.forEach(section => {
+            const sectionTitle = section.querySelector("h5, h4, h3, legend")?.innerText.trim() || "General";
+            const questions = {};
+            const answers = {};
+            const visibleInputs = section.querySelectorAll("input, select, textarea");
+            visibleInputs.forEach(input => {
+                if (!input.offsetParent && input.type !== "hidden") return;
+                let labelText = "";
+                const id = input.id;
+                if (id) {
+                    const label = section.querySelector(`label[for="${id}"]`);
+                    if (label) labelText = label.innerText.trim();
+                }
+                if (!labelText) {
+                    const td = input.closest("td");
+                    if (td && td.previousElementSibling) {
+                        labelText = td.previousElementSibling.innerText.trim();
+                    }
+                }
+                if (!labelText) return;
+                const value = input.value.trim();
+                if (value !== "") {
+                    questions[labelText] = labelText;
+                    answers[labelText] = value;
+                }
+            });
+            if (Object.keys(questions).length > 0) {
+                certinData.CERTIN[sectionTitle] = {
+                    Questions: questions,
+                    Answers: answers
+                };
+            }
+        });
+
+        const secureTable = document.querySelector("#secure-code-table");
+        const secureHeaderCells = secureTable.querySelectorAll("thead th");
+        const secureHeaders = Array.from(secureHeaderCells)
+            .slice(0, 4) 
+            .map(th => th.innerText.trim());
+        const secureAnswers = [];
+        const secureRows = secureTable.querySelectorAll("tbody tr");
+        secureRows.forEach(row => {
+            const inputs = row.querySelectorAll("input");
+            const rowData = {};
+            inputs.forEach((input, idx) => {
+                const header = secureHeaders[idx];
+                if (header) {
+                    rowData[header] = input.value.trim();
+                }
+            });
+            const hasData = Object.values(rowData).some(val => val !== "");
+            if (hasData) secureAnswers.push(rowData);
+        });
+
+        if (secureAnswers.length > 0) {
+            certinData.CERTIN["Secure Code Review"] = {
+                Questions: secureHeaders,
+                Answers: secureAnswers
+            };
+        }
+
+        const signedDate = document.getElementById("signed_date")?.value || "";
+        const acknowledged = acknowledgmentCheckbox ? acknowledgmentCheckbox.checked : false;
+
+        const formData = new FormData();
+        
+        // ⭐ UPDATED LOGIC HERE ⭐
+        if (signatureFile && signatureFile.files.length > 0) {
+            // New file selected, send the file and update the name
+            const file = signatureFile.files[0];
+            formData.append("signature_file", file);
+            console.log("✅ Appending NEW signature file to FormData:", file.name);
+
+            // Construct footer object with the new file name
+            const footer = {
+                signature_file: file.name,
+                signed_date: signedDate,
+                acknowledged: acknowledged
+            };
+            certinData.CERTIN.footer = footer;
+
+        } else if (footerInitialData.signature_file) {
+            // No new file selected, but an old file URL exists.
+            // Send the old URL and an empty file field.
+            console.log("⚠️ No new signature file selected. Sending existing URL:", footerInitialData.signature_file);
+            
+            const footer = {
+                signature_file: footerInitialData.signature_file,
+                signed_date: signedDate,
+                acknowledged: acknowledged
+            };
+            certinData.CERTIN.footer = footer;
+
+        } else {
+            // No file (new or old) exists
+            console.log("❌ No signature file to send.");
+            const footer = {
+                signed_date: signedDate,
+                acknowledged: acknowledged
+            };
+            certinData.CERTIN.footer = footer;
+        }
+
+        // Append the stringified JSON data to FormData
+        formData.append("data", JSON.stringify(certinData));
+
+        // Log the final JSON data before sending
+        console.log("➡️ Sending CERTIN data:", certinData);
+        
+        $.ajax({
+            url: url,
+            type: "POST",
+            data: formData,
+            processData: false,
+            contentType: false,
+            headers: headers,
+            success: function (response) {
+                console.log("✅ CERT-IN saved", response);
+                alert("CERT-IN section locked and saved.");
+            },
+            error: function (xhr, status, error) {
+                console.error("❌ CERT-IN save failed", error);
+                alert("Failed to save CERT-IN data.");
+            }
+        });
+    });
+});
+</script>
+
+
+
+<script>
+function setFormReadOnly() {
+  const allElements = document.querySelectorAll("input, select, textarea, button");
+  allElements.forEach(el => {
+    if (el.closest('#passwordModal')) return;
+
+    if (el.type === "file" || el.tagName === "BUTTON" || el.classList.contains("btn")) {
+      el.disabled = true;
+    } else if (el.tagName === "SELECT") {
+      el.disabled = true;
+    } else {
+      el.readOnly = true;
+    }
+  });
+
+  // Disable custom action buttons
+  document.querySelectorAll(".addStackedRow, .removeStackedRow, .addTempSiteRow, .removeTempSiteRow, #addAddressBtn, .remove-btn")
+    .forEach(btn => {
+      if (btn.closest('#passwordModal')) return;
+      btn.disabled = true;
+      btn.classList.add("disabled");
+      btn.style.pointerEvents = "none";
+    });
+
+  // 🛑 Disable custom standard dropdown interaction
+  const dropdownContainer = document.getElementById("standard-dropdown");
+  if (dropdownContainer) {
+    dropdownContainer.classList.add("readonly");
+    dropdownContainer.querySelectorAll('.option').forEach(opt => {
+      opt.style.pointerEvents = 'none';
+      opt.classList.add('disabled-option');  // Optional: visually gray out
+    });
+
+    // Prevent clicking on the input to toggle dropdown
+    const inputTrigger = document.querySelector("#optionSelect");
+    if (inputTrigger) {
+      inputTrigger.parentElement.onclick = null; // remove toggle function
+    }
+  }
+
+  // 🔒 Lock "Others" input field if shown
+  const othersField = document.getElementById("others");
+  if (othersField) {
+    othersField.readOnly = true;
+  }
+}
+</script>
+
+
+{{ b001_data.CERTIN|json_script:"certin-data" }}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const data = JSON.parse(document.getElementById("certin-data")?.textContent || "{}");
+    console.log("📥 Loaded CERT-IN Data:", data);
+
+    if (!data || !data) {
+        console.warn("⚠️ No CERTIN data found in JSON.");
+        return;
+    }
+
+    const certinData = data;
+
+    const filledBy = data.FilledBy;
+    console.log("FilledBy data:", filledBy);
+    if (filledBy && filledBy.name) {
+        const filledByWrapper = document.getElementById("filled-by-wrapper");
+        const filledByValue = document.getElementById("filled-by-value");
+        if (filledByWrapper && filledByValue) {
+            filledByValue.textContent = `${filledBy.name} (${filledBy.type})`;
+            document.getElementById('filled-by-content').style.display = 'inline-block';
+        }
+    }
+
+    const certinSection = document.getElementById("certin-section");
+    if (!certinSection) {
+        console.error("❌ #certin-section not found in DOM.");
+        return;
+    }
+
+    const generalSectionKey = Object.keys(certinData).find(key => key.toLowerCase().trim() === "general information");
+    if (generalSectionKey && certinData[generalSectionKey].Answers) {
+        const generalAnswers = certinData[generalSectionKey].Answers;
+        console.log("🛠️ Processing General Information inputs...", generalAnswers);
+        
+        const normalize = str => str?.toLowerCase().replace(/[:：\s]+$/g, '').trim();
+        const inputs = certinSection.querySelectorAll("input, select, textarea");
+
+        inputs.forEach(input => {
+            const isInSubSection = input.closest(".certin-sub-section");
+            if (!isInSubSection) {
+                if (input.type === "file") {
+                    return; 
+                }
+
+                let labelText = "";
+                const id = input.id;
+                if (id) {
+                    const label = certinSection.querySelector(`label[for="${id}"]`);
+                    if (label) labelText = label.innerText.trim();
+                }
+                if (!labelText) {
+                    labelText = input.getAttribute("aria-label") || input.getAttribute("placeholder") || "";
+                }
+                if (!labelText) {
+                    console.warn("⚠️ Could not determine label for general input:", input);
+                    return;
+                }
+                const normalizedLabel = normalize(labelText);
+                const answerKeys = Object.keys(generalAnswers);
+                const matchedKey = answerKeys.find(k => normalize(k) === normalizedLabel);
+
+                if (matchedKey) {
+                    const value = generalAnswers[matchedKey];
+                    if (input.type === "checkbox") {
+                        input.checked = Boolean(value);
+                    } else if (input.type === "radio") {
+                        if (input.value === value) {
+                            input.checked = true;
+                        }
+                    } else {
+                        input.value = value;
+                    }
+                }
+            }
+        });
+    } else {
+        console.warn("⚠️ No 'General Information' section found in data.");
+    }
+
+    Object.entries(certinData).forEach(([sectionName, sectionData]) => {
+        if (sectionName === "General" || sectionName.toLowerCase().trim() === "general information" || sectionName === "footer") {
+            return;
+        }
+
+        if (sectionName === "Secure Code Review") {
+            const table = document.getElementById("secure-code-table").getElementsByTagName("tbody")[0];
+            if (!table) {
+                console.error("❌ Secure Code Review table body not found.");
+                return;
+            }
+            const headers = sectionData.Questions;
+            const rows = sectionData.Answers;
+            while (table.rows.length > 1) {
+                table.deleteRow(1);
+            }
+            rows.forEach((rowData, rowIndex) => {
+                const row = rowIndex === 0 ? table.rows[0] : table.rows[0].cloneNode(true);
+                headers.forEach((header, i) => {
+                    const input = row.querySelectorAll("input")[i];
+                    if (input) {
+                        input.value = rowData[header] || "";
+                    } else {
+                        console.warn(`⚠️ Input not found for header "${header}" at index ${i}`);
+                    }
+                });
+                if (rowIndex > 0) {
+                    const actionCell = row.cells[row.cells.length - 1];
+                    actionCell.innerHTML = `
+                        <button type="button" class="btn btn-danger btn-sm remove-row" title="Remove Row">
+                            <i class="fas fa-trash"></i>
+                        </button>`;
+                    table.appendChild(row);
+                }
+            });
+            return;
+        }
+
+        const sectionDivs = certinSection.querySelectorAll(".certin-sub-section");
+        sectionDivs.forEach(section => {
+            const titleEl = section.querySelector("h3, h4, h5, legend");
+            const title = titleEl?.innerText.trim();
+            if (title !== sectionName) {
+                return;
+            }
+
+            const inputs = section.querySelectorAll("input, select, textarea");
+            inputs.forEach(input => {
+                if (input.type === "file") {
+                    return;
+                }
+
+                let labelText = "";
+                const id = input.id;
+                if (id) {
+                    const label = section.querySelector(`label[for="${id}"]`);
+                    if (label) labelText = label.innerText.trim();
+                }
+                if (!labelText) {
+                    const td = input.closest("td");
+                    if (td && td.previousElementSibling) {
+                        labelText = td.previousElementSibling.innerText.trim();
+                    }
+                }
+                if (!labelText) {
+                    const parentLabel = input.closest("label");
+                    if (parentLabel) {
+                        labelText = parentLabel.innerText.trim();
+                    }
+                }
+                if (!labelText) {
+                    labelText = input.getAttribute("aria-label") || input.getAttribute("placeholder") || "";
+                }
+                if (!labelText) {
+                    console.warn("⚠️ Could not determine label for input:", input);
+                    return;
+                }
+
+                const normalizedLabel = labelText.toLowerCase().trim();
+                const answerKeys = Object.keys(sectionData.Answers || {});
+                const matchedKey = answerKeys.find(k => k.toLowerCase().trim() === normalizedLabel);
+
+                if (matchedKey === undefined) {
+                    return;
+                }
+
+                const value = sectionData.Answers[matchedKey];
+                if (input.type === "checkbox") {
+                    input.checked = Boolean(value);
+                } else if (input.type === "radio") {
+                    if (input.value === value) {
+                        input.checked = true;
+                    }
+                } else {
+                    input.value = value;
+                }
+            });
+        });
+    });
+
+    // ⭐ NEW: Populate footer fields from the nested `footer` object
+    const footerData = certinData.footer;
+    const signedDateInput = document.getElementById("signed_date");
+    const acknowledgmentCheckbox = document.getElementById("acknowledgment_checkbox");
+    const signaturePreview = document.getElementById("signature-preview");
+
+    if (footerData) {
+        if (footerData.signed_date) {
+            signedDateInput.value = footerData.signed_date;
+            console.log("✅ Populated signed date:", footerData.signed_date);
+        }
+
+        if (footerData.acknowledged) {
+            acknowledgmentCheckbox.checked = (footerData.acknowledged === true || footerData.acknowledged === "true");
+            console.log("✅ Populated acknowledgment checkbox:", footerData.acknowledged);
+        }
+
+   
+        if (footerData.signature_file) {
+            const img = document.createElement("img");
+            img.src = `${BASE_URL}media/${footerData.signature_file}`;
+            img.style.maxWidth = "100%";
+            img.style.height = "auto";
+            signaturePreview.appendChild(img);
+            console.log("✅ Displayed signature from URL:", footerData.signature_file);
+        }
+    } else {
+        console.warn("⚠️ No 'footer' section found in CERTIN data.");
+    }
+});
+
+var formstatus = {{ b001_status| default:0 }};
+console.log("Form status:", formstatus);
+document.addEventListener("DOMContentLoaded", function () {
+    if (formstatus === 1) {
+        setFormReadOnly();
+    }
+});
+</script>
+
+
+
+ {% endblock content %}

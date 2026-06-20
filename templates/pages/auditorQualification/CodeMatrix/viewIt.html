@@ -1,0 +1,308 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <!-- Header & Navigation -->
+    <div class="row mb-4">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb bg-transparent mb-0 pb-0 pt-1 px-0">
+                    <li class="breadcrumb-item text-sm"><a class="opacity-5 text-dark" href="/codeMatrixView/">Dashboard</a></li>
+                    <li class="breadcrumb-item text-sm text-dark active" aria-current="page">IT Schemes & Energy</li>
+                </ol>
+                <h6 class="font-weight-bolder mb-0">IT Standards Matrix Overview</h6>
+            </nav>
+            <div class="d-flex gap-2">
+                <button id="editITSchemeBtn" class="btn btn-sm btn-white mb-0 shadow-sm border">
+                    <i class="ri-edit-line me-1"></i> Edit this Scheme
+                </button>
+                <button id="deleteITSchemeBtn" class="btn btn-sm btn-outline-danger mb-0 shadow-sm">
+                    <i class="ri-delete-bin-line me-1"></i> Delete Scheme
+                </button>
+                <a href="/codeMatrixView/" class="btn btn-sm btn-dark mb-0 shadow-sm">
+                    <i class="ri-arrow-left-line me-1"></i> Back
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter & Search Toolbar -->
+    <div class="card shadow-sm mb-4 border-0" style="border-radius: 12px;">
+        <div class="card-body p-3">
+            <div class="row align-items-center">
+                <div class="col-md-4">
+                    <label class="form-label text-xs font-weight-bold text-uppercase opacity-7">Select Standard Scheme</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0"><i class="ri-shield-check-line text-primary"></i></span>
+                        <select name="viewITMatrix" class="form-control border-start-0 ps-0">
+                            {% for scheme in itScheme %}
+                                <option value="{{ scheme.id }}">{{ scheme.standard }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <!-- Spacer -->
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label text-xs font-weight-bold text-uppercase opacity-7">Quick Search</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-end-0"><i class="ri-search-line"></i></span>
+                        <input type="text" id="searchInput" class="form-control border-start-0 ps-0" placeholder="Filter codes or skills...">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content Table -->
+    <div class="card shadow-sm border-0" style="border-radius: 12px; overflow: hidden;">
+        <div class="table-responsive">
+            <table class="table align-items-center mb-0" id="iafTable">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="text-uppercase text-dark text-xxs font-weight-bolder opacity-9 ps-4" style="width: 15%;">IAF Code</th>
+                        <th class="text-uppercase text-dark text-xxs font-weight-bolder opacity-9" style="width: 30%;">Sector Description</th>
+                        <th class="text-uppercase text-dark text-xxs font-weight-bolder opacity-9">Detailed Knowledge & Skills Requirements</th>
+                    </tr>
+                </thead>
+                <tbody class="text-sm">
+                    <!-- Injected by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+        <div id="noResults" class="text-center py-5 d-none">
+            <i class="ri-search-eye-line text-muted opacity-3" style="font-size: 50px;"></i>
+            <p class="text-muted mt-2">No matching requirements found.</p>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Professional Table Styling */
+    #iafTable tbody td {
+        padding: 15px 12px;
+        vertical-align: top;
+        border-bottom: 1px solid #f0f2f5;
+        white-space: normal;
+        line-height: 1.6;
+    }
+    .iaf-code-badge {
+        background-color: #f8f9fa;
+        color: #252f40;
+        font-weight: 700;
+        padding: 4px 8px;
+        border-radius: 4px;
+        border: 1px solid #e9ecef;
+    }
+    .skills-cell {
+        background-color: #ffffff;
+        border-left: 4px solid #e9ecef;
+        padding-left: 20px !important;
+    }
+
+    /* Truncation styling for Skills column */
+    .truncate-skills {
+        display: -webkit-box;
+        -webkit-line-clamp: 3; /* Show 3 lines then ... */
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        cursor: help;
+        color: #67748e;
+        font-size: 0.85rem;
+        transition: color 0.2s;
+    }
+    .truncate-skills:hover { color: #2152ff; }
+
+    /* Professional Tooltip */
+    .custom-tooltip {
+        position: fixed;
+        background: #1f2937;
+        color: #ffffff;
+        border-radius: 8px;
+        padding: 14px;
+        font-size: 13px;
+        line-height: 1.6;
+        width: 450px; /* Defined width for technical content */
+        z-index: 9999;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        border: 1px solid #374151;
+        pointer-events: none;
+        word-wrap: break-word;
+        white-space: normal;
+    }
+    .tooltip-header {
+        color: #9ca3af;
+        text-transform: uppercase;
+        font-size: 10px;
+        font-weight: 800;
+        margin-bottom: 8px;
+        display: block;
+        border-bottom: 1px solid #4b5563;
+        padding-bottom: 4px;
+    }
+</style>
+
+<script>
+(() => {
+    const tbody = document.querySelector('#iafTable tbody');
+
+    function renderTable(data) {
+        tbody.innerHTML = ''; 
+        if (!data || data.length === 0) {
+            document.getElementById('noResults').classList.remove('d-none');
+            return;
+        } else {
+            document.getElementById('noResults').classList.add('d-none');
+        }
+
+        data.forEach(item => {
+            const rowCount = item.iafCode.length;
+            const skillsRaw = item.itKnowledgeAndSkills || 'No specific requirements defined.';
+            const skillsClean = skillsRaw.replace(/"/g, '&quot;');
+        
+            item.iafCode.forEach((iaf, index) => {
+                const row = document.createElement('tr');
+            
+                if (index === 0) {
+                    row.innerHTML = `
+                        <td class="ps-4"><span class="iaf-code-badge">${iaf.iafCode}</span></td>
+                        <td><span class="font-weight-bold text-dark">${iaf.iafDesc}</span></td>
+                        <td rowspan="${rowCount}" class="skills-cell">
+                            <div class="truncate-skills" data-full="${skillsClean}">
+                                ${skillsRaw.replace(/\n/g, '<br>')}
+                            </div>
+                        </td>
+                    `;
+                } else {
+                    row.innerHTML = `
+                        <td class="ps-4"><span class="iaf-code-badge">${iaf.iafCode}</span></td>
+                        <td><span class="font-weight-bold text-dark">${iaf.iafDesc}</span></td>
+                    `;
+                }
+                tbody.appendChild(row);
+            });
+        });
+        enableTooltips();
+    }
+
+    function enableTooltips() {
+        let activeTip = null;
+
+        document.querySelectorAll('.truncate-skills').forEach(el => {
+            el.addEventListener('mouseenter', function(e) {
+                if (activeTip) activeTip.remove();
+
+                activeTip = document.createElement('div');
+                activeTip.className = 'custom-tooltip';
+                activeTip.innerHTML = `
+                    <span class="tooltip-header">Knowledge & Skills Requirements</span>
+                    <div>${this.dataset.full.replace(/\n/g, '<br>')}</div>
+                `;
+                document.body.appendChild(activeTip);
+                
+                const rect = this.getBoundingClientRect();
+                const tipHeight = activeTip.offsetHeight;
+                
+                // Position logic
+                let topPos = rect.top - 10; // Align with top of the cell
+                let leftPos = rect.left - 460; // Show to the left of the cell (since skills is the last col)
+
+                // If it goes off screen to the left, show it overlapping the cell but shifted
+                if (leftPos < 10) {
+                    leftPos = rect.left + 20;
+                }
+                
+                // If it goes off the bottom, shift it up
+                if (topPos + tipHeight > window.innerHeight) {
+                    topPos = window.innerHeight - tipHeight - 20;
+                }
+
+                activeTip.style.top = `${Math.max(10, topPos)}px`;
+                activeTip.style.left = `${leftPos}px`;
+                
+                activeTip.style.opacity = '0';
+                activeTip.style.transition = 'opacity 0.2s ease';
+                setTimeout(() => activeTip.style.opacity = '1', 10);
+            });
+
+            el.addEventListener('mouseleave', () => {
+                if (activeTip) {
+                    activeTip.remove();
+                    activeTip = null;
+                }
+            });
+        });
+    }
+
+    function viewIT(selectElement) {
+        if (!selectElement.value) return;
+        tbody.innerHTML = '<tr><td colspan="3" class="text-center py-5"><div class="spinner-border text-primary spinner-border-sm"></div> Loading data...</td></tr>';
+
+        fetch(`/get_itscheme_data/?itScheme=${selectElement.value}`)
+            .then(response => response.json())
+            .then(response => {
+                window.itData = response.data;
+                renderTable(response.data.knowledgeCode);
+            })
+            .catch(error => {
+                tbody.innerHTML = '<tr><td colspan="3" class="text-center py-5 text-danger">Error loading data.</td></tr>';
+            });
+    }
+
+    // Initialize Select
+    const viewITMatrix = document.querySelector('select[name="viewITMatrix"]');
+    if (viewITMatrix) {
+        viewIT(viewITMatrix);
+        viewITMatrix.addEventListener('change', function () { viewIT(this); });
+    }
+
+    // Quick Search
+    document.getElementById('searchInput').addEventListener('input', function () {
+        const query = this.value.toLowerCase().trim();
+        const rows = Array.from(tbody.querySelectorAll('tr'));
+        let matchFound = false;
+        
+        rows.forEach(row => {
+            const text = row.textContent.toLowerCase();
+            if (text.includes(query)) {
+                row.style.display = '';
+                matchFound = true;
+            } else {
+                row.style.display = 'none';
+            }
+        });
+        document.getElementById('noResults').classList.toggle('d-none', matchFound);
+    });
+
+    // Delete Scheme
+    document.getElementById('deleteITSchemeBtn').addEventListener('click', () => {
+        const currentSchemeId = document.querySelector('select[name="viewITMatrix"]').value;
+        const schemeName = document.querySelector('select[name="viewITMatrix"] option:checked').text;
+
+        if (confirm(`Are you sure you want to delete "${schemeName}"?`)) {
+            fetch('/delete_itscheme_entry/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+                body: JSON.stringify({ id: currentSchemeId })
+            })
+            .then(res => res.json())
+            .then(res => {
+                if (res.success) {
+                    alert('Deleted successfully');
+                    window.location.reload();
+                }
+            });
+        }
+    });
+
+    // Edit Redirect
+    document.getElementById('editITSchemeBtn').addEventListener('click', () => {
+        const currentSchemeId = document.querySelector('select[name="viewITMatrix"]').value;
+        window.location.href = `/itSchemes/?id=${currentSchemeId}`;
+    });
+
+})();
+</script>
+{% endblock content %}

@@ -1,0 +1,628 @@
+{% extends './base.html' %}
+
+{% block content %}
+<style>
+  .overview-dashboard {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    padding: 1.25rem 1.5rem 2rem;
+    color: #1b2b49;
+  }
+  .overview-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: .85rem;
+  }
+  .overview-title {
+    margin: 0;
+    color: #172b4d;
+    font-size: 1.15rem;
+    font-weight: 800;
+  }
+  .overview-actions {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .overview-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: .35rem;
+    min-height: 32px;
+    padding: .35rem .65rem;
+    border: 1px solid #e1e9f4;
+    border-radius: 7px;
+    background: #fff;
+    color: #667085;
+    font-size: .68rem;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(24, 39, 75, .04);
+  }
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: .85rem;
+    margin-bottom: .9rem;
+  }
+  .metric-card,
+  .panel-card {
+    min-width: 0;
+    border: 1px solid #e5ecf5;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 8px 22px rgba(31, 52, 91, .06);
+  }
+  .metric-card {
+    min-height: 96px;
+    padding: .9rem .95rem;
+  }
+  .metric-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: .65rem;
+  }
+  .metric-label {
+    display: flex;
+    align-items: center;
+    gap: .42rem;
+    margin: 0;
+    color: #33445f;
+    font-size: .72rem;
+    font-weight: 800;
+  }
+  .metric-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    background: #edf4ff;
+    color: #075ee8;
+    font-size: .82rem;
+  }
+  .metric-info {
+    color: #98a2b3;
+    font-size: .86rem;
+  }
+  .metric-value {
+    margin: 0;
+    color: #101828;
+    font-size: 1.45rem;
+    font-weight: 800;
+    letter-spacing: 0;
+  }
+  .metric-trend {
+    display: inline-flex;
+    align-items: center;
+    gap: .2rem;
+    margin-top: .35rem;
+    padding: .18rem .35rem;
+    border-radius: 5px;
+    background: #e9fbf5;
+    color: #11a874;
+    font-size: .62rem;
+    font-weight: 800;
+  }
+  .metric-trend.is-blue {
+    background: #edf4ff;
+    color: #075ee8;
+  }
+  .metric-trend.is-amber {
+    background: #fff7e6;
+    color: #a45f00;
+  }
+  .dashboard-panels {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(280px, .9fr);
+    gap: .9rem;
+    margin-bottom: .9rem;
+  }
+  .panel-card {
+    min-width: 0;
+    padding: 1rem 1.1rem;
+  }
+  .panel-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .panel-title {
+    display: flex;
+    align-items: center;
+    gap: .42rem;
+    margin: 0;
+    color: #20314f;
+    font-size: .82rem;
+    font-weight: 800;
+  }
+  .panel-subtitle {
+    margin: .25rem 0 0;
+    color: #8a96aa;
+    font-size: .68rem;
+    font-weight: 600;
+  }
+  .panel-link {
+    color: #6b4fd8;
+    font-size: .68rem;
+    font-weight: 800;
+    text-decoration: none;
+  }
+  .sales-overview-value {
+    margin: 0 0 .95rem;
+    color: #101828;
+    font-size: 1.45rem;
+    font-weight: 800;
+  }
+  .overview-river {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: end;
+    gap: 1.2rem;
+    min-height: 210px;
+    padding: 1rem .45rem .2rem;
+    background:
+      linear-gradient(115deg, transparent 0 12%, rgba(33, 201, 191, .07) 12% 44%, transparent 44%),
+      linear-gradient(65deg, transparent 0 18%, rgba(90, 76, 218, .07) 18% 52%, transparent 52%);
+    overflow: hidden;
+  }
+  .river-column {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .25rem;
+  }
+  .river-value {
+    color: #33445f;
+    font-size: .68rem;
+    font-weight: 800;
+  }
+  .river-stack {
+    display: flex;
+    flex-direction: column;
+    gap: .22rem;
+    width: min(90px, 100%);
+  }
+  .river-segment {
+    height: 18px;
+    border-radius: 5px;
+    box-shadow: 0 8px 18px rgba(7, 94, 232, .08);
+  }
+  .river-segment.is-cyan { background: #22c9c5; }
+  .river-segment.is-blue { background: #36a3ff; }
+  .river-segment.is-indigo { background: #7373f4; }
+  .river-segment.is-purple { background: #5744c8; }
+  .river-month {
+    margin-top: .35rem;
+    color: #667085;
+    font-size: .66rem;
+    font-weight: 700;
+  }
+  .subscriber-bars {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: .65rem;
+    min-height: 210px;
+    padding: .75rem .25rem .1rem;
+  }
+  .bar-item {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: .45rem;
+  }
+  .bar-track {
+    display: flex;
+    width: 25px;
+    height: 150px;
+    align-items: end;
+    border-radius: 6px;
+    background: #eef2f7;
+    overflow: hidden;
+  }
+  .bar-fill {
+    width: 100%;
+    border-radius: 6px;
+    background: linear-gradient(180deg, #7d6cf5, #4f3fc8);
+  }
+  .bar-fill.is-light {
+    background: #e8edf4;
+  }
+  .bar-label {
+    color: #667085;
+    font-size: .62rem;
+    font-weight: 700;
+  }
+  .lower-grid {
+    display: grid;
+    grid-template-columns: minmax(300px, .75fr) minmax(0, 1.25fr);
+    gap: .9rem;
+  }
+  .table-scroll {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .distribution-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 220px;
+  }
+  .donut {
+    position: relative;
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    background: conic-gradient(#22c9c5 0 38%, #5b4bd8 38% 72%, #e9eef5 72% 100%);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7), 0 14px 30px rgba(38, 66, 120, .08);
+  }
+  .donut::after {
+    position: absolute;
+    inset: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #fff;
+    color: #20314f;
+    content: "BSCIC";
+    font-size: .72rem;
+    font-weight: 800;
+  }
+  .legend-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: .45rem;
+    margin-top: .8rem;
+  }
+  .legend-item {
+    color: #667085;
+    font-size: .66rem;
+    font-weight: 700;
+  }
+  .legend-item::before {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-right: .32rem;
+    border-radius: 2px;
+    background: #22c9c5;
+    content: "";
+  }
+  .legend-item.is-purple::before { background: #5b4bd8; }
+  .legend-item.is-muted::before { background: #dfe6f0; }
+  .data-table {
+    min-width: 560px;
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .data-table th {
+    padding: .65rem .6rem;
+    border-bottom: 1px solid #edf2f7;
+    color: #8a96aa;
+    font-size: .62rem;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+  .data-table td {
+    padding: .72rem .6rem;
+    border-bottom: 1px solid #f0f4f8;
+    color: #34445f;
+    font-size: .7rem;
+    font-weight: 700;
+    vertical-align: middle;
+  }
+  .data-table tr:last-child td {
+    border-bottom: 0;
+  }
+  .mini-badge {
+    display: inline-flex;
+    min-width: 26px;
+    height: 26px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 7px;
+    background: #edf4ff;
+    color: #075ee8;
+    font-size: .68rem;
+    font-weight: 800;
+  }
+  .progress-line {
+    display: inline-flex;
+    width: 70px;
+    height: 4px;
+    border-radius: 99px;
+    background: #edf2f7;
+    overflow: hidden;
+  }
+  .progress-line span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: #5b4bd8;
+  }
+  @media (max-width: 1199.98px) {
+    .overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dashboard-panels,
+    .lower-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 991.98px) {
+    .overview-dashboard { padding: 1rem 1rem 1.5rem; }
+    .overview-header { align-items: flex-start; }
+    .overview-actions { justify-content: flex-start; }
+    .panel-head { align-items: flex-start; flex-direction: column; }
+    .overview-river { min-height: 185px; gap: .8rem; }
+    .subscriber-bars { min-height: 185px; gap: .45rem; }
+    .bar-track { width: 22px; height: 125px; }
+    .distribution-wrap { min-height: 185px; }
+    .donut { width: 132px; height: 132px; }
+    .donut::after { inset: 28px; }
+  }
+  @media (max-width: 767.98px) {
+    .overview-dashboard { padding: 1rem; }
+    .overview-header { align-items: flex-start; flex-direction: column; }
+    .overview-grid { grid-template-columns: 1fr; }
+    .overview-chip { min-height: 30px; font-size: .64rem; }
+    .metric-card { min-height: 88px; padding: .8rem; }
+    .metric-value { font-size: 1.25rem; }
+    .panel-card { padding: .85rem; }
+    .overview-river {
+      grid-template-columns: 1fr;
+      align-items: stretch;
+      min-height: 0;
+      padding: .4rem 0 0;
+    }
+    .river-column {
+      display: grid;
+      grid-template-columns: 68px minmax(0, 1fr) 82px;
+      align-items: center;
+      gap: .65rem;
+    }
+    .river-stack {
+      width: 100% !important;
+      flex-direction: row;
+    }
+    .river-segment {
+      flex: 1;
+      height: 12px;
+    }
+    .river-month {
+      margin-top: 0;
+      text-align: right;
+    }
+    .subscriber-bars {
+      min-height: 155px;
+      gap: .35rem;
+    }
+    .bar-track { width: 20px; height: 105px; }
+    .legend-row { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 575.98px) {
+    .overview-dashboard { padding: .75rem .65rem 1.25rem; }
+    .overview-title { font-size: 1rem; }
+    .overview-actions { width: 100%; gap: .35rem; }
+    .overview-chip { flex: 1 1 auto; justify-content: center; }
+    .metric-label { font-size: .68rem; }
+    .metric-icon { width: 22px; height: 22px; }
+    .panel-title { font-size: .76rem; }
+    .panel-subtitle { font-size: .64rem; }
+    .sales-overview-value { font-size: 1.18rem; }
+    .river-column {
+      grid-template-columns: 56px minmax(0, 1fr) 72px;
+      gap: .45rem;
+    }
+    .subscriber-bars {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-items: end;
+    }
+    .bar-track { width: 18px; height: 92px; }
+    .bar-label,
+    .river-value { font-size: .58rem; }
+    .data-table { min-width: 520px; }
+  }
+</style>
+
+<div class="overview-dashboard">
+  <div class="overview-header">
+    <h4 class="overview-title">Dashboard</h4>
+    <div class="overview-actions">
+      <span class="overview-chip"><i class="ri-calendar-line" aria-hidden="true"></i>{{ current_month }} {{ current_year }}</span>
+      <span class="overview-chip"><i class="ri-filter-3-line" aria-hidden="true"></i>Overview</span>
+      <span class="overview-chip"><i class="ri-download-2-line" aria-hidden="true"></i>Export</span>
+    </div>
+  </div>
+
+  <div class="overview-grid">
+    <div class="metric-card">
+      <div class="metric-head">
+        <p class="metric-label"><span class="metric-icon"><i class="ri-user-follow-line"></i></span>Monthly Leads</p>
+        <i class="ri-information-line metric-info"></i>
+      </div>
+      <p class="metric-value">{{ Monthly_leads|default:0 }}</p>
+      <span class="metric-trend"><i class="ri-arrow-up-line"></i>{{ current_month }}</span>
+    </div>
+    <div class="metric-card">
+      <div class="metric-head">
+        <p class="metric-label"><span class="metric-icon"><i class="ri-line-chart-line"></i></span>Yearly Leads</p>
+        <i class="ri-information-line metric-info"></i>
+      </div>
+      <p class="metric-value">{{ Yearly_leads|default:0 }}</p>
+      <span class="metric-trend is-blue">{{ current_year }} total</span>
+    </div>
+    <div class="metric-card">
+      <div class="metric-head">
+        <p class="metric-label"><span class="metric-icon"><i class="ri-inbox-unarchive-line"></i></span>Unassigned Leads</p>
+        <i class="ri-information-line metric-info"></i>
+      </div>
+      <p class="metric-value">{{ unassigned_leads_count|default:0 }}</p>
+      <span class="metric-trend is-amber">Needs assignment</span>
+    </div>
+    <div class="metric-card">
+      <div class="metric-head">
+        <p class="metric-label"><span class="metric-icon"><i class="ri-award-line"></i></span>Pending Certificates</p>
+        <i class="ri-information-line metric-info"></i>
+      </div>
+      <p class="metric-value">{{ pending_certi_count|default:0 }}</p>
+      <span class="metric-trend is-blue">Certification queue</span>
+    </div>
+  </div>
+
+  <div class="dashboard-panels">
+    <div class="panel-card">
+      <div class="panel-head">
+        <div>
+          <h6 class="panel-title"><i class="ri-bar-chart-grouped-line"></i>Lead Overview</h6>
+          <p class="panel-subtitle">Current month compared with yearly lead activity</p>
+        </div>
+        <span class="overview-chip">Monthly</span>
+      </div>
+      <p class="sales-overview-value">{{ Yearly_leads|default:0 }} yearly leads</p>
+      <div class="overview-river">
+        <div class="river-column">
+          <span class="river-value">{{ Monthly_leads|default:0 }}</span>
+          <div class="river-stack">
+            <span class="river-segment is-cyan"></span>
+            <span class="river-segment is-blue"></span>
+            <span class="river-segment is-indigo"></span>
+            <span class="river-segment is-purple"></span>
+          </div>
+          <span class="river-month">{{ current_month }}</span>
+        </div>
+        <div class="river-column">
+          <span class="river-value">{{ unassigned_leads_count|default:0 }}</span>
+          <div class="river-stack" style="width: 72px;">
+            <span class="river-segment is-cyan"></span>
+            <span class="river-segment is-indigo"></span>
+            <span class="river-segment is-purple"></span>
+          </div>
+          <span class="river-month">Unassigned</span>
+        </div>
+        <div class="river-column">
+          <span class="river-value">{{ Yearly_leads|default:0 }}</span>
+          <div class="river-stack" style="width: 96px;">
+            <span class="river-segment is-cyan"></span>
+            <span class="river-segment is-blue"></span>
+            <span class="river-segment is-indigo"></span>
+            <span class="river-segment is-purple"></span>
+            <span class="river-segment is-purple"></span>
+          </div>
+          <span class="river-month">{{ current_year }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-head">
+        <div>
+          <h6 class="panel-title"><i class="ri-team-line"></i>Partner Network</h6>
+          <p class="panel-subtitle">Service provider activity by type</p>
+        </div>
+        <span class="overview-chip">Live</span>
+      </div>
+      <div class="subscriber-bars">
+        <div class="bar-item">
+          <span class="river-value">{{ active_counts.RA|default:0 }}</span>
+          <div class="bar-track"><span class="bar-fill" style="height: 82%;"></span></div>
+          <span class="bar-label">RA</span>
+        </div>
+        <div class="bar-item">
+          <span class="river-value">{{ active_counts.MSB|default:0 }}</span>
+          <div class="bar-track"><span class="bar-fill" style="height: 64%;"></span></div>
+          <span class="bar-label">MSB</span>
+        </div>
+        <div class="bar-item">
+          <span class="river-value">{{ active_counts.Satellite_Office|default:0 }}</span>
+          <div class="bar-track"><span class="bar-fill" style="height: 74%;"></span></div>
+          <span class="bar-label">SO</span>
+        </div>
+        <div class="bar-item">
+          <span class="river-value">{{ passive_counts.RA|default:0 }}</span>
+          <div class="bar-track"><span class="bar-fill is-light" style="height: 48%;"></span></div>
+          <span class="bar-label">Passive</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="lower-grid">
+    <div class="panel-card">
+      <div class="panel-head">
+        <div>
+          <h6 class="panel-title"><i class="ri-pie-chart-2-line"></i>Certification Distribution</h6>
+          <p class="panel-subtitle">Qualification and certificate workload</p>
+        </div>
+      </div>
+      <div class="distribution-wrap">
+        <div class="donut"></div>
+      </div>
+      <div class="legend-row">
+        <span class="legend-item">Active {{ totalActive|default:0 }}</span>
+        <span class="legend-item is-purple">Process {{ totalInProcess|default:0 }}</span>
+        <span class="legend-item is-muted">Passive {{ totalPassive|default:0 }}</span>
+      </div>
+    </div>
+
+    <div class="panel-card">
+      <div class="panel-head">
+        <div>
+          <h6 class="panel-title"><i class="ri-list-check-3"></i>Business Snapshot</h6>
+          <p class="panel-subtitle">People and regions currently represented in lead data</p>
+        </div>
+        <span class="panel-link">See All</span>
+      </div>
+      <div class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Application</th>
+            <th>Type</th>
+            <th>Rate</th>
+            <th>Count</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="mini-badge">L</span> Leads This Month</td>
+            <td>Marketing</td>
+            <td><span class="progress-line"><span style="width: 68%;"></span></span></td>
+            <td>{{ Monthly_leads|default:0 }}</td>
+          </tr>
+          <tr>
+            <td><span class="mini-badge">C</span> Pending Certificates</td>
+            <td>Certification</td>
+            <td><span class="progress-line"><span style="width: 52%;"></span></span></td>
+            <td>{{ pending_certi_count|default:0 }}</td>
+          </tr>
+          <tr>
+            <td><span class="mini-badge">S</span> Sales Persons</td>
+            <td>Team</td>
+            <td><span class="progress-line"><span style="width: 76%;"></span></span></td>
+            <td>{{ SalesPerson|length }}</td>
+          </tr>
+          <tr>
+            <td><span class="mini-badge">R</span> Countries</td>
+            <td>Region</td>
+            <td><span class="progress-line"><span style="width: 44%;"></span></span></td>
+            <td>{{ countryArray|length }}</td>
+          </tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock content %}
+

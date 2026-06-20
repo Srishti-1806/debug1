@@ -1,0 +1,475 @@
+<style>
+:root {
+  --bg: #0b0f19;
+  --panel: #111827;
+  --panel-2: #0f172a;
+  --text: #e5e7eb;
+  --muted: #94a3b8;
+  --accent: #22d3ee;
+  --line: #1f2937;
+  --chip: #1e293b;
+  --danger: #ef4444;
+  --ok: #10b981;
+}
+
+
+.container { max-width: 1200px; margin: 24px auto; padding: 0 16px; box-sizing: border-box; }
+
+.header { display:flex; flex-wrap: wrap; gap: 12px; align-items:center; justify-content: space-between; margin-bottom: 16px; }
+.title { font-size: 22px; font-weight: 700; letter-spacing: .3px; }
+.sub { color: var(--muted); font-size: 13px; }
+
+.toolbar { display:flex; flex-wrap: wrap; gap:8px; margin-bottom:12px; }
+button, .btn {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--text);
+  padding: 8px 12px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: 600; font-size: 13px;
+}
+.btn.primary { background: #0ea5e9; border-color: #0284c7; color:white; }
+.btn.success { background: var(--ok); border-color: #059669; color:white; }
+.btn.ghost { background: transparent; border-color: var(--line); }
+.btn.danger { background: #ef44441a; border-color:#ef4444; color:red; }
+.btn.small { padding: 6px 10px; font-size: 12px; }
+
+.panel { border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin: 12px 0; position: relative; }
+.panel > .row { display:grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; align-items: center; }
+.row + .row { margin-top: 10px; }
+label { font-size: 12px; color: var(--muted); display:block; margin-bottom: 4px; }
+input[type="text"], select, textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; font-size: 13px; color: black; box-sizing: border-box; }
+textarea { resize: vertical; }
+
+.mono { font-family: ui-monospace, monospace; }
+
+.level-badge { position:absolute; top: -10px; left: 12px; background: var(--accent); color:#0a0f1a; font-weight:800; padding:4px 10px; border-radius: 999px; font-size: 11px; letter-spacing:.2px; }
+
+.actions { display:flex; gap: 8px; flex-wrap: wrap; align-items: end; }
+.divider { height: 1px; background: var(--line); margin: 8px 0 12px; }
+
+.muted { color: var(--muted); font-size: 12px; }
+
+table { width:100%; border-collapse: collapse; margin-top: 8px; }
+th, td { border: 1px solid var(--line); padding: 6px 8px; font-size: 13px; }
+@media (max-width: 768px) {
+  .panel > .row { grid-template-columns: 1fr; }
+  .actions { justify-content: flex-start; }
+}
+</style>
+
+<div class="container">
+    <div class="row">
+        <div class="col-sm-6">
+            <label class="col-form-label">Knowledge and Skills Requirements for the code"</label><br>
+            <textarea class="form-control" name="knowledgeAndSkills" id="knowledgeAndSkills" placeholder="Enter Knowledge and Skills Requirements" rows="4"></textarea>
+        </div>
+    </div>
+  <div id="root"></div>
+  <div class="toolbar">
+    <button id="addSection" class="btn primary">+ Add Section</button>
+  </div>
+</div>
+
+<!-- Templates -->
+<template id="tpl-section">
+  <div class="panel section" data-kind="section">
+    <span class="level-badge">SECTION</span>
+    <div class="row">
+      <div class="grid-3">
+        <label>Section Code</label>
+        <input type="text" class="code mono" placeholder="SEC-001" />
+      </div>
+      <div class="grid-6">
+        <label>Section Description</label>
+        <input type="text" class="desc" placeholder="Short description of this section" />
+      </div>
+      <div class="grid-3 actions">
+        <button class="btn small add-division">+ Division</button>
+        <button class="btn small ghost collapse">Collapse</button>
+        <button class="btn small danger remove">Remove</button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="grid-3">
+        <label>OHSMS Complexity</label>
+        <select class="complexity">
+          <option value="">Select...</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+      <div class="grid-3">
+        <label>QMS Complexity</label>
+        <select class="complexity">
+          <option value="">Select...</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+      <div class="grid-3">
+        <label>EMS Complexity</label>
+        <select class="complexity">
+          <option value="">Select...</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="grid-3">
+        <label>OHSMS Accreditation</label>
+        <select class="complexity">
+          <option value="">Select...</option>
+          <option value="nabcb">NABCB</option>
+          <option value="eiac">EIAC</option>
+        </select>
+      </div>
+      <div class="grid-3">
+        <label>EMS Accreditation</label>
+        <select class="complexity">
+          <option value="">Select...</option>
+          <option value="nabcb">NABCB</option>
+          <option value="eiac">EIAC</option>
+        </select>
+      </div>
+      <div class="grid-3">
+        <label>QMS Accreditation</label>
+        <select class="complexity">
+          <option value="">Select...</option>
+          <option value="nabcb">NABCB</option>
+          <option value="eiac">EIAC</option>
+        </select>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="children divisions"></div>
+  </div>
+</template>
+
+<template id="tpl-division">
+  <div class="panel division" data-kind="division">
+    <span class="level-badge">DIVISION</span>
+    <div class="row">
+      <div class="grid-3">
+        <label>Division Code</label>
+        <input type="text" class="code mono" placeholder="DIV-001" />
+      </div>
+      <div class="grid-6">
+        <label>Division Description</label>
+        <input type="text" class="desc" placeholder="Short description of this division" />
+      </div>
+      <div class="grid-3 actions">
+        <button class="btn small add-group">+ Group</button>
+        <button class="btn small ghost collapse">Collapse</button>
+        <button class="btn small danger remove">Remove</button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="grid-3">
+        <label>OHSMS Complexity</label>
+        <select class="complexity">
+          <option value="">Select...</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+      <div class="grid-3">
+        <label>QMS Complexity</label>
+        <select class="complexity">
+          <option value="">Select...</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+      <div class="grid-3">
+        <label>EMS Complexity</label>
+        <select class="complexity">
+          <option value="">Select...</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="grid-3">
+        <label>OHSMS Accreditation</label>
+        <select class="complexity">
+          <option value="">Select...</option>
+          <option value="nabcb">NABCB</option>
+          <option value="eiac">EIAC</option>
+        </select>
+      </div>
+      <div class="grid-3">
+        <label>EMS Accreditation</label>
+        <select class="complexity">
+          <option value="">Select...</option>
+          <option value="nabcb">NABCB</option>
+          <option value="eiac">EIAC</option>
+        </select>
+      </div>
+      <div class="grid-3">
+        <label>QMS Accreditation</label>
+        <select class="complexity">
+          <option value="">Select...</option>
+          <option value="nabcb">NABCB</option>
+          <option value="eiac">EIAC</option>
+        </select>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="children groups"></div>
+  </div>
+</template>
+
+<template id="tpl-group">
+  <div class="panel group" data-kind="group">
+    <span class="level-badge">GROUP</span>
+    <div class="row">
+      <div class="grid-3">
+        <label>Group Code</label>
+        <input type="text" class="code mono" placeholder="GRP-001" />
+      </div>
+      <div class="grid-6">
+        <label>Group Description</label>
+        <input type="text" class="desc" placeholder="Short description of this group" />
+      </div>
+      <div class="grid-3 actions">
+        <button class="btn small add-class">+ Class</button>
+        <button class="btn small ghost collapse">Collapse</button>
+        <button class="btn small danger remove">Remove</button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="grid-3">
+        <label>OHSMS Complexity</label>
+        <select class="complexity">
+          <option value="">Select...</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+      <div class="grid-3">
+        <label>QMS Complexity</label>
+        <select class="complexity">
+          <option value="">Select...</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+      <div class="grid-3">
+        <label>EMS Complexity</label>
+        <select class="complexity">
+          <option value="">Select...</option>
+          <option value="high">High</option>
+          <option value="medium">Medium</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="grid-3">
+        <label>OHSMS Accreditation</label>
+        <select class="complexity">
+          <option value="">Select...</option>
+          <option value="nabcb">NABCB</option>
+          <option value="eiac">EIAC</option>
+        </select>
+      </div>
+      <div class="grid-3">
+        <label>EMS Accreditation</label>
+        <select class="complexity">
+          <option value="">Select...</option>
+          <option value="nabcb">NABCB</option>
+          <option value="eiac">EIAC</option>
+        </select>
+      </div>
+      <div class="grid-3">
+        <label>QMS Accreditation</label>
+        <select class="complexity">
+          <option value="">Select...</option>
+          <option value="nabcb">NABCB</option>
+          <option value="eiac">EIAC</option>
+        </select>
+      </div>
+    </div>
+    <div class="row">
+      <div class="grid-12">
+        <label>Qualification Criteria</label>
+        <table class="qual-table">
+          <thead>
+            <tr><th>Description</th><th>Max Marks</th><th>Action</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <button class="btn small add-qual-row">+ Add Criteria</button>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div class="children classes"></div>
+  </div>
+</template>
+
+<template id="tpl-class">
+  <div class="panel class" data-kind="class">
+    <span class="level-badge">CLASS</span>
+    <div class="row">
+      <div class="grid-3">
+        <label>Class Code</label>
+        <input type="text" class="code mono" placeholder="CLS-001" />
+      </div>
+      <div class="grid-6">
+        <label>Class Description</label>
+        <input type="text" class="desc" placeholder="Short description of this class" />
+      </div>
+      <div class="grid-3 actions">
+        <button class="btn small ghost collapse">Collapse</button>
+        <button class="btn small danger remove">Remove</button>
+      </div>
+    </div>
+    <div class="row">
+      <div class="grid-3">
+        <label>System Type</label>
+        <select class="complexity">
+          <option value="">Select...</option>
+          <option value="OHSMS">OHSMS</option>
+          <option value="QMS">QMS</option>
+          <option value="EMS">EMS</option>
+        </select>
+      </div>
+      <div class="grid-3">
+        <label>NABCB</label>
+        <input type="checkbox" class="nabcb" />
+      </div>
+      <div class="grid-3">
+        <label>EIAC</label>
+        <input type="checkbox" class="eiac" />
+      </div>
+    </div>
+  </div>
+</template>
+
+<script data-dynamic="true">
+(() => {
+  const root = document.getElementById('root');
+  const tpl = id => document.getElementById(id).content.firstElementChild.cloneNode(true);
+  const uid = (() => { let i = 1; return () => (i++).toString(); })();
+
+  document.getElementById('addSection').addEventListener('click', () => {
+    const node = tpl('tpl-section');
+    node.dataset.id = uid();
+    root.appendChild(node);
+  });
+
+  root.addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const panel = e.target.closest('.panel');
+    if (!panel) return;
+
+    if (btn.classList.contains('add-division')) {
+      const node = tpl('tpl-division');
+      node.dataset.id = uid();
+      panel.querySelector('.divisions').appendChild(node);
+    }
+    if (btn.classList.contains('add-group')) {
+      const node = tpl('tpl-group');
+      node.dataset.id = uid();
+      panel.querySelector('.groups').appendChild(node);
+    }
+    if (btn.classList.contains('add-class')) {
+      const node = tpl('tpl-class');
+      node.dataset.id = uid();
+      panel.querySelector('.classes').appendChild(node);
+    }
+    if (btn.classList.contains('remove')) {
+      if (confirm('Remove this item?')) panel.remove();
+    }
+    if (btn.classList.contains('collapse')) {
+      const kids = panel.querySelectorAll(':scope > .row ~ *');
+      kids.forEach(k => k.style.display = (k.style.display === 'none' ? '' : 'none'));
+    }
+    if (btn.classList.contains('add-qual-row')) {
+      const tbody = panel.querySelector('.qual-table tbody');
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><input type="text" class="qual-desc" placeholder="Description"/></td>
+        <td><input type="text" class="qual-marks" placeholder="Max Marks"/></td>
+        <td><button class="btn small danger remove-row">×</button></td>`;
+      tbody.appendChild(tr);
+    }
+    if (btn.classList.contains('remove-row')) {
+      const tr = btn.closest('tr');
+      tr.remove();
+    }
+  });
+
+  function collectAll() {
+    const sections = Array.from(root.querySelectorAll(':scope > .section')).map(serializeSection);
+    return { sections };
+  }
+
+  function serializeSection(sec) {
+    return {
+      id: sec.dataset.id,
+      code: sec.querySelector('.code')?.value?.trim() || '',
+      description: sec.querySelector('.desc')?.value?.trim() || '',
+      systemType: sec.querySelector('.complexity')?.value || '',
+      accreditation: sec.querySelector('.accreditation')?.value || '',
+      divisions: Array.from(sec.querySelectorAll(':scope > .children > .division')).map(serializeDivision)
+    };
+  }
+
+  function serializeDivision(div) {
+    return {
+      id: div.dataset.id,
+      code: div.querySelector('.code')?.value?.trim() || '',
+      description: div.querySelector('.desc')?.value?.trim() || '',
+      systemType: div.querySelector('.complexity')?.value || '',
+      accreditation: div.querySelector('.accreditation')?.value || '',
+      groups: Array.from(div.querySelectorAll(':scope > .children > .group')).map(serializeGroup)
+    };
+  }
+
+  function serializeGroup(grp) {
+    const rows = Array.from(grp.querySelectorAll('.qual-table tbody tr'));
+    const qualifications = rows.map(r => ({
+      name: r.querySelector('.qual-name')?.value.trim() || '',
+      description: r.querySelector('.qual-desc')?.value.trim() || '',
+      maxMarks: r.querySelector('.qual-marks')?.value.trim() || ''
+    }));
+    return {
+      id: grp.dataset.id,
+      code: grp.querySelector('.code')?.value?.trim() || '',
+      description: grp.querySelector('.desc')?.value?.trim() || '',
+      systemType: grp.querySelector('.complexity')?.value || '',
+      accreditation: grp.querySelector('.accreditation')?.value || '',
+      qualifications,
+      classes: Array.from(grp.querySelectorAll(':scope > .children > .class')).map(serializeClass)
+    };
+  }
+
+  function serializeClass(cls) {
+    return {
+      id: cls.dataset.id,
+      code: cls.querySelector('.code')?.value?.trim() || '',
+      description: cls.querySelector('.desc')?.value?.trim() || '',
+      systemType: cls.querySelector('.complexity')?.value || '',
+      accreditation: cls.querySelector('.accreditation')?.value || ''
+    };
+  }
+
+  // Auto-add one section on load
+  document.getElementById('addSection').click();
+
+})();
+</script>

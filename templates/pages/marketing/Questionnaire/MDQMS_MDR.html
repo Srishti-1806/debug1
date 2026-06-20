@@ -1,0 +1,1498 @@
+<style>
+    /* Style for multi-select dropdown, if not using a library like Select2 */
+    .performed-activities-select {
+        height: auto;
+        min-height: 150px;
+    }
+  /* Customize header font size for the specific employee table */
+  .employee-table-container .table th {
+      font-size: 12px; /* Adjust the size as needed */
+  }
+  .employee-table-container .table tr td {
+      font-size: 12px; /* Adjust the size as needed */
+  }
+  #subcontractorTable th, #subcontractorTable td {
+    text-align: center;
+    vertical-align: middle;
+    font-size: 12px;
+  }
+
+  .contractor-remove-btn:disabled {
+    cursor: not-allowed;
+  }
+
+    /* Select2 override for Bootstrap compatibility */
+        .select2-container .select2-selection--multiple {
+            min-height: 38px;
+            border-color: #ced4da;
+            padding: 2px 6px;
+        }
+        .select2-container--default .select2-selection--multiple .select2-selection__choice {
+            background-color: #007bff;
+            color: white;
+            border: 1px solid #0056b3;
+            border-radius: .2rem;
+            padding: 0 6px;
+        }
+        .select2-container--default .select2-selection--multiple .select2-selection__choice__remove {
+            color: white;
+        }
+        .select2-container--default .select2-selection--multiple .select2-selection__choice__remove:hover {
+            color: #ccc;
+        }
+    /* Smaller font and less space for labels/inputs */
+        /* Smaller font and less space for labels/inputs */
+        .location-card .form-group label {
+            font-size: 0.85rem;
+            margin-bottom: 0.25rem;
+        }
+        .location-card .form-group .form-control {
+            font-size: 0.9rem;
+            padding: 0.375rem 0.75rem;
+            height: auto;
+        }
+        .location-card .form-group {
+            margin-bottom: 0.5rem;
+        }
+
+        /* Bold table headers */
+        #employeeCountTable th {
+            font-weight: bold;
+            font-size: 0.8rem; /* Reduced font size for headers */
+        }
+        #deviceListTable th {
+            font-weight: bold;
+            font-size: 0.7rem; /* Adjusted font size to prevent horizontal scroll */
+            text-align: center;
+        }
+        
+        #deviceListTable td {
+            font-size: 0.8rem;
+        }
+
+        /* Darker background for generated cards */
+        .bg-card-generated {
+            background-color: #e9ecef !important;
+        }
+        .card-header h6 {
+            font-weight: bold;
+        }
+        .location-heading, .employee-heading {
+            font-weight: bold;
+        }
+        
+</style>
+
+<div class="container my-5" id="mdqms-section">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="mb-4">MDQMS Questionnaire</h4>
+    </div>
+    
+    <form>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label for="auditTiming">Appropriate timing for audit considering seasonal, shift & other factors (Please suggest):</label>
+                    <textarea class="form-control" id="auditTiming" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label for="countryRegulations">Please provide country regulations if you are into importing or exporting activities:</label>
+                    <textarea class="form-control" id="countryRegulations" rows="3"></textarea>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label for="lastInternalAudit">Last Internal Audit:</label>
+                    <input type="date" class="form-control" id="lastInternalAudit">
+                </div>
+                <div class="form-group">
+                    <label for="mrmDate">Management Review Meeting (MRM):</label>
+                    <input type="date" class="form-control" id="mrmDate">
+                </div>
+            </div>
+        </div>
+        
+        <hr>
+        <h5 class="text-center my-4 location-heading">Locations</h5>
+        <hr>
+        
+       <!-- Multi-Site Selection -->
+<div class="form-group">
+    <label for="multiSiteSelect">Do you operate for multi-site?</label>
+    <select class="form-control" id="multiSiteSelect">
+        <option value="" selected disabled>---Please Choose an option---</option>
+        <option value="no">No</option>
+        <option value="yes">Yes</option>
+    </select>
+</div>
+
+<!-- Multi-Site Container -->
+<div id="multiSiteContainer" style="display: none;">
+    <div id="locationsWrapper">
+        </div>
+</div>
+
+<div class="text-right mb-3">
+    <button type="button" class="btn btn-primary" id="addLocationBtn" data-toggle="tooltip" title="Add another business location" style="display: none;">
+        <i class="fas fa-plus"></i> Add Another Location
+    </button>
+</div>
+     <hr>
+        <h5 class="text-center my-4">Critical Subcontractor/Supplier Details</h5>
+        <hr>
+<div class="subcontractor-section">
+<!-- Add New Subcontractor Row -->
+  <div class="text-right mb-3">
+    <button type="button" class="btn btn-primary" id="addSubcontractorBtn" data-toggle="tooltip" title="Add another SubContractor">
+      <i class="fas fa-plus"></i> Add Subcontractor
+    </button>
+  </div>
+  <!-- Subcontractor Table -->
+  <div class="table-responsive">
+    <table class="table-bordered" id="subcontractorTable">
+      <thead>
+        <tr>
+          <th>Critical Subcontractor/Supplier</th>
+          <th>Critical Subcontractor Name and Address</th>
+          <th>Process Description</th>
+          <th>ISO 13485 Certified</th>
+          <th>Number of Employees</th>
+          <th>Number of Shifts</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- First Row will always be present -->
+        <tr id="row-0">
+          <td>
+            <textarea class="form-control" rows="2" id="CriticalSupplierDetails-0"></textarea>
+          </td>
+          <td>
+            <textarea class="form-control" rows="2" id="CriticalSupplierNameAddress-0"></textarea>
+          </td>
+          <td>
+            <textarea class="form-control" rows="2" id="ProcessDescription-0"></textarea>
+          </td>
+          <td>
+            <input type="text" class="form-control" id="ISOCertified-0" placeholder="Certificate placeholder">
+          </td>
+          <td>
+            <input type="number" class="form-control" id="SubcontractorEmployees-0">
+          </td>
+          <td>
+            <input type="number" class="form-control" id="SubcontractorShifts-0">
+          </td>
+          <td>
+            <!-- Remove button for the first row will be disabled -->
+            <button type="button" class="btn btn-danger btn-sm contractor-remove-btn"  data-row-id="0" disabled>Remove</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  
+</div>
+
+
+        <hr>
+        <h5 class="text-center my-4">Services</h5>
+        <hr>
+
+        <div class="form-group">
+            <label for="alreadyCertified">Already Certified</label>
+            <select class="form-control" id="alreadyCertified">
+                <option value="" selected disabled>---Please Choose an option---</option>
+                <option value="no">NO</option>
+                <option value="yes">YES</option>
+            </select>
+            <small class="form-text text-muted">*If yes please fill in complete detail</small>
+        </div>
+
+        <div id="certifiedDetails" style="display: none;">
+            <div class="form-group">
+                <label for="isoCertifiedBy">ISO 13485: 2016 Certified by</label>
+                <input type="text" class="form-control" id="isoCertifiedBy">
+            </div>
+            <div class="form-group">
+                <label for="mddeecCertifiedBy">Medical DevicesDirective - 93/42/EEC Certified by</label>
+                <input type="text" class="form-control" id="mddeecCertifiedBy">
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label for="regulatoryRequirements">Please Provide Details of Statutory/ Regulatory Requirement associated with the Manufacturing of Product or Provision of Services:</label>
+            <textarea class="form-control" id="regulatoryRequirements" rows="3"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="documentationStatus">Please provide details of your Management System Documentation status of structure and effective date:</label>
+            <textarea class="form-control" id="documentationStatus" rows="3"></textarea>
+        </div>
+        
+        <div class="form-group">
+            <label for="exclusions">Please provide details of EXCLUSIONS if known at this point of time:</label>
+            <textarea class="form-control" id="exclusions" rows="3"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="timePlan">Do you have a specific time plan for activity Registration?</label>
+            <select class="form-control" id="timePlan">
+                <option value="" selected disabled>---Please Choose an option---</option>
+                <option value="no">NO</option>
+                <option value="yes">YES</option>
+            </select>
+        </div>
+
+        <div id="timePlanDetails" style="display: none;">
+            <div class="form-group">
+                <label for="timePlanSpecify">If Yes Please specifies:</label>
+                <textarea class="form-control" id="timePlanSpecify" rows="3"></textarea>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="additionalInfo">Any other information you would like to share with us</label>
+            <textarea class="form-control" id="additionalInfo" rows="3"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="applicationType">We would like to apply for</label>
+            <select class="form-control" id="applicationType">
+                <option value="" selected disabled>---Please Choose an option---</option>
+                <option value="IA">IA-InitialRegistration</option>
+                <option value="SE">SE-Scopeextension</option>
+                <option value="RC">RC-Recertification</option>
+            </select>
+        </div>
+        
+        <div class="container my-5">
+            <div class="row">
+                <div class="col-12">
+                    <table class="table-bordered" id="otherQuestionsTable">
+                        <thead>
+                            <tr class="table-primary">
+                                <th>Question</th>
+                                <th class="text-center">Response</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Does the device require mains connection or batteries for operation?</td>
+                                <td class="text-center">
+                                    <select class="form-control">
+                                        <option value="" selected disabled>---Please Choose an option---</option>
+                                        <option>Yes</option>
+                                        <option>No</option>
+                                        <option>Partly</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            
+                            <tr>
+                                <td>Does the device feature a measuring function?</td>
+                                <td class="text-center">
+                                    <select class="form-control">
+                                        <option value="" selected disabled>---Please Choose an option---</option>
+                                        <option>Yes</option>
+                                        <option>No</option>
+                                        <option>Partly</option>
+                                    </select>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>Does the device incorporate medicines or substances that may be used separately as medicinal products?</td>
+                                <td class="text-center">
+                                    <select class="form-control">
+                                        <option value="" selected disabled>---Please Choose an option---</option>
+                                        <option>Yes</option>
+                                        <option>No</option>
+                                         <option>Partly</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            
+                            <tr>
+                                <td>Does the device incorporate materials of animal origin?</td>
+                                <td class="text-center">
+                                    <select class="form-control">
+                                        <option value="" selected disabled>---Please Choose an option---</option>
+                                        <option>Yes</option>
+                                        <option>No</option>
+                                        <option>Partly</option>
+                                    </select>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>Is the device mainly manufactured by Subcontractors?</td>
+                                <td class="text-center">
+                                    <select class="form-control" id="subcontractorSelect">
+                                        <option value="" selected disabled>---Please Choose an option---</option>
+                                        <option>Yes</option>
+                                        <option>No</option>
+                                        <option>Partly</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr id="subcontractorDetails" style="display: none;">
+                                <td colspan="2">
+                                    <div class="form-group mb-0">
+                                        <label for="subcontractorSpecify">If yes, please specify the stages of production and the subcontractors:</label>
+                                        <textarea class="form-control" id="subcontractorSpecify" rows="2"></textarea>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>Is the device placed on the market under your own name?</td>
+                                <td class="text-center">
+                                    <select class="form-control">
+                                        <option value="" selected disabled>---Please Choose an option---</option>
+                                        <option>Yes</option>
+                                        <option>No</option>
+                                        <option>Partly</option>
+                                    </select>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>Has the device already gained any approval?</td>
+                                <td class="text-center">
+                                    <select class="form-control" id="approvalSelect">
+                                        <option value="" selected disabled>---Please Choose an option---</option>
+                                        <option>Yes</option>
+                                        <option>No</option>
+                                        <option>Partly</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr id="approvalDetails" style="display: none;">
+                                <td colspan="2">
+                                    <div class="form-group mb-0">
+                                        <label for="approvalWhich">If yes, which? (please include certificates)</label>
+                                        <textarea class="form-control" id="approvalWhich" rows="2"></textarea>
+                                    </div>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>Does the device contain blood or blood derivative?</td>
+                                <td class="text-center">
+                                    <select class="form-control">
+                                        <option value="" selected disabled>---Please Choose an option---</option>
+                                        <option>Yes</option>
+                                        <option>No</option>
+                                        <option>Partly</option>
+                                    </select>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>Does the device contain natural rubber latex?</td>
+                                <td class="text-center">
+                                    <select class="form-control">
+                                        <option value="" selected disabled>---Please Choose an option---</option>
+                                        <option>Yes</option>
+                                        <option>No</option>
+                                        <option>Partly</option>
+                                    </select>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>Is the organization contracted to carry out any activities that are regulated by a medical device regulation (e.g., relabeling, remanufacturing of other medical devices)?</td>
+                                <td class="text-center">
+                                    <select class="form-control">
+                                        <option value="" selected disabled>---Please Choose an option---</option>
+                                        <option>Yes</option>
+                                        <option>No</option>
+                                        <option>Partly</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            
+                            <tr>
+                                <td>Does the product contain software developed by the client organization or a supplier?</td>
+                                <td class="text-center">
+                                    <select class="form-control">
+                                        <option value="" selected disabled>---Please Choose an option---</option>
+                                        <option>Yes</option>
+                                        <option>No</option>
+                                        <option>Partly</option>
+                                    </select>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>Is “Design and Development” in the scope of the ISO 13485 certification (e.g., when public law permits exclusion of design and development which is the case very often for low-risk medical devices)?</td>
+                                <td class="text-center">
+                                    <select class="form-control">
+                                        <option value="" selected disabled>---Please Choose an option---</option>
+                                        <option>Yes</option>
+                                        <option>No</option>
+                                        <option>Partly</option>
+                                    </select>
+                                </td>
+                            </tr>
+
+                            <tr>
+                                <td>Is the product (Raw Materials, Parts, Components, Subassemblies, Maintenance Services, or Other Services) intended to support associated medical devices?</td>
+                                <td class="text-center">
+                                    <select class="form-control">
+                                        <option value="" selected disabled>---Please Choose an option---</option>
+                                        <option>Yes</option>
+                                        <option>No</option>
+                                        <option>Partly</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+    <td>Is your organization into:</td>
+    <td>
+        <select class="form-control organization" style="width:100%;" multiple>
+            <option>Finished medical device</option>
+            <option>Device assembly</option>
+            <option>Device components/parts</option>
+            <option>Only Distribution/supplies</option>
+        </select>
+    </td>
+</tr>
+
+<tr>
+    <td>If the product is sterile, the sterilization performed:</td>
+    <td>
+        <select class="form-control">
+            <option disabled selected>-- Select One --</option>
+            <option>In-house (within our facility)</option>
+            <option>Externally by a subcontractor/service provider</option>
+            <option>Supplied non-sterile, intended to be sterilized at customer site</option>
+            <option>Device is not sterilized (non-sterile product)</option>
+        </select>
+    </td>
+</tr>
+
+<tr>
+    <td>If sterilization is performed (in-house or outsourced), indicate the method:</td>
+    <td>
+        <select class="form-control sterilization" style="width:100%;" multiple>
+            <option>Ethylene Oxide (EtO)</option>
+            <option>Irradiation (Gamma/E-beam/X-ray)</option>
+            <option>Moist Heat (Steam/Autoclave)</option>
+            <option>Dry Heat</option>
+            <option>Aseptic Processing</option>
+            <option>Other, specify</option>
+        </select>
+    </td>
+</tr>
+<!-- Add below the sterilization method row in the table -->
+<tr id="sterilizationOtherRow" style="display: none;">
+    <td colspan="2">
+        <label>Please specify other sterilization method:</label>
+        <input type="text" class="form-control" id="sterilizationOtherText">
+    </td>
+</tr>
+
+
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Title -->
+         <div id="mdr-cont" style="display: none;">
+<hr>
+<h5 class="text-center my-4">List of Medical Device as Per Medical Device Rules 2017</h5>
+<hr>
+
+<!-- Add Button -->
+<div class="text-right mb-3">
+    <button type="button" class="btn btn-success" id="addDeviceRowBtn"  title="Add row">
+        <i class="fas fa-plus"></i> Add Row
+    </button>
+</div>
+
+<!-- Table -->
+<div class="table-responsive">
+    <table class="table-bordered" id="deviceListTable">
+        <thead>
+            <tr>
+                <th style="width: 12%;">Generic Name of Device</th>
+                <th style="width: 10%;">Brand Name (optional)</th>
+                <th style="width: 10%;">Medical Device Grouping Category</th>
+                <th style="width: 15%;">Grouping Description</th>
+                <th style="width: 12%;">Notified Category of Medical Device</th>
+                <th style="width: 8%;">Class of Device</th>
+                <th style="width: 8%;">Sterilization</th>
+                <th style="width: 8%;">Shelf Life</th>
+                <th style="width: 10%;">Intended Use</th>
+                <th style="width: 10%;">Device Master File</th>
+                <th style="width: 5%;">Actions</th>
+            </tr>
+        </thead>
+        <tbody id="deviceListTableBody">
+            <tr id="device-row-0">
+                <td><input type="text" class="form-control form-control-sm"></td>
+                <td><input type="text" class="form-control form-control-sm"></td>
+                <td><input type="text" class="form-control form-control-sm"></td>
+                <td><textarea class="form-control form-control-sm" rows="1"></textarea></td>
+                <td><input type="text" class="form-control form-control-sm"></td>
+                <td><input type="text" class="form-control form-control-sm"></td>
+                <td><input type="text" class="form-control form-control-sm"></td>
+                <td><input type="text" class="form-control form-control-sm"></td>
+                <td><textarea class="form-control form-control-sm" rows="1"></textarea></td>
+                <td><input type="text" class="form-control form-control-sm"></td>
+                <td class="text-center"></td> <!-- No delete for first row -->
+            </tr>
+        </tbody>
+    </table>
+</div>
+</div>
+    </form>
+</div>
+
+<div class="container text-end my-4">
+    <button class="btn btn-danger" id="lock-mdqms" name="lock-mdqms" type="button">
+        Save MDQMS
+    </button>
+</div>
+
+<script>
+    const allStandards = "{{ selected_standards|escapejs }}"; // ✅ safer
+    const isMDR = allStandards.includes('MDR');
+
+    console.log("IsMDR:", isMDR);
+    const mdrContainer = document.getElementById('mdr-cont');
+
+    // Check the condition and set the display style accordingly
+    if (isMDR) {
+        mdrContainer.style.display = 'block'; // Or 'block' if it's a block-level element
+    } else {
+        mdrContainer.style.display = 'none';
+    }
+</script>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const alreadyCertifiedSelect = document.getElementById('alreadyCertified');
+        const certifiedDetailsDiv = document.getElementById('certifiedDetails');
+        
+        alreadyCertifiedSelect.addEventListener('change', function() {
+            if (this.value === 'yes') {
+                certifiedDetailsDiv.style.display = 'block';
+            } else {
+                certifiedDetailsDiv.style.display = 'none';
+            }
+        });
+
+        const timePlanSelect = document.getElementById('timePlan');
+        const timePlanDetailsDiv = document.getElementById('timePlanDetails');
+        
+        timePlanSelect.addEventListener('change', function() {
+            if (this.value === 'yes') {
+                timePlanDetailsDiv.style.display = 'block';
+            } else {
+                timePlanDetailsDiv.style.display = 'none';
+            }
+        });
+    });
+</script>
+
+
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Subcontractor logic
+        const subcontractorSelect = document.getElementById('subcontractorSelect');
+        const subcontractorDetailsRow = document.getElementById('subcontractorDetails');
+        subcontractorSelect.addEventListener('change', function() {
+            if (this.value === 'Yes') {
+                subcontractorDetailsRow.style.display = '';
+            } else {
+                subcontractorDetailsRow.style.display = 'none';
+            }
+        });
+
+        // Approval logic
+        const approvalSelect = document.getElementById('approvalSelect');
+        const approvalDetailsRow = document.getElementById('approvalDetails');
+        approvalSelect.addEventListener('change', function() {
+            if (this.value === 'Yes') {
+                approvalDetailsRow.style.display = '';
+            } else {
+                approvalDetailsRow.style.display = 'none';
+            }
+        });
+    });
+</script>
+
+<script>
+$(document).ready(function () {
+   
+
+    // Listen for change using jQuery and Select2's API
+    $(".sterilization").on("change", function () {
+        const selectedValues = $(this).val(); // Get selected options as array
+        if (selectedValues && selectedValues.includes("Other, specify")) {
+            $("#sterilizationOtherRow").show();
+        } else {
+            $("#sterilizationOtherRow").hide();
+        }
+    });
+});
+</script>
+
+
+   
+
+<script>
+    function createSubcontractorRow(index, subData) {
+    // If no data is passed, create an empty row for new additions
+    const data = subData || {
+        'Critical Subcontractor/Supplier': '',
+        'Critical Subcontractor Name and Address': '',
+        'Process Description': '',
+        'ISO 13485 Certified': '',
+        'Number of Employees': '',
+        'Number of Shifts': ''
+    };
+
+    const removeBtnHtml = (index === 0) 
+        ? '<button type="button" class="btn btn-danger btn-sm contractor-remove-btn" data-row-id="0" disabled>Remove</button>'
+        : `<button type="button" class="btn btn-danger btn-sm contractor-remove-btn" data-row-id="${index}">Remove</button>`;
+
+    return `
+        <tr id="row-${index}">
+          <td>
+            <textarea class="form-control" rows="2" id="CriticalSupplierDetails-${index}">${data['Critical Subcontractor/Supplier'] || ''}</textarea>
+          </td>
+          <td>
+            <textarea class="form-control" rows="2" id="CriticalSupplierNameAddress-${index}">${data['Critical Subcontractor Name and Address'] || ''}</textarea>
+          </td>
+          <td>
+            <textarea class="form-control" rows="2" id="ProcessDescription-${index}">${data['Process Description'] || ''}</textarea>
+          </td>
+          <td>
+            <input type="text" class="form-control" id="ISOCertified-${index}" value="${data['ISO 13485 Certified'] || ''}" placeholder="Certificate placeholder">
+          </td>
+          <td>
+            <input type="number" class="form-control" id="SubcontractorEmployees-${index}" value="${data['Number of Employees'] || ''}">
+          </td>
+          <td>
+            <input type="number" class="form-control" id="SubcontractorShifts-${index}" value="${data['Number of Shifts'] || ''}">
+          </td>
+          <td>
+            ${removeBtnHtml}
+          </td>
+        </tr>
+    `;
+}
+  $(document).ready(function () {
+    // Add Subcontractor Row functionality
+   // Add Subcontractor Row functionality
+let subcontractorCount = 1;
+
+$("#addSubcontractorBtn").click(function () {
+    // Use the new function to create a blank row
+    const newRow = createSubcontractorRow(subcontractorCount);
+    $('#subcontractorTable tbody').append(newRow);
+    subcontractorCount++;
+});
+    // Remove Subcontractor Row functionality
+    $(document).on('click', '.contractor-remove-btn', function () {
+      let rowId = $(this).data('row-id');
+      // Disable the remove button for the first row (index 0)
+      if (rowId !== 0) {
+        $(this).closest('tr').remove();
+      }
+    });
+  });
+</script>
+
+
+<script>
+    let deviceRowIndex = 1; // start from 1 since 0 is default
+
+    document.getElementById("addDeviceRowBtn").addEventListener("click", function () {
+        const tableBody = document.getElementById("deviceListTableBody");
+
+        const newRow = document.createElement("tr");
+        newRow.id = `device-row-${deviceRowIndex}`;
+        newRow.innerHTML = `
+            <td><input type="text" class="form-control form-control-sm"></td>
+            <td><input type="text" class="form-control form-control-sm"></td>
+            <td><input type="text" class="form-control form-control-sm"></td>
+            <td><textarea class="form-control form-control-sm" rows="1"></textarea></td>
+            <td><input type="text" class="form-control form-control-sm"></td>
+            <td><input type="text" class="form-control form-control-sm"></td>
+            <td><input type="text" class="form-control form-control-sm"></td>
+            <td><input type="text" class="form-control form-control-sm"></td>
+            <td><textarea class="form-control form-control-sm" rows="1"></textarea></td>
+            <td><input type="text" class="form-control form-control-sm"></td>
+            <td class="text-center">
+                <button type="button" class="btn btn-danger btn-sm remove-row" title="Remove this row">
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+            </td>
+        `;
+        tableBody.appendChild(newRow);
+        deviceRowIndex++;
+    });
+
+    // Use event delegation for dynamically added remove buttons
+    document.getElementById("deviceListTableBody").addEventListener("click", function (e) {
+        if (e.target.closest(".remove-row")) {
+            const row = e.target.closest("tr");
+            if (row && row.id !== "device-row-0") {
+                row.remove();
+            }
+        }
+    });
+
+    function populateMedicalDeviceTable(answers) {
+        if (Array.isArray(answers.medical_devices) && answers.medical_devices.length > 0) {
+            const tableBody = document.getElementById("deviceListTableBody");
+            
+            // Clear existing rows, but keep the template row if it's there
+            let firstRow = document.getElementById("device-row-0");
+            tableBody.innerHTML = '';
+            if (firstRow) {
+                tableBody.appendChild(firstRow.cloneNode(true));
+            }
+
+            const headers = Array.from(document.querySelectorAll('#deviceListTable thead th'))
+                .map(th => th.innerText.trim())
+                .slice(0, -1);
+
+
+            answers.medical_devices.forEach((device, idx) => {
+                const row = (idx === 0) ? document.getElementById("device-row-0") : document.createElement("tr");
+                if (idx > 0) {
+                    row.id = `device-row-${idx}`;
+                    row.innerHTML = `
+                        <td><input type="text" class="form-control form-control-sm"></td>
+                        <td><input type="text" class="form-control form-control-sm"></td>
+                        <td><input type="text" class="form-control form-control-sm"></td>
+                        <td><textarea class="form-control form-control-sm" rows="1"></textarea></td>
+                        <td><input type="text" class="form-control form-control-sm"></td>
+                        <td><input type="text" class="form-control form-control-sm"></td>
+                        <td><input type="text" class="form-control form-control-sm"></td>
+                        <td><input type="text" class="form-control form-control-sm"></td>
+                        <td><textarea class="form-control form-control-sm" rows="1"></textarea></td>
+                        <td><input type="text" class="form-control form-control-sm"></td>
+                        <td class="text-center">
+                            <button type="button" class="btn btn-danger btn-sm remove-row" title="Remove this row">
+                                <i class="fas fa-trash-alt"></i>
+                            </button>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                }
+
+                const cells = row.querySelectorAll('td');
+                headers.forEach((header, cellIndex) => {
+                    const cell = cells[cellIndex];
+                    const input = cell?.querySelector('input, textarea, select');
+                    if (input && device[header] !== undefined) {
+                        input.value = device[header];
+                    }
+                });
+            });
+
+            // Set the global index to the last populated row + 1
+            deviceRowIndex = answers.medical_devices.length;
+        } else {
+            console.warn("⚠ No medical_devices data");
+            // Clear the table but leave the first row
+            const tableBody = document.getElementById("deviceListTableBody");
+            tableBody.innerHTML = '';
+            const firstRow = document.getElementById("device-row-0");
+            if (firstRow) {
+                tableBody.appendChild(firstRow.cloneNode(true));
+            }
+        }
+    }
+
+    // Call this function from your main data population script
+    // populateMedicalDeviceTable(answers);
+</script>
+
+<script>
+    $(document).ready(function () {
+        const lockMdqmsBtn = document.getElementById("lock-mdqms");
+        lockMdqmsBtn.addEventListener("click", function () {
+            const result = {
+                questions: {},
+                answers: {}
+            };
+
+            const moduleName = "MDQMS";
+
+            // Helper function to get text from a label or element
+            const getLabel = (el) => {
+                let label = el.closest('.form-group')?.querySelector('label')?.innerText.trim() || '';
+                if (!label) {
+                    label = el.closest('td')?.querySelector('label')?.innerText.trim() || '';
+                }
+                return label.replace(/:$/, '').replace(/\n/g, ' ').trim();
+            };
+
+            // 1. Collect Static Form Fields
+            const staticFields = [
+                'auditTiming', 'countryRegulations', 'lastInternalAudit', 'mrmDate',
+                'multiSiteSelect', 'alreadyCertified', 'isoCertifiedBy', 'mddeecCertifiedBy',
+                'regulatoryRequirements', 'documentationStatus', 'exclusions', 'timePlan',
+                'timePlanSpecify', 'additionalInfo', 'applicationType'
+            ];
+
+            result.questions.general_info = {};
+            result.answers.general_info = {};
+            staticFields.forEach(id => {
+                const element = document.getElementById(id);
+                if (element && (element.style.display !== 'none' || !element.closest('div[style*="display: none"]'))) {
+                    const label = getLabel(element);
+                    if (label) {
+                        result.questions.general_info[label] = label;
+                        result.answers.general_info[label] = element.value;
+                    }
+                }
+            });
+
+           // 2. Collect Multi-Site Location Data
+const employeeTableHeaders = Array.from(document.querySelectorAll('#employeeCountTable thead th')).map(th => th.innerText.trim());
+
+result.questions.locations = {
+    details: {},
+    shifts: {},
+    performed_activities: "Performed activities on this location",
+    employee_count: employeeTableHeaders
+};
+
+result.answers.locations = [];
+
+document.querySelectorAll('#locationsWrapper .location-card').forEach(card => {
+    const locationNumber = card.dataset.locationNumber;
+    const locationAnswer = {
+        name: card.querySelector('h6').innerText.trim(),
+        details: {},
+        shifts: {},
+        performed_activities: [],
+        employee_count: {}
+    };
+
+    // Collect location details (Address, Contact Person, etc.)
+    card.querySelectorAll('.card-body .form-group').forEach(group => {
+        const labelEl = group.querySelector('label');
+        const input = group.querySelector('input, textarea, select');
+        if (!labelEl || !input) return;
+
+        const label = getLabel(labelEl);
+
+        // Handle shifts (multi-select)
+        if (label.includes("Number of shifts")) {
+            const selectedShifts = Array.from(input.selectedOptions).map(opt => opt.value);
+            locationAnswer.details[label] = selectedShifts;
+        }
+        // Handle performed activities (multi-select)
+        else if (label.includes("Performed activities")) {
+            const selectedActivities = Array.from(input.selectedOptions).map(opt => opt.value);
+            locationAnswer.performed_activities = selectedActivities;
+        }
+        // Handle shift-specific employee numbers (visible only)
+        else if (label.includes("Employees in")) {
+            if (group.style.display !== 'none') {
+                locationAnswer.shifts[label] = input.value;
+            }
+        }
+        // Regular text/number inputs
+        else {
+            locationAnswer.details[label] = input.value;
+        }
+    });
+
+    // Employee Count Table
+    const localEmployeeTable = card.querySelector('.employee-table-container table');
+
+if (localEmployeeTable) {
+    const headers = Array.from(localEmployeeTable.querySelectorAll('thead th')).map(th => th.innerText.trim());
+    const inputs = localEmployeeTable.querySelectorAll('tbody tr td input');
+
+    inputs.forEach((input, index) => {
+        const header = headers[index + 1]; // skip "Location" column
+        if (header) {
+            locationAnswer.employee_count[header] = input.value || '';
+        }
+    });
+}
+
+    result.answers.locations.push(locationAnswer);
+});
+
+// 5. Collect Critical Subcontractor/Supplier Details
+const subcontractorTable = document.getElementById('subcontractorTable');
+if (subcontractorTable) {
+    const headers = Array.from(subcontractorTable.querySelectorAll('thead th'))
+        .map(th => th.innerText.trim())
+        .slice(0, -1); // remove "Action" column
+
+    result.questions.subcontractors = headers;
+    result.answers.subcontractors = [];
+
+    subcontractorTable.querySelectorAll('tbody tr').forEach(row => {
+        const subcontractorData = {};
+        const inputs = row.querySelectorAll('textarea, input');
+
+        inputs.forEach((input, index) => {
+            const label = headers[index];
+            subcontractorData[label] = input.value || '';
+        });
+
+        result.answers.subcontractors.push(subcontractorData);
+    });
+}
+
+
+
+            // 3. Collect Questions from the specific table ONLY
+            result.questions.other_questions = {};
+            result.answers.other_questions = {};
+            const questionTable = document.getElementById('otherQuestionsTable');
+
+            if (questionTable) {
+                questionTable.querySelectorAll('tbody tr').forEach(row => {
+                    const questionCell = row.cells[0];
+                    const answerCell = row.cells[1];
+                    const questionLabel = questionCell?.innerText?.trim() || '';
+
+                    // Check if the row contains an input, textarea, or select
+                    const input = answerCell?.querySelector('input, textarea, select');
+                    
+                    if (input) {
+                        let answerValue;
+
+                        if (input.tagName === 'SELECT') {
+    if (input.multiple) {
+        answerValue = Array.from(input.selectedOptions).map(opt => opt.value);
+    } else {
+        answerValue = input.value || input.options[input.selectedIndex]?.text || '';
+    }
+}
+ else {
+                            answerValue = input.value;
+                        }
+
+                        result.questions.other_questions[questionLabel] = questionLabel;
+                        result.answers.other_questions[questionLabel] = answerValue;
+                    } else {
+                       // Handle conditional subfields like textareas shown in next rows
+const nestedTextareas = row.querySelectorAll('textarea, input[type="text"]');
+nestedTextareas.forEach(textEl => {
+    const labelEl = row.querySelector('label');
+    const labelText = labelEl ? labelEl.innerText.trim() : getLabel(textEl);
+    const value = textEl.value;
+
+    if (labelText) {
+        result.questions.other_questions[labelText] = labelText;
+        result.answers.other_questions[labelText] = value;
+    }
+});
+
+                    }
+                });
+            }
+
+            // 4. Collect Medical Device List Table
+        const deviceHeaders = Array.from(document.querySelectorAll('#deviceListTable thead th'))
+    .map(th => th.innerText.trim())
+    .slice(0, -1); // Skip the "Actions" column
+
+result.questions.medical_devices = deviceHeaders;
+result.answers.medical_devices = [];
+
+document.querySelectorAll('#deviceListTableBody tr').forEach(row => {
+    const cells = row.querySelectorAll('td');
+    const deviceAnswer = {};
+
+    deviceHeaders.forEach((header, index) => {
+        const cell = cells[index];
+        const input = cell?.querySelector('input, textarea, select');
+        deviceAnswer[header] = input ? input.value.trim() : '';
+    });
+
+    // ✅ Optional: Skip row if all fields are empty
+    const isEmpty = Object.values(deviceAnswer).every(val => val === '');
+    if (!isEmpty) {
+        result.answers.medical_devices.push(deviceAnswer);
+    }
+});
+
+            // Final JSON structure for the backend
+            const mdqmsData = {
+                lead_id: document.getElementById("lead_id")?.value || null, // Assuming lead_id field exists
+                id:b001c_id || null,
+                MDQMS: {
+                    Questions: result.questions,
+                    Answers: result.answers
+                }
+            };
+
+            alert("MDQMS data collected and ready to be sent.");
+
+            const formData = new FormData();
+            formData.append("data", JSON.stringify(mdqmsData));
+
+            $.ajax({
+                url: url, // Make sure to define `url` somewhere or pass it dynamically
+                type: "POST",
+                data: formData,
+                processData: false,
+                contentType: false,
+                headers: headers, // Define `headers` if necessary
+                success: function (response) {
+                    alert("MDQMS section locked and saved.");
+                },
+                error: function (xhr, status, error) {
+                    console.error("❌ MDQMS save failed", error);
+                    alert("Failed to save MDQMS data.");
+                }
+            });
+        });
+    });
+</script>
+
+
+{% if b001_data.MDQMS %}
+    {{ b001_data.MDQMS|json_script:"mdqms-data"}}
+{% elif b001c_data.MDQMS %}
+    {{ b001c_data.MDQMS|json_script:"mdqms-data" }}
+{% else %}
+    <script id="mdqms-data" type="application/json">{}</script>
+{% endif %}
+
+
+<script>
+$(document).ready(function () {
+    // A helper function to safely find the input
+ function setInputValue(inputEl, value) {
+        if (inputEl.is('select')) {
+            if (inputEl.prop('multiple')) {
+                inputEl.val(Array.isArray(value) ? value : [value]).trigger('change');
+            } else {
+                inputEl.val(value).trigger('change');
+            }
+        } else if (inputEl.is(':checkbox, :radio')) {
+            inputEl.filter(`[value="${value}"]`).prop('checked', true).trigger('change');
+        } else {
+            inputEl.val(value).trigger('change');
+        }
+    }  let locationCount = 2; // Next location to be added will start from 2
+
+    // Function to generate location card
+    function getLocationCard(id, title, disableRemove) {
+        return `
+        <div class="card mb-4 location-card bg-light" id="location-${id}" data-location-number="${id}">
+            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">${title}</h6>
+                <button type="button" class="btn btn-danger btn-sm remove-location-btn" data-location-id="location-${id}" ${disableRemove ? 'disabled' : ''}>
+                    <i class="fas fa-trash"></i> Remove
+                </button>
+            </div>
+            <div class="card-body">
+                <div class="form-group">
+                    <label for="Address-${id}">Address:</label>
+                    <textarea class="form-control" id="Address-${id}" rows="3"></textarea>
+                </div>
+                <div class="row">
+                    <div class="col-md-4 form-group">
+                        <label for="ContactPerson-${id}">Contact Person:</label>
+                        <input type="text" class="form-control" id="ContactPerson-${id}">
+                    </div>
+                    <div class="col-md-4 form-group">
+                        <label for="Position-${id}">Position:</label>
+                        <input type="text" class="form-control" id="Position-${id}">
+                    </div>
+                    <div class="col-md-4 form-group">
+                        <label for="PhoneFax-${id}">Phone/Fax:</label>
+                        <input type="text" class="form-control" id="PhoneFax-${id}">
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 form-group">
+                        <label for="E-Mail-${id}">E-Mail:</label>
+                        <input type="email" class="form-control" id="E-Mail-${id}">
+                    </div>
+                    <div class="col-md-3 form-group">
+                        <label for="FullTimeEmployees-${id}">Full Time Employees:</label>
+                        <input type="number" class="form-control" id="FullTimeEmployees-${id}">
+                    </div>
+                    <div class="col-md-3 form-group">
+                        <label for="PartTimeEmployees-${id}">Part Time Employees:</label>
+                        <input type="number" class="form-control" id="PartTimeEmployees-${id}">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="NumberOfShifts-${id}">Number of shifts:</label>
+                    <select class="form-control shift-select" id="NumberOfShifts-${id}" multiple style="width:100%;">
+                        <option>Morning</option>
+                        <option>Afternoon</option>
+                        <option>Evening</option>
+                        <option>Night</option>
+                    </select>
+                </div>
+                <div class="shift-details">
+                    <div class="row">
+                        <div class="col-md-4 form-group morning-shift-group" style="display: none;">
+                            <label for="MorningEmployees-${id}">Employees in Morning Shift:</label>
+                            <input type="number" class="form-control" id="MorningEmployees-${id}">
+                        </div>
+                        <div class="col-md-4 form-group afternoon-shift-group" style="display: none;">
+                            <label for="AfternoonEmployees-${id}">Employees in Afternoon Shift:</label>
+                            <input type="number" class="form-control" id="AfternoonEmployees-${id}">
+                        </div>
+                        <div class="col-md-4 form-group evening-shift-group" style="display: none;">
+                            <label for="EveningEmployees-${id}">Employees in Evening Shift:</label>
+                            <input type="number" class="form-control" id="EveningEmployees-${id}">
+                        </div>
+                        <div class="col-md-4 form-group night-shift-group" style="display: none;">
+                            <label for="NightEmployees-${id}">Employees in Night Shift:</label>
+                            <input type="number" class="form-control" id="NightEmployees-${id}">
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="PerformedActivities-${id}">Performed activities on this location:</label>
+                    <select class="form-control performed-activities-select" id="PerformedActivities-${id}" multiple style="width:100%;">
+                        <option>Design and development</option>
+                        <option>Manufacturing</option>
+                        <option>Installation</option>
+                        <option>Servicing</option>
+                        <option>Distribution</option>
+                        <option>Clean room</option>
+                        <option>Sterilization</option>
+                        <option>Sales</option>
+                        <option>QA</option>
+                        <option>RA</option>
+                        <option>Management</option>
+                    </select>
+                </div>
+                <div class="employee-table-container">
+                    <h6>Employee Count</h6>
+                    <div class="table-responsive">
+                        <table class="table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Location</th>
+                                    <th>Management</th>
+                                    <th>Design</th>
+                                    <th>Sterilisation</th>
+                                    <th>Sale & Marketing</th>
+                                    <th>Maintenance</th>
+                                    <th>Quality Assurance/ Quality Control/ Regulatory Affairs/ Compliance</th>
+                                    <th>Production Service Provision/ Labelling and Packaging</th>
+                                    <th>Miscellaneous</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>${title}</td>
+                                    <td><input type="number" class="form-control form-control-sm"></td>
+                                    <td><input type="number" class="form-control form-control-sm"></td>
+                                    <td><input type="number" class="form-control form-control-sm"></td>
+                                    <td><input type="number" class="form-control form-control-sm"></td>
+                                    <td><input type="number" class="form-control form-control-sm"></td>
+                                    <td><input type="number" class="form-control form-control-sm"></td>
+                                    <td><input type="number" class="form-control form-control-sm"></td>
+                                    <td><input type="number" class="form-control form-control-sm"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+        `;
+    }
+
+    // Handle multi-site selection
+    $("#multiSiteSelect").change(function () {
+        if ($(this).val() === "yes") {
+            $("#multiSiteContainer").show();
+            $('#addLocationBtn').show();
+            $('#locationsWrapper').empty();
+
+            // Headquarter - This is always present when multi-site is selected
+            let headquarterCard = getLocationCard(0, "Headquarter", true);
+            // Location 1 - This is always present as the first additional location
+            let location1Card = getLocationCard(1, "Location 1", true); // Disabled now
+
+            $('#locationsWrapper').append(headquarterCard).append(location1Card);
+
+            // Append the add button container to the end
+
+            // Init select2
+            $(".shift-select").select2({ placeholder: "Select Shift(s)", width: 'resolve' });
+            $(".performed-activities-select").select2({ placeholder: "Select Activities", width: 'resolve' });
+
+        } else {
+            $("#multiSiteContainer").hide();
+             $('#addLocationBtn').hide();
+            $('#locationsWrapper').empty();
+        }
+    });
+
+    // Add new location dynamically
+    $("#addLocationBtn").click(function () {
+        let locationCard = getLocationCard(locationCount, `Location ${locationCount}`, false);
+        $('#locationsWrapper').append(locationCard);
+        locationCount++;
+
+        // Ensure the add button is always at the bottom
+
+        // Init select2 for the new card
+        $(".shift-select").select2({ placeholder: "Select Shift(s)", width: 'resolve' });
+        $(".performed-activities-select").select2({ placeholder: "Select Activities", width: 'resolve' });
+    });
+
+    // Remove location
+    $(document).on('click', '.remove-location-btn', function () {
+        $(this).closest(".location-card").remove();
+    });
+
+    // Shift selection logic
+    $(document).on('change', '.shift-select', function () {
+        let $select = $(this);
+        let selectedShifts = $select.val();
+        let locationId = $select.attr('id').split('-')[1];
+
+        let shifts = ['Morning', 'Afternoon', 'Evening', 'Night'];
+        shifts.forEach(function (shift) {
+            let groupClass = '.' + shift.toLowerCase() + '-shift-group';
+            let shiftDiv = $('#location-' + locationId).find(groupClass);
+            if (selectedShifts.includes(shift)) shiftDiv.show();
+            else shiftDiv.hide();
+        });
+    });
+
+    // Main data population function
+    function populateAllData(data) {
+        if (!data || !data.Answers) {
+            console.error("❌ Invalid data object. 'MDQMS.Answers' is missing.", data);
+            return;
+        }
+        const answers = data.Answers;
+
+        // 1. Handle Multi-site First
+  // Check the multi-site question directly and handle it before any other population
+  const multiSiteAnswer = answers.general_info['Do you operate for multi-site?'];
+  if (multiSiteAnswer === "yes") {
+    $("#multiSiteSelect").val("yes").trigger('change');
+     $('#addLocationBtn').show();
+  } else {
+    $("#multiSiteSelect").val("no").trigger('change');
+    $('#addLocationBtn').hide();
+  }
+
+  // 2. Populate Locations
+  if (answers.locations && answers.locations.length > 0) {
+    // You must empty the wrapper *before* populating.
+    $('#locationsWrapper').empty();
+    
+    answers.locations.forEach((locationData, i) => {
+      const isHeadquarterOrLocation1 = (i === 0 || i === 1);
+      const cardTitle = isHeadquarterOrLocation1 ? locationData.name : `Location ${i}`;
+      const locationCardHtml = getLocationCard(i, cardTitle, isHeadquarterOrLocation1);
+      
+      $('#locationsWrapper').append(locationCardHtml);
+      const $locationCard = $(`#location-${i}`);
+
+      // Populate details
+      if (locationData.details) {
+        // ... (your existing details population code)
+        for (const field in locationData.details) {
+          const val = locationData.details[field];
+          let inputId = `${field.replace(/[^a-zA-Z0-9]/g, '')}-${i}`;
+          if (field === "E-Mail") {
+            inputId = `E-Mail-${i}`;
+          } else if (field === "Phone/Fax") {
+            inputId = `PhoneFax-${i}`;
+          }
+          const $input = $locationCard.find(`#${inputId}`);
+          if ($input.length) {
+            $input.val(val).trigger('change');
+          }
+        }
+      }
+
+      // Populate shifts
+      // ... (your existing shifts population code)
+      if (locationData.shifts) {
+        const shiftsToSelect = Object.keys(locationData.shifts).map(shiftKey => shiftKey.replace('Employees in ', '').replace(' Shift', ''));
+        const $shiftSelect = $locationCard.find(`#NumberOfShifts-${i}`);
+        if ($shiftSelect.length) {
+          $shiftSelect.val(shiftsToSelect).trigger('change.select2');
+        }
+        for (const shiftLabel in locationData.shifts) {
+          const shiftVal = locationData.shifts[shiftLabel];
+          const shiftName = shiftLabel.replace('Employees in ', '').replace(' Shift', '').replace(/\s/g, '');
+          const inputId = `${shiftName}Employees-${i}`;
+          const $input = $locationCard.find(`#${inputId}`);
+          if ($input.length) {
+            $input.val(shiftVal);
+          }
+        }
+      }
+
+      // Populate performed activities
+      // ... (your existing activities population code)
+      if (locationData.performed_activities && Array.isArray(locationData.performed_activities)) {
+        const $activitiesSelect = $locationCard.find(`#PerformedActivities-${i}`);
+        if ($activitiesSelect.length) {
+          $activitiesSelect.val(locationData.performed_activities).trigger('change.select2');
+        }
+      }
+
+      // Populate employee count table
+      // ... (your existing table population code)
+      if (locationData.employee_count) {
+        const $table = $locationCard.find('.employee-table-container table');
+        const headers = Array.from($table.find('thead th')).map(th => th.innerText.trim());
+        for (const key in locationData.employee_count) {
+          const val = locationData.employee_count[key];
+          const headerIndex = headers.findIndex(h => h.includes(key));
+          if (headerIndex !== -1) {
+            const $input = $table.find(`tbody tr td:eq(${headerIndex}) input`);
+            if ($input.length) {
+              $input.val(val);
+            }
+          }
+        }
+      }
+    });
+
+    window.locationCount = answers.locations.length;
+  } else {
+    // If no locations, make sure the dropdown is set to 'No' and the container is hidden.
+    $("#multiSiteSelect").val("no").trigger('change');
+    console.warn("⚠ No locations in answers.locations");
+  }
+
+  // 3. Now Populate General Info
+  if (answers.general_info) {
+    Object.entries(answers.general_info).forEach(([question, answer]) => {
+      // Skip the multi-site question since we handled it above
+      if (question === 'Do you operate for multi-site?') return;
+
+      const cleanQuestion = question.replace(/[:?]/g, '').trim();
+      const labelEl = $(`label:contains('${cleanQuestion}')`);
+
+      if (labelEl.length) {
+        const inputEl = $(`#${labelEl.attr('for')}`);
+        if (inputEl.length) {
+          setInputValue(inputEl, answer);
+        }
+      }
+    });
+  }
+
+  // New code to handle the "Any other information" textarea
+            const additionalInfoValue = answers.general_info['Any other information you would like to share with us'];
+            if (additionalInfoValue !== undefined) {
+                $('#additionalInfo').val(additionalInfoValue);
+            }
+        
+        // --- Subcontractors Section ---
+    if (Array.isArray(answers.subcontractors)) {
+        const tableBody = $('#subcontractorTable tbody');
+        tableBody.empty(); // Clear existing
+        window.subcontractorCount = 0;
+
+        answers.subcontractors.forEach((sub, i) => {
+            const rowHtml = createSubcontractorRow(i, sub);
+            tableBody.append(rowHtml);
+            window.subcontractorCount = i + 1;
+        });
+    } else {
+        console.warn("⚠ No subcontractors data");
+    }
+
+   // --- Other Questions ---
+if (answers.other_questions) {
+    const table = document.getElementById('otherQuestionsTable');
+    if (table) {
+        $(table).find('tbody tr').each(function () {
+            const question = $(this).find('td:first-child').text().trim();
+            const val = answers.other_questions[question];
+
+            if (val !== undefined) {
+                const input = $(this).find('input, textarea, select');
+
+                if (input.length) {
+                    if (input.is('select')) {
+                        // Handle select elements
+                        if (input.prop('multiple')) {
+                            // Handle multiple selects, setting the value as an array
+                            input.val(Array.isArray(val) ? val : [val]).trigger('change');
+                        } else {
+                            // Handle single selects
+                            input.val(val).trigger('change');
+                        }
+                    } else {
+                        // Handle textareas and input fields
+                        input.val(val).trigger('change');
+                    }
+                }
+            }
+        });
+
+        const conditionalFields = [
+            'If yes, which? (please include certificates)',
+            'If yes, please specify the stages of production and the subcontractors:',
+            'Please specify other sterilization method:'
+        ];
+        
+        conditionalFields.forEach(label => {
+            const v = answers.other_questions?.[label];
+            if (v !== undefined) {
+                const labelEl = $(`label:contains('${label}')`);
+                if (labelEl.length) {
+                    const inputId = labelEl.attr('for');
+                    const input = $(`#${inputId}`); // Use jQuery to get the input
+                    if (input.length) {
+                        input.val(v).trigger('change'); // Use jQuery's .val() and .trigger()
+                        input.closest('tr').show();
+                    }
+                }
+            }
+        });
+
+        // Also handle showing rows based on some yes/no fields
+        if (answers.other_questions["Has the device already gained any approval?"] === "Yes") {
+            $('#approvalDetails').show();
+        }
+        if (answers.other_questions["Is the device mainly manufactured by Subcontractors?"] === "Yes") {
+            $('#subcontractorDetails').show();
+        }
+        const sterilArr = answers.other_questions["If sterilization is performed (in-house or outsourced), indicate the method:"];
+        if (Array.isArray(sterilArr) && sterilArr.includes("Other, specify")) {
+            $('#sterilizationOtherRow').show();
+        }
+    } else {
+        console.warn("⚠ otherQuestionsTable not found");
+    }
+} else {
+    console.warn("⚠ No other_questions in answers");
+}
+
+    // --- 4. Medical Device Table ---
+    populateMedicalDeviceTable(answers)
+    }
+
+    const mdqmsData = JSON.parse(document.getElementById("mdqms-data")?.textContent || "{}");
+    populateAllData(mdqmsData);
+});
+</script>
+

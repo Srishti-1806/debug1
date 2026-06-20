@@ -1,0 +1,240 @@
+{% extends '../Common/Assets/base.html' %}
+{% load static %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-lg-12">
+            <!-- Header -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-8">
+                            <h3 class="card-title mb-3">
+                                {{ exam_session.application.full_name }}
+                                <span class="badge badge-info">Attempt {{ exam_session.attempt_number }}</span>
+                            </h3>
+                            <p class="mb-1"><strong>Email:</strong> {{ exam_session.application.email }}</p>
+                            <p class="mb-1"><strong>Submitted:</strong> {{ exam_session.submitted_at|date:"M d, Y H:i"}}</p>
+                        </div>
+                        <div class="col-md-4 text-right">
+                            <!-- Score Card -->
+                            <div class="alert {% if should_pass %}alert-success{% else %}alert-danger{% endif %} mb-0">
+                                <div class="h4 mb-2">
+                                    <strong>Score: {{ exam_session.obtained_marks }}/{{ display_total_marks }}</strong>
+                                </div>
+                                <div class="h5 mb-2">{{ percentage }}%</div>
+                                <div>
+                                    <small>Passing Mark: {{ display_passing_marks }}%</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Exam Status Section -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">📊 Exam Status & Results</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-4">
+                        <div class="col-md-4">
+                            <div class="text-center">
+                                <h6 class="text-muted">Total Questions</h6>
+                                <h4>{{ total_attempted }}</h4>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center">
+                                <h6 class="text-success">Correct Answers</h6>
+                                <h4 class="text-success">{{ total_correct }}</h4>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center">
+                                <h6 class="text-danger">Incorrect Answers</h6>
+                                <h4 class="text-danger">{{ total_incorrect }}</h4>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="mb-3"><strong>🔍 Automatic Status</strong></h6>
+                            <div
+                                class="alert {% if automatic_status == 'PASSED' %}alert-success{% else %}alert-warning{% endif %} mb-0">
+                                <strong>{{ automatic_status }}</strong>
+                                <small class="d-block mt-1">
+                                    {% if should_pass %}
+                                    Score {{ percentage }}% exceeds passing mark of {{ display_passing_marks }}%
+                                    {% else %}
+                                    Score {{ percentage }}% is below passing mark of {{ display_passing_marks }}%
+                                    {% endif %}
+                                </small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="mb-3"><strong>✅ Final Decision</strong></h6>
+                            {% if has_override %}
+                            <div class="alert alert-info mb-0">
+                                <strong>{{ final_status }}</strong> <span
+                                    class="badge badge-warning ml-2">OVERRIDDEN</span>
+                                <small class="d-block mt-1">
+                                    By: {{ exam_session.admin_override_by.username }}<br>
+                                    At: {{ exam_session.admin_override_at|date:"M d, Y H:i" }}<br>
+                                    Reason: {{ exam_session.admin_override_reason }}
+                                </small>
+                            </div>
+                            {% else %}
+                            <div
+                                class="alert {% if final_status == 'PASSED' %}alert-success{% else %}alert-danger{% endif %} mb-0">
+                                <strong>{{ final_status }}</strong>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Manual Override Section -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">⚙️ Manual Override (Admin Only)</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="{% url 'admin_exam_response_view' exam_session.id %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="override">
+
+                        <div class="form-group">
+                            <label for="override_status"><strong>Set Status</strong></label>
+                            <select name="override_status" id="override_status" class="form-control" required>
+                                <option value="">-- Select Status --</option>
+                                <option value="PASSED" {% if exam_session.admin_override_status == 'PASSED' %}selected{% endif %}>
+                                    ✓ PASS
+                                </option>
+                                <option value="FAILED" {% if exam_session.admin_override_status == 'FAILED' %}selected{% endif %}>
+                                    ✗ FAIL
+                                </option>
+                            </select>
+                            <small class="form-text text-muted">
+                                Use this to override the automatic result
+                            </small>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="override_reason"><strong>Reason for Override</strong></label>
+                            <textarea name="override_reason" id="override_reason" class="form-control" rows="3"
+                                placeholder="Explain why you're overriding the automatic decision...">{{ exam_session.admin_override_reason }}</textarea>
+                            <small class="form-text text-muted">
+                                Document your decision for audit trail
+                            </small>
+                        </div>
+
+                        <button type="submit" class="btn btn-warning">
+                            <i class="fas fa-save"></i> Apply Override
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Detailed Answers Section -->
+            <div class="card shadow-sm mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">📝 Detailed Answers</h5>
+                </div>
+                <div class="card-body">
+                    {% if answers %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="thead-light">
+                                <tr>
+                                    <th width="5%">No.</th>
+                                    <th width="10%">Type</th>
+                                    <th width="40%">Question</th>
+                                    <th width="15%">Candidate Answer</th>
+                                    <th width="15%">Correct Answer</th>
+                                    <th width="10%">Result</th>
+                                    <th width="5%">Marks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for answer in answers %}
+                                <tr class="{% if answer.is_correct %}table-success{% else %}table-danger{% endif %}">
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>
+                                        <span
+                                            class="badge {% if answer.question.question_type == 'MCQ' %}badge-primary{% else %}badge-info{% endif %}">
+                                            {{ answer.question.get_question_type_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <small>{{ answer.question.question_text|truncatewords:20 }}</small>
+                                    </td>
+                                    <td>
+                                        <strong>
+                                            {% if answer.question.question_type == 'MCQ' %}
+                                            Option {{ answer.answer_text }}
+                                            {% else %}
+                                            {{ answer.answer_text }}
+                                            {% endif %}
+                                        </strong>
+                                    </td>
+                                    <td>
+                                        <strong class="text-success">
+                                            {% if answer.question.question_type == 'MCQ' %}
+                                            Option {{ answer.question.correct_answer }}
+                                            {% else %}
+                                            {{ answer.question.true_false_answer }}
+                                            {% endif %}
+                                        </strong>
+                                    </td>
+                                    <td>
+                                        {% if answer.is_correct %}
+                                        <span class="badge badge-success">✓ Correct</span>
+                                        {% else %}
+                                        <span class="badge badge-danger">✗ Wrong</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <strong>{{ answer.marks_obtained }}/{{ answer.question.marks }}</strong>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info">
+                        No answers found for this exam session.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mb-4">
+                <a href="{% url 'auditor_application_detail' exam_session.application.id %}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i> Back to Application
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .table-success {
+        background-color: #d4edda;
+    }
+
+    .table-danger {
+        background-color: #f8d7da;
+    }
+</style>
+{% endblock %}

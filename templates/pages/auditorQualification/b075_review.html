@@ -1,0 +1,270 @@
+<html lang="en">
+<head>
+    <title>{{ page_title }}</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            background: #262626;
+            color: #f5f5f5;
+            font-family: Arial, Helvetica, sans-serif;
+            padding: 22px 14px;
+        }
+
+        .sheet {
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 8px 0 20px;
+        }
+
+        .doc-header {
+            text-align: center;
+            margin-bottom: 14px;
+        }
+
+        .doc-header h1 {
+            margin: 0;
+            font-size: 1.05rem;
+            letter-spacing: 0.04em;
+            color: #a5a6ff;
+            font-weight: 500;
+        }
+
+        .doc-header h2 {
+            margin: 10px 0 0;
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: #e5e5e5;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        td, th {
+            border: 1px solid #dedede;
+            color: #f5f5f5;
+            padding: 4px 8px;
+            vertical-align: top;
+            font-size: 0.9rem;
+            line-height: 1.25;
+        }
+
+        .top-table td {
+            height: 36px;
+        }
+
+        .label-cell {
+            font-weight: 700;
+            width: 25%;
+        }
+
+        .key-table {
+            margin-top: 34px;
+            margin-bottom: 36px;
+        }
+
+        .key-table th,
+        .key-table td {
+            background: #555;
+            text-align: center;
+            font-weight: 700;
+            padding: 2px 6px;
+        }
+
+        .criteria-table th {
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .desc-col {
+            width: 28%;
+            font-weight: 700;
+        }
+
+        .rating-col {
+            width: 5%;
+            text-align: center;
+        }
+
+        .answer-col {
+            width: 47%;
+        }
+
+        .remark-col {
+            width: 20%;
+        }
+
+        .tall-row td {
+            min-height: 72px;
+        }
+
+        .conclusion-box {
+            margin-top: 22px;
+            margin-bottom: 28px;
+        }
+
+        .conclusion-box td {
+            min-height: 128px;
+            font-weight: 700;
+        }
+
+        .signature-table td {
+            min-height: 54px;
+            background: #565656;
+        }
+
+        .decision-block {
+            margin-top: 20px;
+            background: #1f2937;
+            border: 1px solid #4b5563;
+            padding: 16px;
+        }
+
+        textarea.form-control {
+            background: #fff;
+            color: #111;
+        }
+
+        @media (max-width: 992px) {
+            .sheet {
+                overflow-x: auto;
+            }
+
+            .sheet-inner {
+                min-width: 980px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="sheet">
+    <div class="sheet-inner">
+        <div class="doc-header">
+            <h1>BSCIC CERTIFICATIONSPVT. LTD</h1>
+            <h2>INTERVIEW EVALUATION FORM</h2>
+        </div>
+
+        <table class="top-table">
+            <tr>
+                <td class="label-cell">Name:</td>
+                <td>{{ b075.form_data.name|default:"-" }}</td>
+                <td class="label-cell">Address</td>
+                <td>{{ b075.form_data.address|default:"-" }}</td>
+            </tr>
+            <tr>
+                <td class="label-cell">Interviewer’s Name:</td>
+                <td>{{ b075.form_data.interviewer_name|default:"-" }}</td>
+                <td class="label-cell">Date of Interview</td>
+                <td>{{ b075.form_data.date_of_interview|default:"-" }}</td>
+            </tr>
+            <tr>
+                <td class="label-cell" rowspan="2">Telephone:</td>
+                <td class="label-cell">Home:</td>
+                <td colspan="2">{{ b075.form_data.telephone_home|default:"-" }}</td>
+            </tr>
+            <tr>
+                <td class="label-cell">Work:</td>
+                <td colspan="2">{{ b075.form_data.telephone_work|default:"-" }}</td>
+            </tr>
+        </table>
+
+        <table class="key-table">
+            <tr>
+                <th>KEY</th>
+                <th>DESCRIPTION</th>
+            </tr>
+            <tr><td>NS</td><td>Not Satisfactory</td></tr>
+            <tr><td>S</td><td>Satisfactory</td></tr>
+            <tr><td>NA</td><td>Not Applicable</td></tr>
+        </table>
+
+        <table class="criteria-table">
+            <tr>
+                <th class="desc-col"></th>
+                <th class="rating-col">NA</th>
+                <th class="rating-col">S</th>
+                <th class="rating-col">NS</th>
+                <th class="answer-col">ANSWERS FROM INTERVIEWED RESOURCE</th>
+                <th class="remark-col">REMARKS FROM EVALUATOR’S PANEL</th>
+            </tr>
+            {% for row in evaluation_rows %}
+            <tr class="tall-row">
+                <td class="desc-col">{{ row.label }}</td>
+                <td class="rating-col">{{ row.na|default:"-" }}</td>
+                <td class="rating-col">{{ row.s|default:"-" }}</td>
+                <td class="rating-col">{{ row.ns|default:"-" }}</td>
+                <td class="answer-col">{{ row.answer|default:"-" }}</td>
+                <td class="remark-col">{{ row.remark|default:"-" }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        {% if b079_rows %}
+        <h3 style="font-size: 1rem; font-weight: 700; margin: 28px 0 12px;">B079 CDR</h3>
+        <table class="top-table">
+            {% for row in b079_rows %}
+            <tr>
+                <td class="label-cell">{{ row.label }}</td>
+                <td colspan="3">{{ row.value|default:"-" }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% endif %}
+
+        <table class="conclusion-box">
+            <tr>
+                <td>
+                    Evaluator’s Conclusion &amp; Recommendation:
+                    <div style="margin-top:8px; font-weight:400;">{{ b075.form_data.evaluator_conclusion|default:"-" }}</div>
+                </td>
+            </tr>
+        </table>
+
+        <table class="signature-table">
+            <tr>
+                <td class="label-cell">Interviewee’s<br>Signature:</td>
+                <td>{{ b075.form_data.interviewee_signature|default:"-" }}</td>
+                <td class="label-cell">Date:</td>
+                <td>{{ b075.form_data.interviewee_date|default:"-" }}</td>
+            </tr>
+            <tr>
+                <td class="label-cell">Interviewers Panel<br>Signature:</td>
+                <td>{{ b075.form_data.panel_signature|default:"-" }}</td>
+                <td class="label-cell">Date:</td>
+                <td>{{ b075.form_data.panel_date|default:"-" }}</td>
+            </tr>
+        </table>
+
+        <form method="post" class="decision-block">
+            {% csrf_token %}
+            <input type="hidden" name="reviewer_slot" value="{{ reviewer_slot }}">
+            {% if already_submitted %}
+            <div class="alert alert-info">
+                You have already submitted your review ({{ submitted_status }}).
+            </div>
+            {% else %}
+            <p class="text-muted small">Reviewing as <strong>Reviewer {{ reviewer_slot }}</strong>
+                ({% if reviewer_slot == '1' %}Management{% else %}Senior Auditor{% endif %})</p>
+            <div class="mb-3">
+                <label class="form-label fw-bold">Your Decision <span class="text-danger">*</span></label>
+                <div class="btn-group w-100" role="group">
+                    <input type="radio" class="btn-check" name="review_status" id="accept" value="ACCEPTED" required>
+                    <label class="btn btn-outline-success" for="accept">Accept</label>
+
+                    <input type="radio" class="btn-check" name="review_status" id="reject" value="REJECTED" required>
+                    <label class="btn btn-outline-danger" for="reject">Reject</label>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-bold">Your Comments</label>
+                <textarea name="comments" class="form-control" rows="4"></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Submit Review</button>
+            {% endif %}
+        </form>
+    </div>
+</div>
+</body>
+</html>

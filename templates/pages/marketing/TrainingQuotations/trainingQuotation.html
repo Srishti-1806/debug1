@@ -1,0 +1,868 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+{% block content %}
+<style>
+      .tableFixHead {
+    overflow: auto;
+  }
+  
+  .tableFixHead table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+  
+  .tableFixHead th,
+  .tableFixHead td {
+    padding: 8px 16px;
+  }
+  
+  
+  td:first-child, th:first-child {
+    position:sticky;
+    left:0;
+    z-index:1;
+    background-color:white;
+  }
+  td:nth-child(2),th:nth-child(2)  { 
+  position:sticky;
+    left:64px;
+    z-index:1;
+    background-color:white;
+    }
+  td:nth-child(3),th:nth-child(3)  { 
+  position:sticky;
+    left:172px;
+    z-index:1;
+    background-color:white;
+    }
+    td:last-child, th:last-child {
+      position:sticky;
+      right:-2px;
+      z-index:1;
+      background-color:white;
+    }
+  .tableFixHead th {
+    position: sticky;
+    top: 0;
+    background: #eee;
+    z-index:2
+  }
+  th:first-child , th:nth-child(2), th:nth-child(3), th:last-child {
+    z-index:3
+    }
+  @media screen and (max-height: 450px) {
+    .filterSidenav {padding-top: 15px;}
+    .filterSidenav a {font-size: 18px;}
+  }
+</style>
+<style>
+  :root {
+    --status1: #00b212;
+    --status2: #468a4f;
+  }
+    .status
+    {
+        border: 1px transparent;
+        -webkit-border-radius: 40px;
+        border-radius: 40px;
+        color:white;
+        cursor: pointer;
+        display: inline-block;
+        font-family: Arial;
+        font-size: 10px;
+        padding: 3px 7px;
+        text-align: center;
+        text-decoration: none;
+        /*margin-left: 20px;*/
+        -webkit-animation: glowing 1300ms infinite;
+        -moz-animation: glowing 1300ms infinite;
+        -o-animation: glowing 1300ms infinite;
+        animation: glowing 1300ms infinite;
+      }
+      @-webkit-keyframes glowing {
+        0% {
+          background-color: var(--status1);
+          -webkit-box-shadow: 0 0 3px var(--status1);
+        }
+        50% {
+          background-color: var(--status2);
+          -webkit-box-shadow: 0 0 7px var(--status2);
+        }
+        100% {
+          background-color: var(--status1);
+          -webkit-box-shadow: 0 0 3px var(--status1);
+        }
+      }
+      @keyframes glowing {
+        0% {
+          background-color: var(--status1);
+          box-shadow: 0 0 3px var(--status1);
+        }
+        50% {
+          background-color: var(--status2);
+          box-shadow: 0 0 7px var(--status2);
+        }
+        100% {
+          background-color: var(--status1);
+          box-shadow: 0 0 3px var(--status1);
+        }
+      }
+    #detailView .modal-header
+    {
+        display:unset;
+        border-bottom:none;
+        padding-bottom:0;
+    }
+    #detailView .close
+    {
+        position: absolute;
+        top: 18px;
+        right: 25px;
+    }
+    #detailView i
+    {
+        color:#001b74;
+        font-weight:600;
+    }
+    #detailView .footer
+    {
+        font-size: 15px;
+        color: grey;
+        font-weight: 600;
+    }
+</style>
+<style>
+  a.disabled
+  {
+    pointer-events: none;
+    cursor: not-allowed;
+  }
+  .filterBtn
+  {
+    font-size:16px;
+    border:none;
+    color:white;
+  }
+  .filterSidenav {
+    height: 100%;
+    width: 0;
+    position: fixed;
+    z-index: 1111;
+    top: 0;
+    right: 0;
+    background-color: white;
+    overflow-x: hidden;
+    transition: 0.5s;
+    box-shadow: 0 20px 27px 0 rgba(0, 0, 0, 0.05);
+  }
+  
+  .head {
+     /* padding: 8px 8px 8px 15px; */
+    text-decoration: none;
+    font-size: 25px;
+    color: black;
+    display: block;
+    transition: 0.3s;
+  }
+  
+  .filterSidenav a:hover {
+    color: #f1f1f1;
+  }
+  
+  .filterSidenav .closebtn {
+    position: absolute;
+    top: 0;
+    right: 25px;
+    font-size: 36px;
+    margin-left: 50px;
+    background:transparent;
+    border:none;
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+  }
+  .horizontal-line
+  {
+    border:1px solid grey;
+    margin:0px;
+  }
+  .main-content
+  {
+    padding:10px;
+  }
+  .btn-active
+  {
+    border:2px solid green !important;
+    color:green;
+    font-weight:600;
+    margin-top:1rem;
+  }
+  .btn-passive
+  {
+    border:2px solid red !important;
+    color:red;
+    font-weight:600;
+    margin-top:1rem;
+  }
+</style>
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="row">
+        <div class="col-xl-10 col-sm-8 col-8 mb-xl-0 mb-4">
+          {% comment %} <div class="card"> {% endcomment %}
+            {% comment %} <div class="card-body p-3"> {% endcomment %}
+              <div class="row">
+                <div class="col-md-1 col-3">
+                  <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
+                    <i class="ri-chat-quote-line text-lg opacity-10" aria-hidden="true"></i>
+                  </div>
+                </div>
+                <div class="col-md-11 col-9" style="display:flex; align-items:center;">
+                  <div class="numbers">
+                    <h5 class="font-weight-bolder mb-0">Training Quotations</h5>
+                  </div>
+                </div>
+              </div>
+            {% comment %} </div> {% endcomment %}
+          {% comment %} </div> {% endcomment %}
+        </div>
+        <div class="col-xl-1 col-sm-2 col-2 mb-xl-0 mb-4">
+          <div id="loading"></div>
+        </div>
+        <div class="col-xl-1 col-sm-2 col-2 mb-xl-0 mb-4">
+          <div class="row">
+            <div class="col-12 text-end">
+              {% comment %} <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md" data-toggle="modal" data-target="#addIP"> {% endcomment %}
+              <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md" onclick="window.location.href='/quotationDetails/'">
+                <i class="ri-user-add-line text-lg opacity-10" aria-hidden="true"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card mt-4">
+          <div class="card-body">
+          {% if messages %}
+          <div class="form-group">
+          <div class="col-12">
+              {% for message in messages %}
+                  {% if message.tags == "error" %}
+                      <div class="alert alert-danger alert-dismissible fade show" role="alert" style="color:white; font-weight:600;">
+                      {{ message }}
+                      </div>
+                  {% elif message.tags == "success" %}
+                      <div class="alert alert-success alert-dismissible fade show" role="alert" style="color:white; font-weight:600;">
+                      {{ message }}
+                      </div>
+                  {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+          <div class="position-fixed bottom-0 end-0 p-3">
+            <div id="toast" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+              <div class="d-flex">
+                <div id="toast-body" class="toast-body"></div>
+                {% comment %} <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button> {% endcomment %}
+              </div>
+            </div>
+          </div>
+          <div class="tableFixHead table-responsive p-0">
+            {% comment %} table {% endcomment %}
+            <div id="toolbar">
+              <button class=" btn filterBtn bg-gradient-primary"onclick="openNav()"><i class="ri-filter-3-line"></i> Filters</button>
+            </div>
+            <table
+              id="table"
+              data-toolbar="#toolbar"
+              data-search="true"
+              data-show-refresh="true"
+              data-show-toggle="true"
+              {% comment %} data-show-fullscreen="true" {% endcomment %}
+              data-show-columns="true"
+              data-show-columns-toggle-all="true"
+              data-detail-view="false"
+              data-show-export="true"
+              data-click-to-select="true"
+              data-detail-formatter="detailFormatter"
+              data-minimum-count-columns="2"
+              data-show-pagination-switch="true"
+              data-pagination="true"
+              data-id-field="id"
+              data-page-list="[10, 25, 50, 100, all]"
+              {% comment %} data-show-footer="true" {% endcomment %}
+              data-side-pagination="server"
+              data-url="{% url 'letTrainingQuotation'  %}"
+              data-response-handler="responseHandler"
+              data-pagination-v-align="top" 
+              >
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% comment %} delete reason  {% endcomment %}
+  <div class="modal fade" id="delete" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="exampleModalLabel">Update Reason for Deletion: </h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+    <form>
+      <div class="modal-body">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="message-text" class="col-form-label">Reason:</label>
+          <textarea class="form-control" name="delete_reason"></textarea>
+          <input type="hidden" class="form-control" name="delete_id">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            <button type="button" class="btn bg-gradient-primary" onclick="deleteFun()">Proceed</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+  {% comment %} delete reason  {% endcomment %}
+
+  {% comment %} Status Change  {% endcomment %}
+  <div class="modal fade" id="status" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="exampleModalLabel">Update Reason for Status Change: </h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+    <form>
+      <div class="modal-body">
+        {% csrf_token %}
+        <input type="hidden" class="form-control" name="id">
+        <input type="hidden" class="form-control" name="status">
+        <div class="form-group">
+          <label for="message-text" class="col-form-label">Reason:</label>
+          <textarea class="form-control" name="statusReason"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="message-text" class="col-form-label">Date:</label>
+          <input type="date" class="form-control" name="statusDate"></textarea>
+        </div>
+      </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            <button type="button" class="btn bg-gradient-primary" onclick="statusSave()">Proceed</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+  {% comment %} Status Change  {% endcomment %}
+  
+  {% comment %} Detail View  {% endcomment %}
+    <div class="modal fade" id="detailView" tabindex="-1" role="dialog" aria-labelledby="exampleModalLongTitle" aria-hidden="true">
+        <div class="modal-dialog modal-md" role="document">
+            <div class="modal-content" style="color:#696464;">
+                <div class="modal-header">
+                    <p style="margin-bottom:3px;"> <i class="ri-timer-line"></i> <span data_value="created_at">2024-07-05</span></p>
+                    <p style="margin-bottom:0;"><span data_value="RAType">RA Type</span> <span class="status">Active</span></p>
+                    <h5 class="modal-title" id="exampleModalLongTitle"><span data_value="name">Full Name</span></h5>
+                    <p class="modal-title"><span data_value="company">Company Name</span></p>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="row mt-2">
+                        <div class="col-sm-10" style="border-right:2px solid black;"><i class="ri-map-pin-line"></i> <span data_value="state">State</span>, <span data_value="country">Country</span></div>
+                        <div class="col-sm-2"><i class="ri-wallet-3-line"></i> <span data_value="currency">Currency</span></div>
+                        <!--<div class="col-sm-12"><i class="ri-map-pin-line"></i> State, Country</div>-->
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-sm-3" style="border-right:2px solid black;"><i class="ri-user-3-line"></i> <span data_value="gender">Gender</span></div>
+                        <div class="col-sm-4" style="border-right:2px solid black;"><i class="ri-contacts-book-3-line"></i> <span data_value="phone">Phone Number</span></div>
+                        <div class="col-sm-5"><i class="ri-mail-open-line"></i> <span data_value="email">E-mail</span></div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-sm-8" style="border-right:2px solid black;"><i class="ri-window-line"></i> <span data_value="websiteRA">Website</span></div>
+                        <div class="col-sm-4"><i class="ri-creative-commons-nd-line"></i> <span data_value="createdBy">Created By</span></div>
+                    </div>
+                    <div class="row mt-4">
+                        <div class="col-sm-12">
+                            <table class="table table-striped" id="standardTable">
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <div class="row" style="text-align:right;">
+                        <div class="footer">
+                            <i class="ri-exchange-line"></i> <span data_value="lastModifyUser">Anurag</span>
+                        </div>
+                        <div class="footer">
+                            <i class="ri-history-line"></i> <span data_value="lastModifyDate">2024-07-05</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+  {% comment %} Detail View  {% endcomment %}
+
+  {% comment %} FILTERS {% endcomment %}
+  <div id="mySidenav" class=" filterSidenav">
+    <div class=" container">
+        <a href="javascript:void(0)"><p class="head"><i class="ri-filter-3-line"></i> Filters</p></a>
+        <button class="closebtn" onclick="closeNav()">&times;</button>
+      <hr class="horizontal-line">
+      <div class="row">
+        <div class="col-sm-12">
+          <label class="col-form-label">Standard:</label>
+          <div class="head">
+            <select class="form-control family" onchange="changeStatusButton(this.value,'standard')">
+              <option selected="yes" disabled="yes">--Select any Standard--</option>
+              {% for standard in standard %}
+              <option value="{{standard.standardName}}">{{standard.standardName}}</option>
+              {% endfor%}
+            </select>
+            </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-sm-12">
+          <label class="col-form-label">Country:</label>
+          <div class="head">
+            <select class="form-control family" onchange="changeStatusButton(this.value,'country')">
+              <option selected="yes" disabled="yes">--Select any Country--</option>
+              {% for numeric, name in countries %}
+              <option value="{{name}}">{{name}}</option>
+              {% endfor%}
+            </select>
+            </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-sm-6">
+          <label class="col-form-label">Currency:</label>
+          <div class="head">
+            <select class="form-control family" onchange="changeStatusButton(this.value,'currency')">
+              <option selected="yes" disabled="yes">--Select--</option>
+              {% for currency in currency %}
+              <option value="{{currency.name}}">{{currency.name}}</option>
+              {% endfor%}
+            </select>
+            </div>
+        </div>
+        <div class="col-sm-6">
+          <label class="col-form-label">Category:</label>
+          <div class="head">
+            <select class="form-control family" onchange="changeStatusButton(this.value,'category')">
+              <option selected="yes" disabled="yes">--Select--</option>
+              <option value="Category A">Category A</option>
+              <option value="Category B">Category B</option>
+            </select>
+            </div>
+        </div>
+      <div>
+        <div class="row">
+          <div class="col-sm-10">
+            <label class="col-form-label">Working Status:</label>
+            <div class="head">
+              <select class="form-control family" onchange="changeStatusButton(this.value,'working')">
+                <option selected="yes" disabled="yes">--Select--</option>
+                <option value="2">In Process</option>
+                <option value="1">Active</option>
+                <option value="0">Passive</option>
+              </select>
+              </div>
+          </div>
+        <div>
+        <div class="row">
+          <div class="col-sm-6">
+            <label class="col-form-label">Start Date:</label>
+            <input type="date"class="form-control family" onchange="changeStatusButton(this.value,'start','date')">
+          </div>
+          <div class="col-sm-6">
+            <label class="col-form-label">End Date:</label>
+            <input type="date"class="form-control family" onchange="changeStatusButton(this.value,'end','date')">
+          </div>
+          <div>
+    </div>
+  </div>
+    {% comment %} FILTERS {% endcomment %}
+    <script>
+      function openNav() {
+        document.getElementById("mySidenav").style.width = "315px";
+      }
+      
+      function closeNav() {
+        document.getElementById("mySidenav").style.width = "0";
+      }
+      </script>
+  <script>
+    var $table = $('#table')
+    var $remove = $('#remove')
+    var selections = []
+  // filters search
+  var currentStatus = ''; // Initialize with an empty string
+    var queryObject = {};
+    function changeStatusButton(newStatus,queryName,def=null) 
+    {
+      currentStatus = newStatus;
+      if (def == "date") {
+        if (queryName == "end" && queryObject["start"]) {
+            queryObject[queryName] = currentStatus;
+            queryObject["start"] = queryObject["start"];
+        } else if (queryName == "start" && !queryObject["end"]) {
+            queryObject["end"] = new Date().toISOString().split('T')[0];
+            queryObject[queryName] = currentStatus;
+        } else {
+            queryObject[queryName] = currentStatus;
+        }
+    } else {
+        queryObject[queryName] = currentStatus;
+    }
+        $('#table').bootstrapTable('refresh', {
+            query: queryObject
+        });
+    }
+    function getIdSelections() {
+      return $.map($table.bootstrapTable('getSelections'), function (row) {
+        return row.id
+      })
+    }
+  
+    function responseHandler(res) {
+      $.each(res.rows, function (i, row) {
+        row.state = $.inArray(row.id, selections) !== -1
+      })
+      return res
+    }
+  
+    function detailFormatter(index, row) {
+      var html = []
+      $.each(row, function (key, value) {
+        html.push('<p><b>' + key + ':</b> ' + value + '</p>')
+      })
+      return html.join('')
+    }
+  
+    function deleteFun() {
+      $('#loading').html(`<img src="{% static 'img/loading-gif.gif' %}"style="height:45px;">`);
+      $("#delete").modal("hide");
+      let delete_reason = $('[name="delete_reason"]').val();
+      let delete_id = $('[name="delete_id"]').val();
+      var csrf_token = $('[name="csrfmiddlewaretoken"]').val();
+      $.ajax({
+          url: '/delete_ip/',  
+          method: 'POST',
+          data: {
+              "id": delete_id,
+              "reason": delete_reason
+          },
+          headers: {"X-CSRFToken": csrf_token},
+          success: function (response) {
+            $('#loading').html(``);
+              if (response.success) {
+                  $table.bootstrapTable('remove', {
+                      field: 'id',
+                      values: [response.id]
+                  });
+                  snackbar("Successfully Deleted");
+              } else {
+                  snackbar('Failed to delete.');
+              }
+          },
+          error: function () {
+              console.log('Failed to delete row. Please try again later.');
+          }
+      });
+  }
+
+    function operateFormatter(value, row, index) {
+        return [
+            '<a class="like" href="javascript:void(0)" title="Edit">',
+            '<i class="ri-edit-line"></i>',
+            '</a>  '
+        ].join('');
+    }
+  
+    window.operateEvents = {
+      'click .like': function (e, value, row, index) {
+        var id= row.encrypted_id;
+        window.location.href = `/editQuotationDetails/?id=${id}`;
+        }
+      // 'click .remove': function (e, value, row, index) {
+      //   var id= row.id;
+      //   $('[name="delete_reason"]').val('');
+      //   $('[name="delete_id"]').val(row.id);
+      //   $("#delete").modal("show");
+      // }
+    }
+    function StatusoperateFormatter(value, row, index) {
+        return [
+            `<select class="form-control form-select" onchange="changeStatus(this.value,'${row.id}')">
+              <option selected="yes" disabled="yes">-Select-</option>
+              <option value="2" ${row.working == '2' ?'selected':''}>In Process</option>
+              <option value="1" ${row.working == '1' ?'selected':''}>Active</option>
+              <option value="0" ${row.working == '0' ?'selected':''}>Passive</option>
+            </select>`
+        ].join('');
+    }
+    
+      function changeStatus(value,id){
+        console.log(value);
+        $('[name="statusReason"]').val('');
+        $('[name="statusDate"]').val('');
+        $('[name="id"]').val(id);
+        $('[name="status"]').val(value);
+        $("#status").modal("show");
+      }
+
+      function statusSave()
+      {
+        $('#loading').html(`<img src="{% static 'img/loading-gif.gif' %}"style="height:45px;">`);
+        let statusReason = $('[name="statusReason"]').val();
+        let statusDate = $('[name="statusDate"]').val();
+        let id = $('[name="id"]').val();
+        let status = $('[name="status"]').val();
+        var csrf_token = $('[name="csrfmiddlewaretoken"]').val();
+        $("#status").modal("hide");
+        $.ajax({
+            url: '/RAStatusChange/',  
+            method: 'POST',
+            data: {
+                "id": id,
+                "status": status,
+                "statusReason": statusReason,
+                "statusDate": statusDate
+            },
+            headers: {"X-CSRFToken": csrf_token},
+            success: function (response) {
+            $('#loading').html(``);
+                if (response.success) {
+                    snackbar("Successfully Done");
+                } else {
+                    snackbar('Failed.');
+                }
+            },
+            error: function () {
+                console.log('Failed to delete row. Please try again later.');
+            }
+        });
+      }
+    function DetailsFormatter(value, row, index) {
+      return [
+        '<div class="details" style="cursor:pointer;">'  ,
+        '<div><b>Name: </b>'+row.name +'</div>',
+        '<div><b>Contact: </b>'+row.phone+'</div>',
+        '<div><b>E-Mail: </b>'+row.email+'</div>',
+        '</div>',
+      ].join('')
+    }
+    window.DetailEvents = {
+        'click .details': function (e, value, row, index) {
+            $('#loading').html(`<img src="{% static 'img/loading-gif.gif' %}"style="height:45px;">`);
+            // let delete_reason = $('[name="delete_reason"]').val();
+            // let delete_id = $('[name="delete_id"]').val();
+            // var csrf_token = $('[name="csrfmiddlewaretoken"]').val();
+            $.ajax({
+                url: '/letRADetail/',  
+                method: 'GET',
+                data: {
+                    "id": row.id
+                },
+                success: function (res) {
+                    $('#loading').html(``);
+                    document.getElementById('standardTable').innerHTML = '';
+                    console.log(res);
+                    $('#detailView [data_value]').each(function() {
+                        var dataValue = $(this).attr('data_value');
+                        if (res.response.hasOwnProperty(dataValue)) {
+                            $(this).html(res.response[dataValue]);
+                        }
+                    });
+                    let tableContent = `
+                        <thead class="text-center">
+                            <tr>
+                                <th colspan="3">${res.response['module']} - ${res.response['category']}</th>
+                            </tr>
+                        </thead>
+                        <thead class="text-center">
+                            <tr>
+                                <th>Standard</th>
+                                ${res.response['module'] === 'Certification' || res.response['module'] === 'Both' ? `<th>Certification</th>` : ''}
+                                ${res.response['module'] === 'Training' || res.response['module'] === 'Both' ? `<th>Training</th>` : ''}
+                            </tr>
+                        </thead>
+                        <tbody class="text-center">
+                    `;
+                    res.response['rates'].forEach(function(rate) {
+                        tableContent += `
+                            <tr>
+                                <td>${rate.standard}</td>
+                                ${rate.module === 'Certification' || rate.module === 'Both' ? `<td>${rate.rate}</td>` : ''}
+                                ${rate.module === 'Training' || rate.module === 'Both' ? `<td>${rate.rate}</td>` : ''}
+                            </tr>
+                        `;
+                    });
+
+                    tableContent += '</tbody>';
+                    document.getElementById('standardTable').innerHTML += tableContent;
+                    var r = document.querySelector(':root');
+                    var rs = getComputedStyle(r);
+                    r.style.setProperty('--status1', (res.response['working']=='0')?'#C62828':(res.response['working']=='1')?'#00b212':(res.response['working']=='2')?'#FF8F00':null);
+                    r.style.setProperty('--status2', (res.response['working']=='0')?'#E53935':(res.response['working']=='1')?'#468a4f':(res.response['working']=='2')?'#FBC02D':null);
+                    document.querySelector('.status').innerHTML = (res.response['working']=='0')?'Passive':(res.response['working']=='1')?'Active':(res.response['working']=='2')?'In Process':null;
+                    $("#detailView").modal("show");
+                },
+                error: function () {
+                    console.log('Failed to delete row. Please try again later.');
+                }
+            });
+        }
+    }
+    function recordFormatter(value, row, index) {
+      return [
+        `<button class="record btn bg-gradient-primary shadow text-center border-radius-md" 
+        onclick="window.location.href = '/addPaymentRecord/?id=${row.encrypted_id}'">
+        Add  <i class="ri-sticky-note-add-line"></i></button>`
+      ].join('')
+    }
+  
+    function totalTextFormatter(data) {
+      return 'Total'
+    }
+  
+    function totalNameFormatter(data) {
+      return data.length
+    }
+  
+    function totalPriceFormatter(data) {
+      var field = this.field
+      return '$' + data.map(function (row) {
+        return +row[field].substring(1)
+      }).reduce(function (sum, i) {
+        return sum + i
+      }, 0)
+    }
+  
+    function initTable() {
+      $table.bootstrapTable('destroy').bootstrapTable({
+        locale: $('#locale').val(),
+        columns: 
+          [{
+            title: 'S No.',
+            field: 'sno',
+            align: 'center',
+            valign: 'middle',
+          }, {
+            title: 'Corporate',
+            field: 'corporate',
+            valign: 'middle',
+            align: 'center',
+          },
+           {
+            title: 'Quotation Number',
+            field: 'quotationNo',
+            valign: 'middle',
+            // formatter: DetailsFormatter,
+            // events: window.DetailEvents,
+          },
+          {
+            title: 'Currency',
+            field: 'currency',
+            align: 'center',
+            valign: 'middle',
+            clickToSelect: false
+          }, 
+          {
+            title: 'Address',
+            field: 'address',
+            align: 'center',
+            valign: 'middle',
+          }, 
+          {
+            title: 'Document',
+            field: 'documentPath',
+            align: 'center',
+            valign: 'middle',
+            formatter: function(value, row, index)
+              {
+               return [
+               `<button class="btn-action">
+                <a href="/media/${row.documentPath}" target="_blank" style="text-decoration:none;"><i class="ri-file-marked-line"></i></a>
+              </button>`
+               ]
+              }
+          }, 
+          {
+            title: 'Quotation Type',
+            field: 'quotationType',
+            align: 'center',
+            valign: 'middle',
+          }, 
+          {
+            title: 'Insert Date',
+            field: 'created_at',
+            align: 'center',
+            valign: 'middle',
+            sortable: true
+          },
+          {
+            field: 'operate', 
+            title: 'Action',
+            align: 'center',
+            clickToSelect: false,
+            events: window.operateEvents,
+            formatter: operateFormatter
+          }
+        ],
+        showExport: true,
+        exportTypes: ['excel', 'csv']
+      })
+      $table.on('check.bs.table uncheck.bs.table ' +
+        'check-all.bs.table uncheck-all.bs.table',
+      function () {
+        $remove.prop('disabled', !$table.bootstrapTable('getSelections').length)
+  
+        // save your data, here just save the current page
+        selections = getIdSelections()
+        // push or splice the selections if you want to save all data selections
+      })
+      $table.on('all.bs.table', function (e, name, args) {
+        // console.log(name, args)
+      })
+      $remove.click(function () {
+        var ids = getIdSelections()
+        $table.bootstrapTable('remove', {
+          field: 'id',
+          values: ids
+        })
+        $remove.prop('disabled', true)
+      })
+    }
+  
+      initTable()
+  
+      $table.css('height', '65%');
+    
+      $(document).ready(function() {
+        var $table = $('#table');
+        
+        var columnWidths = ['2%', '2%', '2%', '20%', '20%', '20%', '10%'];
+      
+        $table.find('thead th').each(function(index) {
+          $(this).css('width', columnWidths[index]);
+        });
+      });  
+  </script>
+  {% endblock content %}

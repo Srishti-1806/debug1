@@ -1,0 +1,156 @@
+
+<!-- ========== EXAM EVALUATION TEMPLATE ========== -->
+
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Evaluate Auditor Exam</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/3.5.0/remixicon.min.css" rel="stylesheet">
+    <style>
+        .question-card {
+            border-left: 4px solid #667eea;
+            margin-bottom: 20px;
+        }
+        .marks-input {
+            width: 80px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Evaluate Exam</h2>
+            <p class="text-muted">
+                {{ exam_session.application.full_name }}
+                - Submitted: {{ exam_session.submitted_at|date:"M d, Y H:i" }}
+            </p>
+        </div>
+        <a href="{% url 'auditor_application_detail' exam_session.application.pk %}" class="btn btn-secondary">
+            Back
+        </a>
+    </div>
+
+    <form method="post">
+        {% csrf_token %}
+
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- Answer Evaluation -->
+                <div class="card mb-4">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="ri-list-check-line"></i> Grade Answers
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% for answer in answers %}
+                        <div class="question-card card p-3">
+                            <div class="mb-3">
+                                <h6 class="mb-2">
+                                    Question {{ forloop.counter }}/{{ answers.count }}
+                                </h6>
+                                <p class="mb-2">
+                                    <strong>{{ answer.question.question_text }}</strong>
+                                </p>
+                                <p class="small text-muted mb-2">
+                                    Type: {{ answer.question.get_question_type_display }} | 
+                                    Max Marks: {{ answer.question.marks }}
+                                </p>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Auditor's Answer</label>
+                                <div class="bg-light p-2 rounded">
+                                    {{ answer.answer_text|linebreaks }}
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">
+                                    Marks Awarded
+                                    <span class="text-danger">*</span>
+                                </label>
+                                <div class="input-group" style="width: 200px;">
+                                    <input type="number" name="marks_{{ answer.id }}" 
+                                           class="form-control marks-input" 
+                                           min="0" max="{{ answer.question.marks }}" required>
+                                    <span class="input-group-text">/{{ answer.question.marks }}</span>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">Comments (Optional)</label>
+                                <textarea name="comments_{{ answer.id }}" class="form-control" rows="2"
+                                         placeholder="Add any feedback for this answer..."></textarea>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="alert alert-warning">
+                    <strong>Important:</strong> Review each answer carefully and award marks accordingly.
+                    Once submitted, marks cannot be changed.
+                </div>
+
+                <button type="submit" class="btn btn-success btn-lg w-100">
+                    <i class="ri-check-line"></i> Submit Evaluation
+                </button>
+            </div>
+
+            <!-- Evaluation Summary -->
+            <div class="col-lg-4">
+                <div class="card mb-3">
+                    <div class="card-header bg-info text-white">
+                        <h6 class="mb-0">Exam Details</h6>
+                    </div>
+                    <div class="card-body small">
+                        <p class="mb-2">
+                            <strong>Auditor:</strong><br>
+                            {{ exam_session.application.full_name }}
+                        </p>
+                        <p class="mb-2">
+                            <strong>Exam Date:</strong><br>
+                            {{ exam_session.exam_date|date:"M d, Y H:i" }}
+                        </p>
+                        <p class="mb-2">
+                            <strong>Submitted:</strong><br>
+                            {{ exam_session.submitted_at|date:"M d, Y H:i" }}
+                        </p>
+                        <p class="mb-0">
+                            <strong>Total Questions:</strong><br>
+                            {{ answers.count }}
+                        </p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-0">Evaluation Criteria</h6>
+                    </div>
+                    <div class="card-body small">
+                        <p>
+                            <strong>Passing Score:</strong> 
+                            <span class="badge bg-success">{{ exam_session.passing_marks }}/{{ exam_session.total_marks }}</span>
+                        </p>
+                        <p class="mb-0">
+                            <strong>Result Determination:</strong>
+                        </p>
+                        <ul class="small mb-0">
+                            <li>Score ≥ {{ exam_session.passing_marks }} = PASS</li>
+                            <li>Score < {{ exam_session.passing_marks }} = FAIL</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

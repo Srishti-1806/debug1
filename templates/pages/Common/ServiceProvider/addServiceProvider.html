@@ -1,0 +1,1847 @@
+{% extends '../Assets/base.html' %}
+{% load static %}
+{% block content %}
+
+<style>
+  .custom-selectyu {
+    display: none;
+    position: absolute;
+    width: 100%;
+    padding:15px;
+    max-height: 200px; /* Set a max height for scrolling */
+    background-color: #f9f9f9;
+    overflow-y: scroll;
+    box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+    z-index: 2; /* Make sure the dropdown appears above other content */
+  }
+  .custom-selectyu.show {
+    display: block;
+    z-index: 2; 
+    overflow-y: scroll;
+  }
+  .inp {
+    height: 40px;
+    width: 100%;
+    border: 1px solid #b2b2b2;
+    outline: none;
+    padding-left: 15px;
+    position: relative; /* Ensures the input is positioned correctly relative to parent */
+    z-index: 1; 
+    border-radius: 6px;
+    border-color: #dee2e6;
+    width: 100%;
+    padding-right: 30px; /* Space for the arrow */
+    box-sizing: border-box;
+    cursor: auto;
+  }
+  .dropdown-icon {
+    position: absolute;
+    top: 50%;
+    right: 10%;
+    pointer-events: none;
+    font-size: 18px;
+    color: #666;
+    z-index: 1;
+    }
+    .custom-select-wrapper {
+    position: relative;
+    display: flex;
+    align-items: center;
+    }
+
+  .tick-icon {
+    display: none; /* Initially hide the tick icon */
+  }
+  
+  .tick-icon.show {
+    display:block; /* Show the tick icon when the "show" class is present */
+    color:white;
+    font-size:15px;
+    padding-right:10px;
+  }
+
+  
+  .option {
+    cursor: pointer;
+    display:flex;
+    justify-content:space-between;
+    padding-left:10px;
+    padding-top:5px;
+    padding-bottom:5px;
+    margin-bottom:2px;
+  }
+  
+  .option.active {
+  color:white;
+    background-color: #006eff;
+    display:flex;
+    justify-content:space-between;
+    padding-left:10px;
+    padding-top:5px;
+    padding-bottom:5px;
+    margin-bottom:2px;
+  }
+  .btn-add
+  {
+    color: #006eff;
+    border: none;
+    /* padding: 10px 20px; */
+    font-size: 20px;
+    border-radius: 50%;
+    box-shadow: 0 4px 7px -1px rgba(0, 0, 0, 0.11), 0 2px 4px -1px rgba(0, 0, 0, 0.07);
+    background: white;
+  }
+  .btn-remove
+  {
+    color: red;
+    border: none;
+    /* padding: 10px 20px; */
+    font-size: 20px;
+    border-radius: 50%;
+    box-shadow: 0 4px 7px -1px rgba(0, 0, 0, 0.11), 0 2px 4px -1px rgba(0, 0, 0, 0.07);
+    background: white;
+  }
+  .table thead th {
+    vertical-align: middle;
+    text-align: center;
+    font-size: 14px;
+  }
+  .rateTable {
+    border-bottom: 2px dashed black;
+    margin-bottom: 10px;
+  }
+  .service-provider-form-card {
+    position: relative;
+  }
+  .form-submit-overlay {
+    align-items: center;
+    background: rgba(255, 255, 255, 0.78);
+    bottom: 0;
+    display: none;
+    flex-direction: column;
+    gap: 12px;
+    justify-content: center;
+    left: 0;
+    position: fixed;
+    right: 0;
+    top: 0;
+    z-index: 20;
+  }
+  .form-submit-overlay span {
+    color: #344767;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  </style>
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="row">
+        <div class="col-xl-11 col-sm-10 col-8 mb-xl-0 mb-4">
+          {% comment %} <div class="card"> {% endcomment %}
+            {% comment %} <div class="card-body p-3"> {% endcomment %}
+              <div class="row">
+                <div class="col-md-1 col-3">
+                  <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
+                    <i class="ri-route-fill text-lg opacity-10" aria-hidden="true"></i>
+                  </div> 
+                </div>
+                <div class="col-md-11 col-9" style="display:flex; align-items:center;">
+                  <div class="numbers">
+                    <h5 class="font-weight-bolder mb-0">New Service Provider Details:</h5>
+                  </div>
+                </div>
+              </div>
+            {% comment %} </div> {% endcomment %}
+          {% comment %} </div> {% endcomment %}
+        </div>
+        <div class="col-xl-1 col-sm-2 col-4 mb-xl-0 mb-4">
+          <div id="loading"></div>
+        </div>
+      </div>
+      <div class="card mt-4 service-provider-form-card" style="padding:30px;">
+            <div class="form-submit-overlay" id="formSubmitOverlay">
+              <img src="{% static 'img/loading-gif.gif' %}" style="height:55px;" alt="Loading">
+              <span>Saving service provider data...</span>
+            </div>
+            <form method="post" action="{% url 'saveServiceProvider' %}" enctype="multipart/form-data" id="AddRA">
+                {% comment %} <div class="modal-body"> {% endcomment %}
+                    {% csrf_token %}
+                    <input type="hidden" class="form-control" name="enteredBy" value={{user.id}}>
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="recipient-name" class="col-form-label">Service Type:</label>
+                                <div class="abc">
+                                    <div onclick="toggleCustomSelect('type')">
+                                        <input class="inp" placeholder="--Select Options--" id="optionSelectType" readonly>
+                                        <i class="ri-arrow-down-s-line dropdown-icon"></i>
+                                    </div>
+                                    <div class="bck">
+                                        <div class="custom-selectyu" id="type-dropdown"> <!-- Added overflow-y: auto -->
+                                            <div class="form-group">
+                                                <input type="text" class="form-control" id="filterInputType" placeholder="Type to filter..." oninput="handleSearch(this)">
+                                            </div>
+                                            <div class="options-container">
+                                                <div class="option" data-value="1" onclick="handleOptionClick(this,'serviceType')">
+                                                    <span>IP</span>
+                                                    <span class="ri-check-fill tick-icon"></span>
+                                                </div>
+
+                                                <div class="option" data-value="8" onclick="handleOptionClick(this,'serviceType')">
+                                                  <span>Surveyor</span>
+                                                  <span class="ri-check-fill tick-icon"></span>
+                                                </div>
+
+                                                <div class="option" data-value="7" onclick="handleOptionClick(this,'serviceType')">
+                                                    <span>Assessor for ZED</span>
+                                                    <span class="ri-check-fill tick-icon"></span>
+                                                </div>
+                                                <div class="option" data-value="11" onclick="handleOptionClick(this,'serviceType')">
+                                                    <span>IP for ZED</span>
+                                                    <span class="ri-check-fill tick-icon"></span>
+                                                </div>
+                                                <div class="option" data-value="10" onclick="handleOptionClick(this,'serviceType')">
+                                                    <span>Verifier for VVBs</span>
+                                                    <span class="ri-check-fill tick-icon"></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>                          
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="recipient-name" class="col-form-label">Gender:</label>
+                                <select class="form-control" name="gender">
+                                  <option selected="yes" disabled="yes" value="">---Select option---</option>
+                                  <option value="Male">Male</option>                                     
+                                  <option value="Female">Female</option>                                     
+                                  <option value="Do not wish to specify">Do not wish to specify</option>                                     
+                                </select>                            
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="recipient-name" class="col-form-label">Contact Person:</label>
+                                <input type="text" class="form-control" name="name" placeholder="Enter First Name">
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                              <label for="message-text" class="col-form-label">Contact Number:</label>
+                              <input type="text" class="form-control" name="phone" placeholder="Enter Contact Number" oninput="checkPhone(this.value)">
+                              <p id="msgPhone"style="color:red; display:none;">** This Contact Number is already Taken</p>
+                            </div>
+                        </div>
+                      </div>
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="recipient-name" class="col-form-label">E-Mail:</label>
+                                <input type="text" class="form-control" name="email" placeholder="Enter E-Mail:" oninput="checkMail(this.value)">
+                                <p id="msgMail"style="color:red; display:none;">** This E-Mail is already Taken</p>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="recipient-name" class="col-form-label">Company Name:</label>
+                                <input type="text" class="form-control" name="company" placeholder="Enter Company Name">
+                            </div>
+                        </div>
+                        <!-- <div class="col-sm-3">
+                            <div class="form-group">
+                              <label for="message-text" class="col-form-label">Business Type:</label>
+                              <select name="module" class="form-control">
+                                <option selected="yes" disabled="yes">---Select option---</option>
+                                <option value="Certification">Certification</option> 
+                                <option value="Training">Training</option> 
+                                <option value="Both">Both (Training & Certification)</option> 
+                            </select>
+                            </div>
+                        </div> -->
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                              <label for="message-text" class="col-form-label">Category:</label>
+                              <select name="category" class="form-control">
+                                <option selected="yes" disabled="yes" value="">---Select option---</option>
+                                <option value="Category A">Category A</option> 
+                                <option value="Category B">Category B</option> 
+                            </select>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="recipient-name" class="col-form-label">Accountant Name:</label>
+                                <input type="text" class="form-control" name="company" placeholder="Accountant Name">
+                            </div>
+                        </div>
+
+                      </div>
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                              <label for="message-text" class="col-form-label">Country:</label>
+                              <select name="country" class="form-control" id="country">
+                                <option selected="yes" disabled="yes" value="">---Select option---</option>
+                                {% for code, name in countries %}
+                                <option value="{{ name }}" data-code="{{code}}">{{ name }}</option> 
+                                {% endfor %}
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-sm-3">
+                            <div class="form-group">
+                              <label for="message-text" class="col-form-label">State:</label>
+                              <select name="state" id="city"class="form-control">
+                                <option selected="yes" disabled="yes" value="">---Select option---</option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-sm-3" id="currency">
+                            <div class="form-group">
+                              <label for="recipient-name" class="col-form-label">Currency:</label>
+                              <select class="form-control" name="currency">
+                                <option disabled="yes" selected="yes" value="">--Select Currency--</option>
+                                {% for currency in currency %}
+                                <option value="{{ currency.name }}">{{ currency.name }}</option> 
+                                {% endfor %}
+                              </select>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="recipient-name" class="col-form-label">Created By:</label>
+                                <select name="createdBy" class="form-control">
+                                    <option selected="yes" disabled="yes" value="">---Select option---</option>
+                                    {% for team in assigned %}
+                                    <option value="{{ team.id }}">{{ team.first_name }}</option> 
+                                    {% endfor %}
+                                </select>                            
+                            </div>
+                        </div>
+                      </div>
+                    <div class="row">
+                      <div class="col-sm-3">
+                          <div class="form-group">
+                              <label for="recipient-name" class="col-form-label">Website:</label>
+                              <input type="text" class="form-control" name="websiteRA" placeholder="Enter Website">
+                          </div>
+                      </div>
+                      <div class="col-sm-3">
+                          <div class="form-group">
+                              <label for="recipient-name" class="col-form-label">Attachment:</label>
+                              <input type="file" class="form-control" name="document" multiple>
+                          </div>
+                      </div>
+                      <div class="col-sm-6">
+                          <div class="form-group">
+                              <label for="recipient-name" class="col-form-label">Address:</label>
+                              <input type="text" class="form-control" name="address" placeholder="Enter Address">
+                          </div>
+                      </div>
+                    </div>
+                    <div class="row">
+                      <div class="col-sm-4">
+                        <div class="form-group">
+                          <label for="recipient-name" class="col-form-label">GST Number / VAT Number:</label>
+                          <input type="text" class="form-control" name="gst" placeholder="Enter GST Number / VAT Number">
+                        </div>
+                      </div>
+
+                      <div class="col-sm-4">
+                        <div class="form-group">
+                          <label for="recipient-name" class="col-form-label">Remarks:</label>
+                          <input type="text" class="form-control" name="sp_remarks" placeholder="Remarks">
+                        </div>
+                      </div>
+
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="recipient-name" class="col-form-label">Sales Manager Name:</label>
+                                <input type="text" class="form-control" name="company" placeholder="Sales Manager Name">
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Surveyor Rate Table Start -->
+                    <div class = "rateTable" id="SurveyorRateTable" style="display: none;">
+                      <div class="row">
+                        <div class="col-sm-12">
+                          <label for="recipient-name" class="col-form-label">Set Rates for Surveyor:</label>
+                          <table class="table table-bordered table-striped" style="width:100%; margin-top:20px;">
+                          <thead>
+                              <tr>
+                                <th>Category</th>
+                                <th>Man Days Rate</th>
+                                <th>Man Month Rate</th>
+                                <th>Action</th>
+                              </tr>
+                          </thead>
+                          <tbody>
+                            <tr>
+                              <td>
+                                  <div class="row">
+                                    <div class="col-sm-12">
+                                      <select class="SelectBox" name="category" onchange="setCategory(this)" style="width: 80%;">
+                                        <option selected="yes" disabled="yes" value="">---Select---</option>
+                                        <option value="Mechanical">Mechanical</option>
+                                        <option value="Electrical">Electrical</option>
+                                      </select>
+                                    </div>
+                                  </div>
+                              </td>
+                              <td>
+                                <input type="number" class="form-control" name="manDay" placeholder="Rate">
+                              </td>
+                              <td>
+                                <input type="number" class="form-control" name="manMonth" placeholder="Rate">
+                              </td>
+                              <td style="text-align: center; vertical-align: middle;">
+                                <div style="display: flex; justify-content: center; align-items: center; gap: 10px;">
+                                    <button type="button" class="btn-add" style="margin-bottom:0;" onclick="addRow(this)" title="Add New Row"><i class="ri-add-line"></i></button>
+                                    <button type="button" class="btn-remove" style="margin-bottom:0;" onclick="removeRow(this)" title="Delete Row"><i class="ri-delete-bin-3-line"></i></button>
+                                </div>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- Surveyor Rate Table End -->
+
+                    <!-- IP Rate Table start -->
+                    <div class="row rateTable" id="IPRateTable" style="display: none;">
+                      <div class="col-sm-12">
+                        <label for="recipient-name" class="col-form-label">Set Rates for IP:</label>
+                        <div class="table-responsive">
+                          <table class="table table-bordered table-striped table-sm" style="width:100%; margin-top:20px;">
+                            <thead>
+                                <tr>
+                                  <th colspan="4">Standards / Accreditation </th>
+                                  <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody >
+                              <tr>
+                                <td colspan="4" style="text-align: -webkit-center;">
+                                  <div class="row">
+                                    <div class="col-sm-6">
+                                      <label for="recipient-name" class="col-form-label">Standard:</label>
+                                      <select class="SelectBox" name="standard" onchange="setStandard(this,'IP')" style="width: 80%;">
+                                        <option selected="yes" disabled="yes" value="">---Select standard---</option>
+                                        {% for standard in standard %}
+                                        <option value="{{standard.standardName}}">{{standard.standardName}}</option> 
+                                        {% endfor %}
+                                      </select>
+                                    </div>
+                                    <div class="col-sm-6">
+                                      <label for="recipient-name" class="col-form-label">Accreditation:</label>
+                                      <select class="SelectBox" name="accreditation" onchange="setStandard(this,'IP')" style="width: 80%;">
+                                        <option selected="yes" disabled="yes" value="">---Select Accreditation ---</option>
+                                        <option value="EIAC">EIAC</option>
+                                        <option value="JAS-ANZ">JAS-ANZ</option>
+                                        <option value="NABCB">NABCB</option>
+                                        <option value="IAS">IAS</option>
+                                        <option value="BSCIC">BSCIC</option>
+                                      </select>
+                                    </div>
+                                  </div>
+                                </td>
+                                <td style="text-align: center; vertical-align: middle;">
+                                  <div style="display: flex; justify-content: center; align-items: center; gap: 10px;">
+                                      <button type="button" class="btn-add" style="margin-bottom:0;" onclick="addStandardRow(this)" title="Add New Standard"><i class="ri-add-line"></i></button>
+                                      <button type="button" class="btn-remove" style="margin-bottom:0;" onclick="removeStandardRow(this)" title="Delete Row"><i class="ri-delete-bin-3-line"></i></button>
+                                  </div>
+                                </td>
+                              </tr>
+                              <tr>
+                                <th>No. of Employee</th>
+                                <th>Fees upto Certification</th>
+                                <th>Surveillance Fees (Each)</th>
+                                <th>Re-Assessment fee at 3rd year</th>
+                                <th></th>
+                              </tr>
+                              <tr>
+                                <td>
+                                  <div class="row">
+                                    <div class="col-sm-6">
+                                      <input type="number" class="form-control" name="min" placeholder="min">
+                                    </div>
+                                    <div class="col-sm-6">
+                                      <input type="number" class="form-control" name="max" placeholder="max">
+                                    </div>
+                                  </div>
+                                </td>
+                                <td>
+                                  <div class="row">
+                                    <div class="col-sm-6">
+                                      <input type="number" class="form-control" name="certi_initial_amt" placeholder="Amount">
+                                    </div>
+                                    <div class="col-sm-6">
+                                      <input type="number" class="form-control" name="certi_initial_pct" placeholder="Percent">
+                                    </div>
+                                  </div>
+                                </td>
+                                <td>
+                                  <div class="row">
+                                    <div class="col-sm-6">
+                                      <input type="number" class="form-control" name="certi_s_amt" placeholder="Amount">
+                                    </div>
+                                    <div class="col-sm-6">
+                                      <input type="number" class="form-control" name="certi_s_pct" placeholder="Percent">
+                                    </div>
+                                  </div>
+                                </td>
+                                <td>
+                                  <div class="row">
+                                    <div class="col-sm-6">
+                                      <input type="number" class="form-control" name="certi_rec_amt" placeholder="Amount">
+                                    </div>
+                                    <div class="col-sm-6">
+                                      <input type="number" class="form-control" name="certi_rec_pct" placeholder="Percent">
+                                    </div>
+                                  </div>
+                                </td>
+                                <td style="text-align: center; vertical-align: middle;">
+                                  <div style="display: flex; justify-content: center; align-items: center; gap: 10px;">
+                                      <button type="button" class="btn-add" style="margin-bottom:0;" onclick="addRow(this)" title="Add New Row"><i class="ri-add-line"></i></button>
+                                      <button type="button" class="btn-remove" style="margin-bottom:0;" onclick="removeRow(this)" title="Delete Row"><i class="ri-delete-bin-3-line"></i></button>
+                                  </div>
+                                </td>
+                              </tr>
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- IP Rate Table End-->
+
+                    <!-- RA Rate Table start -->
+                    <div class="row rateTable" id="RARateTable" style="display: none;">
+                      <div class="col-sm-12">
+                        <label for="recipient-name" class="col-form-label">Set Rates for RA:</label>
+                        <table class="table table-bordered table-striped" style="width:100%; margin-top:20px;" table-type="certification">
+                          <thead>
+                              <tr>
+                                <th>Standards / Accreditation </th>
+                                <th>Initial</th>
+                                <th>Surveillance</th>
+                                <th>Re-Certification</th>
+                                <th>Action</th>
+                              </tr>
+                          </thead>
+                          <tbody>
+                            <tr>
+                              <td>
+                                <div class="row">
+                                    <div class="col-sm-6">
+                                      <label for="recipient-name" class="col-form-label">Standard:</label>
+                                      <select class="SelectBox" name="standard" onchange="setStandard(this)" style="width: 80%;">
+                                        <option selected="yes" disabled="yes" value="">---Select standard---</option>
+                                        {% for standard in standard %}
+                                        <option value="{{standard.standardName}}">{{standard.standardName}}</option> 
+                                        {% endfor %}
+                                      </select>
+                                    </div>
+                                    <div class="col-sm-6">
+                                      <label for="recipient-name" class="col-form-label">Accreditation:</label>
+                                      <select class="SelectBox" name="accreditation" onchange="setStandard(this)" style="width: 80%;">
+                                        <option selected="yes" disabled="yes" value="">---Select Accreditation ---</option>
+                                        <option value="EIAC">EIAC</option>
+                                        <option value="JAS-ANZ">JAS-ANZ</option>
+                                        <option value="NABCB">NABCB</option>
+                                        <option value="IAS">IAS</option>
+                                        <option value="BSCIC">BSCIC</option>
+                                      </select>
+                                    </div>
+                                  </div>
+                              </td>
+                              <td>
+                                <input type="number" class="form-control" name="certi_initial_amt" placeholder="Amount">
+                                <input type="number" class="form-control" name="certi_initial_pct" placeholder="Percent">
+                              </td>
+                              <td>
+                                <input type="number" class="form-control" name="certi_s_amt" placeholder="Amount">
+                                <input type="number" class="form-control" name="certi_s_pct" placeholder="Percent">
+                              </td>
+                              <td>
+                                <input type="number" class="form-control" name="certi_rec_amt" placeholder="Amount">
+                                <input type="number" class="form-control" name="certi_rec_pct" placeholder="Percent">
+                              </td>
+                              <td style="text-align: center; vertical-align: middle;">
+                                <div style="display: flex; justify-content: center; align-items: center; gap: 10px;">
+                                    <button type="button" class="btn-add" style="margin-bottom:0;" onclick="addRow(this)" title="Add New Row"><i class="ri-add-line"></i></button>
+                                    <button type="button" class="btn-remove" style="margin-bottom:0;" onclick="removeRow(this)" title="Delete Row"><i class="ri-delete-bin-3-line"></i></button>
+                                </div>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                        <table class="table table-bordered table-striped" style="width:100%; margin-top:20px;" table-type="training">
+                          <thead>
+                              <tr>
+                                <th>Standards / Accreditation </th>
+                                <th>Training</th>
+                                <th>Action</th>
+                              </tr>
+                          </thead>
+                          <tbody>
+                            <tr>
+                              <td>
+                                  <div class="row">
+                                    <div class="col-sm-6">
+                                      <label for="recipient-name" class="col-form-label">Standard:</label>
+                                      <select class="SelectBox" name="standard" onchange="setStandard(this)" style="width: 80%;">
+                                        <option selected="yes" disabled="yes" value="">---Select standard---</option>
+                                        {% for standard in standard %}
+                                        <option value="{{standard.standardName}}">{{standard.standardName}}</option> 
+                                        {% endfor %}
+                                      </select>
+                                    </div>
+                                    <div class="col-sm-6">
+                                      <label for="recipient-name" class="col-form-label">Accreditation:</label>
+                                      <select class="SelectBox" name="accreditation" onchange="setStandard(this)" style="width: 80%;">
+                                        <option selected="yes" disabled="yes" value="">---Select Accreditation ---</option>
+                                        <option value="CQI-IRCA">CQI-IRCA</option>
+                                        <option value="Exemplar Global">Exemplar Global</option>
+                                        <option value="PECB">PECB</option>
+                                        <option value="Un Accreditation">Un Accreditation</option>
+                                      </select>
+                                    </div>
+                                  </div>
+                              </td>
+                              <td>
+                                <input type="number" class="form-control" name="train" placeholder="Training Rate">
+                              </td>
+                              <td style="text-align: center; vertical-align: middle;">
+                                <div style="display: flex; justify-content: center; align-items: center; gap: 10px;">
+                                    <button type="button" class="btn-add" style="margin-bottom:0;" onclick="addRow(this)" title="Add New Row"><i class="ri-add-line"></i></button>
+                                    <button type="button" class="btn-remove" style="margin-bottom:0;" onclick="removeRow(this)" title="Delete Row"><i class="ri-delete-bin-3-line"></i></button>
+                                </div>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                    <!-- RA Rate Table End-->
+
+                    <!-- MSB Rate Table Start -->
+                    <div class="row rateTable" id="MSBRateTable" style="display: none;">
+                      <div class="col-sm-7">
+                        <label for="recipient-name" class="col-form-label">Set Rates for MSB:</label>
+                        <table class="table table-bordered table-striped" style="width:100%; margin-top:20px;">
+                          <thead>
+                              <tr>
+                                <th>Standards / Accreditation </th>
+                                <th>Training</th>
+                                <th>Action</th>
+                              </tr>
+                          </thead>
+                          <tbody>
+                            <tr>
+                              <td>
+                                  <div class="row">
+                                    <div class="col-sm-6">
+                                      <label for="recipient-name" class="col-form-label">Standard:</label>
+                                      <select class="SelectBox" name="standard" onchange="setStandard(this)" style="width: 80%;">
+                                        <option selected="yes" disabled="yes" value="">---Select standard---</option>
+                                        {% for standard in standard %}
+                                        <option value="{{standard.standardName}}">{{standard.standardName}}</option> 
+                                        {% endfor %}
+                                      </select>
+                                    </div>
+                                    <div class="col-sm-6">
+                                      <label for="recipient-name" class="col-form-label">Accreditation:</label>
+                                      <select class="SelectBox" name="accreditation" onchange="setStandard(this)" style="width: 80%;">
+                                        <option selected="yes" disabled="yes" value="">---Select Accreditation ---</option>
+                                        <option value="CQI-IRCA">CQI-IRCA</option>
+                                        <option value="Exemplar Global">Exemplar Global</option>
+                                        <option value="PECB">PECB</option>
+                                        <option value="Un Accreditation">Un Accreditation</option>
+                                      </select>
+                                    </div>
+                                  </div>
+                              </td>
+                              <td>
+                                <input type="number" class="form-control" name="train" placeholder="Training Rate">
+                              </td>
+                              <td style="text-align: center; vertical-align: middle;">
+                                <div style="display: flex; justify-content: center; align-items: center; gap: 10px;">
+                                    <button type="button" class="btn-add" style="margin-bottom:0;" onclick="addRow(this)" title="Add New Row"><i class="ri-add-line"></i></button>
+                                    <button type="button" class="btn-remove" style="margin-bottom:0;" onclick="removeRow(this)" title="Delete Row"><i class="ri-delete-bin-3-line"></i></button>
+                                </div>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                    <!-- MSB Rate Table End -->
+
+                    <!-- Satellite Office Rate Table Start -->
+                    <div class="row rateTable" id="satelliteRateTable" style="display: none;">
+                      <div class="col-sm-7">
+                        <label for="recipient-name" class="col-form-label">Set Rates for Satellite Office:</label>
+                        <table class="table table-bordered table-striped" style="width:100%; margin-top:20px;">
+                          <thead>
+                              <tr>
+                                    <th>Standards / Accreditation </th>
+                                    <th>Training</th>
+                                    <th>Action</th>
+                              </tr>
+                          </thead>
+                          <tbody>
+                            <tr>
+                              <td>
+                                  <div class="row">
+                                    <div class="col-sm-6">
+                                      <label for="recipient-name" class="col-form-label">Standard:</label>
+                                      <select class="SelectBox" name="standard" onchange="setStandard(this)" style="width: 80%;">
+                                        <option selected="yes" disabled="yes" value="">---Select standard---</option>
+                                        {% for standard in standard %}
+                                        <option value="{{standard.standardName}}">{{standard.standardName}}</option> 
+                                        {% endfor %}
+                                      </select>
+                                    </div>
+                                    <div class="col-sm-6">
+                                      <label for="recipient-name" class="col-form-label">Accreditation:</label>
+                                      <select class="SelectBox" name="accreditation" onchange="setStandard(this)" style="width: 80%;">
+                                        <option selected="yes" disabled="yes" value="">---Select Accreditation ---</option>
+                                        <option value="CQI-IRCA">CQI-IRCA</option>
+                                        <option value="Exemplar Global">Exemplar Global</option>
+                                        <option value="PECB">PECB</option>
+                                        <option value="Un Accreditation">Un Accreditation</option>
+                                      </select>
+                                    </div>
+                                  </div>
+                              </td>
+                              <td>
+                                <input type="number" class="form-control" name="train" placeholder="Training Rate">
+                              </td>
+                              <td style="text-align: center; vertical-align: middle;">
+                                <div style="display: flex; justify-content: center; align-items: center; gap: 10px;">
+                                    <button type="button" class="btn-add" style="margin-bottom:0;" onclick="addRow(this)" title="Add New Row"><i class="ri-add-line"></i></button>
+                                    <button type="button" class="btn-remove" style="margin-bottom:0;" onclick="removeRow(this)" title="Delete Row"><i class="ri-delete-bin-3-line"></i></button>
+                                </div>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                    <!-- Satellite Office Rate Table End -->
+
+                    <!-- Auditor Rate Table start -->
+                    <div class="row rateTable" id="auditorRateTable" style="display: none;">
+                      <div  class="row">
+                        <div class="col-sm-4">
+                          <div class="form-group">
+                            <label for="recipient-name" class="col-form-label">Is auditor CDR & CR?</label>
+                            <select class="form-control" name="cdr" onchange="cdrRate(this.value)">
+                              <option selected="yes" disabled="yes" value="">--Select--</option>
+                              <option value="1">Yes</option>
+                              <option value="0">No</option>
+                            </select>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="col-sm-12">
+                        <label for="recipient-name" class="col-form-label">Set Rates for Auditor:</label>
+                        <table class="table table-bordered table-striped" style="width:100%; margin-top:20px;">
+                          <thead>
+                              <tr>
+                                <th>Standards / Accreditation </th>
+                                <th>Initial</th>
+                                <th>Surveillance</th>
+                                <th>Re-Certification</th>
+                                <th>Action</th>
+                              </tr>
+                          </thead>
+                          <tbody>
+                            <tr>
+                              <td>
+                                  <div class="row">
+                                    <div class="col-sm-6">
+                                      <label for="recipient-name" class="col-form-label">Standard:</label>
+                                      <select class="SelectBox" name="standard" onchange="setStandard(this)" style="width: 80%;">
+                                        <option selected="yes" disabled="yes" value="">---Select standard---</option>
+                                        {% for standard in standard %}
+                                        <option value="{{standard.standardName}}">{{standard.standardName}}</option> 
+                                        {% endfor %}
+                                      </select>
+                                    </div>
+                                    <div class="col-sm-6">
+                                      <label for="recipient-name" class="col-form-label">Accreditation:</label>
+                                      <select class="SelectBox" name="accreditation" onchange="setStandard(this)" style="width: 80%;">
+                                        <option selected="yes" disabled="yes" value="">---Select Accreditation ---</option>
+                                        <option value="EIAC">EIAC</option>
+                                        <option value="JAS-ANZ">JAS-ANZ</option>
+                                        <option value="NABCB">NABCB</option>
+                                        <option value="IAS">IAS</option>
+                                        <option value="BSCIC">BSCIC</option>
+                                      </select>
+                                    </div>
+                                  </div>
+                              </td>
+                              <td>
+                                <input type="number" class="form-control" name="certi_initial_amt" placeholder="Man Days rate">
+                              </td>
+                              <td>
+                                <input type="number" class="form-control" name="certi_s_amt" placeholder="Man Days rate">
+                              </td>
+                              <td>
+                                <input type="number" class="form-control" name="certi_rec_amt" placeholder="Man Days rate">
+                              </td>
+                              <td style="text-align: center; vertical-align: middle;">
+                                <div style="display: flex; justify-content: center; align-items: center; gap: 10px;">
+                                    <button type="button" class="btn-add" style="margin-bottom:0;" onclick="addRow(this)" title="Add New Row"><i class="ri-add-line"></i></button>
+                                    <button type="button" class="btn-remove" style="margin-bottom:0;" onclick="removeRow(this)" title="Delete Row"><i class="ri-delete-bin-3-line"></i></button>
+                                </div>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                    <!-- Auditor Rate Table End-->
+
+                    <!-- CDR Rate Table start -->
+                    <div class="row rateTable" id="cdrRateTable" style="display: none;">
+                      <div class="col-sm-12">
+                        <label for="recipient-name" class="col-form-label">Set Rates for CDR & CR:</label>
+                        <table class="table table-bordered table-striped" style="width:100%; margin-top:20px;">
+                          <thead>
+                              <tr>
+                                <th>Standards / Accreditation </th>
+                                <th>Initial</th>
+                                <th>Surveillance</th>
+                                <th>Re-Certification</th>
+                                <th>Action</th>
+                              </tr>
+                          </thead>
+                          <tbody>
+                            <tr>
+                              <td>
+                                  <div class="row">
+                                    <div class="col-sm-6">
+                                      <label for="recipient-name" class="col-form-label">Standard:</label>
+                                      <select class="SelectBox" name="standard" onchange="setStandard(this)" style="width: 80%;">
+                                        <option selected="yes" disabled="yes" value="">---Select standard---</option>
+                                        {% for standard in standard %}
+                                        <option value="{{standard.standardName}}">{{standard.standardName}}</option> 
+                                        {% endfor %}
+                                      </select>
+                                    </div>
+                                    <div class="col-sm-6">
+                                      <label for="recipient-name" class="col-form-label">Accreditation:</label>
+                                      <select class="SelectBox" name="accreditation" onchange="setStandard(this)" style="width: 80%;">
+                                        <option selected="yes" disabled="yes" value="">---Select Accreditation ---</option>
+                                        <option value="EIAC">EIAC</option>
+                                        <option value="JAS-ANZ">JAS-ANZ</option>
+                                        <option value="NABCB">NABCB</option>
+                                        <option value="IAS">IAS</option>
+                                        <option value="BSCIC">BSCIC</option>
+                                      </select>
+                                    </div>
+                                  </div>
+                              </td>
+                              <td>
+                                <input type="number" class="form-control" name="certi_initial_amt" placeholder="Per File rate">
+                              </td>
+                              <td>
+                                <input type="number" class="form-control" name="certi_s_amt" placeholder="Per File rate">
+                              </td>
+                              <td>
+                                <input type="number" class="form-control" name="certi_rec_amt" placeholder="Per File rate">
+                              </td>
+                              <td style="text-align: center; vertical-align: middle;">
+                                <div style="display: flex; justify-content: center; align-items: center; gap: 10px;">
+                                    <button type="button" class="btn-add" style="margin-bottom:0;" onclick="addRow(this)" title="Add New Row"><i class="ri-add-line"></i></button>
+                                    <button type="button" class="btn-remove" style="margin-bottom:0;" onclick="removeRow(this)" title="Delete Row"><i class="ri-delete-bin-3-line"></i></button>
+                                </div>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                    <!-- CDR Rate Table End-->
+
+                    <!-- Tutor Rate Table Start -->
+                    <div class="row rateTable" id="tutorRateTable" style="display: none;">
+                      <div  class="row">
+                        <div class="col-sm-4">
+                          <div class="form-group">
+                            <label for="recipient-name" class="col-form-label">Language:</label>
+                            <select class="form-control" name="language">
+                              <option selected="yes" disabled="yes" value="">--Select--</option>
+                              <option value="English">English</option>
+                              <option value="Arabic">Arabic</option>
+                              <option value="Spanish">Spanish</option>
+                              <option value="Japnese">Japnese</option>
+                              <option value="French">French</option>
+                              <option value="German">German</option>
+                            </select>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="col-sm-7">
+                        <label for="recipient-name" class="col-form-label">Set Rates for Tutor:</label>
+                        <table class="table table-bordered table-striped" style="width:100%; margin-top:20px;">
+                          <thead>
+                              <tr>
+                                <th>Standards / Accreditation </th>
+                                <th>Batch Rate</th>
+                                <th>Action</th>
+                              </tr>
+                          </thead>
+                          <tbody>
+                            <tr>
+                              <td>
+                                <div class="row">
+                                  <div class="col-sm-6">
+                                    <label for="recipient-name" class="col-form-label">Standard:</label>
+                                    <select class="SelectBox" name="standard" onchange="setStandard(this)" style="width: 80%;">
+                                      <option selected="yes" disabled="yes" value="">---Select standard---</option>
+                                      {% for standard in standard %}
+                                      <option value="{{standard.standardName}}">{{standard.standardName}}</option> 
+                                      {% endfor %}
+                                    </select>
+                                  </div>
+                                  <div class="col-sm-6">
+                                    <label for="recipient-name" class="col-form-label">Accreditation:</label>
+                                    <select class="SelectBox" name="accreditation" onchange="setStandard(this)" style="width: 80%;">
+                                      <option selected="yes" disabled="yes" value="">---Select Accreditation ---</option>
+                                      <option value="CQI-IRCA">CQI-IRCA</option>
+                                      <option value="Exemplar Global">Exemplar Global</option>
+                                      <option value="PECB">PECB</option>
+                                      <option value="Un Accreditation">Un Accreditation</option>
+                                    </select>
+                                  </div>
+                                </div>
+                              </td>
+                              <td>
+                                <input type="number" class="form-control" name="train" placeholder="Batch Rate">
+                              </td>
+                              <td style="text-align: center; vertical-align: middle;">
+                                <div style="display: flex; justify-content: center; align-items: center; gap: 10px;">
+                                    <button type="button" class="btn-add" style="margin-bottom:0;" onclick="addRow(this)" title="Add New Row"><i class="ri-add-line"></i></button>
+                                    <button type="button" class="btn-remove" style="margin-bottom:0;" onclick="removeRow(this)" title="Delete Row"><i class="ri-delete-bin-3-line"></i></button>
+                                </div>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                    <!-- Tutor Rate Table End -->
+
+                    <!-- Assessor ZED Rate Table Start -->
+                    <div class="row rateTable" id="assessorZEDRateTable" style="display: none;">
+                      <div class="col-sm-12">
+                        <label for="recipient-name" class="col-form-label">Assessor Man Days Rate:</label>
+                        <table class="table table-bordered table-striped" style="width:100%; margin-top:20px;">
+                          <thead style="text-align:center;">
+                              <tr>
+                                  <th></th>
+                                  <th>Initial</th>
+                                  <th>Surveillance</th>
+                                  <th>Re-Certification</th>
+                                  <th>ZED Id</th>
+                              </tr>
+                          </thead>
+                          <tbody>
+                              <tr>
+                                  <td>Bronze (Desktop Assessor)</td>
+                                  <td>
+                                    <div class="row">
+                                      <div class="col-sm-6">
+                                        <input type="number" class="form-control" name="initialBronzeOnsite" placeholder="On-site Rate">
+                                      </div>
+                                      <div class="col-sm-6">
+                                        <input type="number" class="form-control" name="initialBronzeVirtual" placeholder="Virtual Rate">
+                                      </div>
+                                    </div>
+                                  </td>
+                                  <td>
+                                    <div class="row">
+                                      <div class="col-sm-6">
+                                        <input type="number" class="form-control" name="surBronzeOnsite" placeholder="On-site Rate">
+                                      </div>
+                                      <div class="col-sm-6">
+                                        <input type="number" class="form-control" name="surBronzeVirtual" placeholder="Virtual Rate">
+                                      </div>
+                                    </div>
+                                  </td>
+                                  <td>
+                                    <div class="row">
+                                      <div class="col-sm-6">
+                                        <input type="number" class="form-control" name="recBronzeOnsite" placeholder="On-site Rate">
+                                      </div>
+                                      <div class="col-sm-6">
+                                        <input type="number" class="form-control" name="recBronzeVirtual" placeholder="Virtual Rate">
+                                      </div>
+                                    </div>
+                                  </td>
+                                  <td>
+                                    <div class="row">
+                                      <div class="col-sm-12">
+                                        <input type="number" class="form-control" name="bronzeZedId" placeholder="ZED Id">
+                                      </div>
+                                    </div>
+                                  </td>
+                                </tr>
+                                <tr>
+                                  <td>Silver (Site Assessor)</td>
+                                  <td>
+                                    <div class="row">
+                                      <div class="col-sm-6">
+                                        <input type="number" class="form-control" name="initialSilverOnsite" placeholder="On-site Rate">
+                                      </div>
+                                      <div class="col-sm-6">
+                                        <input type="number" class="form-control" name="initialSilverVirtual" placeholder="Virtual Rate">
+                                      </div>
+                                    </div>
+                                  </td>
+                                  <td>
+                                    <div class="row">
+                                      <div class="col-sm-6">
+                                        <input type="number" class="form-control" name="surSilverOnsite" placeholder="On-site Rate">
+                                      </div>
+                                      <div class="col-sm-6">
+                                        <input type="number" class="form-control" name="surSilverVirtual" placeholder="Virtual Rate">
+                                      </div>
+                                    </div>
+                                  </td>
+                                  <td>
+                                    <div class="row">
+                                      <div class="col-sm-6">
+                                        <input type="number" class="form-control" name="recSilverOnsite" placeholder="On-site Rate">
+                                      </div>
+                                      <div class="col-sm-6">
+                                        <input type="number" class="form-control" name="recSilverVirtual" placeholder="Virtual Rate">
+                                      </div>
+                                    </div>
+                                  </td>
+                                  <td>
+                                    <div class="row">
+                                      <div class="col-sm-12">
+                                        <input type="number" class="form-control" name="silverZedId" placeholder="ZED Id">
+                                      </div>
+                                    </div>
+                                  </td>
+                                </tr>
+                                <tr>
+                                  <td>Gold (Site Assessor)</td>
+                                  <td>
+                                    <div class="row">
+                                      <div class="col-sm-6">
+                                        <input type="number" class="form-control" name="initalGoldOnsite" placeholder="On-site Rate">
+                                      </div>
+                                      <div class="col-sm-6">
+                                        <input type="number" class="form-control" name="initalGoldVirtual" placeholder="Virtual Rate">
+                                      </div>
+                                    </div>
+                                  </td>
+                                  <td>
+                                    <div class="row">
+                                      <div class="col-sm-6">
+                                        <input type="number" class="form-control" name="surGoldOnsite" placeholder="On-site Rate">
+                                      </div>
+                                      <div class="col-sm-6">
+                                        <input type="number" class="form-control" name="surGoldVirtual" placeholder="Virtual Rate">
+                                      </div>
+                                    </div>
+                                  </td>
+                                  <td>
+                                    <div class="row">
+                                      <div class="col-sm-6">
+                                        <input type="number" class="form-control" name="recGoldOnsite" placeholder="On-site Rate">
+                                      </div>
+                                      <div class="col-sm-6">
+                                        <input type="number" class="form-control" name="recGoldVirtual" placeholder="Virtual Rate">
+                                      </div>
+                                    </div>
+                                  </td>
+                                  <td>
+                                    <div class="row">
+                                      <div class="col-sm-12">
+                                        <input type="number" class="form-control" name="goldZedId" placeholder="ZED Id">
+                                      </div>
+                                    </div>
+                                  </td>
+                              </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                    <!-- Assessor ZED Rate Table End -->
+                    
+                    <!-- ZEDs IP Rate Table End -->
+                    <div class="row rateTable" id="ipZEDRateTable" style="display: none;">
+                      <div class="col-sm-5">
+                        <label for="recipient-name" class="col-form-label">ZEDs IP Rate:</label>
+                        <table class="table table-bordered table-striped" style="width:100%; margin-top:20px;">
+                          <thead style="text-align:center;">
+                              <tr>
+                                  <th></th>
+                                  <th>Initial</th>
+                              </tr>
+                          </thead>
+                          <tbody>
+                              <tr>
+                                  <td>Bronze </td>
+                                  <td>
+                                    <div class="row">
+                                      <div class="col-sm-12">
+                                        <input type="number" class="form-control" name="initialBronzeRate" placeholder="Rate">
+                                      </div>
+                                    </div>
+                                  </td>
+                                </tr>
+                                <tr>
+                                  <td>Silver</td>
+                                  <td>
+                                    <div class="row">
+                                      <div class="col-sm-12">
+                                        <input type="number" class="form-control" name="initialSilverRate" placeholder="Rate">
+                                      </div>
+                                    </div>
+                                  </td>
+                                </tr>
+                                <tr>
+                                  <td>Gold</td>
+                                  <td>
+                                    <div class="row">
+                                      <div class="col-sm-12">
+                                        <input type="number" class="form-control" name="initalGoldRate" placeholder="Rate">
+                                      </div>
+                                    </div>
+                                  </td>
+                              </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                    <!-- ZEDs IP Rate Table End -->
+
+                     <!-- data Compile -->
+                     <input name="getIPRateCollected" type="hidden">
+                     <input name="getSurveyorRateCollected" type="hidden">
+                     <input name="getRARateCollected" type="hidden">
+                     <input name="getMSBRAteCollected" type="hidden">
+                     <input name="getSatelliteRateCollected" type="hidden">
+                     <input name="getAuditorRateCollected" type="hidden">
+                     <input name="getCDRRateCollected" type="hidden">
+                     <input name="getTutorRateCollected" type="hidden">
+                     <input name="getAsssessorZEDRateCollected" type="hidden">
+                     <input name="getIpZEDRateCollected" type="hidden">
+                     <input name="getServiceDataCollected" type="hidden">
+                     <!-- data Compile -->
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="window.location.href='/allServiceProvider'">Close</button>
+                    <button type="button" class="btn bg-gradient-primary" id="addServiceProviderSubmitBtn" onclick="collectData()">Add</button>
+                  </div>
+                {% comment %} </div> {% endcomment %}
+              </form>
+          {% comment %} </div> {% endcomment %}
+        {% comment %} </div> {% endcomment %}
+        
+      </div>
+    </div>
+  </div>
+  {% comment %} modal {% endcomment %}
+  <script>
+    $(document).ready(function() {
+        $('#country').change(function() {
+            // var numeric = $(this).find(':selected').data('numeric');
+            var code = $(this).find(':selected').data('code');
+            if(code) {
+                $.ajax({
+                    url: '/get_cities/',
+                    type: 'GET',
+                    data: {'code': code},
+                    success: function(res) {
+                        $('#city').empty();
+                        // Iterate through each city received from the server and append as an option
+                        $('#city').append('<option selected="yes" disabled="yes" value="">---Select option---</option>');
+                        $.each(res.cities, function(index, city) {
+                            $('#city').append('<option value="' + city + '">' + city + '</option>');
+                        });
+                        // Enable the city select box
+                        $('#city').prop('disabled', false);
+                        //$('#currency').val(res.currency);
+                    },
+                    error: function(jqXHR, textStatus, errorThrown) {
+                        console.log("Error:", textStatus, errorThrown);
+                    }
+                });
+            } else {
+                $('#city').html('<option selected="yes" disabled="yes" value="">---Select a Country First---</option>');
+                $('#city').prop('disabled', true);
+            }
+        });
+    });
+  </script>
+  <script>
+    function checkPhone(res)
+    {
+      var csrf_token = $('[name="csrfmiddlewaretoken"]').val();
+      $.ajax({
+        url: '/checkPhone/',
+        method: 'POST',
+        headers: {"X-CSRFToken": csrf_token},
+        data: {'data': res},
+        success: function(response) {
+          let msg = document.getElementById("msgPhone");
+            if(response.success)
+            {
+              msg.style.display = 'block';
+            }
+            else
+            {
+              msg.style.display = 'none';
+            }
+        },
+        error: function(jqXHR, textStatus, errorThrown) {
+            console.log("Error:", textStatus, errorThrown);
+        }
+      });
+    }
+    function checkMail(res)
+    {
+      var csrf_token = $('[name="csrfmiddlewaretoken"]').val();
+      $.ajax({
+        url: '/checkMail/',
+        method: 'POST',
+        headers: {"X-CSRFToken": csrf_token},
+        data: {'data': res},
+        success: function(response) {
+          let msg = document.getElementById("msgMail");
+            if(response.success)
+            {
+              msg.style.display = 'block';
+            }
+            else
+            {
+              msg.style.display = 'none';
+            }
+        },
+        error: function(jqXHR, textStatus, errorThrown) {
+            console.log("Error:", textStatus, errorThrown);
+        }
+      });
+    }
+  </script>
+  <script>
+    function ServiceTypeArray()
+    {
+      let serviceTypeArray = [];
+      const standardDropdown = document.getElementById('type-dropdown');
+      const standardOptions = standardDropdown.querySelectorAll('.active');
+      standardOptions.forEach(option => {
+        serviceTypeArray.push(option.getAttribute('data-value'));
+      });
+      return serviceTypeArray;
+    }
+    function addRow(button) {
+      const currentRow = button.closest('tr'); // Get the current row
+      const clonedRow = currentRow.cloneNode(true); // Deep clone
+    
+      clonedRow.querySelectorAll('input, select').forEach((el) => {
+        if (el.tagName === 'SELECT') {
+          el.selectedIndex = 0;
+        } else {
+          el.value = '';
+        }
+      });
+  
+      clonedRow.removeAttribute('data-value');
+      clonedRow.removeAttribute('data-acc');
+      currentRow.parentNode.insertBefore(clonedRow, currentRow.nextSibling);
+    }
+    function addStandardRow(button) {
+      let currentTbody = button.closest('tbody'); // Get the current standard block
+      let newTbodyHtml = `
+        <tbody>
+        <tr>
+          <td colspan="4" style="text-align: -webkit-center;">
+            <div class="row">
+              <div class="col-sm-6">
+                <label for="recipient-name" class="col-form-label">Standard:</label>
+                <select class="SelectBox form-select" name="standard" onchange="setStandard(this,'IP')" style="width: 80%;">
+                  <option selected="yes" disabled="yes" value="">---Select standard---</option>
+                  {% for standard in standard %}
+                  <option value="{{standard.standardName}}">{{standard.standardName}}</option> 
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-sm-6">
+                <label for="recipient-name" class="col-form-label">Accreditation:</label>
+                <select class="SelectBox form-select" name="accreditation" onchange="setStandard(this,'IP')" style="width: 80%;">
+                  <option selected="yes" disabled="yes" value="">---Select Accreditation ---</option>
+                  <option value="EIAC">EIAC</option>
+                  <option value="JAS-ANZ">JAS-ANZ</option>
+                  <option value="NABCB">NABCB</option>
+                  <option value="IAS">IAS</option>
+                  <option value="BSCIC">BSCIC</option>
+                </select>
+              </div>
+            </div>
+          </td>
+          <td style="text-align: center; vertical-align: middle;">
+            <div style="display: flex; justify-content: center; align-items: center; gap: 10px;">
+                <button type="button" class="btn-add" style="margin-bottom:0;" onclick="addStandardRow(this)" title="Add New Standard"><i class="ri-add-line"></i></button>
+                <button type="button" class="btn-remove" style="margin-bottom:0;" onclick="removeStandardRow(this)" title="Delete Row"><i class="ri-delete-bin-3-line"></i></button>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <th>No. of Employee</th>
+          <th>Fees upto Certification</th>
+          <th>Surveillance Fees (Each)</th>
+          <th>Re-Assessment fee at 3rd year</th>
+          <th></th>
+        </tr>
+        <tr>
+          <td>
+            <div class="row">
+              <div class="col-sm-6">
+                <input type="number" class="form-control" name="min" placeholder="min">
+              </div>
+              <div class="col-sm-6">
+                <input type="number" class="form-control" name="max" placeholder="max">
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="row">
+              <div class="col-sm-6">
+                <input type="number" class="form-control" name="certi_initial_amt" placeholder="Amount">
+              </div>
+              <div class="col-sm-6">
+                <input type="number" class="form-control" name="certi_initial_pct" placeholder="Percent">
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="row">
+              <div class="col-sm-6">
+                <input type="number" class="form-control" name="certi_s_amt" placeholder="Amount">
+              </div>
+              <div class="col-sm-6">
+                <input type="number" class="form-control" name="certi_s_pct" placeholder="Percent">
+              </div>
+            </div>
+          </td>
+          <td>
+            <div class="row">
+              <div class="col-sm-6">
+                <input type="number" class="form-control" name="certi_rec_amt" placeholder="Amount">
+              </div>
+              <div class="col-sm-6">
+                <input type="number" class="form-control" name="certi_rec_pct" placeholder="Percent">
+              </div>
+            </div>
+          </td>
+          <td style="text-align: center; vertical-align: middle;">
+            <div style="display: flex; justify-content: center; align-items: center; gap: 10px;">
+                <button type="button" class="btn-add" style="margin-bottom:0;" onclick="addRow(this)" title="Add New Row"><i class="ri-add-line"></i></button>
+                <button type="button" class="btn-remove" style="margin-bottom:0;" onclick="removeRow(this)" title="Delete Row"><i class="ri-delete-bin-3-line"></i></button>
+            </div>
+          </td>
+        </tr>
+        </tbody>
+      `;
+      currentTbody.insertAdjacentHTML('afterend', newTbodyHtml);
+    }
+
+    function removeRow(button) {
+      const currentRow = button.closest('tr');
+      const tableBody = currentRow.parentNode;
+      const rows = Array.from(tableBody.querySelectorAll('tr')).filter(tr => tr.querySelector('input'));
+      if (rows.length > 1) {
+        currentRow.remove();
+      } else {
+        snackbar("You cannot delete the last row");
+      }
+    }
+
+    function removeStandardRow(button) {
+      const tbody = button.closest('tbody');
+      const allStandardBlocks = document.querySelectorAll('#IPRateTable tbody');
+
+      if (tbody && allStandardBlocks.length > 1) {
+        tbody.remove();
+      } else {
+        snackbar("You cannot delete the last standard block");
+      }
+    }
+    function setStandard(field,type = null)
+    {
+      let existingVals = [];
+      let currentLine = null;
+      if (type == 'IP')
+      {
+        document.querySelectorAll("#IPRateTable tbody").forEach((tbody) => {
+          const stanVal = tbody.getAttribute("data-value");
+          const accVal = tbody.getAttribute("data-acc");
+           if (stanVal || accVal) {
+            existingVals.push({
+              stan: tbody.getAttribute("data-value"),
+              acc: tbody.getAttribute("data-acc")
+            });
+          }
+        });
+        currentLine = field.closest("tbody")
+
+      }
+      else{
+        let currentRowBody = field.closest('tbody');
+        currentRowBody.querySelectorAll("tr").forEach((tbody) => {
+          const stanVal = tbody.getAttribute("data-value")?.trim();
+          const accVal = tbody.getAttribute("data-acc")?.trim();
+        
+          // Only include non-blank pairs
+          if (stanVal && accVal) {
+            existingVals.push({ stan: stanVal, acc: accVal });
+          }
+        });
+        currentLine = field.closest("tr");
+      }
+        console.log(existingVals);
+        
+        let currentRow = field.closest(".row");
+        const currentVal = currentRow.querySelector("select[name='standard']").value;
+        const currentAcc = currentRow.querySelector("select[name='accreditation']").value;
+        let pairExists = false;
+        existingVals.forEach((item) =>{
+         if (item.stan === currentVal && item.acc === currentAcc)
+         {
+          pairExists = true;
+          return;
+         }
+        });
+        if (pairExists) {
+          field.value = '';
+          snackbar("Standard with same account already exists in the list");
+          return;
+        }
+        else {
+          if (field.getAttribute("name") === "standard") {
+            currentLine.setAttribute("data-value", field.value);
+          } else {
+            currentLine.setAttribute("data-acc", field.value);
+          }
+        }
+    }
+    function setCategory(field)
+    {
+      let existingVals = [];
+      let currentRowBody = field.closest('tbody');
+        currentRowBody.querySelectorAll("tr").forEach((tbody) => {
+          const stanVal = tbody.getAttribute("data-value");        
+          // Only include non-blank pairs
+          if (stanVal) {
+            existingVals.push(stanVal);
+          }
+        });
+      let selectedValue = field.value;
+      if (existingVals.includes(selectedValue))
+      {
+        snackbar("Service Type already exists in the list");
+        field.value = '';
+        return;
+      }
+      else
+      {
+        field.closest("tr").setAttribute("data-value", selectedValue);}
+    }
+  </script>
+  <script>
+  function submitAddServiceProviderForm()
+  {
+        const submitButton = document.getElementById("addServiceProviderSubmitBtn");
+        const loader = document.getElementById("loading");
+        const formOverlay = document.getElementById("formSubmitOverlay");
+
+        if (submitButton) {
+          submitButton.disabled = true;
+          submitButton.innerText = "Adding...";
+        }
+
+        if (loader) {
+          loader.innerHTML = `<img src="{% static 'img/loading-gif.gif' %}" style="height:45px;" alt="Loading">`;
+        }
+
+        if (formOverlay) {
+          formOverlay.style.display = "flex";
+        }
+
+        setTimeout(function() {
+          document.getElementById("AddRA").submit();
+        }, 50);
+  }
+
+  function collectData()
+  {
+        let serviceTypeValues = ServiceTypeArray();
+        document.querySelector("input[name=getServiceDataCollected]").value = JSON.stringify(serviceTypeValues);
+        // collect IP Rate to form json
+        if (serviceTypeValues.includes('1'))
+        {
+            let FinalIPRate = [];
+            let SetDataValue = document.querySelectorAll("#IPRateTable tbody");
+            SetDataValue.forEach((row) => {
+              let bunchSlabs = [];
+              if (row.hasAttribute("data-value") && row.hasAttribute("data-acc")) {
+                [...row.querySelectorAll("tr")].forEach((innerRow) => {
+                  const minInput = innerRow.querySelector('input[name="min"]');
+                  const maxInput = innerRow.querySelector('input[name="max"]');
+                  const initialAmtInput = innerRow.querySelector('input[name="certi_initial_amt"]');
+                  const initialPctInput = innerRow.querySelector('input[name="certi_initial_pct"]');
+                  const surveillanceAmtInput = innerRow.querySelector('input[name="certi_s_amt"]');
+                  const surveillancePctInput = innerRow.querySelector('input[name="certi_s_pct"]');
+                  const recAmtInput = innerRow.querySelector('input[name="certi_rec_amt"]');
+                  const recPctInput = innerRow.querySelector('input[name="certi_rec_pct"]');
+
+                  if (!minInput || !maxInput || !initialAmtInput || !initialPctInput || !surveillanceAmtInput || !surveillancePctInput || !recAmtInput || !recPctInput) {
+                    return;
+                  }
+
+                  let dataSlabs = {
+                    max: maxInput.value,
+                    min: minInput.value,
+                    initial: {
+                      amt: initialAmtInput.value,
+                      pct: initialPctInput.value
+                    },
+                    s: {
+                      amt: surveillanceAmtInput.value,
+                      pct: surveillancePctInput.value
+                    },
+                    rec: {
+                      amt: recAmtInput.value,
+                      pct: recPctInput.value
+                    }
+                  };
+                  bunchSlabs.push(dataSlabs);
+                });
+                let data = {
+                  standard: row.getAttribute("data-value"),
+                  accreditation: row.getAttribute("data-acc"),
+                  slabs: bunchSlabs
+                };
+                FinalIPRate.push(data);
+              }
+            });
+            console.log(FinalIPRate);
+            document.querySelector("input[name=getIPRateCollected]").value = JSON.stringify(FinalIPRate);
+        }
+        // collect RA Rate to form json
+        if (serviceTypeValues.includes('2'))
+        {
+            let FinalRARate = {};
+            let SetDataValue = document.querySelectorAll("#RARateTable table[table-type]");
+
+            SetDataValue.forEach((row) => {
+              let tableType = [];
+              row.querySelectorAll('tr[data-value]').forEach((innerRow) => {
+                let data = null; // Declare data outside if-block
+              
+                if (row.getAttribute("table-type") == "certification") {
+                  data = {
+                    standard: innerRow.getAttribute("data-value"),
+                    accreditation: innerRow.getAttribute("data-acc"),
+                    initial: {
+                      amt: innerRow.querySelector('input[name="certi_initial_amt"]').value,
+                      pct: innerRow.querySelector('input[name="certi_initial_pct"]').value
+                    },
+                    s: {
+                      amt: innerRow.querySelector('input[name="certi_s_amt"]').value,
+                      pct: innerRow.querySelector('input[name="certi_s_pct"]').value
+                    },
+                    rec: {
+                      amt: innerRow.querySelector('input[name="certi_rec_amt"]').value,
+                      pct: innerRow.querySelector('input[name="certi_rec_pct"]').value
+                    }
+                  };
+                } else if (row.getAttribute("table-type") == "training") {
+                  data = {
+                    standard: innerRow.getAttribute("data-value"),
+                    accreditation: innerRow.getAttribute("data-acc"),
+                    training: innerRow.querySelector('input[name="train"]').value
+                  };
+                }
+                if (data) {
+                  tableType.push(data);
+                }
+              });
+            
+              FinalRARate[row.getAttribute("table-type")] = tableType;
+            });
+
+            console.log(FinalRARate);
+            document.querySelector("input[name=getRARateCollected]").value = JSON.stringify(FinalRARate);
+        }
+        // collect MSB Rate to form json
+        if (serviceTypeValues.includes('3'))
+        {
+          let FinalMSBRate = [];
+          let SetDataValue = document.querySelectorAll("#MSBRateTable tr[data-value]");
+          SetDataValue.forEach((row) => {
+            let data = {
+              standard: row.getAttribute("data-value"),
+              accreditation: row.getAttribute("data-acc"),
+              training: row.querySelector('input[name="train"]').value
+            };
+            FinalMSBRate.push(data);
+          });
+          console.log(FinalMSBRate);
+          document.querySelector("input[name=getMSBRAteCollected]").value = JSON.stringify(FinalMSBRate);
+        }
+        // collect Satellite Office Rate to form json
+        if (serviceTypeValues.includes('4'))
+        {
+          let FinalSatelliteRate = [];
+          let SetDataValue = document.querySelectorAll("#satelliteRateTable tr[data-value]");
+          SetDataValue.forEach((row) => {
+            let data = {
+              standard: row.getAttribute("data-value"),
+              accreditation: row.getAttribute("data-acc"),
+              training: row.querySelector('input[name="train"]').value
+            };
+            FinalSatelliteRate.push(data);
+          });
+          console.log(FinalSatelliteRate);
+          document.querySelector("input[name=getSatelliteRateCollected]").value = JSON.stringify(FinalSatelliteRate);
+        }
+        // collect Auditor Rate to form json
+        if (serviceTypeValues.includes('5'))
+        {
+          let FinalAuditorRate = [];
+          let SetDataValue = document.querySelectorAll("#auditorRateTable tr[data-value]");
+          SetDataValue.forEach((row) => {
+            let data = {
+              standard: row.getAttribute("data-value"),
+              accreditation: row.getAttribute("data-acc"),
+              initial: row.querySelector('input[name="certi_initial_amt"]').value,
+              s: row.querySelector('input[name="certi_s_amt"]').value,
+              rec: row.querySelector('input[name="certi_rec_amt"]').value
+            };
+            FinalAuditorRate.push(data);
+          });
+          console.log(FinalAuditorRate);
+          document.querySelector("input[name=getAuditorRateCollected]").value = JSON.stringify(FinalAuditorRate);
+          if (document.querySelector("select[name=cdr]").value == 1)
+          {
+            let FinalCDRRate = [];
+            let SetDataValue = document.querySelectorAll("#cdrRateTable tr[data-value]");
+            SetDataValue.forEach((row) => {
+              let data = {
+                standard: row.getAttribute("data-value"),
+                accreditation: row.getAttribute("data-acc"),
+                initial: row.querySelector('input[name="certi_initial_amt"]').value,
+                s: row.querySelector('input[name="certi_s_amt"]').value,
+                rec: row.querySelector('input[name="certi_rec_amt"]').value
+              };
+              FinalCDRRate.push(data);
+            });
+            console.log(FinalCDRRate);
+            document.querySelector("input[name=getCDRRateCollected]").value = JSON.stringify(FinalCDRRate);
+          }
+
+        }
+        // collect Tutor Rate to form json
+        if (serviceTypeValues.includes('6'))
+        {
+          let FinalTutorRate = [];
+          let SetDataValue = document.querySelectorAll("#tutorRateTable tr[data-value]");
+          SetDataValue.forEach((row) => {
+            let data = {
+              standard: row.getAttribute("data-value"),
+              accreditation: row.getAttribute("data-acc"),
+              training: row.querySelector('input[name="train"]').value
+            };
+            FinalTutorRate.push(data);
+          });
+          console.log(FinalTutorRate);
+          document.querySelector("input[name=getTutorRateCollected]").value = JSON.stringify(FinalTutorRate);
+        }
+        // collect Assessor ZED Rate to form json
+        if (serviceTypeValues.includes('7'))
+        {
+          let row = document.querySelector("#assessorZEDRateTable");
+            let FinalAssessorZEDRate = {
+              bronze: {
+                initial: {
+                  onsite: row.querySelector('input[name="initialBronzeOnsite"]').value,
+                  virtual:row.querySelector('input[name="initialBronzeVirtual"]').value
+                },
+                s: {
+                  onsite: row.querySelector('input[name="surBronzeOnsite"]').value,
+                  virtual: row.querySelector('input[name="surBronzeVirtual"]').value
+                },
+                rec: {
+                  onsite: row.querySelector('input[name="recBronzeOnsite"]').value,
+                  virtual: row.querySelector('input[name="recBronzeVirtual"]').value
+                },
+                zedId : row.querySelector('input[name="bronzeZedId"]').value
+              },
+              silver: {
+                initial: {
+                  onsite: row.querySelector('input[name="initialSilverOnsite"]').value,
+                  virtual: row.querySelector('input[name="initialSilverVirtual"]').value
+                },
+                s: {
+                  onsite: row.querySelector('input[name="surSilverOnsite"]').value,
+                  virtual: row.querySelector('input[name="surSilverVirtual"]').value
+                },
+                rec: {
+                  onsite: row.querySelector('input[name="recSilverOnsite"]').value,
+                  virtual: row.querySelector('input[name="recSilverVirtual"]').value
+                },
+                zedId : row.querySelector('input[name="silverZedId"]').value
+              },
+              gold: {
+                initial: {
+                  onsite: row.querySelector('input[name="initalGoldOnsite"]').value,
+                  virtual: row.querySelector('input[name="initalGoldVirtual"]').value
+                },
+                s: {
+                  onsite: row.querySelector('input[name="surGoldOnsite"]').value,
+                  virtual: row.querySelector('input[name="surGoldVirtual"]').value
+                },
+                rec: {
+                  onsite: row.querySelector('input[name="recGoldOnsite"]').value,
+                  virtual: row.querySelector('input[name="recGoldVirtual"]').value
+                },
+                zedId : row.querySelector('input[name="goldZedId"]').value
+              }
+            };
+          console.log(FinalAssessorZEDRate);
+          document.querySelector("input[name=getAsssessorZEDRateCollected]").value = JSON.stringify(FinalAssessorZEDRate);
+        }
+        // collect Surveyor Rate to form json
+        if (serviceTypeValues.includes('8'))
+        {
+          let FinalSurveyorRate = [];
+          let SetDataValue = document.querySelectorAll("#SurveyorRateTable tr[data-value]");
+          SetDataValue.forEach((row) => {
+            let data = {
+              category: row.getAttribute("data-value"),
+              manDay: row.querySelector('input[name="manDay"]').value,
+              manMonth: row.querySelector('input[name="manMonth"]').value
+            };
+            FinalSurveyorRate.push(data);
+          });
+          console.log(FinalSurveyorRate);
+          document.querySelector("input[name=getSurveyorRateCollected]").value = JSON.stringify(FinalSurveyorRate);
+        }
+        // collect CDR Rate to form json
+        if (document.querySelector("select[name=cdr]").value == 1)
+        {
+          let FinalCDRRate = [];
+          let SetDataValue = document.querySelectorAll("#cdrRateTable tr[data-value]");
+          SetDataValue.forEach((row) => {
+            let data = {
+              standard: row.getAttribute("data-value"),
+              accreditation: row.getAttribute("data-acc"),
+              initial: row.querySelector('input[name="certi_initial_amt"]').value,
+              s: row.querySelector('input[name="certi_s_amt"]').value,
+              rec: row.querySelector('input[name="certi_rec_amt"]').value
+            };
+            FinalCDRRate.push(data);
+          });
+          console.log(FinalCDRRate);
+          document.querySelector("input[name=getCDRRateCollected]").value = JSON.stringify(FinalCDRRate);
+        }
+        // collect ZEDs IP Rate to form json
+        if (serviceTypeValues.includes('11'))
+        {
+          let row = document.querySelector("#ipZEDRateTable");
+          let FinalIpZEDRate = {
+            bronze: {
+              initial: row.querySelector('input[name="initialBronzeRate"]').value
+            },
+            silver: {
+              initial: row.querySelector('input[name="initialSilverRate"]').value
+            },
+            gold: {
+              initial: row.querySelector('input[name="initalGoldRate"]').value
+            }
+          };
+          console.log(FinalIpZEDRate);
+          document.querySelector("input[name=getIpZEDRateCollected]").value = JSON.stringify(FinalIpZEDRate);
+        }
+        submitAddServiceProviderForm();
+  }
+  </script>
+  <script>
+    function filedDisplay(value, type) {
+      if (type == 'serviceType') {
+        let serviceTypeArray = ServiceTypeArray();
+        document.getElementById('IPRateTable').style.display = serviceTypeArray.includes('1') ? 'block' : 'none';
+        document.getElementById('RARateTable').style.display = serviceTypeArray.includes('2') ? 'block' : 'none';
+        document.getElementById('MSBRateTable').style.display = serviceTypeArray.includes('3') ? 'block' : 'none';
+        document.getElementById('satelliteRateTable').style.display = serviceTypeArray.includes('4') ? 'block' : 'none';
+        document.getElementById('auditorRateTable').style.display = serviceTypeArray.includes('5') ? 'block' : 'none';
+        document.getElementById('tutorRateTable').style.display = serviceTypeArray.includes('6') ? 'block' : 'none';
+        document.getElementById('assessorZEDRateTable').style.display = serviceTypeArray.includes('7') ? 'block' : 'none';
+        document.getElementById('SurveyorRateTable').style.display = serviceTypeArray.includes('8') ? 'block' : 'none';
+        document.getElementById('ipZEDRateTable').style.display = serviceTypeArray.includes('11') ? 'block' : 'none';
+      } 
+    }
+    function cdrRate(value)
+    {
+      document.getElementById('cdrRateTable').style.display = (value == 1) ? 'block' : 'none';
+    }
+    function toggleCustomSelect(id) {
+      const customSelect = document.querySelector(`#${id}-dropdown`);
+      customSelect.classList.toggle('show');
+    }     
+
+    function handleSearch(filterInput){
+      const options = document.querySelectorAll('.option');
+      const filterValue = filterInput.value.toLowerCase();
+      options.forEach(option => {
+        const text = option.textContent.toLowerCase();
+        if (text.includes(filterValue)) {
+          option.style.display = 'flex';
+        } else {
+          option.style.display = 'none';
+        }
+      });
+    }
+
+    function handleOptionClick(option,type = 'standard') {
+      option.classList.toggle('active');
+      filedDisplay(option.getAttribute("data-value"), type);
+      const tickIcon = option.querySelector('.tick-icon');
+      if (option.classList.contains('active')) {
+        tickIcon.classList.add('show');
+      } else {
+        tickIcon.classList.remove('show');
+      }
+      // document.querySelector("#optionSelectStandard").value = document.querySelectorAll('#standard-dropdown .option.active').length + " Selected";
+      document.querySelector("#optionSelectType").value = ServiceTypeArray().length + " Selected";
+    }
+
+    // Add event listener to close dropdown when clicking outside
+    document.addEventListener('click', function(event) {
+      const customSelect = document.querySelector('.custom-selectyu');
+      const clickInside = customSelect.contains(event.target) || event.target.closest('.inp');
+      
+      if (!clickInside && customSelect.classList.contains('show')) {
+          customSelect.classList.remove('show');
+      }
+    });
+  </script>
+  
+  {% endblock content %}

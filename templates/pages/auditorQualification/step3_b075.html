@@ -1,0 +1,709 @@
+{% extends '../Common/Assets/base.html' %}
+{% load static %}
+
+{% block title %}{{ page_title }} - Auditor Qualification{% endblock %}
+{% block content %}
+<!-- Bootstrap 5 -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+<!-- RemixIcon -->
+<link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/3.5.0/remixicon.min.css" rel="stylesheet">
+
+<style>
+    :root {
+        --primary: #2563eb;
+        --success: #10b981;
+        --danger: #ef4444;
+        --warning: #f59e0b;
+        --grey-light: #f3f4f6;
+        --grey-dark: #6b7280;
+    }
+
+    body {
+        background: #f9fafb;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .page-container {
+        padding: 40px 20px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    /* Header */
+    .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 40px;
+        flex-wrap: wrap;
+        gap: 20px;
+    }
+
+    .page-header h1 {
+        font-size: 2rem;
+        font-weight: 700;
+        color: #111827;
+        margin: 0;
+    }
+
+    .back-btn-container {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        background: #dbeafe;
+        color: var(--primary);
+    }
+
+    /* Step Progress */
+    .step-progress {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 40px;
+        overflow-x: auto;
+    }
+
+    .step-item {
+        flex: 1;
+        min-width: 200px;
+        padding: 20px;
+        background: white;
+        border-radius: 8px;
+        border-left: 4px solid var(--grey-light);
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .step-item:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .step-item.active {
+        border-left-color: var(--primary);
+        background: #dbeafe;
+    }
+
+    .step-item.completed {
+        border-left-color: var(--success);
+        background: #d1fae5;
+    }
+
+    .step-item.disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .step-number {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 8px;
+    }
+
+    .step-item.completed .step-number {
+        color: var(--success);
+    }
+
+    .step-name {
+        font-size: 0.9rem;
+        font-weight: 600;
+        color: #111827;
+    }
+
+    .step-status {
+        font-size: 0.75rem;
+        color: var(--grey-dark);
+        margin-top: 8px;
+    }
+
+    /* Content Box */
+    .content-box {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        margin-bottom: 30px;
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 25px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid var(--grey-light);
+    }
+
+    .section-header i {
+        font-size: 1.5rem;
+        color: var(--primary);
+    }
+
+    .section-header h3 {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #111827;
+        margin: 0;
+    }
+
+    /* Form Elements */
+    .form-group {
+        margin-bottom: 25px;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #111827;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .required {
+        color: var(--danger);
+        font-weight: bold;
+    }
+
+    .form-control,
+    .form-select {
+        border: 2px solid var(--grey-light);
+        border-radius: 6px;
+        padding: 12px 14px;
+        font-size: 0.95rem;
+        transition: all 0.3s ease;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        outline: none;
+    }
+
+    .form-text {
+        display: block;
+        margin-top: 6px;
+        font-size: 0.85rem;
+        color: var(--grey-dark);
+    }
+
+    /* Status Indicators */
+    .status-indicator {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px 16px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 0.9rem;
+        margin-bottom: 20px;
+    }
+
+    .status-indicator.pending {
+        background: #fef3c7;
+        color: #92400e;
+        border-left: 4px solid var(--warning);
+    }
+
+    .status-indicator.completed {
+        background: #d1fae5;
+        color: #065f46;
+        border-left: 4px solid var(--success);
+    }
+
+    .status-indicator.in-progress {
+        background: #dbeafe;
+        color: #1e40af;
+        border-left: 4px solid var(--primary);
+    }
+
+    /* Buttons */
+    .button-group {
+        display: flex;
+        gap: 15px;
+        margin-top: 30px;
+        flex-wrap: wrap;
+    }
+
+    .btn {
+        padding: 12px 28px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .btn-primary {
+        background: var(--primary);
+        color: white;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+        background: #1d4ed8;
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        transform: translateY(-2px);
+    }
+
+    .btn-success {
+        background: var(--success);
+        color: white;
+    }
+
+    .btn-success:hover:not(:disabled) {
+        background: #059669;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-secondary {
+        background: var(--grey-light);
+        color: var(--grey-dark);
+        border: 2px solid var(--grey-dark);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+        background: var(--grey-dark);
+        color: white;
+    }
+
+    .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    /* Alert Boxes */
+    .alert-box {
+        padding: 16px;
+        border-radius: 6px;
+        border-left: 4px solid;
+        margin-bottom: 20px;
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+    }
+
+    .alert-info {
+        background: #dbeafe;
+        border-color: var(--primary);
+        color: #1e40af;
+    }
+
+    .alert-warning {
+        background: #fef3c7;
+        border-color: var(--warning);
+        color: #92400e;
+    }
+
+    .alert-success {
+        background: #d1fae5;
+        border-color: var(--success);
+        color: #065f46;
+    }
+
+    .alert-box i {
+        font-size: 1.2rem;
+        flex-shrink: 0;
+    }
+
+    /* Info Cards */
+    .info-card {
+        background: var(--grey-light);
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+    }
+
+    .info-card strong {
+        color: #111827;
+        display: block;
+        margin-bottom: 8px;
+    }
+
+    .info-card p {
+        margin: 0;
+        color: var(--grey-dark);
+    }
+
+    /* Loading Spinner */
+    .loading-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .loading-overlay.active {
+        display: flex;
+    }
+
+    .spinner {
+        width: 50px;
+        height: 50px;
+        border: 4px solid rgba(255, 255, 255, 0.3);
+        border-top-color: white;
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+        to {
+            transform: rotate(360deg);
+        }
+    }
+
+    .loading-text {
+        color: white;
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .page-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+
+        .step-progress {
+            flex-wrap: wrap;
+        }
+
+        .step-item {
+            min-width: 100%;
+        }
+
+        .content-box {
+            padding: 20px;
+        }
+
+        .button-group {
+            flex-direction: column;
+        }
+
+        .btn {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="page-container">
+
+    <!-- Header -->
+    <div class="page-header">
+        <div>
+            <h1>
+                <i class="ri-file-text-line"></i> Step 3: B075 Form
+            </h1>
+        </div>
+        <div class="back-btn-container">
+            <a href="{% url 'auditor_application_detail' application.pk %}" class="btn btn-secondary">
+                <i class="ri-arrow-left-line"></i> Back
+            </a>
+        </div>
+    </div>
+
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">
+        {{ message }}
+    </div>
+    {% endfor %}
+    {% endif %}
+
+
+    <!-- Step 1: Send B075 Form to Applicant -->
+    <div class="content-box">
+        <div class="section-header">
+            <i class="ri-file-text-line"></i>
+            <h3>Step 1: Send B075 Form to Applicant</h3>
+        </div>
+
+        {% if b075.status == 'SENT' or b075.status == 'FILLED' or b075.status == 'SENT_FOR_REVIEW' %}
+        <div class="status-indicator completed">
+            <i class="ri-checkbox-circle-fill"></i>
+            <span>B075 form link sent to {{ application.email }}</span>
+        </div>
+        {% else %}
+        <div class="status-indicator pending">
+            <i class="ri-error-warning-line"></i>
+            <span>B075 form not yet sent to applicant</span>
+        </div>
+
+        <div class="alert-box alert-info">
+            <i class="ri-information-line"></i>
+            <div>
+                <strong>What happens:</strong> A secure link will be sent to the applicant's email. They can fill the
+                B075 form using the link without logging in.
+            </div>
+        </div>
+
+        <form method="post" action="{% url 'step3_b075_form' application.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="send_to_applicant">
+
+            <div class="form-group">
+                <label class="form-label">
+                    Applicant Email <span class="required">*</span>
+                </label>
+                <input type="email" name="applicant_email" class="form-control" value="{{ application.email }}"
+                    required>
+                <small class="form-text">Form link will be sent to this email</small>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">Schemes for Evaluation Template</label>
+                {% if application_schemes %}
+                <div class="border rounded p-3 mb-2" style="max-height: 180px; overflow-y: auto;">
+                    {% for scheme in application_schemes %}
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="selected_schemes" value="{{ scheme }}" id="scheme_{{ forloop.counter }}"
+                            {% if scheme in selected_schemes %}checked{% endif %}>
+                        <label class="form-check-label" for="scheme_{{ forloop.counter }}">{{ scheme }}</label>
+                    </div>
+                    {% endfor %}
+                </div>
+                <small class="form-text">Select schemes from Step 1 to generate scheme-specific evaluation criteria. Leave unchecked to use defaults or custom lines only.</small>
+                {% else %}
+                <p class="text-muted small mb-0">No standards recorded on Step 1. Use custom evaluation lines below or defaults will apply.</p>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    Additional Evaluation Criteria (Optional)
+                </label>
+                <textarea name="evaluation_template_text" class="form-control" rows="6" placeholder="Enter additional evaluation criteria labels, one per line.">{{ evaluation_template_text }}</textarea>
+                <small class="form-text">One label per line. Combined with scheme-based criteria when schemes are selected.</small>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">B079 CDR Field Labels (Optional)</label>
+                <textarea name="b079_template_text" class="form-control" rows="5" placeholder="One B079 CDR field label per line. Defaults used if blank.">{{ b079_template_text }}</textarea>
+                <small class="form-text">Customizes the B079 CDR section shown with the B075 form.</small>
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="btn btn-primary">
+                    <i class="ri-send-plane-line"></i> Send B075 Form Link
+                </button>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+
+    <!-- Step 2: Check B075 Form Status -->
+    <div class="content-box">
+        <div class="section-header">
+            <i class="ri-checkbox-line"></i>
+            <h3>Step 2: Check B075 Form Completion</h3>
+        </div>
+
+        {% if b075.status == 'FILLED' or b075.status == 'SENT_REVIEW' or b075.status == 'ACCEPTED' or b075.status == 'REJECTED' %}
+        <div class="status-indicator completed">
+            <i class="ri-checkbox-circle-fill"></i>
+            <span>B075 form filled on {{ b075.filled_date|date:"M d, Y H:i" }}</span>
+        </div>
+
+        <div class="info-card">
+            <strong>Form Data Received:</strong>
+            <p>
+                <strong>Candidate:</strong> {{ b075.form_data.name|default:"-" }}<br>
+                <strong>Interviewer:</strong> {{ b075.form_data.interviewer_name|default:"-" }}<br>
+                <strong>Date of Interview:</strong> {{ b075.form_data.date_of_interview|default:"-" }}<br>
+                <strong>Conclusion:</strong> {{ b075.form_data.evaluator_conclusion|default:"Pending" }}
+            </p>
+            <div class="mt-3 d-flex flex-wrap gap-2">
+                <a href="{% url 'admin_view_step3' application.pk %}" class="btn btn-sm btn-outline-primary">
+                    <i class="ri-edit-line"></i> Edit B075 Form
+                </a>
+                <a href="{% url 'admin_view_b075_final' application.pk %}" class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener">
+                    <i class="ri-eye-line"></i> Final View
+                </a>
+            </div>
+        </div>
+        {% elif b075.status == 'SENT' %}
+        <div class="status-indicator in-progress">
+            <i class="ri-timer-line"></i>
+            <span>Form link sent on {{ b075.link_sent_date|date:"M d, Y H:i" }}</span>
+        </div>
+
+        <div class="alert-box alert-warning">
+            <i class="ri-alert-line"></i>
+            <div>
+                <strong>Waiting:</strong> Awaiting applicant to fill and submit the B075 form.
+            </div>
+        </div>
+        {% else %}
+        <div class="status-indicator pending">
+            <i class="ri-error-warning-line"></i>
+            <span>B075 form not yet sent</span>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Step 3: Send for Auditor Review -->
+    <div class="content-box">
+        <div class="section-header">
+            <i class="ri-user-check-line"></i>
+            <h3>Step 3: Send for Auditor Review</h3>
+        </div>
+
+        {% if b075.status == 'SENT_REVIEW' or b075.status == 'ACCEPTED' %}
+        <div class="status-indicator completed">
+            <i class="ri-checkbox-circle-fill"></i>
+            <span>Review link sent to reviewer</span>
+        </div>
+
+        {% if b075.review_status %}
+        <div class="alert-box alert-success">
+            <i class="ri-checkbox-circle-fill"></i>
+            <div>
+                <strong>Overall Review:</strong> {{ b075.review_status }}<br>
+                <strong>Reviewer 1:</strong> {{ b075.reviewer_1_status|default:"PENDING" }}
+                {% if b075.reviewer_email_1 %}({{ b075.reviewer_email_1 }}){% endif %}<br>
+                <strong>Reviewer 2:</strong> {{ b075.reviewer_2_status|default:"PENDING" }}
+                {% if b075.reviewer_email_2 %}({{ b075.reviewer_email_2 }}){% endif %}<br>
+                <strong>Reviewed on:</strong> {{ b075.reviewed_date|date:"M d, Y H:i" }}<br>
+                {% if b075.review_comments %}
+                <strong>Comments:</strong> {{ b075.review_comments }}
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div class="alert-box alert-warning">
+            <i class="ri-alert-line"></i>
+            <div>
+                <strong>Waiting:</strong> Review link sent. Awaiting auditor review response.
+            </div>
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="status-indicator pending">
+            <i class="ri-error-warning-line"></i>
+            <span>Not yet sent for review</span>
+        </div>
+
+        <!-- Requirements Check -->
+        <div class="alert-box alert-info">
+            <i class="ri-information-line"></i>
+            <div>
+                <strong>Requirements before sending for review:</strong><br>
+                <div style="margin-top: 10px;">
+                    <div>
+                        {% if b075.status == 'FILLED' %}
+                        <i class="ri-checkbox-circle-fill" style="color: var(--success);"></i>
+                        {% else %}
+                        <i class="ri-close-circle-line" style="color: var(--danger);"></i>
+                        {% endif %}
+                        B075 form filled by applicant
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if can_send_review %}
+        <form method="post" action="{% url 'step3_b075_form' application.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="send_for_review">
+
+            <div class="form-group">
+                <label class="form-label">
+                    Reviewer 1 — Management <span class="required">*</span>
+                </label>
+                <input type="email" name="reviewer_email_1" class="form-control" placeholder="management@example.com"
+                    value="{{ b075.reviewer_email_1|default:'' }}" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">
+                    Reviewer 2 — Senior Auditor <span class="required">*</span>
+                </label>
+                <input type="email" name="reviewer_email_2" class="form-control" placeholder="senior.auditor@example.com"
+                    value="{{ b075.reviewer_email_2|default:'' }}" required>
+                <small class="form-text">Both reviewers must accept before Step 3 can be completed.</small>
+            </div>
+
+            <div class="button-group">
+                <button type="submit" class="btn btn-success">
+                    <i class="ri-send-plane-line"></i> Send for Auditor Review
+                </button>
+                <a href="{% url 'auditor_application_detail' application.pk %}" class="btn btn-secondary">
+                    <i class="ri-arrow-left-line"></i> Back
+                </a>
+            </div>
+        </form>
+        {% else %}
+        <div class="button-group">
+            <button type="button" class="btn btn-success" disabled>
+                <i class="ri-lock-line"></i> Send for Review (Disabled)
+            </button>
+            <p style="color: var(--grey-dark); margin-top: 15px;">
+                ℹ️ Please complete all requirements above before sending for review.
+            </p>
+        </div>
+        {% endif %}
+        {% endif %}
+    </div>
+
+    <!-- Step 4: Complete Step 3 -->
+    <div class="content-box">
+        <div class="section-header">
+            <i class="ri-check-double-line"></i>
+            <h3>Step 4: Complete Step 3</h3>
+        </div>
+        <p>Once both reviewers have <strong>accepted</strong> the B075 form, complete Step 3 to unlock code allocation.</p>
+        <form method="post" action="{% url 'step3_b075_form' application.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="complete_step3">
+            <button type="submit" class="btn btn-success" {% if not can_complete_step3 %}disabled{% endif %}>
+                <i class="ri-checkbox-circle-line"></i> Save & Complete Step 3
+            </button>
+        </form>
+        {% if not can_complete_step3 %}
+        <p class="text-muted mt-2 mb-0"><small>Requires dual reviewer acceptance (status ACCEPTED).</small></p>
+        {% endif %}
+    </div>
+
+</div>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="spinner"></div>
+    <div class="loading-text">Processing...</div>
+</div>
+
+<!-- Bootstrap Scripts -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // Show loading overlay on form submit
+    document.querySelectorAll('form').forEach(form => {
+        form.addEventListener('submit', function () {
+            document.getElementById('loadingOverlay').classList.add('active');
+        });
+    });
+</script>
+
+{% endblock content %}

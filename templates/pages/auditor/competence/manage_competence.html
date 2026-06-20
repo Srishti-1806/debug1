@@ -1,0 +1,99 @@
+<!-- templates/pages/auditor/manage_competence.html -->
+{% extends "pages/auditor/auditor_base.html" %}
+{% load static %}
+
+{% block title %}Competence{% endblock %}
+{% block breadcrumb %}Maintenance Competence{% endblock %}
+{% block page_title %}Manage Competence{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-lg-7 mb-lg-0 mb-4">
+      <div class="card">
+        <div class="card-header pb-0">
+          <h6>My Competence Records</h6>
+        </div>
+        <div class="card-body px-0 pt-0 pb-2">
+          <div class="table-responsive p-0">
+            {% if competences %}
+            <table class="table align-items-center mb-0">
+              <thead>
+                <tr>
+                  <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7">Title</th>
+                  <th class="text-uppercase text-secondary text-xxs font-weight-bolder opacity-7 ps-2">Details</th>
+                  <th class="text-secondary opacity-7"></th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in competences %}
+                <tr>
+                  <td>
+                    <div class="d-flex px-2 py-1">
+                      <div class="d-flex flex-column justify-content-center">
+                        <h6 class="mb-0 text-sm">{{ item.heading }}</h6>
+                        <p class="text-xs text-secondary mb-0">Updated: {{ item.date_updated|date:"d M, Y" }}</p>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <p class="text-xs font-weight-bold mb-0">{{ item.content|truncatewords:15 }}</p>
+                  </td>
+                  <td class="align-middle">
+                    <a href="{% url 'update_competence' item.pk %}" class="text-secondary font-weight-bold text-xs" data-toggle="tooltip" data-original-title="Edit item">
+                      Edit
+                    </a>
+                    <a href="{% url 'delete_competence' item.pk %}" class="text-danger font-weight-bold text-xs ms-3" data-toggle="tooltip" data-original-title="Delete item">
+                      Delete
+                    </a>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+            {% else %}
+            <p class="text-center p-4">You have not added any competence records yet. Use the form to add your first one.</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="card">
+        <div class="card-header pb-0">
+          <h6>Add New Record</h6>
+        </div>
+        <div class="card-body">
+          <form method="post" action="{% url 'manage_competence' %}">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label for="id_heading" class="form-label">Title</label>
+              {{ form.heading }}
+            </div>
+            <div class="mb-3">
+              <label for="id_content" class="form-label">Details</label>
+              {{ form.content }}
+            </div>
+            <div class="text-center">
+              <!-- === MODIFIED LINE === -->
+              <!-- Changed "btn-dark" to "btn bg-gradient-info" for a blue gradient button -->
+              <button type="submit" class="btn bg-gradient-info w-100 mt-3">Save Record</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer pt-3  ">
+    <div class="container-fluid">
+      <div class="row align-items-center justify-content-lg-between">
+        <div class="col-lg-6 mb-lg-0 mb-4">
+          <div class="copyright text-center text-sm text-muted text-lg-start">
+            © <script> document.write(new Date().getFullYear()) </script>, made by BSCIC Internal Team.
+          </div>
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+{% endblock %}

@@ -1,0 +1,247 @@
+
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+{% block content %}
+<style>
+    body.modal-open {
+  overflow: hidden;
+}
+.dropdown-menu .dropdown-item.active,
+.dropdown-menu .dropdown-item:active {
+  background-color: #0d6efd;
+  color: white;
+}
+.dropdown-menu {
+  z-index: 2000;
+}
+#b001FormContainer.blur-background {
+  filter: blur(4px);
+  pointer-events: none;
+}
+.nav-item.dropdown .dropdown-menu {
+  text-align: center;
+  min-width: 200px;
+}
+</style>
+
+<!-- Add before </body> -->
+
+
+<div class="container mt-5" id="b001FormContainer">
+  <h2 class="text-center mb-4">B001 Form</h2>
+<form method="POST" action="{% url 'update_b001_form_panel_save' %}" enctype="multipart/form-data">
+{% csrf_token %}
+<div class="card mt-4" style="padding:30px;">
+ {% if messages %}
+          <div class="form-group">
+          <div class="col-12">
+              {% for message in messages %}
+              {% if message.tags == "error" %}
+                  <div class="alert alert-danger alert-dismissible fade show" role="alert" style="color:white; font-weight:600;">
+                  {{ message }}
+                  </div>
+              {% elif message.tags == "success" %}
+                  <div class="alert alert-success alert-dismissible fade show" role="alert" style="color:white; font-weight:600;">
+                  {{ message }}
+                  </div>
+              {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+   <!-- Nav pills -->
+<ul class="nav nav-pills" id="b001Tab" role="tablist">
+    <!-- Header Tab -->
+    <li class="nav-item">
+        <a class="nav-link active" id="header-tab" data-toggle="pill" href="#header" role="tab" aria-controls="header" aria-selected="true">Header</a>
+    </li>
+
+    <!-- Dropdown for Standards -->
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" data-toggle="dropdown" href="#" role="button" aria-haspopup="true" aria-expanded="false">
+            Questionnaire
+        </a>
+        <div class="dropdown-menu">
+            {% for standard_name in selected_standards %}
+            <a class="dropdown-item" id="tab-{{ forloop.counter }}-tab" data-toggle="pill" href="#content-{{ forloop.counter }}" role="tab" aria-controls="content-{{ forloop.counter }}" aria-selected="false">
+                {{ standard_name }}
+            </a>
+            {% endfor %}
+        </div>
+    </li>
+
+    <!-- Footer Tab -->
+    <li class="nav-item">
+        <a class="nav-link" id="footer-tab" data-toggle="pill" href="#footer" role="tab" aria-controls="footer" aria-selected="false">Footer</a>
+    </li>
+</ul>
+
+<!-- Tab panes -->
+<div class="tab-content mt-3" id="b001TabContent">
+    <!-- Header Tab -->
+    <div class="tab-pane fade show active" id="header" role="tabpanel" aria-labelledby="header-tab">
+        <div class="row">
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label>Gender*</label>
+                    <select class="form-control" name="gender" id="gender">
+                        <option value="" disabled>---Please Choose an option---</option>
+                        <option value="Male" {% if header.gender|default:lead.gender == 'Male' %}selected{% endif %}>Male</option>
+                        <option value="Female" {% if header.gender|default:lead.gender == 'Female' %}selected{% endif %}>Female</option>
+                        <option value="Do not wish to specify" {% if header.gender|default:lead.gender == 'Do not wish to specify' %}selected{% endif %}>Do not wish to specify</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label>First Name*</label>
+                    <input type="text" class="form-control" name="first_name" id="first_name" value="{{ header.first_name|default:lead.first_name }}">
+                </div>
+            </div>
+
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label>Last Name*</label>
+                    <input type="text" class="form-control" name="last_name" id="last_name" value="{{ header.last_name|default:lead.last_name }}">
+                </div>
+            </div>
+
+            <div class="col-sm-3">
+                <div class="form-group">
+                    <label>Phone Number*</label>
+                    <input type="text" class="form-control" name="phone" id="phone" value="{{ header.phone|default:lead.phone }}">
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-3">
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label>E-mail*</label>
+                    <input type="email" class="form-control" name="email" id="email" value="{{ header.email|default:lead.email }}">
+                </div>
+            </div>
+
+            <div class="col-sm-4">
+                <div class="form-group">
+                    <label>Country*</label>
+                    <select name="country" class="form-control" id="country">
+                        <option value="" disabled>---Please Choose an option---</option>
+                        {% for code, name in countries %}
+                        <option value="{{ name }}" {% if header.country|default:lead.country == name %}selected{% endif %}>{{ name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dynamic Standards Tabs -->
+    {% for standard_name in selected_standards %}
+    <div class="tab-pane fade" id="content-{{ forloop.counter }}" role="tabpanel" aria-labelledby="tab-{{ forloop.counter }}-tab">
+        <div class="mt-3">
+            <h5>{{ standard_name }} Questions</h5>
+            <p>This section is for {{ standard_name }} related input fields.</p>
+        </div>
+    </div>
+    {% endfor %}
+
+    <!-- Footer Tab -->
+    <div class="tab-pane fade" id="footer" role="tabpanel" aria-labelledby="footer-tab">
+        <div class="row mt-4">
+            <div class="col-sm-6">
+                <div class="form-group">
+                    <label>Client Signature*</label>
+                    <input type="file" class="form-control" name="signature" accept="image/*">
+                </div>
+            </div>
+            <div class="col-sm-6">
+                <div class="form-group">
+                    <label>Date*</label>
+                    <input type="date" class="form-control" name="signed_date" value="{{ footer.date }}">
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <button type="submit" id="submitB001Form" class="btn btn-primary">
+                Submit Form
+            </button>
+        </div>
+    </div>
+
+    <!-- Hidden fields -->
+    <input type="hidden" id="lead_id" name="lead_id" value="{{ lead.id }}">
+    <input type="hidden" id="b001_id" name="b001_id" value="{{ b001_id }}">
+    <input type="hidden" id="enteredBy" name="enteredBy" value="{{ user.id }}">
+</div>
+
+
+
+</div>
+</form>
+
+
+</div>
+<script>
+$(document).ready(function() {
+    // Handle dropdown tab activation
+    $('.dropdown-menu a[data-toggle="pill"]').on('shown.bs.tab', function (e) {
+        // Remove active from all nav links
+        $('.nav-pills .nav-link').removeClass('active');
+        // Also remove active from all dropdown-items
+        $('.dropdown-menu .dropdown-item').removeClass('active');
+
+        // Add active to the clicked dropdown item
+        $(this).addClass('active');
+        
+        // Add active to parent dropdown toggle
+        $(this).closest('.dropdown').find('.dropdown-toggle').addClass('active');
+    });
+
+    // Handle normal tab activation (Header or Footer clicks)
+    $('.nav-link[data-toggle="pill"]:not(.dropdown-toggle)').on('shown.bs.tab', function (e) {
+        // Remove active from all nav links and dropdown items
+        $('.nav-pills .nav-link, .dropdown-menu .dropdown-item').removeClass('active');
+        // Add active to the clicked nav link
+        $(this).addClass('active');
+    });
+});
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const formContainer = document.getElementById('b001FormContainer');
+    const submitBtn = document.getElementById('submitB001Form');
+
+    function checkFormFields() {
+        // Collect all the important fields
+        const gender = document.getElementById('gender').value.trim();
+        const firstName = document.getElementById('first_name').value.trim();
+        const lastName = document.getElementById('last_name').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const country = document.getElementById('country').value.trim();
+        const signedDate = document.querySelector('input[name="signed_date"]').value.trim();
+        const signature = document.querySelector('input[name="signature"]').files.length;
+
+        // Check all values
+        if (gender && firstName && lastName && phone && email && country && signedDate && signature) {
+            submitBtn.removeAttribute('disabled');
+        } else {
+            submitBtn.setAttribute('disabled', 'disabled');
+        }
+    }
+
+    // Attach to all relevant inputs
+    formContainer.addEventListener('input', checkFormFields);
+    formContainer.addEventListener('change', checkFormFields);
+
+    // Initial check
+    checkFormFields();
+});
+</script>
+
+ 
+ {% endblock content %}

@@ -1,0 +1,392 @@
+{% extends '../Common/Assets/base.html' %}
+{% load static %}
+
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <div>
+        <h1 class="h2">Application: {{ application.full_name }}</h1>
+        <p class="text-muted mb-0">{{ application.email_id }} | {{ application.contact_no }}</p>
+    </div>
+    <span class="badge fs-6 rounded-pill text-bg-primary">{{ application.get_status_display }}</span>
+</div>
+
+<div class="row g-4">
+    <!-- =================================================================== -->
+    <!-- Left Column: All Workflow Actions are handled here                  -->
+    <!-- =================================================================== -->
+    <div class="col-lg-5">
+        <h4><i class="bi bi-diagram-3-fill me-2"></i>Workflow Actions</h4>
+        <hr>
+
+        <!-- =================================================================== -->
+        <!-- Step: Examination Workflow (Admin Perspective)                      -->
+        <!-- =================================================================== -->
+
+        <!-- 1. TRANSITION: Interview to Exam (The Trigger) -->
+        {% if application.status == 'SUBMITTED' or application.status == 'Submitted' %}
+        <div class="card border-primary shadow-sm mb-4">
+            <div class="card-header bg-primary text-white d-flex align-items-center">
+                <i class="ri-checkbox-circle-line fs-5 me-2"></i>
+                <h6 class="mb-0">Interview Passed?</h6>
+            </div>
+            <div class="card-body">
+                <p class="card-text text-muted small">
+                    If the interview was successful, move the candidate to the <strong>Examination</strong> stage.
+                </p>
+                <ul class="small text-muted ps-3 mb-3">
+                    <li>System will pick 15 random questions.</li>
+                    <li>A secure public link will be emailed to the auditor.</li>
+                    <li>Status will update to 'Examination Pending'.</li>
+                </ul>
+                <form action="{% url 'move_to_exam' application.pk %}" method="POST">
+                    {% csrf_token %}
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="ri-send-plane-fill me-1"></i> Send Exam Link & Proceed
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- 2. STATUS: Examination in Progress -->
+        {% if application.status == 'EXAM_PENDING' %}
+        <div class="card border-info shadow-sm mb-4">
+            <div class="card-header bg-info text-white d-flex align-items-center">
+                <i class="ri-time-line fs-5 me-2"></i>
+                <h6 class="mb-0">Examination in Progress</h6>
+            </div>
+            <div class="card-body">
+                <div class="d-flex align-items-center mb-3">
+                    <div class="spinner-grow spinner-grow-sm text-info me-2" role="status"></div>
+                    <span class="text-info fw-bold small text-uppercase">Awaiting Auditor Response</span>
+                </div>
+                <p class="small text-muted mb-3">The auditor has received the link. You can track their score here once they submit.</p>
+                
+                <label class="form-label small fw-bold">Auditor's Secure Link (Copy if needed):</label>
+                <div class="input-group input-group-sm mb-2">
+                    <input type="text" class="form-control bg-light" value="{{ request.scheme }}://{{ request.get_host }}{% url 'public_exam_view' application.exam_token %}"  readonly id="examLinkInput">
+                    <button class="btn btn-outline-secondary" type="button" onclick="copyExamLink()"><i class="ri-file-copy-line"></i></button>
+                </div>
+                <script>
+                    function copyExamLink() {
+                        var copyText = document.getElementById("examLinkInput");
+                        copyText.select();
+                        document.execCommand("copy");
+                        alert("Link copied to clipboard!");
+                    }
+                </script>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- 3. RESULT: Examination Passed (Next Step: TTA) -->
+        {% if application.status == 'EXAM_PASSED' %}
+        <div class="card border-success shadow-sm mb-4">
+            <div class="card-header bg-success text-white d-flex align-items-center">
+                <i class="ri-award-line fs-5 me-2"></i>
+                <h6 class="mb-0">Examination Cleared</h6>
+            </div>
+            <div class="card-body">
+                <div class="alert alert-success py-2 mb-3">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>Final Score:</span>
+                        <strong class="fs-5">{{ application.exam_session.score }} / 15</strong>
+                    </div>
+                </div>
+                
+                <p class="small text-muted mb-3">
+                    The candidate passed the exam. <strong>Dashboard credentials</strong> have been automatically generated and emailed to <em>{{ application.email_id }}</em>.
+                </p>
+
+                <hr class="my-3 opacity-25">
+
+                <h6 class="fw-bold small mb-2 text-uppercase">Next Action: TTA Session</h6>
+                <form action="{% url 'schedule_tta' application.pk %}" method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label small">TTA Session Link (Teams/Zoom)</label>
+                        <input type="url" name="tta_link" class="form-control form-control-sm" placeholder="https://..." required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small">Session Date & Time</label>
+                        <input type="datetime-local" name="tta_datetime" class="form-control form-control-sm" required>
+                    </div>
+                    <div class="d-grid">
+                        <button type="submit" class="btn btn-success">
+                            <i class="ri-calendar-event-line me-1"></i> Schedule TTA Session
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+
+        <!-- Step 2: Schedule Interview -->
+        {% if application.status == 'REVIEW_PASSED' %}
+        <div class="card border-primary mb-3">
+            <div class="card-header bg-primary bg-opacity-10"><strong>Step 2: Schedule Interview</strong></div>
+            <div class="card-body">
+                <form action="{% url 'schedule_interview' application.pk %}" method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Interview Meeting Link</label>
+                        <input type="url" class="form-control" name="interview_link" placeholder="https://zoom.us/j/..." required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Interview Date & Time</label>
+                        <input type="datetime-local" class="form-control" name="interview_datetime" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-calendar-plus me-1"></i> Schedule & Send Email</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Step 3: Process Interview Outcome -->
+        {% if application.status == 'INTERVIEW_SCHEDULED' %}
+        <div class="card border-primary mb-3">
+             <div class="card-header bg-primary bg-opacity-10"><strong>Step 2: Process Interview Outcome</strong></div>
+             <div class="card-body">
+                <p><strong>Scheduled for:</strong> {{ application.interview_datetime|date:"F d, Y, P" }}</p>
+                <p><strong>Link:</strong> <a href="{{ application.interview_link }}" target="_blank">Join Meeting</a></p>
+                <hr>
+                <form action="{% url 'process_interview' application.pk %}" method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Interview Notes / Outcome</label>
+                        <textarea class="form-control" name="interview_notes" rows="3" placeholder="Enter details of the interview performance..." required></textarea>
+                    </div>
+                    <button type="submit" name="action" value="pass" class="btn btn-success"><i class="bi bi-check-circle me-1"></i> Mark as Passed</button>
+                    <button type="submit" name="action" value="fail" class="btn btn-danger"><i class="bi bi-x-circle me-1"></i> Mark as Failed</button>
+                </form>
+             </div>
+        </div>
+        {% endif %}
+        
+        <!-- Step 4 & 5: Examination (Schedule & Process) -->
+        {% if application.status == 'INTERVIEW_PASSED' %}
+        <div class="card border-primary mb-3">
+            <div class="card-header bg-primary bg-opacity-10"><strong>Step 3: Schedule Examination (Optional)</strong></div>
+            <div class="card-body">
+                <form action="{% url 'schedule_exam' application.pk %}" method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Examination Link</label>
+                        <input type="url" class="form-control" name="examination_link" placeholder="https://forms.gle/..." required>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-send me-1"></i> Send Examination Link</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+        {% if application.status == 'EXAM_SCHEDULED' %}
+        <div class="card border-primary mb-3">
+             <div class="card-header bg-primary bg-opacity-10"><strong>Step 3: Process Examination Outcome</strong></div>
+             <div class="card-body">
+                <p><strong>Link Sent:</strong> <a href="{{ application.examination_link }}" target="_blank">View Examination</a></p>
+                <hr>
+                <form action="{% url 'process_exam' application.pk %}" method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Examination Notes / Score</label>
+                        <textarea class="form-control" name="examination_notes" rows="3" placeholder="Enter exam score and any relevant notes..." required></textarea>
+                    </div>
+                    <button type="submit" name="action" value="pass" class="btn btn-success"><i class="bi bi-check-circle me-1"></i> Mark as Passed</button>
+                    <button type="submit" name="action" value="fail" class="btn btn-danger"><i class="bi bi-x-circle me-1"></i> Mark as Failed</button>
+                </form>
+             </div>
+        </div>
+        {% endif %}
+
+        <!-- Step 6 & 7: Train the Auditor (TTA) Session (Schedule & Process) -->
+        {% if application.status == 'EXAM_PASSED' %}
+        <div class="card border-primary mb-3">
+            <div class="card-header bg-primary bg-opacity-10"><strong>Step 4: Schedule TTA Session</strong></div>
+            <div class="card-body">
+                <form action="{% url 'schedule_tta' application.pk %}" method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">TTA Session Meeting Link</label>
+                        <input type="url" class="form-control" name="tta_session_link" placeholder="https://teams.microsoft.com/..." required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">TTA Session Date & Time</label>
+                        <input type="datetime-local" class="form-control" name="tta_datetime" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-calendar-plus me-1"></i> Schedule & Send Email</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+        {% if application.status == 'TTA_SCHEDULED' %}
+        <div class="card border-primary mb-3">
+             <div class="card-header bg-primary bg-opacity-10"><strong>Step 4: Process TTA Session Outcome</strong></div>
+             <div class="card-body">
+                <p><strong>Scheduled for:</strong> {{ application.tta_datetime|date:"F d, Y, P" }}</p>
+                <p><strong>Link:</strong> <a href="{{ application.tta_session_link }}" target="_blank">Join TTA Session</a></p>
+                <hr>
+                <form action="{% url 'process_tta' application.pk %}" method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">TTA Session Notes / Outcome</label>
+                        <textarea class="form-control" name="tta_notes" rows="3" placeholder="Enter notes on the auditor's participation..." required></textarea>
+                    </div>
+                    <button type="submit" name="action" value="pass" class="btn btn-success"><i class="bi bi-check-circle me-1"></i> Mark as Passed</button>
+                    <button type="submit" name="action" value="fail" class="btn btn-danger"><i class="bi bi-x-circle me-1"></i> Mark as Failed</button>
+                </form>
+             </div>
+        </div>
+        {% endif %}
+
+        <!-- Step 8: Create Auditor Account -->
+        {% if application.status == 'TTA_PASSED' and not application.auditor_user_account %}
+        <div class="card border-warning mb-3">
+            <div class="card-header bg-warning bg-opacity-10"><strong>Action: Create Auditor Account</strong></div>
+            <div class="card-body">
+                <p>Create a user account and email temporary credentials for dashboard access.</p>
+                <form action="{% url 'create_auditor_account' application.pk %}" method="POST">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-warning"><i class="bi bi-person-plus-fill me-1"></i> Create Account & Send Credentials</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Step 9: NACE Code Allocation -->
+        {% if application.status == 'NACE_ALLOCATED' %}
+        <div class="card border-primary mb-3">
+            <div class="card-header bg-primary bg-opacity-10"><strong>Step 5: NACE Code Allocation</strong></div>
+            <div class="card-body">
+                <form action="{% url 'allocate_nace' application.pk %}" method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">NACE Codes (comma-separated)</label>
+                        <textarea class="form-control" name="nace_codes" rows="3" placeholder="e.g., 28.11, 46.69, 71.12" required>{{ application.allocated_nace_codes|join:", " }}</textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-save me-1"></i> Save NACE Codes</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Step 10: Witness Review -->
+        {% if application.status == 'NACE_ALLOCATED' or application.status == 'WITNESS_REVIEWED' %}
+        <div class="card border-primary mb-3">
+             <div class="card-header bg-primary bg-opacity-10"><strong>Step 6: Process Witness Review</strong></div>
+             <div class="card-body">
+                <form action="{% url 'process_witness_review' application.pk %}" method="POST">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label class="form-label">Witness Review Notes</label>
+                        <textarea class="form-control" name="witness_review_notes" rows="3" placeholder="Enter details of the witnessed audit..." required></textarea>
+                    </div>
+                    <button type="submit" name="action" value="pass" class="btn btn-success"><i class="bi bi-check-circle me-1"></i> Mark as Passed</button>
+                    <button type="submit" name="action" value="fail" class="btn btn-warning"><i class="bi bi-exclamation-triangle me-1"></i> Needs Improvement (On Hold)</button>
+                </form>
+             </div>
+        </div>
+        {% endif %}
+
+        <!-- Final Step: Complete Onboarding -->
+        {% if application.status == 'WITNESS_REVIEWED' %}
+        <div class="card border-success mb-3">
+            <div class="card-header bg-success bg-opacity-10"><strong>Final Step: Complete Onboarding</strong></div>
+            <div class="card-body">
+                <p>Mark this auditor as fully qualified. This is the final step in the process.</p>
+                 <form action="{% url 'complete_onboarding' application.pk %}" method="POST">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success"><i class="bi bi-patch-check-fill me-1"></i> Complete Onboarding</button>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Display account creation status if it exists -->
+        {% if application.auditor_user_account %}
+        <div class="alert alert-success d-flex align-items-center" role="alert">
+            <i class="bi bi-person-check-fill me-2"></i>
+            <div>
+                Auditor account has been created: <strong>{{ application.auditor_user_account.username }}</strong>
+            </div>
+        </div>
+        {% endif %}
+
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- Right Column: All Applicant Details are displayed here              -->
+    <!-- =================================================================== -->
+    <div class="col-lg-7">
+        <h4><i class="bi bi-person-lines-fill me-2"></i>Applicant Information</h4>
+        <hr>
+        <div class="card">
+            <div class="card-body">
+                <h5><i class="bi bi-mortarboard-fill me-2"></i>Education</h5>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered">
+                        <thead class="table-light"><tr><th>Qualification</th><th>Year</th><th>Institute</th></tr></thead>
+                        <tbody>
+                        {% for edu in application.education_details.all %}
+                        <tr><td>{{ edu.qualification_level }}</td><td>{{ edu.year_of_completion }}</td><td>{{ edu.college_university_institute }}</td></tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="text-muted text-center">No education details provided.</td></tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <hr>
+
+                <!-- WORK EXPERIENCE SECTION - FULLY IMPLEMENTED -->
+                <h5><i class="bi bi-briefcase-fill me-2"></i>Work Experience</h5>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Period</th>
+                                <th>Company & Location</th>
+                                <th>Role & Duties</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for exp in application.work_experiences.all %}
+                            <tr>
+                                <td class="text-nowrap">{{ exp.period_from|date:"M Y" }} - {{ exp.period_to|date:"M Y" }}</td>
+                                <td>
+                                    <strong>{{ exp.company_location }}</strong>
+                                    <br>
+                                    <small class="text-muted">{{ exp.business_activity }}</small>
+                                </td>
+                                <td>{{ exp.department_designation_duties }}</td>
+                            </tr>
+                        {% empty %}
+                            <tr>
+                                <td colspan="3" class="text-muted text-center">No work experience provided.</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <hr>
+                
+                <h5><i class="bi bi-file-earmark-text-fill me-2"></i>Uploaded Documents</h5>
+                <ul class="list-group">
+                    {% for doc in application.documents.all %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            {{ doc.get_document_type_display }}
+                            <a href="{{ doc.file.url }}" target="_blank" class="btn btn-outline-secondary btn-sm">
+                                <i class="bi bi-download me-1"></i> View
+                            </a>
+                        </li>
+                    {% empty %}
+                        <li class="list-group-item text-muted">No documents uploaded.</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock content %}

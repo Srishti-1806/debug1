@@ -1,0 +1,168 @@
+{% extends '../Common/Assets/base.html' %}
+{% load static %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/3.5.0/remixicon.min.css" rel="stylesheet">
+
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h2>Code Allocation Final View</h2>
+            <p class="text-muted mb-0">{{ application.full_name }} — B024 {{ b024.get_status_display }}</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+            <button type="button" class="btn btn-outline-secondary" onclick="window.print()">
+                <i class="ri-printer-line"></i> Print / PDF
+            </button>
+            <a href="{% url 'admin_view_step5_b024' application.pk %}" class="btn btn-primary">
+                <i class="ri-edit-line"></i> Edit B024
+            </a>
+            <a href="{% url 'step5_codes' application.pk %}" class="btn btn-secondary">Back to Step 4</a>
+        </div>
+    </div>
+
+    {% if messages %}
+    {% for message in messages %}
+    <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+    {% endfor %}
+    {% endif %}
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card mb-3">
+                <div class="card-header bg-light"><strong>Exam Result</strong></div>
+                <div class="card-body">
+                    {% if latest_exam %}
+                    <div class="row g-2">
+                        <div class="col-md-4"><strong>Status:</strong>
+                            <span class="badge {% if exam_passed %}bg-success{% else %}bg-warning text-dark{% endif %}">
+                                {{ latest_exam.get_final_status_display }}
+                            </span>
+                        </div>
+                        <div class="col-md-4"><strong>Score:</strong> {{ latest_exam.obtained_marks|default:"—" }} / {{ latest_exam.total_marks }}</div>
+                        <div class="col-md-4"><strong>Passing:</strong> {{ latest_exam.passing_marks }}</div>
+                    </div>
+                    {% else %}
+                    <p class="text-muted mb-0">No exam scheduled yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card mb-3">
+                <div class="card-header bg-light"><strong>Applicant B024 Justifications</strong></div>
+                <div class="card-body">
+                    <div class="mb-3"><strong>Scheme:</strong> {{ b024.get_scheme_type_display }}</div>
+                    <div class="mb-3"><strong>Section 1:</strong><div class="p-2 bg-light rounded border mt-1">{{ b024.form_data.section_1|default:"—"|linebreaks }}</div></div>
+                    <div class="mb-3"><strong>Section 2:</strong><div class="p-2 bg-light rounded border mt-1">{{ b024.form_data.section_2|default:"—"|linebreaks }}</div></div>
+                    <div class="mb-3"><strong>Section 3:</strong><div class="p-2 bg-light rounded border mt-1">{{ b024.form_data.section_3|default:"—"|linebreaks }}</div></div>
+                    {% if b024.scheme_type == 'MDQMS' %}
+                    <div class="mb-3"><strong>Section 4:</strong><div class="p-2 bg-light rounded border mt-1">{{ b024.form_data.section_4|default:"—"|linebreaks }}</div></div>
+                    <div class="mb-3"><strong>Section 5:</strong><div class="p-2 bg-light rounded border mt-1">{{ b024.form_data.section_5|default:"—"|linebreaks }}</div></div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if justification_summary %}
+            <div class="card mb-3">
+                <div class="card-header bg-light"><strong>Justification &amp; Weightage Summary</strong></div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Section</th>
+                                    <th>Item</th>
+                                    <th>Justification</th>
+                                    <th>Weightage</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in justification_summary %}
+                                <tr>
+                                    <td>{{ row.section }}</td>
+                                    <td>{{ row.item }}</td>
+                                    <td>{{ row.justification }}</td>
+                                    <td>{{ row.weightage }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if review_sections %}
+            <div class="card mb-3">
+                <div class="card-header bg-light"><strong>Allocated Codes</strong></div>
+                <div class="card-body">
+                    {% for section in review_sections %}
+                    <h6 class="fw-bold text-primary">{{ section.title }}</h6>
+                    <div class="table-responsive mb-3">
+                        <table class="table table-sm table-bordered">
+                            <thead><tr>{% for h in section.headers %}<th>{{ h }}</th>{% endfor %}</tr></thead>
+                            <tbody>
+                                {% for row in section.rows %}
+                                <tr>{% for cell in row %}<td>{{ cell }}</td>{% endfor %}</tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-4">
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="save_final">
+
+                <div class="card mb-3">
+                    <div class="card-header bg-light"><strong>Initial Date</strong></div>
+                    <div class="card-body">
+                        <input type="date" name="initial_date" class="form-control"
+                            value="{% if b024.initial_date %}{{ b024.initial_date|date:'Y-m-d' }}{% endif %}">
+                        {% if b024.initial_date %}
+                        <p class="text-muted small mt-2 mb-0">Saved: {{ b024.initial_date|date:"M d, Y" }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-header bg-light"><strong>BSCIC Staff Assessment</strong></div>
+                    <div class="card-body">
+                        {% for row in b024_admin_rows %}
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">{{ row.label }}</label>
+                            <textarea name="{{ row.name }}" class="form-control" rows="3">{{ row.value }}</textarea>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                {% include 'pages/auditorQualification/_b024_addon_codes_form.html' %}
+
+                <button type="submit" class="btn btn-primary w-100 mb-2">
+                    <i class="ri-save-line me-1"></i> Save Final View
+                </button>
+            </form>
+
+            <form method="post" class="mt-2">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="proceed_tta">
+                <button type="submit" class="btn btn-success w-100" {% if not can_proceed_tta %}disabled{% endif %}>
+                    <i class="ri-check-double-line me-1"></i> Confirm &amp; Proceed to TTA
+                </button>
+                {% if not can_proceed_tta %}
+                <p class="text-muted small mt-2 mb-0">Requires: review APPROVED, exam PASSED, B024 FILLED/ACCEPTED.</p>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

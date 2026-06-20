@@ -1,0 +1,745 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+{% block content %}
+<style>
+  .custom-selectyu {
+    display: none;
+    position: absolute;
+    width: 100%;
+    padding:15px;
+    max-height: 200px; /* Set a max height for scrolling */
+    background-color: #f9f9f9;
+    overflow-y: scroll;
+    box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+    z-index: 2; /* Make sure the dropdown appears above other content */
+  }
+  .custom-selectyu.show {
+    display: block;
+    z-index: 2; 
+    overflow-y: scroll;
+  }
+  .inp {
+    height: 40px;
+    width: 100%;
+    border: 1px solid #b2b2b2;
+    outline: none;
+    padding-left: 15px;
+    position: relative; /* Ensures the input is positioned correctly relative to parent */
+    z-index: 1; /* Ensures the input is above the background but below the options */
+  }
+
+
+  .tick-icon {
+    display: none; /* Initially hide the tick icon */
+  }
+  
+  .tick-icon.show {
+    display:block; /* Show the tick icon when the "show" class is present */
+    color:white;
+    font-size:15px;
+    padding-right:10px;
+  }
+
+  
+  .option {
+    cursor: pointer;
+    display:flex;
+    justify-content:space-between;
+    padding-left:10px;
+    padding-top:5px;
+    padding-bottom:5px;
+    margin-bottom:2px;
+  }
+  
+  .option.active {
+  color:white;
+    background-color: #006eff;
+    display:flex;
+    justify-content:space-between;
+    padding-left:10px;
+    padding-top:5px;
+    padding-bottom:5px;
+    margin-bottom:2px;
+  }
+  .line-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.line {
+  flex: 1;
+  height: 1px;
+  background-color: #000; /* Change to desired color */
+  margin: 0 10px;
+}
+
+.or-text {
+  padding: 0 10px;
+  font-weight: bold;
+  color: #000; /* Change to desired color */
+}
+  </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="row">
+        <div class="col-xl-11 col-sm-10 col-8 mb-xl-0 mb-4">
+          {% comment %} <div class="card"> {% endcomment %}
+            {% comment %} <div class="card-body p-3"> {% endcomment %}
+              <div class="row">
+                <div class="col-md-1 col-3">
+                  <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
+                    <i class="ri-attachment-line text-lg opacity-10" aria-hidden="true"></i>
+                  </div> 
+                </div>
+                <div class="col-md-11 col-9" style="display:flex; align-items:center;">
+                  <div class="numbers">
+                    <h5 class="font-weight-bolder mb-0">Add Tender Entry:</h5>
+                  </div>
+                </div>
+              </div>
+            {% comment %} </div> {% endcomment %}
+          {% comment %} </div> {% endcomment %}
+        </div>
+        <div class="col-xl-1 col-sm-2 col-4 mb-xl-0 mb-4">
+          <div id="loading"></div>
+        </div>
+      </div>
+      <form method="post" action="{% url 'add_tender_save' %}" id="addLead">
+      <div class="card mt-4" style="padding:30px;" id="field">
+        {% if messages %}
+        <div class="form-group">
+        <div class="col-12">
+            {% for message in messages %}
+                {% if message.tags == "error" %}
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert" style="color:white; font-weight:600;">
+                    {{ message }}
+                    </div>
+                {% elif message.tags == "success" %}
+                    <div class="alert alert-success alert-dismissible fade show" role="alert" style="color:white; font-weight:600;">
+                    {{ message }}
+                    </div>
+                {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+                    <!-- <div class="row">
+                      <div class="col-sm-4">
+                        <div class="form-group">
+                          <label class="col-form-label">Download sample for Bulk Data:</label><br>
+                          <a href="/static/attachments/ZED Sample.xlsx" target="_blank"><button type="button" class="btn btn-dark">Download</button></a>
+                        </div>
+                      </div>
+                      <div class="col-sm-4">
+                        <div class="form-group">
+                          <label class="col-form-label">Bulk Data:</label>
+                          <input type="file" class="form-control" name="bulkData" accept=".xlsx, .xls, .csv" onchange="uploadBulkData()">
+                        </div>
+                      </div>
+                      <div class="col-sm-4"></div>
+                    </div>
+                    <div class="line-container">
+                        <div class="line"></div>
+                        <span class="or-text">OR</span>
+                        <div class="line"></div>
+                    </div> -->
+                    {% csrf_token %}
+                    <input type="hidden" class="form-control" name="enteredBy" value={{user.id}} readonly>
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                              <label for="recipient-name" class="col-form-label">Tender Portal:</label>
+                              <select class="form-control" name="tenderPortal" >
+                                <option selected='yes' value="" >---Select option---</option> 
+                                <option value="Gem Portal">Gem Portal</option> 
+                                <option value="Tender 24*7">Tender 24*7</option> 
+                                <option value="Tender Wizard">Tender Wizard</option> 
+                                <option value="E Procurement/State wise">E Procurement/State wise</option> 
+                                <option value="IREPS">IREPS</option> 
+                              </select>                            
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="recipient-name" class="col-form-label">Organization Name:</label>
+                                <input type="text" class="form-control" name="organization_name" placeholder="Enter Organization Name" required>                           
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="recipient-name" class="col-form-label">Tender No:</label>
+                                <input type="text" class="form-control" name="tender_no" placeholder="Enter Tender No">
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="recipient-name" class="col-form-label">Tender receiving Date:</label>
+                                <input type="date" class="form-control" name="tender_receiving_date" placeholder="Enter Unit Address">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                              <label for="message-text" class="col-form-label">Tender Fee:</label>
+                              <input type="number" class="form-control" name="tender_fee" placeholder="Enter Tender Fee">
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="recipient-name" class="col-form-label">Website Registration charges:</label>
+                                <input type="number" class="form-control" name="website_registration_charges" placeholder="Enter Website Registration charges">
+                            </div>
+                        </div>
+                        <!-- <div class="col-sm-4">
+                            <div class="form-group">
+                              <label for="message-text" class="col-form-label">Country:</label>
+                              <select name="country" class="form-control" id="country">
+                                <option selected='yes' value="" >---Please Choose an option---</option>
+                                {% for code, name in countries %} 
+                                <option value="{{ name }}" data-code="{{code}}">{{ name }}</option> 
+                                {% endfor %}
+                            </select>
+                            </div>
+                        </div> -->
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                              <label for="message-text" class="col-form-label">EMD Amount:</label>
+                              <input type="number" class="form-control" name="emd_amount" placeholder="Enter EMD Amount">
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                              <label for="message-text" class="col-form-label">EMD No:</label>
+                              <input type="text" class="form-control" name="emd_no" placeholder="Enter EMD No">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="recipient-name" class="col-form-label">Mode of Tender:</label>
+                                <select class="form-control" name="mode_of_tender">
+                                  <option selected='yes' value="" >---Select option---</option>
+                                  <option value="Online">Online</option>
+                                  <option value="Offline">Offline</option>
+                                </select>
+                            </div>
+                        </div>
+                          <div class="col-sm-3">
+                              <div class="form-group">
+                                <label for="recipient-name" class="col-form-label">Select Standards:</label>
+                                <div class="abc">
+                                    <div onclick="toggleCustomSelect('standard')">
+                                        <input class="inp" placeholder="--Select Options--" id="optionSelect" readonly>
+                                    </div>
+                                    <div class="bck">
+                                        <div class="custom-selectyu" id="standard-dropdown"> <!-- Added overflow-y: auto -->
+                                            <div class="form-group">
+                                                <input type="text" class="form-control" id="filterInput" placeholder="Type to filter..." oninput="handleSearch(this)">
+                                            </div>
+                                            <div class="options-container">
+                                              {% for standName in standard %}
+                                                <div class="option" data-value="{{standName}}" onclick="handleOptionClick(this)">
+                                                  <span>{{standName}}</span>
+                                                  <span class="ri-check-fill tick-icon"></span>
+                                                </div>
+                                                {% endfor %}
+                                                <div class="option" data-value="Others" onclick="handleOptionClick(this)">
+                                                  <span>Others</span>
+                                                  <span class="ri-check-fill tick-icon"></span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                              </div>
+                          </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                              <label for="message-text" class="col-form-label">Tender Filling Date:</label>
+                              <input type="date" class="form-control" name="tender_filling_date" placeholder="Enter Agency ID">
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                              <label for="message-text" class="col-form-label">Tender Due Date:</label>
+                              <input type="date" class="form-control" name="tender_due_date" placeholder="Enter Agency ID">
+                            </div>
+                        </div>
+                      </div>
+                    <div class="row">
+                        <div class="col-sm-3">
+                          <div class="form-group">
+                            <label for="recipient-name" class="col-form-label">Tender Value:</label>
+                            <input type="number" class="form-control" name="tender_value" placeholder="Tender Value">
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label for="recipient-name" class="col-form-label">Quoted Value</label>                         
+                            <input type="number" class="form-control" name="quoted_value" placeholder="Quoted Value">
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                          <label for="message-text" class="col-form-label">Tender opening Date:</label>
+                          <input type="date" class="form-control" name="tender_opening_date" placeholder="Enter E-Mail">
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label for="recipient-name" class="col-form-label">IP:</label>                        
+                            <select class="form-control" name="ip">
+                              <option selected='yes' value="" >---Select option---</option>
+                              {% for user in ip %}
+                                <option value="{{ user.id }}">{{ user.name }}</option>
+                              {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label for="recipient-name" class="col-form-label">Current Status:</label> 
+                            <select class="form-control" name="current_status">
+                              <option selected='yes' disabled="yes" value="" >---Select option---</option>
+                              <option value="2">In Progress</option>
+                              <option value="1">Won</option>
+                              <option value="3">Completed</option>
+                              <option value="4">On Hold</option>
+                              <option value="5">Cancelled</option>
+                              <option value="0">Lost</option>
+                            </select>                       
+                        </div>
+                    </div>
+                    <div class="col-sm-3">
+                        <div class="form-group">
+                            <label for="recipient-name" class="col-form-label">Reason of Lost:</label>                        
+                           <input type="text" class="form-control" name="reason_of_lost" placeholder="Enter Reason of Lost">
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-sm-4">
+                            <div class="form-group">
+                              <label for="recipient-name" class="col-form-label">Assigned To Team:</label>
+                              <select class="form-control" name="assignedToteam" >
+                                <option selected="yes" disabled="yes" >---Please Choose an option---</option> 
+                                {% for teamUsers in teamUsers %}
+                                  <option value="{{ teamUsers.id }}">{{ teamUsers.username }}</option>
+                                {% endfor %}                                   
+                              </select>                            
+                            </div>
+                          </div>
+                          
+                </div>
+                <input name="getDataCollected" type="hidden">
+                <div class="modal-footer">
+                  <button type="button" class="btn bg-gradient-primary" onclick="preview('open')">Submit</button>
+                </div>
+                {% comment %} </div> {% endcomment %}
+                  </div>
+                </div>
+              </div>
+               <div class="card mt-4" id="preview" style="display:none;">
+                <div class="card-body">
+                <div class="table-responsive p-0">
+                      <div class="modal-body">
+                          <div class="row">
+                            <div class="col-sm-3">
+                              <label for="recipient-name" class="col-form-label">Tender Portal:</label>                  
+                            </div>
+                            <div class="col-sm-9"><span getvalue="tenderPortal"></span></div>
+                          </div>
+                          <div class="row">
+                            <div class="col-sm-3">
+                                <label for="recipient-name" class="col-form-label">Organization Name:</label>                          
+                            </div>
+                            <div class="col-sm-9"><span getvalue="organization_name"></span></div>
+                          </div>
+                          <div class="row">
+                            <div class="col-sm-3">
+                              <label for="recipient-name" class="col-form-label">Tender No:</label>                    
+                            </div>
+                            <div class="col-sm-9"><span getvalue="tender_no"></span></div>
+                          </div>
+                          <div class="row">
+                            <div class="col-sm-3">
+                              <label for="recipient-name" class="col-form-label">Tender receiving Date:</label>                           
+                            </div>
+                            <div class="col-sm-9"><span getvalue="tender_receiving_date"></span></div>
+                          </div>
+      
+                            <div class="row">
+                              <div class="col-sm-3">
+                                  <label for="recipient-name" class="col-form-label">Tender Fee:</label>                           
+                              </div>
+                              <div class="col-sm-9"><span getvalue="tender_fee"></span></div>
+                            </div>
+                            <div class="row">
+                              <div class="col-sm-3">
+                                  <label for="recipient-name" class="col-form-label">Website Registration charges:</label>                           
+                              </div>
+                              <div class="col-sm-9"><span getvalue="website_registration_charges"></span></div>
+                            </div>
+                            <div class="row">
+                              <div class="col-sm-3">
+                                  <label for="recipient-name" class="col-form-label">EMD Amount:</label>                          
+                              </div>
+                              <div class="col-sm-9"><span getvalue="emd_amount"></span></div>
+                            </div>
+                            <div class="row">
+                              <div class="col-sm-3">
+                                  <label for="message-text" class="col-form-label">EMD No:</label>                          
+                              </div>
+                              <div class="col-sm-9"><span getvalue="emd_no"></span></div>
+                            </div>
+      
+                          <div class="row">
+                              <div class="col-sm-3">
+                                <label for="recipient-name" class="col-form-label">Mode of Tender:</label>
+                              </div>
+                              <div class="col-sm-9"><span getvalue="mode_of_tender"></span></div>
+                          </div>
+                          <div class="row">
+                              <div class="col-sm-3">
+                                    <label for="message-text" class="col-form-label">Tender Filling Date:</label>
+                              </div>
+                              <div class="col-sm-9"><span getvalue="tender_filling_date"></span></div>
+                          </div>
+                          <div class="row">
+                              <div class="col-sm-3">
+                                    <label for="message-text" class="col-form-label">Tender Due Date:</label>
+                              </div>
+                              <div class="col-sm-9"><span getvalue="tender_due_date"></span></div>
+                          </div>
+      
+                          <div class="row">
+                              <div class="col-sm-3">
+                                  <label for="recipient-name" class="col-form-label">Tender Value:</label>
+                              </div>
+                              <div class="col-sm-9"><span getvalue="tender_value"></span></div>
+                          </div>
+                          <div class="row">
+                              <div class="col-sm-3">
+                                  <label for="recipient-name" class="col-form-label">Quoted Value:</label>
+                              </div>
+                              <div class="col-sm-9"><span getvalue="quoted_value"></span></div>
+                          </div>
+                          <div class="row">
+                              <div class="col-sm-3">
+                                    <label for="message-text" class="col-form-label">Tender opening Date:</label>
+                              </div>
+                              <div class="col-sm-9"><span getvalue="tender_opening_date"></span></div>
+                          </div>
+                          <div class="row">
+                                <div class="col-sm-3">
+                                    <label for="message-text" class="col-form-label">Standards:</label>
+                                </div>
+                                <div class="col-sm-9"><span getvalue="standard"></span></div>
+                          </div>
+                         
+                          <div class="row">
+                              <div class="col-sm-3">
+                                    <label for="message-text" class="col-form-label">Assigned To Team:</label>                          
+                              </div>
+                              <div class="col-sm-9"><span getvalue="assignedToteam"></span></div>
+                          </div>
+                         
+                        <div class="modal-footer">
+                          <button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="preview('close')">Back</button>
+                          <button type="button" class="btn bg-gradient-primary" onclick="collectData()">Add</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+            </form>
+            <form id="formSubmit" method="POST"action="{% url 'uploadBulkData' %}" enctype="multipart/form-data">
+              {% csrf_token %}
+              <input type="hidden" name="jsonData">
+            </form>
+    </div>
+  </div>
+  {% comment %} modal {% endcomment %}
+<script>
+  function uploadBulkData()
+  {
+    var filesInput = document.querySelector(`input[name=bulkData]`);
+    var files = filesInput.files;
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      const data = new Uint8Array(event.target.result);
+      const workbook = XLSX.read(data, { type: 'array' });
+      const sheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[sheetName];
+      const jsonData = XLSX.utils.sheet_to_json(worksheet, {
+        raw: false,
+        defval: '',
+        cellText: true, // Ensures cell values are interpreted as text
+      });
+      jsonData.forEach(row => {
+      Object.keys(row).forEach(key => {
+        const cleanKey = key.replace(/\s+/g, ''); // Remove spaces
+        if (cleanKey !== key) {
+          row[cleanKey] = row[key]; // Add new key with value
+          delete row[key]; // Delete old key
+        }
+      });
+    });
+
+    console.log(jsonData);
+      document.querySelector("input[name=jsonData]").value = JSON.stringify(jsonData);
+      $('#formSubmit').submit();
+    };
+    reader.readAsArrayBuffer(files[0]);
+  }
+  function enquiry_st(vall)
+  {
+      
+    if (vall === 'Training' || vall === 'Certification') {
+      $("#trainingType").show();
+      $("#trainingSubType").toggle(vall === 'Training');
+    }
+
+      if (vall == 'QCI Services')
+      {
+        document.querySelector("#standard-dropdown .options-container").innerHTML += `
+          <div class="option" data-value="Zed" onclick="handleOptionClick(this)">
+            <span>Zed</span>
+            <span class="ri-check-fill tick-icon"></span>
+          </div>`;
+      }
+      else{
+        const optionsContainer = document.querySelector("#standard-dropdown .options-container");
+        const optionToRemove = optionsContainer.querySelector(".option[data-value='Zed']");
+        if (optionToRemove) {
+          optionsContainer.removeChild(optionToRemove);
+        }
+      }
+  }
+  function enquiry_mar(vall)
+  {
+        if(vall == "RA" || vall == "MSB" || vall == "Satellite Office" || vall == "Corporate")
+        {
+          $("#corporate_form").hide();
+          $("#tenderDetail").hide();
+        $('#loading').html(`<img src="{% static 'img/loading-gif.gif' %}"style="height:45px;">`);
+        var csrf_token = $('[name="csrfmiddlewaretoken"]').val();
+        $.ajax({
+          url: '/fetchIP/',
+          type: 'POST',
+          headers: {"X-CSRFToken": csrf_token},
+          data: {'val': vall, csrfmiddlewaretoken: csrf_token},
+          success: function(res) {
+            $("[name=ip]").html('');
+            let selectOptions = `<option selected="yes" disabled="yes" >---Please Choose an option---</option> `; 
+            console.log(res);
+            res.data.forEach(function(item) {
+
+                selectOptions += `<option value="${item.id}">${item.name}</option>`;
+            });
+            $('#loading').html(``);
+            $("[name=ip]").html(selectOptions);
+            $("#ip_form").show();
+          },
+          error: function(jqXHR, textStatus, errorThrown) {
+              console.log("Error:", textStatus, errorThrown);
+          }
+        });
+      }
+      else if(vall == "Direct")
+      {
+        $("#ip_form").hide();
+        $("#tenderDetail").hide();
+        // $("#corporate_form").show();
+      }
+      else if(vall == "Tender"){
+        $("#tenderDetail").show();
+        $("#corporate_form").hide();
+        $("#ip_form").hide();
+        $("#trainingType").hide();
+      }
+      else{
+        $("#corporate_form").hide();
+        $("#tenderDetail").hide();
+        $("#ip_form").hide();
+        $("#trainingType").hide();
+      }
+  }
+  function corporate_details(vall)
+  {
+    if(vall == 'Corporate')
+    {
+      $("[name=company_name]").prop("required",true);
+    }
+    else{
+      $("[name=company_name]").prop("required",false);
+    }
+  }
+  function VVBDetails(val)
+  {
+    let vvbDetails = document.querySelector("#vvbDetails");
+
+    vvbDetails.innerHTML = `
+      <table class="table table-bordered">
+        <thead>
+          <tr>
+            <th scope="col">Standard</th>
+            <th scope="col">VVB Services</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${val.map((item, index) => `
+            <tr>
+              <td>${item}</td>
+              <td>
+                <input type="radio" name="vvbService${index}" id="vvbCertificate${index}">
+                <label for="vvbCertificate${index}">Certification</label>
+                <input type="radio" name="vvbService${index}" id="vvbReport${index}">
+                <label for="vvbReport${index}">Reporting & Audit</label> 
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+    
+    vvbDetails.style.display = "block";
+
+  }
+  function collectData()
+  {
+    let StandardValues = [];
+    let standardOptions = document.querySelectorAll('#standard-dropdown .option.active');
+    standardOptions.forEach(option => {
+        const value = option.getAttribute('data-value');
+        StandardValues.push(value);
+    });
+
+    document.querySelector("input[name=getDataCollected]").value = JSON.stringify(StandardValues);
+    $("#addLead").submit();
+  }
+
+  </script>
+  <script>
+
+    function toggleCustomSelect(id) {
+      const customSelect = document.querySelector(`#${id}-dropdown`);
+      customSelect.classList.toggle('show');
+    }     
+
+    function handleSearch(filterInput){
+      const options = document.querySelectorAll('.option');
+      const filterValue = filterInput.value.toLowerCase();
+      options.forEach(option => {
+        const text = option.textContent.toLowerCase();
+        if (text.includes(filterValue)) {
+          option.style.display = 'flex';
+        } else {
+          option.style.display = 'none';
+        }
+      });
+    }
+
+    function handleOptionClick(option) {
+      option.classList.toggle('active');
+      const tickIcon = option.querySelector('.tick-icon');
+      if (option.classList.contains('active')) {
+        tickIcon.classList.add('show');
+      } else {
+        tickIcon.classList.remove('show');
+      }
+      document.querySelector("#optionSelect").value = document.querySelectorAll('#standard-dropdown .option.active').length + " Selected";
+
+      let selectedOpt = [...document.querySelectorAll('#standard-dropdown .option.active')].map(el => el.getAttribute('data-value'));
+      document.getElementById("others_form").style.display = (selectedOpt.includes('Others')) ? "block" : "none";
+      if(document.querySelector("select[name=enquiry]").value == 'VVBs')
+        VVBDetails(selectedOpt);
+      else
+        document.getElementById("vvbDetails").style.display = "none";
+    }
+    // Add event listener to close dropdown when clicking outside
+    document.addEventListener('click', function(event) {
+      const customSelect = document.querySelector('.custom-selectyu');
+      const clickInside = customSelect.contains(event.target) || event.target.closest('.inp');
+      
+      if (!clickInside && customSelect.classList.contains('show')) {
+          customSelect.classList.remove('show');
+       }
+    });
+  </script>
+  <script>
+    $(document).ready(function() {
+                $.ajax({
+                    url: '/get_cities/',
+                    type: 'GET',
+                    data: {'code': "356"},
+                    success: function(res) {
+                        $('#city').empty();
+                        // Iterate through each city received from the server and append as an option
+                        $('#city').append('<option selected="yes" disabled="yes" >---Please Choose an option---</option>');
+                        $.each(res.cities, function(index, city) {
+                            $('#city').append('<option value="' + city + '">' + city + '</option>');
+                        });
+                        // Enable the city select box
+                        $('#city').prop('disabled', false);
+                        //$('#currency').val(res.currency);
+                    },
+                    error: function(jqXHR, textStatus, errorThrown) {
+                        console.log("Error:", textStatus, errorThrown);
+                    }
+                });
+    });
+  </script>
+  <script>
+  function preview(res)
+    {
+      if(res == 'open')
+      {
+        $("span[getvalue='tenderPortal']").html($("select[name='tenderPortal']").val());
+        $("span[getvalue='organization_name']").html($("input[name='organization_name']").val());
+        $("span[getvalue='tender_no']").html($("input[name='tender_no']").val());
+        $("span[getvalue='tender_receiving_date']").html($("input[name='tender_receiving_date']").val());
+        $("span[getvalue='tender_fee']").html($("input[name='tender_fee']").val());
+        $("span[getvalue='website_registration_charges']").html($("input[name='website_registration_charges']").val());
+        $("span[getvalue='emd_amount']").html($("input[name='emd_amount']").val());
+        $("span[getvalue='emd_no']").html($("input[name='emd_no']").val());
+        $("span[getvalue='mode_of_tender']").html($("select[name='mode_of_tender']").val());
+        $("span[getvalue='tender_filling_date']").html($("input[name='tender_filling_date']").val());
+        $("span[getvalue='tender_due_date']").html($("input[name='tender_due_date']").val());
+        $("span[getvalue='tender_value']").html($("input[name='tender_value']").val());
+        $("span[getvalue='quoted_value']").html($("input[name='quoted_value']").val());
+        $("span[getvalue='tender_opening_date']").html($("input[name='tender_opening_date']").val());
+        $("span[getvalue='directType']").html($("select[name='directType']").val());
+        $("span[getvalue='ip']").html(($("select[name='market_form']").val() == 'Direct')?'N/A':$("select[name='ip'] option:selected").text());
+        $("span[getvalue='assignedToteam']").html($("select[name='assignedToteam'] option:selected").text());
+        // $("span[getvalue='market_form']").html($("select[name='market_form'] option:selected").text());
+        // $("span[getvalue='lead']").html($("select[name='lead'] option:selected").text());
+        // $("span[getvalue='observer']").html($("select[name='observer'] option:selected").text());
+        // $("span[getvalue='supporter']").html($("select[name='supporter'] option:selected").text());
+        // $("span[getvalue='supporter']").html($("select[name='supporter'] option:selected").text());
+        let StandardValues = '';
+        let standardOptions = document.querySelectorAll('#standard-dropdown .option.active');
+        standardOptions.forEach(option => {
+          const value = option.getAttribute('data-value');
+          StandardValues += `${value} , `;
+        });
+        $("span[getvalue='standard']").html(StandardValues);
+        document.getElementById("preview").style.display = "block";
+        document.getElementById("field").style.display = "none";
+      }
+      else if(res == 'close')
+      {
+        document.getElementById("field").style.display = "block";
+        document.getElementById("preview").style.display = "none";
+      }
+    }
+  
+  </script>
+  {% endblock content %}

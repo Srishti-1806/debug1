@@ -1,0 +1,2618 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+{% block content %}
+<style>
+  .custom-selectyu {
+    display: none;
+    position: absolute;
+    width: 100%;
+    padding: 15px;
+    max-height: 200px;
+    /* Set a max height for scrolling */
+    background-color: #f9f9f9;
+    overflow-y: scroll;
+    box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+    z-index: 2;
+    /* Make sure the dropdown appears above other content */
+  }
+
+  .custom-selectyu.show {
+    display: block;
+    z-index: 2;
+    overflow-y: scroll;
+  }
+
+  .inp {
+    height: 40px;
+    width: 100%;
+    border: 1px solid #b2b2b2;
+    outline: none;
+    padding-left: 15px;
+    position: relative;
+    /* Ensures the input is positioned correctly relative to parent */
+    z-index: 1;
+    /* Ensures the input is above the background but below the options */
+  }
+
+
+  .tick-icon {
+    display: none;
+    /* Initially hide the tick icon */
+  }
+
+  .tick-icon.show {
+    display: block;
+    /* Show the tick icon when the "show" class is present */
+    color: white;
+    font-size: 15px;
+    padding-right: 10px;
+  }
+
+
+  .option {
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    padding-left: 10px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+    margin-bottom: 2px;
+  }
+
+  .option.active {
+    color: white;
+    background-color: #006eff;
+    display: flex;
+    justify-content: space-between;
+    padding-left: 10px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+    margin-bottom: 2px;
+  }
+
+  .line-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .line {
+    flex: 1;
+    height: 1px;
+    background-color: #000;
+    /* Change to desired color */
+    margin: 0 10px;
+  }
+
+  .or-text {
+    padding: 0 10px;
+    font-weight: bold;
+    color: #000;
+    /* Change to desired color */
+  }
+
+  .redborder {
+    border: 1px red solid !important;
+  }
+
+  .my-swal-title {
+    font-size: 16px !important;
+  }
+
+  .my-swal-button,
+  .my-small-button,
+  .my-red-button {
+    font-size: 12px !important;
+    padding: 6px 12px !important;
+  }
+
+  .my-red-button {
+    background-color: #dc3545 !important;
+    color: white !important;
+    border: none !important;
+    border-radius: 4px !important;
+  }
+
+  .mainbflex {
+    display: flex;
+    justify-content: flex-start;
+    align-items: flex-start;
+  }
+
+  .mainbflex>label {
+    margin-right: 10px;
+    font-size: 30px;
+    margin-bottom: 0px;
+
+  }
+
+  .amn {
+    font-size: 11px;
+    margin-top: 3px;
+  }
+
+  .b012-smart-select .select2-container { width: 100% !important; }
+  .b012-smart-select .select2-container .select2-selection--single { display: flex; align-items: center; height: 46px; padding: 0 2.7rem 0 2.65rem; border: 1px solid #cfe0f6; border-radius: 10px; background: linear-gradient(180deg, #fff, #f8fbff); box-shadow: 0 5px 14px rgba(30, 64, 175, .06); transition: border-color .16s ease, box-shadow .16s ease, transform .16s ease; }
+  .b012-smart-select .select2-container .select2-selection--single::before { position: absolute; top: 50%; left: .82rem; display: inline-flex; align-items: center; justify-content: center; width: 25px; height: 25px; border-radius: 7px; background: #eaf3ff; color: #075ee8; font-family: remixicon; font-size: .82rem; transform: translateY(-50%); }
+  .b012-smart-lead .select2-selection--single::before { content: "\f264"; }
+  .b012-smart-standard .select2-selection--single::before { content: "\ee9d"; }
+  .b012-smart-select .select2-container--open .select2-selection--single,
+  .b012-smart-select .select2-container--focus .select2-selection--single { border-color: #75a8ff; box-shadow: 0 0 0 4px rgba(7, 94, 232, .09), 0 7px 18px rgba(30, 64, 175, .08); transform: translateY(-1px); }
+  .b012-smart-select .select2-selection__rendered { padding: 0 !important; color: #20314f !important; font-size: .78rem; line-height: 44px !important; }
+  .b012-smart-select .select2-selection__placeholder { color: #8090aa !important; }
+  .b012-smart-select .select2-selection__arrow { top: 50% !important; right: .75rem !important; width: 24px !important; height: 24px !important; border-radius: 7px; background: #f0f5fc; transform: translateY(-50%); }
+  .b012-smart-select .select2-selection__arrow b { top: 45% !important; left: 50% !important; border-width: 5px 4px 0 !important; border-color: #52709c transparent transparent !important; transform: translate(-50%, -50%); }
+  .select2-container .b012-smart-menu { overflow: hidden; margin-top: 6px; border: 1px solid #d6e4f5; border-radius: 12px; background: #fff; box-shadow: 0 18px 42px rgba(31, 64, 120, .18); }
+  .b012-smart-menu .select2-search--dropdown { padding: .65rem; background: #f8fbff; }
+  .b012-smart-menu .select2-search__field { height: 38px; padding: 0 .8rem; border: 1px solid #d9e5f3 !important; border-radius: 8px; color: #2e466c; font-size: .74rem; outline: 0; }
+  .b012-smart-menu .select2-search__field:focus { border-color: #75a8ff !important; box-shadow: 0 0 0 3px rgba(7, 94, 232, .08); }
+  .b012-smart-menu .select2-results__options { max-height: 260px !important; padding: .35rem; }
+  .b012-smart-menu .select2-results__option { margin: .12rem 0; padding: .58rem .65rem; border-radius: 8px; color: #334a70; font-size: .74rem; }
+  .b012-smart-menu .select2-results__option--highlighted[aria-selected] { background: #edf4ff; color: #075ee8; }
+  .b012-smart-menu .select2-results__option[aria-selected="true"] { background: #075ee8; color: #fff; }
+  .b012-smart-option { display: flex; align-items: center; gap: .6rem; }
+  .b012-smart-option-icon { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 27px; height: 27px; border-radius: 8px; background: #eaf3ff; color: #075ee8; font-size: .82rem; }
+  .select2-results__option[aria-selected="true"] .b012-smart-option-icon { background: rgba(255,255,255,.18); color: #fff; }
+  .b012-smart-option-title, .b012-smart-option-meta { display: block; }
+  .b012-smart-option-title { font-weight: 700; }
+  .b012-smart-option-meta { margin-top: .1rem; color: #8391a8; font-size: .61rem; }
+</style>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="row">
+        <div class="col-xl-11 col-sm-10 col-8 mb-xl-0 mb-4">
+          {% comment %} <div class="card"> {% endcomment %}
+            {% comment %} <div class="card-body p-3"> {% endcomment %}
+              <div class="row">
+                <div class="col-md-1 col-3">
+                  <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
+                    <i class="ri-attachment-line text-lg opacity-10" aria-hidden="true"></i>
+                  </div>
+                </div>
+                <div class="col-md-11 col-9" style="display:flex; align-items:center;">
+                  <div class="numbers">
+                    <h5 class="font-weight-bolder mb-0">Edit B012 Pre Contract:</h5>
+                  </div>
+                </div>
+              </div>
+              {% comment %}
+            </div> {% endcomment %}
+            {% comment %} </div> {% endcomment %}
+        </div>
+        <div class="col-xl-1 col-sm-2 col-4 mb-xl-0 mb-4">
+          <div id="loading"></div>
+        </div>
+      </div>
+      <form method="post" action="{% url 'addLead_save' %}" id="addLead">
+        <div class="card mt-4" style="padding:30px;" id="field">
+          {% if messages %}
+          <div class="form-group">
+            <div class="col-12">
+              {% for message in messages %}
+              {% if message.tags == "error" %}
+              <div class="alert alert-danger alert-dismissible fade show" role="alert"
+                style="color:white; font-weight:600;">
+                {{ message }}
+              </div>
+              {% elif message.tags == "success" %}
+              <div class="alert alert-success alert-dismissible fade show" role="alert"
+                style="color:white; font-weight:600;">
+                {{ message }}
+              </div>
+              {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+
+
+          {% csrf_token %}
+          <input type="hidden" class="form-control" name="enteredBy" value={{user.id}} readonly>
+          <input type="hidden" class="form-control" name="b012" id="b012" value={{b012_id}} readonly>
+          
+          <!-- Common Selectors -->
+          <div class="row">
+            <div class="col-sm-6">
+              <div class="form-group b012-smart-select b012-smart-lead">
+                <label for="lead_id" class="dd">Select Lead</label>
+                <select class="form-control item_required_lead" name="lead_id" id="lead_id">
+                  <option selected value="">Select or search for a lead</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="col-sm-6">
+              <div class="form-group b012-smart-select b012-smart-standard">
+                <label for="standard_type" class="col-form-label">Select Standard Type </label>
+                <select class="form-control item_required_lead" name="standard_type" id="standard_type">
+                  <option selected value="">Choose a standard type</option>
+                  <option value="iso">ISO</option>
+                  <option value="mdr">MDR</option>
+                  <option value="food">Food Scheme</option>
+                  <option value="it_schemes">IT schemes</option>
+                  <option value="it">IT - BCMS</option>
+                  <option value="it_isms">IT - ISMS</option>
+                  <option value="it_pims">IT-PIMS</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+
+          <!-- ================= ISO FIELDS ================= -->
+          <div id="iso_fields" style="display:none;">
+            <h5 class="mt-3">ISO Fields</h5>
+
+            <div class="row">
+              <!-- Company Name -->
+              <div class="col-sm-6">
+                <div class="mb-3">
+                  <label for="company_name" class="form-label">Company Name</label>
+                  <input type="text" class="form-control" id="company_name" name="company_name" readonly>
+                </div>
+              </div>
+
+              <!-- Location -->
+              <div class="col-sm-6">
+                <label class="form-label">Location</label>
+                <div id="location-container">
+                  <div class="mb-2">
+                    <input type="text" class="form-control" name="location[]" readonly>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <!-- Temporary Number -->
+              <div class="col-sm-6">
+                <div class="mb-3">
+                  <label for="temporary_number" class="form-label">Temporary Number</label>
+                  <input type="text" class="form-control" id="temporary_number" name="temporary_number" readonly> 
+                </div>
+              </div>
+
+              <!-- PRA & RA -->
+              <div class="col-sm-6">
+                <div class="mb-3">
+                  <label class="form-label">Approximate Date</label>
+                  <div class="d-flex justify-content-between gap-3">
+                    <div class="flex-fill">
+                      <label for="pra" class="form-label">PRA</label>
+                      <input type="month" class="form-control" id="pra" name="pra">
+                    </div>
+                    <div class="flex-fill">
+                      <label for="ra" class="form-label">RA</label>
+                      <input type="month" class="form-control" id="ra" name="ra">
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Scope -->
+            <div class="row">
+              <div class="col-sm-12">
+                <div class="mb-3">
+                  <label for="scope" class="form-label">Scope</label>
+                  <textarea class="form-control" id="scope" name="scope" readonly></textarea>
+                </div>
+              </div>
+            </div>
+
+            <!-- Additional Info -->
+            <div class="row">
+              <div class="col-sm-12">
+                <div class="mb-3">
+                  <label for="additional_info" class="form-label">Additional Info</label>
+                  <textarea class="form-control" id="additional_info" name="additional_info" rows="3"></textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Different tables -->
+          <div id="table_iso" class="lead-table" style="display:none;">
+            <table class="table-bordered">
+              <thead class="thead-light">
+                <tr>
+                  <th style="width: 5%">SNo.</th>
+                  <th style="width: 45%">Stage / Description</th>
+                  <th style="width: 50%">Contract</th>
+                </tr>
+              </thead>
+              <tbody id="iso_rows">
+                <tr>
+                  <td>1</td>
+                  <td>Company Profile Quest. Filled</td>
+                  <td>
+                    <select class="form-control">
+                      <option>Yes</option>
+                      <option>No</option>
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <td>2</td>
+                  <td>Is the Geographic Location within the scope of accreditation</td>
+                  <td>
+                    <select class="form-control">
+                      <option value="">-- Select --</option>
+                      <option>Yes</option>
+                      <option>No</option>
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <td>3</td>
+                  <td>Any change to the proposal sent (if yes,Please write the review remarks)</td>
+                  <td>
+                    <select class="form-control">
+                      <option value="">-- Select --</option>
+                      <option>Yes</option>
+                      <option>No</option>
+                    </select>
+                    <textarea class="form-control mt-2" placeholder="If Yes, please write review remarks"></textarea>
+                  </td>
+                </tr>
+                <tr>
+                  <td>4</td>
+                  <td>Registration form B002 Filled or not</td>
+                  <td>
+                    <select class="form-control">
+                      <option value="">-- Select --</option>
+                      <option>Yes</option>
+                      <option>No</option>
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <td>5</td>
+                  <td>Applicable Technical Area as per scope/ IAF &amp; NACE CODE</td>
+                  <td><input type="text" class="form-control"></td>
+                </tr>
+                <tr>
+                  <td>6</td>
+                  <td>Risk Level / Complexity</td>
+                  <td>
+                    <select class="form-control">
+                      <option value="">-- Select Risk Level --</option>
+                      <option>Low</option>
+                      <option>Medium</option>
+                      <option>High</option>
+                    </select>
+                  </td>
+                </tr>
+                <tr>
+                  <td>7</td>
+                  <td>Outsource Processes</td>
+                  <td><textarea id="outsource_processes" class="form-control" readonly></textarea></td>
+                </tr>
+                <tr>
+                  <td>8</td>
+                  <td>No of Employees and Shifts</td>
+                  <td>
+                    <input id="number_shifts" type="text" class="form-control" placeholder="Enter number of shifts" readonly>
+                    <input id="number_employees" type="number" class="form-control mt-2"
+                      placeholder="Enter number of employees" readonly>
+                  </td>
+                </tr>
+                <tr>
+                  <td>9</td>
+                  <td>Statutory / Regulatory / Technological / Other Requirements</td>
+                  <td><textarea id="statutory_requirements" class="form-control" readonly></textarea></td>
+                </tr>
+                <tr>
+                  <td>10</td>
+                  <td>Non-applicable requirements (if any)</td>
+                  <td><textarea id="non_applicable" class="form-control" readonly></textarea></td>
+                </tr>
+                <tr>
+                  <td>11</td>
+                  <td>
+                    Justify if any other/night shift are to be included in the audit plan or excluded  
+                    <small class="text-muted">(consider activities & processes during shift working)</small>
+                  </td>
+                  <td><textarea class="form-control"></textarea></td>
+                </tr>
+                <tr>
+                  <td>12</td>
+                  <td>
+                    Mandays Reduction/Increase Justification (if any)
+                  </td>
+                  <td><textarea class="form-control"></textarea></td>
+                </tr>
+
+                 <tr id="row12">
+                  <td colspan="6">
+                    <table class="table table-sm table-bordered mb-0 w-100">
+                     <thead>
+                      <tr>
+                        <th>Accreditation</th>
+                        <th>Standard</th>
+                        <th>Expected Mandays</th>
+                        <th>Stage 1</th>
+                        <th>Stage 2</th>
+                        <th>Surveillance</th>
+                      </tr>
+                    </thead>
+                    
+                      <tbody id="accreditation_standard_table">
+                      </tbody>
+                    </table>
+                  </td>
+                </tr>
+
+
+              </tbody>
+            </table>
+          </div>
+
+          <div id="table_mdr" class="lead-table" style="display:none;">
+          <input type="text" class="form-control" id="mdr_temporary_number"  name="mdr_temporary_number" readonly> 
+
+  <!-- SECTION 1: Basic Information -->
+  <h5 class="fw-bold mb-2">Audit Type: Initial</h5>
+  <h4 class="fw-bold text-center mb-3">1. Basic Information</h4>
+  <table class="table table-bordered">
+    <thead class="table-light">
+      <tr>
+        <th style="width: 30%;">Field</th>
+        <th style="width: 70%;">Details</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Client Name</td>
+        <td><input type="text" class="form-control" id="client_name" placeholder="Enter client name" readonly></td>
+      </tr>
+      <tr>
+        <td>Legal Entity Name (as per CDSCO Portal)</td>
+        <td><input type="text" class="form-control" id="legal_entity_name" placeholder="Enter legal entity name"></td>
+      </tr>
+      <tr>
+        <td>Registered Office Address</td>
+        <td><textarea class="form-control" id="registered_office_address" placeholder="Enter address"></textarea></td>
+      </tr>
+      <tr>
+        <td>Manufacturing Site Address</td>
+        <td><textarea class="form-control" id="manufacturing_site_address" placeholder="Enter address"></textarea></td>
+      </tr>
+      <tr>
+        <td>CDSCO License No. / File No. (if applicable)</td>
+        <td><input type="text" class="form-control" id="cdsco_license_no" placeholder="Enter license or file number"></td>
+      </tr>
+      <tr>
+        <td>Manufacturing Licence Category</td>
+        <td>
+          <select class="form-control" id="manufacturing_license_category">
+            <option value="">-- Select --</option>
+            <option>Class A</option>
+            <option>Class B</option>
+            <option>Class C</option>
+            <option>Class D</option>
+          </select>
+        </td>
+      </tr>
+      <tr>
+        <td>Audit Type</td>
+        <td>
+          <select class="form-control" id="audit_type">
+            <option value="">-- Select --</option>
+            <option>MDR Compliance</option>
+            <option>Quality Management System</option>
+            <option>Technical File</option>
+          </select>
+        </td>
+      </tr>
+      <tr>
+        <td>Audit Scope</td>
+        <td><textarea class="form-control" id="audit_scope" placeholder="Enter audit scope"></textarea></td>
+      </tr>
+      <tr>
+        <td>Audit Reference No.</td>
+        <td><input type="text" class="form-control" id="audit_ref_no" placeholder="Enter reference number"></td>
+      </tr>
+      <tr>
+        <td>Quotation / Proposal Ref. No.</td>
+        <td><input type="text" class="form-control" id="quotation_ref_no" placeholder="Enter proposal reference"></td>
+      </tr>
+      <tr>
+        <td>Date of Proposal</td>
+        <td><input type="date" class="form-control" id="date_of_proposal"></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <hr class="my-4">
+
+  <!-- SECTION 2: Contract Review – Legal and Administrative -->
+  <h4 class="fw-bold text-center mb-3">2. Contract Review – Legal and Administrative</h4>
+  <table class="table table-bordered">
+    <thead class="table-light">
+      <tr>
+        <th style="width: 5%;">Sr. No.</th>
+        <th style="width: 55%;">Review Point</th>
+        <th style="width: 20%;">Yes / No / NA</th>
+        <th style="width: 20%;">Remarks / Comments</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1</td>
+        <td>The client’s application / request for audit received in prescribed format.</td>
+        <td>
+          <select class="form-control">
+            <option>Yes</option>
+            <option>No</option>
+            <option>NA</option>
+          </select>
+        </td>
+        <td><textarea class="form-control" rows="1"></textarea></td>
+      </tr>
+      <tr>
+        <td>2</td>
+        <td>Legal entity verified as per CDSCO registration/licence.</td>
+        <td>
+          <select class="form-control">
+            <option>Yes</option>
+            <option>No</option>
+            <option>NA</option>
+          </select>
+        </td>
+        <td><textarea class="form-control" rows="1"></textarea></td>
+      </tr>
+      <tr>
+        <td>3</td>
+        <td>The scope of certification / audit is clearly defined and agreed.</td>
+        <td>
+          <select class="form-control">
+            <option>Yes</option>
+            <option>No</option>
+            <option>NA</option>
+          </select>
+        </td>
+        <td><textarea class="form-control" rows="1"></textarea></td>
+      </tr>
+      <tr>
+        <td>4</td>
+        <td>The organization is eligible under the CDSCO notified class of medical devices.</td>
+        <td>
+          <select class="form-control">
+            <option>Yes</option>
+            <option>No</option>
+            <option>NA</option>
+          </select>
+        </td>
+        <td><textarea class="form-control" rows="1"></textarea></td>
+      </tr>
+      <tr>
+        <td>5</td>
+        <td>The contract includes applicable terms & conditions, payment schedule, and confidentiality clause.</td>
+        <td>
+          <select class="form-control">
+            <option>Yes</option>
+            <option>No</option>
+            <option>NA</option>
+          </select>
+        </td>
+        <td><textarea class="form-control" rows="1"></textarea></td>
+      </tr>
+      <tr>
+        <td>6</td>
+        <td>Impartiality and conflict of interest reviewed as per ISO 17021 & NB policy.</td>
+        <td>
+          <select class="form-control">
+            <option>Yes</option>
+            <option>No</option>
+            <option>NA</option>
+          </select>
+        </td>
+        <td><textarea class="form-control" rows="1"></textarea></td>
+      </tr>
+      <tr>
+        <td>7</td>
+        <td>NDA (Non-Disclosure Agreement) executed with client and auditors.</td>
+        <td>
+          <select class="form-control">
+            <option>Yes</option>
+            <option>No</option>
+            <option>NA</option>
+          </select>
+        </td>
+        <td><textarea class="form-control" rows="1"></textarea></td>
+      </tr>
+      <tr>
+        <td>8</td>
+        <td>Client’s regulatory status verified (valid manufacturing/import license under GSR 78(E)).</td>
+        <td>
+          <select class="form-control">
+            <option>Yes</option>
+            <option>No</option>
+            <option>NA</option>
+          </select>
+        </td>
+        <td><textarea class="form-control" rows="1"></textarea></td>
+      </tr>
+      <tr>
+        <td>9</td>
+        <td>Client declared compliance to Indian MDR 2017, Schedule V, and Quality Management System requirements.</td>
+        <td>
+          <select class="form-control">
+            <option>Yes</option>
+            <option>No</option>
+            <option>NA</option>
+          </select>
+        </td>
+        <td><textarea class="form-control" rows="1"></textarea></td>
+      </tr>
+      <tr>
+        <td>10</td>
+        <td>Any litigation or suspension of license pending with CDSCO.</td>
+        <td>
+          <select class="form-control">
+            <option>Yes</option>
+            <option>No</option>
+            <option>NA</option>
+          </select>
+        </td>
+        <td><textarea class="form-control" rows="1"></textarea></td>
+      </tr>
+    </tbody>
+  </table>
+
+<!-- SECTION 3: Technical Review -->
+<h4 class="fw-bold text-center mb-3 mt-4">3. Technical Review</h4>
+<table class="table table-bordered">
+  <thead class="table-light">
+    <tr>
+      <th style="width: 5%;">Sr. No.</th>
+      <th style="width: 55%;">Review Point</th>
+      <th style="width: 20%;">Yes / No / NA</th>
+      <th style="width: 20%;">Remarks / Comments</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>Device(s) classification verified as per MDR 2017, First.</td>
+      <td>
+        <select class="form-control">
+          <option>Yes</option><option>No</option><option>NA</option>
+        </select>
+      </td>
+      <td><textarea class="form-control" rows="1"></textarea></td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>Device intended use and risk class confirmed.</td>
+      <td>
+        <select class="form-control">
+          <option>Yes</option><option>No</option><option>NA</option>
+        </select>
+      </td>
+      <td><textarea class="form-control" rows="1"></textarea></td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>Product categories match the CDSCO-approved list.</td>
+      <td>
+        <select class="form-control">
+          <option>Yes</option><option>No</option><option>NA</option>
+        </select>
+      </td>
+      <td><textarea class="form-control" rows="1"></textarea></td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>Site infrastructure, production & testing facility described in the application.</td>
+      <td>
+        <select class="form-control">
+          <option>Yes</option><option>No</option><option>NA</option>
+        </select>
+      </td>
+      <td><textarea class="form-control" rows="1"></textarea></td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>Quality Management System implemented (ISO 13485:2016 or equivalent).</td>
+      <td>
+        <select class="form-control">
+          <option>Yes</option><option>No</option><option>NA</option>
+        </select>
+      </td>
+      <td><textarea class="form-control" rows="1"></textarea></td>
+    </tr>
+    <tr>
+      <td>6</td>
+      <td>Technical File / Device Master File available for review.</td>
+      <td>
+        <select class="form-control">
+          <option>Yes</option><option>No</option><option>NA</option>
+        </select>
+      </td>
+      <td><textarea class="form-control" rows="1"></textarea></td>
+    </tr>
+  </tbody>
+</table>
+
+<hr class="my-4">
+
+<!-- SECTION 4: Audit Resource Review -->
+<h4 class="fw-bold text-center mb-3 mt-4">4. Audit Resource Review</h4>
+<table class="table table-bordered">
+  <thead class="table-light">
+    <tr>
+      <th style="width: 5%;">Sr. No.</th>
+      <th style="width: 55%;">Review Point</th>
+      <th style="width: 20%;">Yes / No / NA</th>
+      <th style="width: 20%;">Remarks / Comments</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>Competent audit team assigned as per device class and scope.</td>
+      <td>
+        <select class="form-control">
+          <option>Yes</option><option>No</option><option>NA</option>
+        </select>
+      </td>
+      <td><textarea class="form-control" rows="1"></textarea></td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>Technical expert(s) allocated (if required).</td>
+      <td>
+        <select class="form-control">
+          <option>Yes</option><option>No</option><option>NA</option>
+        </select>
+      </td>
+      <td><textarea class="form-control" rows="1"></textarea></td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>Estimated audit man-days calculated as per CDSCO / NB guidelines.</td>
+      <td>
+        <select class="form-control">
+          <option>Yes</option><option>No</option><option>NA</option>
+        </select>
+      </td>
+      <td>
+  <div class="mb-2">
+    <label>Schedule Fourth Desktop Review</label>
+    <input type="number" class="form-control calc-input" id="sch_fourth_desktop" value="0">
+  </div>
+
+  <div class="mb-2">
+    <label>Schedule Fourth Onsite</label>
+    <input type="number" class="form-control calc-input" id="sch_fourth_onsite" value="0">
+  </div>
+
+  <div class="mb-2">
+    <label>Schedule Fourth Total M/d</label>
+    <input type="number" class="form-control" id="sch_fourth_total" value="0" readonly>
+  </div>
+
+  <div class="mb-2">
+    <label>Schedule Fifth</label>
+    <input type="number" class="form-control calc-input" id="sch_fifth" value="0">
+  </div>
+
+  <div class="mb-2">
+    <label>Report Writing</label>
+    <input type="number" class="form-control calc-input" id="report_writing" value="0">
+  </div>
+
+  <div class="mb-2">
+    <label>Total M/d</label>
+    <input type="number" class="form-control" id="total_md" value="0" readonly>
+  </div>
+</td>
+
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>Audit dates and logistics mutually agreed with client.</td>
+      <td>
+        <select class="form-control">
+          <option>Yes</option><option>No</option><option>NA</option>
+        </select>
+      </td>
+      <td><textarea class="form-control" rows="1"></textarea></td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>Audit plan approved by lead auditor / technical reviewer.</td>
+      <td>
+        <select class="form-control">
+          <option>Yes</option><option>No</option><option>NA</option>
+        </select>
+      </td>
+      <td><textarea class="form-control" rows="1"></textarea></td>
+    </tr>
+  </tbody>
+</table>
+
+<hr class="my-4">
+
+<!-- SECTION 5: Final Review and Authorization -->
+<h4 class="fw-bold text-center mb-3 mt-4">5. Final Review and Authorization</h4>
+<table class="table table-bordered text-center align-middle">
+  <thead class="table-light">
+    <tr>
+      <th>Reviewer</th>
+      <th>Select Reviewer</th>
+      <th>Signature</th>
+      <th>Date</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Contract Reviewer</td>
+      <td>
+        <select class="form-control" id="contract_reviewer"></select>
+      </td>
+      <td><input type="text" class="form-control" placeholder="Enter signature"></td>
+      <td><input type="date" class="form-control"></td>
+    </tr>
+
+    <tr>
+      <td>Technical Reviewer</td>
+      <td>
+        <select class="form-control" id="technical_reviewer"></select>
+      </td>
+      <td><input type="text" class="form-control" placeholder="Enter signature"></td>
+      <td><input type="date" class="form-control"></td>
+    </tr>
+
+    <tr>
+      <td>Approval by Certification Manager / Head – Audit</td>
+      <td>
+        <select class="form-control" id="manager_reviewer"></select>
+      </td>
+      <td><input type="text" class="form-control" placeholder="Enter signature"></td>
+      <td><input type="date" class="form-control"></td>
+    </tr>
+  </tbody>
+</table>
+
+
+<hr class="my-4">
+
+<!-- SECTION 6: Attachments / Supporting Documents -->
+<h4 class="fw-bold text-center mb-3 mt-4">6. Attachments / Supporting Documents</h4>
+
+<div class="p-3 border rounded shadow-sm bg-light mb-4">
+  <ul class="list-group list-group-flush">
+
+    <li class="list-group-item">
+      <label for="app_form_files" class="fw-bold d-block mb-1">
+        Application Form (MDQMS / MDR Audit)
+      </label>
+      <div id="existing_app_form_files_list" class="mb-2">
+          </div>
+      <input type="file" class="form-control" id="app_form_files" multiple>
+    </li>
+
+    <li class="list-group-item">
+      <label for="legal_form_files" class="fw-bold d-block mb-1">
+        Legal Form MD-03 or MD-04
+      </label>
+      <div id="existing_legal_form_files_list" class="mb-2">
+          </div>
+      <input type="file" class="form-control" id="legal_form_files" multiple>
+    </li>
+
+    <li class="list-group-item">
+      <label for="iso_cert_files" class="fw-bold d-block mb-1">
+        Valid ISO 13485 Certificate / CE Certificate
+      </label>
+      <div id="existing_iso_cert_files_list" class="mb-2">
+          </div>
+      <input type="file" class="form-control" id="iso_cert_files" multiple>
+    </li>
+
+  </ul>
+</div>
+
+<!-- Appendix Table placed BELOW as its own mini-section -->
+<div class="card border-0 shadow-sm my-4">
+  <div class="card-header  text-black text-center fw-bold" style="background-color: #d3d3d3;">
+    APPENDIX C – B012 : List of Medical Devices
+  </div>
+  <div class="card-body table-responsive">
+   <table class="table-bordered text-center" id="deviceListTable">
+        <thead>
+            <tr>
+                <th style="width: 12%;">Sno</th>
+                <th style="width: 12%;">Generic Name of Device</th>
+                <th style="width: 10%;">Brand Name (optional)</th>
+                <th style="width: 10%;">Medical Device Grouping Category</th>
+                <th style="width: 15%;">Grouping Description</th>
+                <th style="width: 12%;">Notified Category of Medical Device</th>
+                <th style="width: 8%;">Class of Device</th>
+                <th style="width: 8%;">Sterilization</th>
+                <th style="width: 8%;">Shelf Life</th>
+                <th style="width: 10%;">Intended Use</th>
+                <th style="width: 10%;">Device Master File</th>
+            </tr>
+        </thead>
+        <tbody id="deviceListTableBody">
+            
+        </tbody>
+    </table>
+  </div>
+</div>
+
+</div>
+
+
+          <input name="getDataCollected" type="hidden">
+          <div class="modal-footer">
+            <button type="button" class="btn bg-gradient-primary" id="b012_save">Update</button>
+          </div>
+          {% comment %}
+        </div> {% endcomment %}
+    </div>
+  </div>
+  </form>
+  <form id="formSubmit" method="POST" action="{% url 'uploadBulkData' %}" enctype="multipart/form-data">
+    {% csrf_token %}
+    <input type="hidden" name="jsonData">
+  </form>
+</div>
+</div>
+{% comment %} modal {% endcomment %}
+
+
+<script>
+function calculateAuditDays() {
+    const desktop = Number(document.getElementById("sch_fourth_desktop").value || 0);
+    const onsite = Number(document.getElementById("sch_fourth_onsite").value || 0);
+    const fifth = Number(document.getElementById("sch_fifth").value || 0);
+    const report = Number(document.getElementById("report_writing").value || 0);
+
+    // 1️⃣ Calculate: Schedule Fourth Total
+    const totalFourth = desktop + onsite;
+    document.getElementById("sch_fourth_total").value = totalFourth;
+
+    // 2️⃣ Final Total M/d
+    const finalTotal = totalFourth + fifth + report;
+    document.getElementById("total_md").value = finalTotal;
+}
+
+// Attach event listeners to all calc inputs
+document.querySelectorAll(".calc-input").forEach(input => {
+    input.addEventListener("input", calculateAuditDays);
+});
+</script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  // 🔥 GLOBAL ATTACHMENT STORAGE
+window.attachments_info = {
+    existing_files_app: [],
+    existing_files_legal: [],
+    existing_files_iso: [],
+    deleted_files_app: [],
+    deleted_files_legal: [],
+    deleted_files_iso: []
+};
+
+ window.deleteFile = function (fileName, containerId) {
+
+  if (!confirm(`Are you sure you want to delete the file: ${fileName}?`)) {
+      return;
+  }
+
+  // Remove UI element
+  const itemToRemove = document.querySelector(`#${containerId} [data-filename="${fileName}"]`);
+  if (itemToRemove) itemToRemove.remove();
+
+  console.log(`🗑 File deleted locally: ${fileName}`);
+
+  // 🔥 Track deleted and remove from existing
+  if (fileName.includes("app_form_files")) {
+      attachments_info.deleted_files_app.push(fileName);
+      attachments_info.existing_files_app =
+          attachments_info.existing_files_app.filter(f => f !== fileName);
+  }
+  
+  if (fileName.includes("legal_form_files")) {
+      attachments_info.deleted_files_legal.push(fileName);
+      attachments_info.existing_files_legal =
+          attachments_info.existing_files_legal.filter(f => f !== fileName);
+  }
+  
+  if (fileName.includes("iso_cert_files")) {
+      attachments_info.deleted_files_iso.push(fileName);
+      attachments_info.existing_files_iso =
+          attachments_info.existing_files_iso.filter(f => f !== fileName);
+  }
+
+  console.log("📦 attachments_info → ", attachments_info);
+};
+
+  let allLeads = {{ leads_with_b001c_json | safe }};
+  let leadDropdown = document.getElementById("lead_id");
+  let standardDropdown = document.getElementById("standard_type");
+  let b012Data = JSON.parse("{{ b012|escapejs }}");
+  let temp_number = b012Data.temp_number;
+  console.log("Temp Number is:", temp_number);
+  document.getElementById("mdr_temporary_number").value = temp_number || "";
+
+  let mdrb012Data = JSON.parse(`{{ mdr_data|escapejs }}`);
+  let isoData = JSON.parse(`{{ iso_data|escapejs }}`);
+  let providers = JSON.parse(`{{ provider_data_json | escapejs }}`);
+
+  allLeads.forEach(lead => {
+    let option = document.createElement("option");
+    option.value = lead.lead_id;
+    option.textContent = lead.lead_name;
+    leadDropdown.appendChild(option);
+  });
+  leadDropdown.value = "{{ selected_lead_id }}";
+
+  function populateReviewerDropdowns(providers) {
+    let contractSelect = document.getElementById("contract_reviewer");
+    let technicalSelect = document.getElementById("technical_reviewer");
+    let managerSelect = document.getElementById("manager_reviewer");
+
+    contractSelect.innerHTML = '<option value="">Select Contract Reviewer</option>';
+    technicalSelect.innerHTML = '<option value="">Select Technical Reviewer</option>';
+    managerSelect.innerHTML = '<option value="">Select Manager</option>';
+
+    providers.forEach(p => {
+      let name = p.full_name || "No Name";
+      let email = p.email || "";
+      let roles = p.role || [];
+      let optionValue = `${name}|${email}`;
+
+      if (roles.includes("11") || roles.includes(11)) {
+        let opt = new Option(name, optionValue);
+        contractSelect.appendChild(opt);
+      }
+      if (roles.includes("10") || roles.includes(10)) {
+        let opt = new Option(name, optionValue);
+        technicalSelect.appendChild(opt);
+      }
+      if (!roles.includes("10") && !roles.includes("11")) {
+        let opt = new Option(name, optionValue);
+        managerSelect.appendChild(opt);
+      }
+    });
+  }
+
+  function autoSelectReviewer(selectElement, reviewerData) {
+    if (!reviewerData || !reviewerData.Name) return;
+    let targetValue = `${reviewerData.Name}|${reviewerData.Email}`;
+    let option = Array.from(selectElement.options).find(opt => opt.value === targetValue);
+    if (option) selectElement.value = targetValue;
+  }
+
+function populateISOData(data) {
+    if (!data) return;
+
+    console.log("Populating ISO Data:", data);
+
+    // BASIC FIELDS
+    document.getElementById("company_name").value = data.company_name || "";
+    document.getElementById("scope").value = data.scope || "";
+    document.getElementById("temporary_number").value = temp_number || "";
+    document.getElementById("additional_info").value = data.additional_info || "";
+    document.getElementById("pra").value = data.pra || "";
+    document.getElementById("ra").value = data.ra || "";
+
+    // ----------------------------
+    // POPULATE LOCATION ARRAY
+    // ----------------------------
+    if (data.location && data.location.length) {
+        let container = document.getElementById("location-container");
+        container.innerHTML = "";
+        data.location.forEach(loc => {
+            container.innerHTML += `
+    <div class="mb-2">
+        <input type="text" class="form-control" name="location[]" value="${loc}" readonly>
+    </div>`;
+
+        });
+    }
+
+    // ----------------------------
+    // POPULATE ISO TABLE ROWS
+    // ----------------------------
+    const isoRows = data.iso_table || [];
+    const tableRows = document.querySelectorAll("#iso_rows > tr");
+
+    isoRows.forEach((item, index) => {
+
+    let row = tableRows[index];
+    if (!row) return;
+
+    const stage = item["Stage / Description"] || "";
+
+    // ------------------------------
+    // CASE 1: Proposal Change Row
+    // ------------------------------
+    if (stage.includes("proposal sent")) {
+
+        let select = row.querySelector("select");
+        let textarea = row.querySelector("textarea");
+
+        const full = item.Contract || "";
+        const parts = full.split(",");   // "Yes, something"
+        const yesno = parts.shift()?.trim() || "";
+        const remarks = parts.join(",").trim();
+
+        if (select) select.value = yesno;
+        if (textarea) textarea.value = remarks;
+
+        return;
+    }
+
+    // ------------------------------
+    // CASE 2: Employees and Shifts
+    // ------------------------------
+    if (stage.includes("Employees and Shifts")) {
+
+        const val = item.Contract || "";
+        const [shiftVal="", empVal=""] = val.split(",").map(v => v.trim());
+
+        let shiftInput = row.querySelector("#number_shifts");
+        let empInput = row.querySelector("#number_employees");
+
+        if (shiftInput) shiftInput.value = shiftVal;
+        if (empInput) empInput.value = empVal;
+
+        return;
+    }
+
+    // ------------------------------
+    // CASE 3: Normal Rows (default)
+    // ------------------------------
+    let select = row.querySelector("select");
+    let input = row.querySelector("input:not(#number_shifts):not(#number_employees)");
+    let textarea = row.querySelector("textarea");
+
+    if (select)   select.value = item.Contract || "";
+    if (input)    input.value = item.Contract || "";
+    if (textarea) textarea.value = item.Contract || "";
+});
+
+
+    // -------------------------------------
+    // POPULATE ACCREDITATION / STANDARD TABLE
+    // -------------------------------------
+    const accBody = document.getElementById("accreditation_standard_table");
+accBody.innerHTML = "";
+
+// Filter only accreditation rows (ignore TOTAL row)
+const accRows = (data.iso_table || []).filter(r => r.Standard && !r.Total);
+
+// ---- Populate normal rows ----
+accRows.forEach(item => {
+  accBody.innerHTML += `
+    <tr data-row="data">
+        <td>${item.Accreditation || ""}</td>
+        <td>${item.Standard || ""}</td>
+        <td>
+            <input type="number"
+                class="form-control form-control-sm expected-input"
+                value="${item["Expected Mandays"] || ""}">
+        </td>
+
+        <td class="stage1">${item["Stage 1"] || "0"}</td>
+        <td class="stage2">${item["Stage 2"] || "0"}</td>
+        <td class="surveillance">${item["Surveillance"] || "0"}</td>
+    </tr>
+  `;
+});
+
+
+// ---- Add TOTAL ROW ----
+const totalRow = (data.iso_table || []).find(r => r.Total === true);
+
+accBody.innerHTML += `
+<tr class="fw-bold bg-light" data-row="total">
+    <td colspan="3">Total</td>
+    <td id="totalStage1">${totalRow?.["Total Stage 1"] || "0"}</td>
+    <td id="totalStage2">${totalRow?.["Total Stage 2"] || "0"}</td>
+    <td id="totalSurveillance">${totalRow?.["Total Surveillance"] || "0"}</td>
+</tr>
+`;
+
+
+// re-bind live calculation again if needed
+accBody.querySelectorAll(".expected-input").forEach(input => {
+    input.addEventListener("input", recalcTable);
+});
+function recalcTable() {
+    let totalStage1 = 0;
+    let totalStage2 = 0;
+    let totalSurveillance = 0;
+
+    document
+        .querySelectorAll('#accreditation_standard_table tr[data-row="data"]')
+        .forEach(row => {
+
+            const input = row.querySelector(".expected-input");
+            const expected = Number(input.value || 0);
+
+            const stage1 = +(expected / 4).toFixed(2);
+            const stage2 = +(expected * 3 / 4).toFixed(2);
+            const surveillance = +(expected / 3).toFixed(2);
+
+            row.querySelector(".stage1").innerText = stage1;
+            row.querySelector(".stage2").innerText = stage2;
+            row.querySelector(".surveillance").innerText = surveillance;
+
+            totalStage1 += stage1;
+            totalStage2 += stage2;
+            totalSurveillance += surveillance;
+        });
+
+    document.getElementById("totalStage1").innerText = totalStage1.toFixed(2);
+    document.getElementById("totalStage2").innerText = totalStage2.toFixed(2);
+    document.getElementById("totalSurveillance").innerText = totalSurveillance.toFixed(2);
+}
+  
+    console.log("ISO populated automatically.");
+}
+
+  // ✅ MDR Population – includes man-day fields
+  function populateMDRData(data) {
+    if (!data || !data.mdr_table) return;
+    const mdrTable = data.mdr_table;
+    const mdrContainer = document.getElementById("table_mdr");
+
+    const basicInfo = mdrTable.BasicInformation || {};
+    document.getElementById("client_name").value = basicInfo.client_name || "";
+    document.getElementById("legal_entity_name").value = basicInfo.legal_entity_name || "";
+    document.getElementById("registered_office_address").value = basicInfo.registered_office_address || "";
+    document.getElementById("manufacturing_site_address").value = basicInfo.manufacturing_site_address || "";
+    document.getElementById("cdsco_license_no").value = basicInfo.cdsco_license_no || "";
+    document.getElementById("manufacturing_license_category").value = basicInfo.manufacturing_license_category || "";
+    document.getElementById("audit_type").value = basicInfo.audit_type || "";
+    document.getElementById("audit_scope").value = basicInfo.audit_scope || "";
+    document.getElementById("audit_ref_no").value = basicInfo.audit_ref_no || "";
+    document.getElementById("quotation_ref_no").value = basicInfo.quotation_ref_no || "";
+    document.getElementById("date_of_proposal").value = basicInfo.date_of_proposal || "";
+
+    const reviewSections = [
+      { id: 2, data: mdrTable.ContractReview },
+      { id: 3, data: mdrTable.TechnicalReview },
+      { id: 4, data: mdrTable.AuditResourceReview }
+    ];
+
+    reviewSections.forEach(section => {
+      const table = mdrContainer.querySelector(`table:nth-of-type(${section.id})`);
+      if (!table || !section.data) return;
+
+      const rows = table.querySelectorAll("tbody tr");
+      console.log(`Populating section ${section.id} with`, section.data);
+
+      section.data.forEach((item, index) => {
+        const row = rows[index];
+        if (!row) return;
+
+        // Regular Yes/No answers
+        const select = row.querySelector("td:nth-child(3) select");
+        if (select && item.Answer) select.value = item.Answer;
+
+        const textarea = row.querySelector("td:nth-child(4) textarea");
+        if (textarea && item.Remarks) textarea.value = item.Remarks;
+
+        // ✅ Man-day schedule block (only in AuditResourceReview)
+        if (section.id === 4 && item["Review Point"]?.includes("Estimated audit man-days")) {
+
+  const r = item.Remarks || {};
+
+  const schDesktop = document.getElementById("sch_fourth_desktop");
+  const schOnsite = document.getElementById("sch_fourth_onsite");
+  const schFourthTotal = document.getElementById("sch_fourth_total");
+  const schFifth = document.getElementById("sch_fifth");
+  const reportWriting = document.getElementById("report_writing");
+  const totalMd = document.getElementById("total_md");
+
+  if (schDesktop) schDesktop.value = r.sch_fourth_desktop || "";
+  if (schOnsite) schOnsite.value = r.sch_fourth_onsite || "";
+  if (schFourthTotal) schFourthTotal.value = r.sch_fourth_total || "";
+  if (schFifth) schFifth.value = r.sch_fifth || "";
+  if (reportWriting) reportWriting.value = r.report_writing || "";
+  if (totalMd) totalMd.value = r.total_md || "";
+}
+
+      });
+    });
+
+    populateReviewerDropdowns(providers);
+
+    const finalReview = mdrTable.FinalReviewAuthorization || [];
+    const finalReviewTable = mdrContainer.querySelector("table:nth-of-type(5) tbody");
+    if (finalReviewTable) {
+      const reviewerMap = {
+        "Contract Reviewer": document.getElementById("contract_reviewer"),
+        "Technical Reviewer": document.getElementById("technical_reviewer"),
+        "Approval by Certification Manager / Head – Audit": document.getElementById("manager_reviewer")
+      };
+
+      finalReview.forEach((item, index) => {
+        const row = finalReviewTable.children[index];
+        if (!row) return;
+        const reviewerSelect = reviewerMap[item.Reviewer];
+        if (reviewerSelect) autoSelectReviewer(reviewerSelect, item);
+
+        const signatureInput = row.querySelector("td:nth-child(3) input");
+        const dateInput = row.querySelector("td:nth-child(4) input");
+        if (signatureInput) signatureInput.value = item.Signature || "";
+        if (dateInput) dateInput.value = item.Date || "";
+      });
+    }
+
+    populateDeviceListTable(mdrTable.AppendixDevices);
+    renderAttachments(data.attachments);
+  }
+
+  function renderAttachments(attachments) {
+    if (!attachments) return;
+    const pdfs = attachments.pdfs || [];
+    const images = attachments.images || [];
+    const allFiles = pdfs.concat(images);
+    // Reset existing arrays before filling
+    attachments_info.existing_files_app = [];
+    attachments_info.existing_files_legal = [];
+    attachments_info.existing_files_iso = [];
+
+    const basePath = `{{ BASE_URL }}media/B012 Contract Review/${temp_number}/attachments`;
+
+    const fileContainers = {
+      'app_form_files': document.getElementById('existing_app_form_files_list'),
+      'legal_form_files': document.getElementById('existing_legal_form_files_list'),
+      'iso_cert_files': document.getElementById('existing_iso_cert_files_list')
+    };
+    Object.values(fileContainers).forEach(c => c && (c.innerHTML = ''));
+
+    allFiles.forEach(fileName => {
+      let containerId = null;
+      if (fileName.includes('app_form_files')) {
+      containerId = 'app_form_files';
+      attachments_info.existing_files_app.push(fileName);
+  }
+  else if (fileName.includes('legal_form_files')) {
+      containerId = 'legal_form_files';
+      attachments_info.existing_files_legal.push(fileName);
+  }
+  else if (fileName.includes('iso_cert_files')) {
+      containerId = 'iso_cert_files';
+      attachments_info.existing_files_iso.push(fileName);
+  }
+
+      const container = document.getElementById(`existing_${containerId}_list`);
+      if (container) {
+        const fileItemHtml = `
+          <div class="d-flex align-items-center justify-content-between p-1 border rounded mb-1 bg-white" data-filename="${fileName}">
+            <span class="text-truncate" style="flex-grow:1;">${fileName}</span>
+            <div class="ms-3">
+              <a href="${basePath}/${fileName}" target="_blank" class="text-info me-2"><i class="fas fa-eye"></i></a>
+              <a href="#" class="text-danger" onclick="deleteFile('${fileName}', 'existing_${containerId}_list'); return false;">
+                <i class="fas fa-trash-alt"></i>
+              </a>
+            </div>
+          </div>`;
+        container.insertAdjacentHTML('beforeend', fileItemHtml);
+      }
+    });
+  }
+
+  function populateDeviceListTable(devices) {
+    const tableBody = document.getElementById("deviceListTableBody");
+    tableBody.innerHTML = "";
+    if (!devices || devices.length === 0) {
+      tableBody.innerHTML = '<tr><td colspan="11" class="text-center">No devices found.</td></tr>';
+      return;
+    }
+    devices.forEach(device => {
+      const row = tableBody.insertRow();
+      const fields = [
+        device.Sno, device['Generic Name'], device['Brand Name'], device['Grouping Category'],
+        device['Grouping Description'], device['Notified Category'], device.Class,
+        device.Sterilization, device['Shelf Life'], device['Intended Use'], device['Device Master File']
+      ];
+      fields.forEach(t => {
+        const cell = row.insertCell();
+        cell.textContent = t || '';
+      });
+    });
+  }
+
+  leadDropdown.addEventListener("change", function () {
+    standardDropdown.innerHTML = `
+      <option value="">---Please Choose an option---</option>
+      <option value="iso">ISO</option>
+      <option value="mdr">MDR</option>
+      <option value="food">Food Scheme</option>
+      <option value="it_schemes">IT schemes</option>
+      <option value="it">IT - BCMS</option>
+      <option value="it_isms">IT - ISMS</option>
+      <option value="it_pims">IT-PIMS</option>
+    `;
+    let selectedStd = "{{ selected_standard_type }}";
+    if (selectedStd) standardDropdown.value = selectedStd;
+  });
+
+  standardDropdown.addEventListener("change", function () {
+    const selected = this.value;
+    if (selected === "iso") {
+      document.getElementById("iso_fields").style.display = "block";
+      document.getElementById("table_iso").style.display = "block";
+      document.getElementById("table_mdr").style.display = "none";
+      populateISOData(isoData);
+    } else if (selected === "mdr") {
+      document.getElementById("iso_fields").style.display = "none";
+      document.getElementById("table_iso").style.display = "none";
+      document.getElementById("table_mdr").style.display = "block";
+      populateMDRData(mdrb012Data);
+    } else {
+      document.getElementById("iso_fields").style.display = "none";
+      document.getElementById("table_iso").style.display = "none";
+      document.getElementById("table_mdr").style.display = "none";
+    }
+  });
+
+  if (leadDropdown.value) {
+    leadDropdown.dispatchEvent(new Event("change"));
+    if (standardDropdown.value) standardDropdown.dispatchEvent(new Event("change"));
+  }
+
+  const manDayInputs = document.querySelectorAll('.calc-input');
+  const totalSchFourth = document.getElementById('sch_fourth_total');
+  const totalMd = document.getElementById('total_md');
+
+  function calculateTotal() {
+    const desktop = parseFloat(document.getElementById('sch_fourth_desktop').value) || 0;
+    const onsite = parseFloat(document.getElementById('sch_fourth_onsite').value) || 0;
+    const fifth = parseFloat(document.getElementById('sch_fifth').value) || 0;
+    const report = parseFloat(document.getElementById('report_writing').value) || 0;
+    const schFourthTotal = desktop + onsite;
+    totalSchFourth.value = schFourthTotal.toFixed(2);
+    const overallTotal = schFourthTotal + fifth + report;
+    totalMd.value = overallTotal.toFixed(2);
+  }
+
+  manDayInputs.forEach(input => input.addEventListener('input', calculateTotal));
+});
+</script>
+
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+  let allLeads = {{ leads_with_b001c_json| safe}};
+
+  let leadDropdown = document.getElementById("lead_id");
+  let standardDropdown = document.getElementById("standard_type");
+
+  // --- Populate lead dropdown ---
+  allLeads.forEach(lead => {
+    let option = document.createElement("option");
+    option.value = lead.lead_id;
+    option.textContent = lead.lead_name;
+    leadDropdown.appendChild(option);
+  });
+
+  // --- When a lead is selected ---
+  leadDropdown.addEventListener("change", function () {
+    let selectedLeadId = this.value;
+    if (!selectedLeadId) return;
+
+    let selectedLead = allLeads.find(l => l.lead_id == selectedLeadId);
+    if (!selectedLead) return;
+
+    // --- Populate standard dropdown ---
+    standardDropdown.innerHTML = '<option value="">---Please Choose an option---</option>';
+    let isoObj = selectedLead.standards?.iso?.b001c_content || {};
+    let showISO = false, showMDR = false;
+
+    if (isoObj.standard && isoObj.standard.length > 0) {
+      isoObj.standard.forEach(std => {
+        let upperStd = (typeof std === "string" ? std.toUpperCase() : "");
+        if (upperStd === "MDR") showMDR = true;
+        else showISO = true;
+      });
+    }
+    if (showISO) standardDropdown.appendChild(new Option("ISO", "iso"));
+    if (showMDR) standardDropdown.appendChild(new Option("MDR", "mdr"));
+
+    // Clear all fields on lead change
+    document.getElementById("company_name").value = "";
+    document.getElementById("scope").value = "";
+    document.getElementById("location-container").innerHTML = "";
+    document.getElementById("temporary_number").value = "";
+    document.getElementById("outsource_processes").value = "";
+    document.getElementById("number_shifts").value = "";
+    document.getElementById("number_employees").value = "";
+    document.getElementById("statutory_requirements").value = "";
+    document.getElementById("non_applicable").value = "";
+    if (document.getElementById("mdr_address")) document.getElementById("mdr_address").value = "";
+    if (document.getElementById("regulatory_input")) document.getElementById("regulatory_input").value = "";
+
+  });
+
+  // --- When a standard is selected ---
+  standardDropdown.addEventListener("change", function () {
+    let standard = this.value; // 'iso' or 'mdr'
+    let selectedLeadId = leadDropdown.value;
+    if (!selectedLeadId) return;
+    let selectedLead = allLeads.find(l => l.lead_id == selectedLeadId);
+    if (!selectedLead) return;
+    console.log("standard", standard);
+    if (standard === "iso") {
+      let isoObj = selectedLead.standards?.iso?.b001c_content || {};
+      let answers = isoObj.header?.Answers || {};
+      let questions = isoObj.header?.Questions || {};
+      console.log("questions", questions);
+      console.log("answers", answers);
+
+      // Company Name
+      let companyKey = Object.keys(questions).find(k =>
+        (questions[k] || "").toString().toLowerCase().includes("company name")
+      );
+      if (companyKey) document.getElementById("company_name").value = answers[companyKey] || "";
+
+      let scopeKey = Object.keys(questions).find(k =>
+        (questions[k] || "").toString().toLowerCase().includes("proposed scope")
+      );
+      if (scopeKey) document.getElementById("scope").value = answers[scopeKey] || "";
+
+      let countryKey = Object.keys(questions).find(k =>
+        (questions[k] || "").toString().toLowerCase().includes("country")
+      );
+      if (countryKey) {
+        document.getElementById("location-container").innerHTML = `<input type="text" class="form-control" name="location[]" value="${answers[countryKey] || ''}" readonly>`;
+      }
+
+      // Temporary Number
+      if (isoObj.temp_number) document.getElementById("temporary_number").value = isoObj.temp_number;
+
+      // Find the key whose value matches the question
+let outsourceKey = Object.keys(questions).find(k => {
+  let val = questions[k];
+  // If the value is a string, check directly
+  if (typeof val === "string") {
+    return val.toLowerCase().includes("details of outsource processes:".toLowerCase());
+  }
+  // If it's an array (like Key1, Key2, etc.), check each item
+  if (Array.isArray(val)) {
+    return val.some(v => v.toLowerCase().includes("details of outsource processes:".toLowerCase()));
+  }
+  return false;
+});
+
+console.log("outsourceKey", outsourceKey);
+console.log("outsourceValue", answers[outsourceKey]);
+
+if (outsourceKey) {
+  document.getElementById("outsource_processes").value = answers[outsourceKey] || "";
+}
+
+       // --- Number of Shifts ---
+        let shiftKey = Object.keys(questions).find(k =>
+            (questions[k] || "").toString().toLowerCase().includes("total no. of shifts")
+        );
+        if (shiftKey) document.getElementById("number_shifts").value = answers[shiftKey] || "";
+
+        // --- Number of Employees ---
+        let totalEmployees = 0;
+        if (isoObj.header_appendix1) {
+    Object.keys(isoObj.header_appendix1.Answers || {}).forEach(k => {
+        let header = isoObj.header_appendix1.Questions[k];
+        let manpowerIndex = -1;
+
+        if (Array.isArray(header)) {
+            manpowerIndex = header.findIndex(h => h.toLowerCase() === "manpower");
+        } else if (typeof header === "string") {
+            manpowerIndex = header.toLowerCase() === "manpower" ? 0 : -1;
+        }
+
+        if (manpowerIndex >= 0) {
+            let answerArray = isoObj.header_appendix1.Answers[k] || [];
+            let totalEmployees = 0;
+            answerArray.forEach(row => {
+                let val = Array.isArray(row) ? row[manpowerIndex] : row;
+                if (Array.isArray(val)) val.forEach(v => { if (!isNaN(parseInt(v))) totalEmployees += parseInt(v); });
+                else if (!isNaN(parseInt(val))) totalEmployees += parseInt(val);
+            });
+            document.getElementById("number_employees").value = totalEmployees;
+        }
+    });
+}
+
+
+      // Statutory / Regulatory
+      let statKey = Object.keys(questions).find(k =>
+          (questions[k] || "").toString().toLowerCase().includes("statutory/ regulatory")
+      );
+      if(statKey) document.getElementById("statutory_requirements").value = answers[statKey] || "";
+
+      // Non-applicable
+      let nonAppKey = Object.keys(questions).find(k =>
+          (questions[k] || "").toString().toLowerCase().includes("non applicable")
+      );
+      if(nonAppKey) document.getElementById("non_applicable").value = answers[nonAppKey] || "";
+// Populate Accreditation / Standard Table for ISO
+let tbody = document.getElementById("accreditation_standard_table");
+
+if (tbody) {
+    tbody.innerHTML = "";
+
+    // Assuming questions & answers already exist
+    let key = Object.keys(questions).find(k => Array.isArray(questions[k]));
+    let rows = key ? answers[key] : [];
+
+    // ================= DATA ROWS =================
+    (rows || []).forEach((r) => {
+        tbody.innerHTML += `
+            <tr data-row="data">
+                <td>${r.Accreditation || ""}</td>
+                <td>${r.Standard || ""}</td>
+                <td>
+                    <input
+                        type="number"
+                        class="form-control form-control-sm expected-input"
+                        min="0"
+                        placeholder="Enter mandays"
+                    >
+                </td>
+                <td class="stage1">0</td>
+                <td class="stage2">0</td>
+                <td class="surveillance">0</td>
+            </tr>
+        `;
+    });
+
+    // ================= TOTAL ROW =================
+    tbody.innerHTML += `
+        <tr class="fw-bold bg-light" data-row="total">
+            <td colspan="3">Total</td>
+            <td id="totalStage1">0</td>
+            <td id="totalStage2">0</td>
+            <td id="totalSurveillance">0</td>
+        </tr>
+    `;
+
+    // ================= LIVE EVENTS =================
+    tbody.querySelectorAll(".expected-input").forEach(input => {
+        input.addEventListener("input", recalcTable);
+    });
+}
+
+// ================= CALCULATION FUNCTION =================
+function recalcTable() {
+    let totalStage1 = 0;
+    let totalStage2 = 0;
+    let totalSurveillance = 0;
+
+    document
+        .querySelectorAll('#accreditation_standard_table tr[data-row="data"]')
+        .forEach(row => {
+
+            const input = row.querySelector(".expected-input");
+            const expected = Number(input.value || 0);
+
+            const stage1 = +(expected / 4).toFixed(2);
+            const stage2 = +(expected * 3 / 4).toFixed(2);
+            const surveillance = +(expected / 3).toFixed(2);
+
+            row.querySelector(".stage1").innerText = stage1;
+            row.querySelector(".stage2").innerText = stage2;
+            row.querySelector(".surveillance").innerText = surveillance;
+
+            totalStage1 += stage1;
+            totalStage2 += stage2;
+            totalSurveillance += surveillance;
+        });
+
+    document.getElementById("totalStage1").innerText = totalStage1.toFixed(2);
+    document.getElementById("totalStage2").innerText = totalStage2.toFixed(2);
+    document.getElementById("totalSurveillance").innerText = totalSurveillance.toFixed(2);
+}
+  
+
+    } 
+    else if (standard === "mdr") {
+      let isoObj = selectedLead.standards?.iso?.b001c_content || {};
+      let answers = isoObj.header?.Answers || {};
+      let questions = isoObj.header?.Questions || {};
+      let mdrQuestions=isoObj.MDQMS?.Questions || {};
+      let mdrAnswers=isoObj.MDQMS?.Answers || {};
+      let medicalDevices = mdrAnswers?.medical_devices || [];
+
+      if (isoObj.temp_number) document.getElementById("mdr_temporary_number").value = isoObj.temp_number;
+
+      
+// Reference to your table body (inside <table id="deviceListTable">)
+let tableBody = document.querySelector("#deviceListTable tbody");
+
+// Clear any existing rows (optional)
+tableBody.innerHTML = "";
+
+// Loop through all medical devices and create table rows
+medicalDevices.forEach((device, index) => {
+  let row = document.createElement("tr");
+  row.innerHTML = `
+    <td>${index + 1}</td>
+    <td>${device["Generic Name of Device"] || ""}</td>
+    <td>${device["Brand Name (optional)"] || ""}</td>
+    <td>${device["Medical Device Grouping Category"] || ""}</td>
+    <td>${device["Grouping Description"] || ""}</td>
+    <td>${device["Notified Category of Medical Device"] || ""}</td>
+    <td>${device["Class of Device"] || ""}</td>
+    <td>${device["Sterilization"] || ""}</td>
+    <td>${device["Shelf Life"] || ""}</td>
+    <td>${device["Intended Use"] || ""}</td>
+    <td>${device["Device Master File"] || ""}</td>
+  `;
+  tableBody.appendChild(row);
+});
+let providers = {{ provider_data_json | safe }};
+
+let contractSelect = document.getElementById("contract_reviewer");
+let technicalSelect = document.getElementById("technical_reviewer");
+let managerSelect = document.getElementById("manager_reviewer");
+
+// Reset previous options
+contractSelect.innerHTML = '<option value="">Select Contract Reviewer</option>';
+technicalSelect.innerHTML = '<option value="">Select Technical Reviewer</option>';
+managerSelect.innerHTML = '<option value="">Select Manager</option>';
+
+providers.forEach(p => {
+    let name = p.full_name || "No Name";
+    let email = p.email || ""; // email included
+    let roles = p.role || [];
+
+    // Contract Reviewer (role = 11)
+    if (roles.includes("11") || roles.includes(11)) {
+        let opt = document.createElement("option");
+        opt.value = `${name}|${email}`;   // include email in value
+        opt.textContent = name;           // only name shown
+        contractSelect.appendChild(opt);
+    }
+
+    // Technical Reviewer (role = 10)
+    if (roles.includes("10") || roles.includes(10)) {
+        let opt = document.createElement("option");
+        opt.value = `${name}|${email}`;
+        opt.textContent = name;
+        technicalSelect.appendChild(opt);
+    }
+
+    // Manager Reviewer (other roles)
+    if (!roles.includes("10") && !roles.includes("11")) {
+        let opt = document.createElement("option");
+        opt.value = `${name}|${email}`;
+        opt.textContent = name;
+        managerSelect.appendChild(opt);
+    }
+});
+
+  }
+  });
+});
+</script>
+
+
+<script>
+// 🔹 Handle standard type change
+document.getElementById("standard_type").addEventListener("change", function () {
+  const selected = this.value;
+
+
+  if (selected === "mdr") {
+    // ✅ Show MDR related sections
+    document.getElementById("table_mdr").style.display = "block";
+    document.getElementById("iso_fields").style.display = "none";
+    document.getElementById("table_iso").style.display = "none";
+
+  } else if (selected=="iso") {
+    console.log("selected", selected);
+    document.getElementById("iso_fields").style.display = "block";
+    document.getElementById("table_iso").style.display = "block";
+    document.getElementById("table_mdr").style.display = "none";
+  }
+});
+</script>
+
+
+<script>
+function getFormJson() {
+  const json = {};
+
+  // get selected standard_type first
+  const standardTypeField = document.querySelector("select[name='standard_type']");
+  const standardType = standardTypeField ? standardTypeField.value : "";
+  json["standard_type"] = standardType;  // ensure it is carried forward
+
+  // --- ISO TABLE ONLY IF ISO ---
+  if (standardType === "iso") {
+    const tableJson = getIsoTableJson();
+    json['iso_table'] = tableJson?.Answers?.iso_table || [];
+  }
+
+  // --- MDR TABLE ALWAYS IF MDR ---
+  if (standardType === "mdr") {
+    json['mdr_table'] = getMdrTableJson();
+  }
+
+  // --- 2. Valid form inputs ---
+  const excludeNames = [
+    'csrfmiddlewaretoken',
+    'getDataCollected',
+    'jsonData'
+  ];
+
+  const formFields = document.querySelectorAll("input, select, textarea");
+
+  formFields.forEach(field => {
+
+  if (standardType === "iso" && field.closest("#table_iso")) return;
+  if (!field.name) return;
+  if (excludeNames.includes(field.name)) return;
+
+  // Skip MDR temp number in ISO
+  if (standardType === "iso" && field.name === "mdr_temporary_number") return;
+
+  // Skip ISO temp number in MDR
+  if (standardType === "mdr" && field.name === "temporary_number") return;
+
+  // ✅ Skip ISO-only fields when MDR selected
+  const isoOnlyFields = ["company_name", "scope", "pra", "ra", "additional_info"];
+  if (standardType === "mdr" && isoOnlyFields.includes(field.name)) return;
+
+  const name = field.name;
+
+  if (name.endsWith("[]")) {
+    const key = name.slice(0, -2);
+    if (!json[key]) json[key] = [];
+    if (field.value.trim()) json[key].push(field.value.trim());
+  } else {
+    json[name] = field.value.trim();
+  }
+});
+
+// --------------------
+// CAPTURE ISO LOCATIONS
+// --------------------
+if (standardType === "iso") {
+    const locInputs = document.querySelectorAll("input[name='location[]']");
+    console.log("locInputs", locInputs);
+    json.location = [];
+    locInputs.forEach(inp => {
+        if (inp.value.trim()) json.location.push(inp.value.trim());
+    });
+}
+
+
+  return json;
+}
+
+  // --- ISO Table function (same as we finalized earlier) ---
+  function getIsoTableJson() {
+  const table = document.querySelector("#table_iso table");
+  if (!table) return null;
+
+  const json = {
+    Answers: { iso_table: [] }
+  };
+
+  // --- Helpers ---
+  const isNumber = v => /^\d+(\.\d+)?$/.test(v);
+
+  // --- Nested Accreditation table list ---
+  const nested = getNestedAccreditationJson("accreditation_standard_table");
+  const nestedStandards = nested.map(
+    obj => (obj.Standard || "").trim().toLowerCase()
+  );
+
+  // --- MAIN TABLE ROWS ---
+  const rows = table.querySelectorAll("tbody tr");
+
+  rows.forEach(row => {
+    // skip nested table row
+    if (row.querySelector("#accreditation_standard_table")) return;
+
+    const cols = row.querySelectorAll("td");
+    if (!cols.length) return;
+
+    const stageCell = cols[1];
+    const contractCell = cols[2];
+
+    let stageVal = (stageCell.textContent || "").trim();
+    let contractVal = contractCell.textContent.trim();
+
+    // --- If contract has inputs, read them ---
+    const contractInputs = contractCell.querySelectorAll("input, select, textarea");
+    if (contractInputs.length) {
+      const values = [];
+      contractInputs.forEach(inp => {
+        if (inp.value?.trim()) values.push(inp.value.trim());
+      });
+      contractVal = values.join(", ");
+    }
+
+    // ---------------- SKIP CONDITIONS -----------------
+
+    // 1️⃣ If this row is actually accreditation standard → skip
+    if (nestedStandards.includes(stageVal.toLowerCase())) return;
+
+    // 2️⃣ Pure number wali MD rows skip
+    if (isNumber(stageVal) || isNumber(contractVal)) return;
+
+    // --------------------------------------------------
+
+    json.Answers.iso_table.push({
+      "Stage / Description": stageVal,
+      "Contract": contractVal
+    });
+  });
+
+  // --- Finally push nested accreditation rows ---
+  nested.forEach(obj => json.Answers.iso_table.push(obj));
+
+  return json;
+}
+
+function getNestedAccreditationJson(tbodyId) {
+  const tbody = document.getElementById(tbodyId);
+  if (!tbody) return [];
+
+  const data = [];
+
+  const rows = tbody.querySelectorAll("tr");
+  rows.forEach(row => {
+    const cols = row.querySelectorAll("td");
+    if (!cols.length) return;
+
+    // Check if this is TOTAL row
+    const isTotalRow = row.getAttribute("data-row") === "total";
+
+    if (isTotalRow) {
+      data.push({
+        Total: true,
+        "Total Stage 1": document.getElementById("totalStage1")?.textContent.trim() || "0",
+        "Total Stage 2": document.getElementById("totalStage2")?.textContent.trim() || "0",
+        "Total Surveillance": document.getElementById("totalSurveillance")?.textContent.trim() || "0"
+      });
+      return;
+    }
+
+    // Otherwise normal data row
+    data.push({
+      "Accreditation":
+        cols[0]?.querySelector("input, select, textarea")?.value?.trim() ||
+        cols[0]?.textContent.trim() ||
+        "",
+
+      "Standard":
+        cols[1]?.querySelector("input, select, textarea")?.value?.trim() ||
+        cols[1]?.textContent.trim() ||
+        "",
+
+      "Expected Mandays":
+        cols[2]?.querySelector(".expected-input")?.value?.trim() ||
+        cols[2]?.textContent.trim() ||
+        "0",
+
+      "Stage 1": cols[3]?.textContent.trim() || "0",
+      "Stage 2": cols[4]?.textContent.trim() || "0",
+      "Surveillance": cols[5]?.textContent.trim() || "0"
+    });
+  });
+
+  return data;
+}
+
+
+  function getMdrTableJson() {
+    const mdrJson = {
+      BasicInformation: {},
+      ContractReview: [],
+      TechnicalReview: [],
+      AuditResourceReview: [],
+      FinalReviewAuthorization: [],
+      AppendixDevices: []
+    };
+  const appFiles = document.getElementById("app_form_files").files;
+const legalFiles = document.getElementById("legal_form_files").files;
+const isoFiles = document.getElementById("iso_cert_files").files;
+
+    // 1️⃣ BASIC INFORMATION
+    const basicFields = [
+      "client_name",
+      "legal_entity_name",
+      "registered_office_address",
+      "manufacturing_site_address",
+      "cdsco_license_no",
+      "manufacturing_license_category",
+      "audit_type",
+      "audit_scope",
+      "audit_ref_no",
+      "quotation_ref_no",
+      "date_of_proposal"
+    ];
+  
+    basicFields.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) mdrJson.BasicInformation[id] = el.value.trim();
+    });
+  
+    // helper to get rows after a given section heading
+    function getRowsAfterHeading(headingText) {
+      const headings = document.querySelectorAll("#table_mdr h4");
+      for (const h of headings) {
+        if (h.textContent.trim().includes(headingText)) {
+          const nextTable = h.nextElementSibling;
+          if (nextTable && nextTable.tagName === "TABLE") {
+            return nextTable.querySelectorAll("tbody tr");
+          }
+        }
+      }
+      return [];
+    }
+  
+    // 2️⃣ CONTRACT REVIEW TABLE
+    getRowsAfterHeading("Contract Review").forEach(row => {
+      const cols = row.querySelectorAll("td");
+      if (cols.length >= 4) {
+        const reviewPoint = cols[1].innerText.trim();
+        const answer = cols[2].querySelector("select")?.value?.trim() || "";
+        const remarks = cols[3].querySelector("textarea")?.value?.trim() || "";
+        mdrJson.ContractReview.push({ "Review Point": reviewPoint, "Answer": answer, "Remarks": remarks });
+      }
+    });
+  
+    // 3️⃣ TECHNICAL REVIEW TABLE
+    getRowsAfterHeading("Technical Review").forEach(row => {
+      const cols = row.querySelectorAll("td");
+      if (cols.length >= 4) {
+        const reviewPoint = cols[1].innerText.trim();
+        const answer = cols[2].querySelector("select")?.value?.trim() || "";
+        const remarks = cols[3].querySelector("textarea")?.value?.trim() || "";
+        mdrJson.TechnicalReview.push({ "Review Point": reviewPoint, "Answer": answer, "Remarks": remarks });
+      }
+    });
+  
+    // 4️⃣ AUDIT RESOURCE REVIEW TABLE (Fixed)
+// ✅ Handles both 4-column (Yes/No type) and 10-column (Schedule type) tables with debug logs
+getRowsAfterHeading("Audit Resource Review").forEach((row, index) => {
+  const cols = row.querySelectorAll("td");
+  console.log(`\n🔹 [AuditResourceReview] Processing Row ${index + 1} — ${cols.length} columns found`);
+
+  if (cols.length === 4) {
+    const reviewPoint = cols[1]?.innerText.trim() || "";
+
+    // --- Extract Yes/No/NA answer (always present in column 2) ---
+    const answer = cols[2]?.querySelector("select")?.value?.trim() || "";
+
+    // --- Check if Mandays inputs exist in Remarks column ---
+    const inputs = cols[3].querySelectorAll("input");
+
+    if (inputs.length > 0) {
+
+    const scheduleFourthDesktopReview = cols[3].querySelector("#sch_fourth_desktop")?.value?.trim() || "";
+    const scheduleFourthOnsite = cols[3].querySelector("#sch_fourth_onsite")?.value?.trim() || "";
+    const scheduleFourthTotalMd = cols[3].querySelector("#sch_fourth_total")?.value?.trim() || "";
+    const scheduleFifth = cols[3].querySelector("#sch_fifth")?.value?.trim() || "";
+    const reportWriting = cols[3].querySelector("#report_writing")?.value?.trim() || "";
+    const totalMd = cols[3].querySelector("#total_md")?.value?.trim() || "";
+
+    mdrJson.AuditResourceReview.push({
+      "Review Point": reviewPoint,
+      "Answer": answer,
+      "Remarks": {
+        sch_fourth_desktop: scheduleFourthDesktopReview,
+        sch_fourth_onsite: scheduleFourthOnsite,
+        sch_fourth_total: scheduleFourthTotalMd,
+        sch_fifth: scheduleFifth,
+        report_writing: reportWriting,
+        total_md: totalMd
+      }
+    });
+}
+else {
+      // --- Normal 4-column Row ---
+      const remarks = cols[3]?.querySelector("textarea")?.value?.trim() || "";
+
+      console.log("📋 Simple Review Row Data:", {
+        ReviewPoint: reviewPoint,
+        Answer: answer,
+        Remarks: remarks
+      });
+
+      mdrJson.AuditResourceReview.push({
+        "Review Point": reviewPoint,
+        "Answer": answer,
+        "Remarks": remarks
+      });
+    }
+  } else {
+    console.warn(`⚠️ Skipped Row ${index + 1} — Unexpected column count: ${cols.length}`);
+  }
+});
+
+console.log("✅ Final AuditResourceReview JSON:", JSON.stringify(mdrJson.AuditResourceReview, null, 2));
+    // 5️⃣ FINAL REVIEW & AUTHORIZATION TABLE
+getRowsAfterHeading("Final Review").forEach(row => {
+    const cols = row.querySelectorAll("td");
+    if (cols.length >= 4) {
+
+        const reviewer = cols[0].innerText.trim(); // e.g., "Contract Reviewer"
+
+        const reviewerSelect = cols[1].querySelector("select");
+        let reviewerName = "";
+        let reviewerEmail = "";
+
+        if (reviewerSelect) {
+            const val = reviewerSelect.value;  // "Name|email"
+            if (val.includes("|")) {
+                reviewerName = val.split("|")[0];
+                reviewerEmail = val.split("|")[1];
+            }
+        }
+
+        const signature = cols[2].querySelector("input")?.value?.trim() || "";
+        const date = cols[3].querySelector("input")?.value?.trim() || "";
+
+        mdrJson.FinalReviewAuthorization.push({
+            Reviewer: reviewer,    // label e.g., "Contract Reviewer"
+            Name: reviewerName,    // selected reviewer name
+            Email: reviewerEmail,  // selected reviewer email
+            Signature: signature,
+            Date: date
+        });
+    }
+});
+
+  
+    
+  
+    // 7️⃣ APPENDIX C – LIST OF MEDICAL DEVICES
+    const deviceRows = document.querySelectorAll("#deviceListTableBody tr");
+    deviceRows.forEach(row => {
+      const cols = row.querySelectorAll("td");
+      if (!cols.length) return;
+    
+      mdrJson.AppendixDevices.push({
+        "Sno": cols[0]?.innerText.trim() || "",
+        "Generic Name": cols[1]?.innerText.trim() || "",
+        "Brand Name": cols[2]?.innerText.trim() || "",
+        "Grouping Category": cols[3]?.innerText.trim() || "",
+        "Grouping Description": cols[4]?.innerText.trim() || "",
+        "Notified Category": cols[5]?.innerText.trim() || "",
+        "Class": cols[6]?.innerText.trim() || "",
+        "Sterilization": cols[7]?.innerText.trim() || "",
+        "Shelf Life": cols[8]?.innerText.trim() || "",
+        "Intended Use": cols[9]?.innerText.trim() || "",
+        "Device Master File": cols[10]?.innerText.trim() || ""
+      });
+    });
+  
+    mdrJson.acknowledge_status = 0;   // ✅ Always 0 when saving
+
+return mdrJson;
+
+  }  
+
+ // --- Submit button ---
+document.getElementById("b012_save").addEventListener("click", async () => {
+
+    const fullPayload = getFormJson();
+
+    let lead_id, temp_number, standard_type, enteredBy, form_json, b012_id;
+
+    // Get b012 ID
+    const b012Input = document.getElementById("b012");
+    b012_id = b012Input ? b012Input.value.trim() : "";
+
+    // 🔥 MERGE instead of overwriting global attachments_info
+    if (fullPayload.attachments_info) {
+        Object.assign(window.attachments_info, fullPayload.attachments_info);
+    }
+
+    // Remove from payload so it doesn't go into "form_json"
+    delete fullPayload.attachments_info;
+
+    // Extract form payload based on MDR / ISO
+    if (fullPayload.standard_type === "iso") {
+
+        const {
+            lead_id: l,
+            temporary_number: t,
+            standard_type: s,
+            enteredBy: e,
+            ...rest
+        } = fullPayload;
+
+        lead_id = l;
+        temp_number = t;
+        standard_type = s;
+        enteredBy = e;
+        form_json = rest;
+
+    } else if (fullPayload.standard_type === "mdr") {
+
+        const {
+            lead_id: l,
+            mdr_temporary_number: t,
+            standard_type: s,
+            enteredBy: e,
+            ...rest
+        } = fullPayload;
+
+        lead_id = l;
+        temp_number = t;
+        standard_type = s;
+        enteredBy = e;
+        form_json = rest;
+    }
+
+    const formData = new FormData();
+
+    const payload = {
+        b012_id,
+        lead_id,
+        temp_number,
+        std_type: standard_type,
+        enteredBy,
+        form_json
+    };
+
+    formData.append("payload", JSON.stringify(payload));
+
+
+    // =====================================================
+    //                FILE ATTACHMENT HANDLING
+    // =====================================================
+
+    if (standard_type === "mdr") {
+
+        // NEW UPLOADS
+        const appFiles = document.getElementById("app_form_files")?.files || [];
+        const legalFiles = document.getElementById("legal_form_files")?.files || [];
+        const isoFiles = document.getElementById("iso_cert_files")?.files || [];
+
+        for (let f of appFiles) formData.append("app_form_files", f);
+        for (let f of legalFiles) formData.append("legal_form_files", f);
+        for (let f of isoFiles) formData.append("iso_cert_files", f);
+
+        // EXISTING FILES (converted to CSV)
+        const existing_app = (attachments_info.existing_files_app || []).join(",");
+        const existing_legal = (attachments_info.existing_files_legal || []).join(",");
+        const existing_iso = (attachments_info.existing_files_iso || []).join(",");
+
+        formData.append("existing_files_app", existing_app);
+        formData.append("existing_files_legal", existing_legal);
+        formData.append("existing_files_iso", existing_iso);
+
+        // DELETED FILES (converted to CSV)
+        const delete_app = (attachments_info.deleted_files_app || []).join(",");
+        const delete_legal = (attachments_info.deleted_files_legal || []).join(",");
+        const delete_iso = (attachments_info.deleted_files_iso || []).join(",");
+
+        formData.append("files_to_delete_app", delete_app);
+        formData.append("files_to_delete_legal", delete_legal);
+        formData.append("files_to_delete_iso", delete_iso);
+
+        console.log("📝 DEBUG SEND CHECK:");
+        console.log({
+            existing_app,
+            existing_legal,
+            existing_iso,
+            delete_app,
+            delete_legal,
+            delete_iso
+        });
+    }
+
+openProcessingModal();
+    // SEND REQUEST
+    try {
+
+        const response = await fetch(`${BASE_URL}editB012_save/`, {
+            method: "POST",
+            headers: { "X-CSRFToken": getCSRFToken() },
+            body: formData
+        });
+
+        const result = await response.json();
+        if (result.success) {
+            showSuccessModal();
+            setTimeout(() => {
+                window.location.href = `${BASE_URL}getB012/`;
+            }, 1500);
+               
+        } else {
+            showErrorModal(result.message || "Error submitting.");
+        }
+
+    } catch (e) {
+        console.error(e);
+        showErrorModal("Error submitting.");
+    }
+
+});
+
+</script>
+
+
+
+<script>
+  function uploadBulkData() {
+    var filesInput = document.querySelector(`input[name=bulkData]`);
+    var files = filesInput.files;
+    const reader = new FileReader();
+    reader.onload = function (event) {
+      const data = new Uint8Array(event.target.result);
+      const workbook = XLSX.read(data, { type: 'array' });
+      const sheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[sheetName];
+      const jsonData = XLSX.utils.sheet_to_json(worksheet, {
+        raw: false,
+        defval: '',
+        cellText: true, // Ensures cell values are interpreted as text
+      });
+      jsonData.forEach(row => {
+        Object.keys(row).forEach(key => {
+          const cleanKey = key.replace(/\s+/g, ''); // Remove spaces
+          if (cleanKey !== key) {
+            row[cleanKey] = row[key]; // Add new key with value
+            delete row[key]; // Delete old key
+          }
+        });
+      });
+
+      console.log(jsonData);
+      document.querySelector("input[name=jsonData]").value = JSON.stringify(jsonData);
+      $('#formSubmit').submit();
+    };
+    reader.readAsArrayBuffer(files[0]);
+  }
+  function enquiry_st(vall) {
+    // Show/hide training vs enquiry type
+    if (vall === 'Training') {
+      $("#trainingType").show();
+      $("#enquiryType").hide();
+
+      $("#traintype").addClass('item_required_lead');
+      $("#enquiryType select").removeClass('item_required_lead');
+
+      // Hide audit mode and reason
+      document.getElementById('audit_mode').style.display = 'none';
+      document.getElementById('audit_reason_container').style.display = 'none';
+
+    } else if (vall && vall !== "") {
+      $("#trainingType").hide();
+      $("#enquiryType").show();
+
+      $("#enquiryType select").addClass('item_required_lead');
+      $("#traintype").removeClass('item_required_lead');
+
+      // Show audit mode
+      document.getElementById('audit_mode').style.display = 'block';
+
+      // Show/hide reason based on current audit mode value
+      toggleReasonField();
+
+    } else {
+      $("#trainingType").hide();
+      $("#enquiryType").hide();
+
+      $("#traintype").removeClass('item_required_lead');
+      $("#enquiryType select").removeClass('item_required_lead');
+
+      document.getElementById('audit_mode').style.display = 'none';
+      document.getElementById('audit_reason_container').style.display = 'none';
+    }
+
+    // Handle ZED
+    const optionsContainer = document.querySelector("#standard-dropdown .options-container");
+    const zedOption = optionsContainer?.querySelector(".option[data-value='Zed']");
+
+    if (vall == 'QCI Services' && !zedOption) {
+      optionsContainer.innerHTML += `
+        <div class="option" data-value="Zed" onclick="handleOptionClick(this)">
+          <span>Zed</span>
+          <span class="ri-check-fill tick-icon"></span>
+        </div>`;
+    } else if (zedOption) {
+      optionsContainer.removeChild(zedOption);
+    }
+  }
+
+  function toggleReasonField() {
+    const auditMode = document.getElementById('audit_mode_select').value;
+    const reasonField = document.getElementById('audit_reason_container');
+
+    if (auditMode === 'Remote' || auditMode === 'Hybrid') {
+      reasonField.style.display = 'block';
+    } else {
+      reasonField.style.display = 'none';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const auditModeSelect = document.getElementById('audit_mode_select');
+    if (auditModeSelect) {
+      auditModeSelect.addEventListener('change', toggleReasonField);
+    }
+
+    // Run once on load if editing
+    const currentEnquiry = document.querySelector('[name="enquiry"]')?.value;
+    if (currentEnquiry) {
+      enquiry_st(currentEnquiry);
+    }
+  });
+  function enquiry_mar(vall) {
+    if (vall == "RA" || vall == "MSB" || vall == "Satellite Office" || vall == "Corporate") {
+      $("#corporate_form").hide();
+      $("#tenderDetail").hide();
+      $('#loading').html(`<img src="{% static 'img/loading-gif.gif' %}"style="height:45px;">`);
+      var csrf_token = $('[name="csrfmiddlewaretoken"]').val();
+      $.ajax({
+        url: '/fetchIP/',
+        type: 'POST',
+        headers: { "X-CSRFToken": csrf_token },
+        data: { 'val': vall, csrfmiddlewaretoken: csrf_token },
+        success: function (res) {
+          $("[name=ip]").html('');
+          let selectOptions = `<option selected="yes" disabled="yes" >---Please Choose an option---</option> `;
+          console.log(res);
+          res.data.forEach(function (item) {
+
+            selectOptions += `<option value="${item.id}">${item.name}</option>`;
+          });
+          $('#loading').html(``);
+          $("[name=ip]").html(selectOptions);
+          $("#ip_form").show();
+        },
+        error: function (jqXHR, textStatus, errorThrown) {
+          console.log("Error:", textStatus, errorThrown);
+        }
+      });
+    }
+    else if (vall == "Direct") {
+      $("#ip_form").hide();
+      $("#tenderDetail").hide();
+      // $("#corporate_form").show();
+    }
+
+    else {
+      $("#corporate_form").hide();
+      $("#ip_form").hide();
+      $("#trainingType").hide();
+    }
+  }
+
+
+  function corporate_details(vall) {
+    if (vall == 'Corporate') {
+      $("[name=company_name]").prop("required", true);
+    }
+    else {
+      $("[name=company_name]").prop("required", false);
+    }
+  }
+  function VVBDetails(val) {
+    let vvbDetails = document.querySelector("#vvbDetails");
+
+    vvbDetails.innerHTML = `
+      <table class="table table-bordered">
+        <thead>
+          <tr>
+            <th scope="col">Standard</th>
+            <th scope="col">VVB Services</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${val.map((item, index) => `
+            <tr>
+              <td>${item}</td>
+              <td>
+                <input type="radio" name="vvbService${index}" id="vvbCertificate${index}">
+                <label for="vvbCertificate${index}">Certification</label>
+                <input type="radio" name="vvbService${index}" id="vvbReport${index}">
+                <label for="vvbReport${index}">Reporting & Audit</label> 
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+
+    vvbDetails.style.display = "block";
+
+  }
+  function collectData() {
+    let StandardValues = [];
+    let standardOptions = document.querySelectorAll('#standard-dropdown .option.active');
+    standardOptions.forEach(option => {
+      const value = option.getAttribute('data-value');
+      StandardValues.push(value);
+    });
+
+    document.querySelector("input[name=getDataCollected]").value = JSON.stringify(StandardValues);
+    $("#addLead").submit();
+  }
+
+</script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!window.jQuery || !jQuery.fn.select2) return;
+
+    function optionMarkup(option, icon, meta) {
+      if (!option.id) return option.text;
+      return jQuery(
+        '<div class="b012-smart-option">' +
+          '<span class="b012-smart-option-icon"><i class="' + icon + '"></i></span>' +
+          '<span class="b012-smart-option-copy">' +
+            '<span class="b012-smart-option-title"></span>' +
+            '<span class="b012-smart-option-meta">' + meta + '</span>' +
+          '</span>' +
+        '</div>'
+      ).find('.b012-smart-option-title').text(option.text).end();
+    }
+
+    function initialiseSmartSelect(selector, config) {
+      const $select = jQuery(selector);
+      if (!$select.length) return;
+      if ($select.data('select2')) $select.select2('destroy');
+
+      $select.select2({
+        width: '100%',
+        placeholder: config.placeholder,
+        allowClear: true,
+        dropdownCssClass: 'b012-smart-menu',
+        minimumResultsForSearch: config.search ? 0 : Infinity,
+        language: { noResults: function () { return 'No matching options found'; } },
+        templateResult: function (option) { return optionMarkup(option, config.icon, config.meta); },
+        templateSelection: function (option) { return option.text; }
+      });
+      $select.on('select2:open.b012Smart', function () {
+        const $menu = jQuery('.select2-container--open .select2-dropdown').last();
+        $menu.addClass('b012-smart-menu');
+        $menu.find('.select2-search__field').attr('placeholder', config.search ? 'Type to search...' : '');
+      });
+
+      new MutationObserver(function () {
+        $select.trigger('change.select2');
+      }).observe($select[0], { childList: true });
+    }
+
+    initialiseSmartSelect('#lead_id', {
+      placeholder: 'Search or select a lead',
+      icon: 'ri-building-4-line',
+      meta: 'Client lead',
+      search: true
+    });
+    initialiseSmartSelect('#standard_type', {
+      placeholder: 'Choose a standard type',
+      icon: 'ri-award-line',
+      meta: 'Certification scheme',
+      search: false
+    });
+
+    window.setTimeout(function () {
+      jQuery('#lead_id, #standard_type').trigger('change.select2');
+    }, 500);
+  });
+</script>
+
+
+
+{% endblock content %}

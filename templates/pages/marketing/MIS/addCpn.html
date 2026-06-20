@@ -1,0 +1,547 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+{% block content %}
+<style>
+  .custom-selectyu {
+    display: none;
+    position: absolute;
+    width: 100%;
+    padding:15px;
+    max-height: 200px; /* Set a max height for scrolling */
+    background-color: #f9f9f9;
+    overflow-y: scroll;
+    box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+    z-index: 2; /* Make sure the dropdown appears above other content */
+  }
+  .custom-selectyu.show {
+    display: block;
+    z-index: 2; 
+    overflow-y: scroll;
+  }
+  .inp {
+    height: 40px;
+    width: 100%;
+    border: 1px solid #b2b2b2;
+    outline: none;
+    padding-left: 15px;
+    position: relative; /* Ensures the input is positioned correctly relative to parent */
+    z-index: 1; /* Ensures the input is above the background but below the options */
+  }
+
+
+  .tick-icon {
+    display: none; /* Initially hide the tick icon */
+  }
+  
+  .tick-icon.show {
+    display:block; /* Show the tick icon when the "show" class is present */
+    color:white;
+    font-size:15px;
+    padding-right:10px;
+  }
+
+  
+  .option {
+    cursor: pointer;
+    display:flex;
+    justify-content:space-between;
+    padding-left:10px;
+    padding-top:5px;
+    padding-bottom:5px;
+    margin-bottom:2px;
+  }
+  
+  .option.active {
+  color:white;
+    background-color: #006eff;
+    display:flex;
+    justify-content:space-between;
+    padding-left:10px;
+    padding-top:5px;
+    padding-bottom:5px;
+    margin-bottom:2px;
+  }
+  .line-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.line {
+  flex: 1;
+  height: 1px;
+  background-color: #000; /* Change to desired color */
+  margin: 0 10px;
+}
+
+.or-text {
+  padding: 0 10px;
+  font-weight: bold;
+  color: #000; /* Change to desired color */
+}
+.redborder {
+    border: 1px red solid !important;
+}
+
+.my-swal-title {
+  font-size: 16px !important;
+}
+
+.my-swal-button, .my-small-button, .my-red-button {
+  font-size: 12px !important;
+  padding: 6px 12px !important;
+}
+
+.my-red-button {
+  background-color: #dc3545 !important;
+  color: white !important;
+  border: none !important;
+  border-radius: 4px !important;
+}
+  </style>
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="row">
+        <div class="col-xl-11 col-sm-10 col-8 mb-xl-0 mb-4">
+          {% comment %} <div class="card"> {% endcomment %}
+            {% comment %} <div class="card-body p-3"> {% endcomment %}
+              <div class="row">
+                <div class="col-md-1 col-3">
+                  <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
+                    <i class="ri-attachment-line text-lg opacity-10" aria-hidden="true"></i>
+                  </div> 
+                </div>
+                <div class="col-md-11 col-9" style="display:flex; align-items:center;">
+                  <div class="numbers">
+                    <h5 class="font-weight-bolder mb-0">New Lead Details:</h5>
+                  </div>
+                </div>
+              </div>
+            {% comment %} </div> {% endcomment %}
+          {% comment %} </div> {% endcomment %}
+        </div>
+        <div class="col-xl-1 col-sm-2 col-4 mb-xl-0 mb-4">
+          <div id="loading"></div>
+        </div>
+      </div>
+      <div class="card mt-4" style="padding:30px;" id="field">
+        {% if messages %}
+        <div class="form-group">
+        <div class="col-12">
+            {% for message in messages %}
+                {% if message.tags == "error" %}
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert" style="color:white; font-weight:600;">
+                    {{ message }}
+                    </div>
+                {% elif message.tags == "success" %}
+                    <div class="alert alert-success alert-dismissible fade show" role="alert" style="color:white; font-weight:600;">
+                    {{ message }}
+                    </div>
+                {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+                   
+                    
+                    {% csrf_token %}
+                    <input type="hidden" class="form-control" name="enteredBy" value={{user.id}} readonly>
+                    <div class="row mb-3">
+    <div class="col-sm-4">
+        <label class="fw-bold">Previous CPN Number:</label>
+
+        {% if last_cpn %}
+            <div class="form-control bg-light" readonly>
+                {{ last_cpn }}
+            </div>
+        {% else %}
+            <div class="form-control bg-light" readonly>
+                No previous CPN found
+            </div>
+        {% endif %}
+    </div>
+</div>
+<div id="cpn-container">
+
+    <!-- FIRST ROW: Contains Lead Dropdown -->
+    <div class="row cpn-row mb-3" data-row="1">
+
+        <!-- LEAD DROPDOWN -->
+        <div class="col-sm-3">
+            <label>Select Lead*</label>
+            <select class="form-control lead-select" name="lead_id" id="lead_id_1" required>
+                <option value="">--- Select Lead ---</option>
+                {% for lead in leads_list %}
+                    <option value="{{ lead.lead_id }}">
+                        {{ lead.select_label }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- STANDARD MULTISELECT -->
+        <div class="col-sm-4">
+            <label>Select Standards*</label>
+            <select id="standard-select-1" class="form-control standard-select select2" name="standards" multiple>
+            </select>
+        </div>
+
+        <!-- CPN NUMBER -->
+        <div class="col-sm-2">
+            <label>CPN No*</label>
+            <input type="text" class="form-control cpn-input" id="cpn_1" readonly>
+        </div>
+
+        <!-- ACTION BUTTONS -->
+        <div class="col-sm-3">
+            <label>Action</label><br>
+            <button class="btn btn-primary add-row">Add</button>
+            <button class="btn btn-warning subdivide-row">Subdivide</button>
+            <button class="btn btn-danger remove-row d-none">Remove</button>
+        </div>
+
+    </div>
+
+</div>
+
+                   
+                        <input name="getDataCollected" type="hidden">
+                        <div class="modal-footer">
+                          <button type="button" class="btn bg-gradient-primary" id="lead_save" onclick="preview('open')">Next</button>
+                        </div>
+                        {% comment %} </div> {% endcomment %}
+                      </div>
+              </div>
+             
+            
+    </div>
+  </div>
+  {% comment %} modal {% endcomment %}
+
+
+
+ 
+
+
+<script>
+/* ====== Globals ====== */
+let nextRowId = 1; // unique row identifier generator (not same as CPN)
+let rowMap = {};   // rowId -> { rowId, cpn, selectedStandards: [], isSub: bool }
+let availableCPNs = []; // pool of freed main CPN numbers (integers)
+let nextCPN = (function() {
+    let v = "{{ last_cpn|default:'0' }}";
+    v = (v === "0" || v === "" ) ? 0 : parseInt(v, 10);
+    return v + 1; // next main CPN to allocate if availableCPNs empty
+})();
+let leadsData = JSON.parse(`{{ leads_json|escapejs }}`); // from backend
+const FIRST_ROW_ID = 1;
+
+/* ====== Init: mark existing initial row (rowId=1) ====== */
+$(document).ready(function() {
+    // initialize first row map and select2
+    nextRowId = 1;
+    rowMap[nextRowId] = {
+        rowId: nextRowId,
+        cpn: null,
+        selectedStandards: [],
+        isSub: false
+    };
+
+    // initialize select2 for the first standard select
+    initSelect2(`#standard-select-${FIRST_ROW_ID}`);
+
+    // hide remove button on first row (as per your HTML)
+    $(`.cpn-row[data-row="${FIRST_ROW_ID}"] .remove-row`).addClass('d-none');
+
+    // if lead already selected (maybe), trigger change to populate standards
+    const initialLead = $('#lead_id_1').val();
+    if (initialLead) $('#lead_id_1').trigger('change');
+});
+
+/* ====== Helpers ====== */
+
+function initSelect2(selector) {
+    // destroy if already present then init cleanly
+    if ($(selector).data('select2')) $(selector).select2('destroy');
+    $(selector).select2({ width: '100%' });
+}
+
+function allocateMainCPN() {
+    // return smallest availableCPNs if any, else nextCPN++
+    if (availableCPNs.length > 0) {
+        // keep ascending order
+        availableCPNs.sort((a,b) => a-b);
+        return availableCPNs.shift();
+    }
+    return nextCPN++;
+}
+
+function isSubCPN(cpnStr) {
+    return String(cpnStr).includes('-');
+}
+
+function baseOfCPN(cpnStr) {
+    return String(cpnStr).split('-')[0];
+}
+
+function computeNextSubSuffix(base) {
+    // find highest suffix among existing rows with same base
+    let max = 0;
+    Object.values(rowMap).forEach(r => {
+        if (!r.cpn) return;
+        const b = baseOfCPN(r.cpn);
+        if (String(b) === String(base)) {
+            const parts = String(r.cpn).split('-');
+            if (parts.length > 1) {
+                const s = parseInt(parts[1], 10);
+                if (!isNaN(s) && s > max) max = s;
+            }
+        }
+    });
+    return max + 1;
+}
+
+function rebuildAllSelectOptions() {
+    // gather all currently selected standards across rows
+    const selectedGlobal = [];
+    Object.values(rowMap).forEach(r => {
+        if (Array.isArray(r.selectedStandards)) {
+            r.selectedStandards.forEach(s => {
+                if (s && !selectedGlobal.includes(s)) selectedGlobal.push(s);
+            });
+        }
+    });
+
+    // compute base standards from selected lead (lead_id_1)
+    const leadId = $('#lead_id_1').val();
+    let baseStandards = [];
+    if (leadId) {
+        const selLead = leadsData.find(l => String(l.lead_id) === String(leadId));
+        if (selLead && Array.isArray(selLead.quotation_types)) {
+            baseStandards = selLead.quotation_types.slice(); // clone
+        }
+    } else {
+        // if no lead selected, aggregate all unique standards from leadsData (fallback)
+        const sset = new Set();
+        leadsData.forEach(l => {
+            (l.quotation_types||[]).forEach(s => sset.add(s));
+        });
+        baseStandards = Array.from(sset);
+    }
+
+    // Update every standard-select dropdown
+    $('.standard-select').each(function() {
+        const $sel = $(this);
+        const id = $sel.attr('id'); // e.g., standard-select-2
+        const rowId = parseInt(id.split('-').pop(), 10);
+        const rowObj = rowMap[rowId] || { selectedStandards: [] };
+
+        // keep the currently selected values for this row to re-apply
+        const currentSelected = rowObj.selectedStandards || [];
+
+        // available = baseStandards + currentSelected - selectedGlobal(except currentSelected)
+        const optionsAllowed = baseStandards.filter(s => {
+            if (currentSelected.includes(s)) return true; // allow own selected
+            return !selectedGlobal.includes(s);
+        });
+
+        // rebuild options
+        const oldVal = $sel.val() || [];
+        $sel.empty();
+        optionsAllowed.forEach(opt => {
+            $sel.append(`<option value="${opt}">${opt}</option>`);
+        });
+
+        // re-apply selection intersection (only keep those options that still exist)
+        const newVal = currentSelected.filter(v => optionsAllowed.includes(v));
+        $sel.val(newVal);
+        initSelect2('#' + id);
+    });
+}
+
+/* ====== Lead change: populate standards for all rows (based on selected lead) ====== */
+$(document).on('change', '#lead_id_1', function() {
+    const leadId = $(this).val();
+    // Reset all row selections because lead context changed
+    Object.values(rowMap).forEach(r => { r.selectedStandards = []; });
+
+    // rebuild options for all rows
+    rebuildAllSelectOptions();
+
+    // allocate CPN for first row if not set
+    const r = rowMap[FIRST_ROW_ID];
+    if (r && !r.cpn) {
+        const c = allocateMainCPN();
+        r.cpn = String(c);
+        $(`#cpn_${FIRST_ROW_ID}`).val(r.cpn);
+    }
+});
+
+/* ====== Standard select change per row ====== */
+$(document).on('change', '.standard-select', function() {
+    const id = $(this).attr('id'); // standard-select-X
+    const rowId = parseInt(id.split('-').pop(), 10);
+    const vals = $(this).val() || [];
+
+    // update rowMap
+    if (!rowMap[rowId]) rowMap[rowId] = { rowId, cpn: null, selectedStandards: [], isSub: false };
+    rowMap[rowId].selectedStandards = vals.slice();
+
+    // rebuild other selects so chosen options disappear elsewhere
+    rebuildAllSelectOptions();
+});
+
+/* ====== Generate row HTML (main row type) ====== */
+function createRowElement(rowId, cpnValue, isSub = false) {
+    // isSub: if true, row has no lead dropdown and remove visible
+    return `
+    <div class="row cpn-row mb-3" data-row="${rowId}" id="row_${rowId}">
+        <div class="col-sm-3">
+            <!-- empty: lead only on first row -->
+        </div>
+
+        <div class="col-sm-4">
+            <label>Select Standards*</label>
+            <select id="standard-select-${rowId}" class="form-control standard-select select2" name="standards" multiple></select>
+        </div>
+
+        <div class="col-sm-2">
+            <label>CPN No*</label>
+            <input type="text" class="form-control cpn-input" id="cpn_${rowId}" value="${cpnValue}" readonly>
+        </div>
+
+        <div class="col-sm-3">
+            <label>Action</label><br>
+            <button type="button" class="btn btn-primary add-row">Add</button>
+            <button type="button" class="btn btn-warning subdivide-row">Subdivide</button>
+            <button type="button" class="btn btn-danger remove-row">Remove</button>
+        </div>
+    </div>
+    `;
+}
+
+/* ====== Add Row (creates a new MAIN row using allocateMainCPN) ====== */
+$(document).on('click', '.add-row', function(e) {
+    e.preventDefault();
+    // find highest row id? we create new using nextRowId+1
+    nextRowId++;
+    const newRowId = nextRowId;
+
+    // allocate a main CPN number
+    const allocated = allocateMainCPN();
+    const cpnStr = String(allocated);
+
+    // append row HTML
+    $('#cpn-container').append(createRowElement(newRowId, cpnStr, false));
+
+    // create map entry
+    rowMap[newRowId] = {
+        rowId: newRowId,
+        cpn: cpnStr,
+        selectedStandards: [],
+        isSub: false
+    };
+
+    // initialize select2 and populate options according to current lead and global selections
+    initSelect2(`#standard-select-${newRowId}`);
+    rebuildAllSelectOptions();
+
+    // show remove button for new row (first row remains removed)
+    $(`#row_${newRowId} .remove-row`).removeClass('d-none');
+});
+
+/* ====== Subdivide Row (creates child like base-<n>) ====== */
+$(document).on('click', '.subdivide-row', function(e) {
+    e.preventDefault();
+    const $row = $(this).closest('.cpn-row');
+    const rowId = parseInt($row.data('row'), 10);
+
+    if (!rowMap[rowId] || !rowMap[rowId].cpn) {
+        alert('Parent CPN not found for subdivision.');
+        return;
+    }
+
+    // determine base CPN (parent may itself be a sub; base is part before '-')
+    const parentCPN = rowMap[rowId].cpn;
+    const base = baseOfCPN(parentCPN);
+
+    // compute next suffix for this base
+    const suffix = computeNextSubSuffix(base);
+    const childCPN = `${base}-${suffix}`;
+
+    // create new row id
+    nextRowId++;
+    const newRowId = nextRowId;
+
+    // append row with child CPN (sub)
+    $('#cpn-container').append(createRowElement(newRowId, childCPN, true));
+
+    // add to rowMap as sub (we DO NOT allocate main CPN numbers for subdivides)
+    rowMap[newRowId] = {
+        rowId: newRowId,
+        cpn: childCPN,
+        selectedStandards: [],
+        isSub: true
+    };
+
+    initSelect2(`#standard-select-${newRowId}`);
+    rebuildAllSelectOptions();
+
+    // show remove button for subdivide row
+    $(`#row_${newRowId} .remove-row`).removeClass('d-none');
+});
+
+/* ====== Remove Row ====== */
+$(document).on('click', '.remove-row', function(e) {
+    e.preventDefault();
+    const $row = $(this).closest('.cpn-row');
+    const rowId = parseInt($row.data('row'), 10);
+
+    if (!rowMap[rowId]) {
+        $row.remove();
+        return;
+    }
+
+    // if it's a main CPN (no '-'), free the integer into availableCPNs
+    const cpnVal = rowMap[rowId].cpn;
+    if (cpnVal && !isSubCPN(cpnVal)) {
+        const num = parseInt(cpnVal, 10);
+        if (!isNaN(num)) {
+            // avoid duplicates
+            if (!availableCPNs.includes(num)) availableCPNs.push(num);
+        }
+    }
+
+    // remove its selected standards from rowMap and then delete
+    delete rowMap[rowId];
+
+    // remove DOM
+    $row.remove();
+
+    // after remove, rebuild options so freed standards appear back
+    rebuildAllSelectOptions();
+});
+
+/* ====== On page submit (optional) - gather data ====== */
+function collectAllRowsData() {
+    const rows = [];
+    $('.cpn-row').each(function() {
+        const rid = parseInt($(this).data('row'), 10);
+        const r = rowMap[rid] || {};
+        rows.push({
+            rowId: rid,
+            cpn: r.cpn || $(`#cpn_${rid}`).val(),
+            standards: r.selectedStandards || $(`#standard-select-${rid}`).val() || []
+        });
+    });
+    return rows;
+}
+</script>
+
+  {% endblock content %}

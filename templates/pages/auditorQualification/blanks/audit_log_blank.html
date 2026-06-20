@@ -1,0 +1,63 @@
+{% extends '../../Common/Assets/public_base.html' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+        <h1 class="h3 mb-0">{{ page_title }}</h1>
+        <button type="button" class="btn btn-primary" onclick="window.print()">
+            Print / Save as PDF
+        </button>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <h2 class="h4 text-center mb-4">Audit Log (For Auditor)</h2>
+            <p class="text-muted">Use this format when preparing your audit log enclosure for Step 1.</p>
+
+            <table class="table table-bordered">
+                <thead class="table-light">
+                    <tr>
+                        <th style="width: 5%;">S.No.</th>
+                        <th style="width: 20%;">Audit Firm / CB Name</th>
+                        <th style="width: 12%;">Start Date</th>
+                        <th style="width: 12%;">End Date</th>
+                        <th style="width: 10%;">Hours</th>
+                        <th>Description / Standards / Role</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for i in "12345678910"|make_list %}
+                    <tr style="height: 48px;">
+                        <td>{{ forloop.counter }}</td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                        <td></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="row mt-5">
+                <div class="col-md-6">
+                    <p class="mb-5">Applicant Name: ________________________________</p>
+                    <p>Signature: ________________________________</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-0">Date: ________________________________</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @media print {
+        .no-print { display: none !important; }
+        .card { border: none !important; box-shadow: none !important; }
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,948 @@
+<!-- ===== PIMS SECTION ===== -->
+<div id="pims-section" class="container my-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+     <h4 class="mb-4">B072 (PIMS Questionnaire)</h4>
+
+    <!-- Filled By Text Display (hidden by default) -->
+    <div id="filled-by-wrapper">
+  <div id="filled-by-pims-content" style="display:none;">
+    <span class="fw-bold"><strong>Filled By:</strong></span>
+    <span id="filled-pims-by-value">lead_36</span>
+  </div>
+</div>
+  </div>
+   <div class="mt-4">
+    <label for="pims_organizationType" class="font-weight-bold mb-2">TYPE OF ORGANIZATION (PIMS SPECIFIC)</label>
+    <p class="mb-2">Please select the type of your organization:</p>
+    <select class="form-control form-control-sm w-50" id="pims_organizationType" name="pims_organizationType">
+      <option value="">-- Select --</option>
+      <option value="PII Controller">PII Controller</option>
+      <option value="PII Processor">PII Processor</option>
+      <option value="Both">Both</option>
+    </select>
+  </div>
+  <h7 class="mb-3">DETAILS OF THE ORGANIZATION (PIMS)</h4>
+    
+  <table class="table table-bordered" id="pims-table">
+    <thead class="thead-light">
+      <tr>
+        <th style="width: 30%">REQUIRED DETAILS</th>
+        <th style="width: 35%">MAIN SITE</th>
+        <th style="width: 35%">OTHER SITES</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- PIMS Row 1 -->
+      <tr>
+        <td><strong>Number of servers</strong></td>
+        <td>
+          <select  class="form-control pims-main-site-select js-site-select" multiple data-row="pims_row1" data-live-search="true" data-module="pims" style="width: 100%">
+            <option value="PIMS Site 1">PIMS Site 1</option>
+            <option value="PIMS Site 2">PIMS Site 2</option>
+            <option value="PIMS Site 3">PIMS Site 3</option>
+          </select>
+          <div class="pims-main-site-inputs-pims_row1 mt-2"></div>
+        </td>
+        <td>
+          <select class="form-control pims-other-site-select js-site-select" multiple data-row="pims_row1" data-live-search="true" data-module="pims" style="width: 100%">
+            <option value="PIMS Site A">PIMS Site A</option>
+            <option value="PIMS Site B">PIMS Site B</option>
+            <option value="PIMS Site C">PIMS Site C</option>
+          </select>
+          <div class="pims-other-site-inputs-pims_row1 mt-2"></div>
+        </td>
+      </tr>
+       <tr>
+        <td><strong>Number of effective personal</strong></td>
+        <td>
+          <select  class="form-control pims-main-site-select js-site-select" multiple data-row="pims_row11" data-live-search="true" data-module="pims" style="width: 100%">
+            <option value="PIMS Site 1">PIMS Site 1</option>
+            <option value="PIMS Site 2">PIMS Site 2</option>
+            <option value="PIMS Site 3">PIMS Site 3</option>
+          </select>
+          <div class="pims-main-site-inputs-pims_row11 mt-2"></div>
+        </td>
+        <td>
+          <select class="form-control pims-other-site-select js-site-select" multiple data-row="pims_row11" data-live-search="true" data-module="pims" style="width: 100%">
+            <option value="PIMS Site A">PIMS Site A</option>
+            <option value="PIMS Site B">PIMS Site B</option>
+            <option value="PIMS Site C">PIMS Site C</option>
+          </select>
+          <div class="pims-other-site-inputs-pims_row11 mt-2"></div>
+        </td>
+      </tr>
+      <!-- PIMS Row 2 -->
+      <tr>
+        <td><strong>Number of workstations + PCs + laptops</strong></td>
+        <td>
+          <select class="form-control pims-main-site-select js-site-select" multiple data-row="pims_row2" data-module="pims"
+ data-live-search="true" style="width: 100%">
+            <option value="PIMS Site 1">PIMS Site 1</option>
+            <option value="PIMS Site 2">PIMS Site 2</option>
+          </select>
+          <div class="pims-main-site-inputs-pims_row2 mt-2"></div>
+        </td>
+        <td>
+          <select class="form-control pims-other-site-select js-site-select" multiple data-row="pims_row2" data-live-search="true" data-module="pims" style="width: 100%">
+            <option value="PIMS Site A">PIMS Site A</option>
+            <option value="PIMS Site B">PIMS Site B</option>
+          </select>
+          <div class="pims-other-site-inputs-pims_row2 mt-2"></div>
+        </td>
+      </tr>
+      <!-- PIMS Row 3 -->
+      <tr>
+        <td><strong>Number of application development/support staff</strong></td>
+        <td>
+          <select class="form-control pims-main-site-select js-site-select" multiple data-row="pims_row3" data-live-search="true" data-module="pims" style="width: 100%">
+            <option value="PIMS Site 1">PIMS Site 1</option>
+            <option value="PIMS Site 2">PIMS Site 2</option>
+          </select>
+          <div class="pims-main-site-inputs-pims_row3 mt-2"></div>
+        </td>
+        <td>
+          <select class="form-control pims-other-site-select js-site-select" multiple data-row="pims_row3" data-live-search="true" data-module="pims" style="width: 100%">
+            <option value="PIMS Site A">PIMS Site A</option>
+            <option value="PIMS Site B">PIMS Site B</option>
+          </select>
+          <div class="pims-other-site-inputs-pims_row3 mt-2"></div>
+        </td>
+      </tr>
+
+      <!-- Row 4 -->
+      <tr>
+        <td><strong>Number of Switches</strong></td>
+        <td>
+          <select
+            class="form-control pims-main-site-select js-site-select"
+            multiple
+            data-row="pims_row4"
+            data-module="pims"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site 1">Site 1</option>
+            <option value="Site 2">Site 2</option>
+            <option value="Site 3">Site 3</option>
+          </select>
+          <div class="pims-main-site-inputs-pims_row4 mt-2"></div>
+        </td>
+        <td>
+          <select
+            class="form-control pims-other-site-select js-site-select"
+            multiple
+            data-row="pims_row4"
+            data-module="pims"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site A">Site A</option>
+            <option value="Site B">Site B</option>
+            <option value="Site C">Site C</option>
+          </select>
+          <div class="pims-other-site-inputs-pims_row4 mt-2"></div>
+        </td>
+      </tr>
+<!-- Row 5 -->
+      <tr>
+        <td><strong>Number and Name of Firewalls</strong></td>
+        <td>
+          <select
+            class="form-control pims-main-site-select js-site-select"
+            multiple
+            data-row="pims_row5"
+            data-module="pims"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site 1">Site 1</option>
+            <option value="Site 2">Site 2</option>
+            <option value="Site 3">Site 3</option>
+          </select>
+          <div class="pims-main-site-inputs-pims_row5 mt-2"></div>
+        </td>
+        <td>
+          <select
+            class="form-control pims-other-site-select js-site-select"
+            multiple
+            data-row="pims_row5"
+            data-module="pims"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site A">Site A</option>
+            <option value="Site B">Site B</option>
+            <option value="Site C">Site C</option>
+          </select>
+          <div class="pims-other-site-inputs-pims_row5 mt-2"></div>
+        </td>
+      </tr>
+<!-- Row 6 -->
+      <tr>
+        <td><strong>Number of Routers</strong></td>
+        <td>
+          <select
+            class="form-control pims-main-site-select js-site-select"
+            multiple
+            data-row="pims_row6"
+            data-module="pims"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site 1">Site 1</option>
+            <option value="Site 2">Site 2</option>
+            <option value="Site 3">Site 3</option>
+          </select>
+          <div class="pims-main-site-inputs-pims_row6 mt-2"></div>
+        </td>
+        <td>
+          <select
+            class="form-control pims-other-site-select js-site-select"
+            multiple
+            data-row="pims_row6"
+            data-module="pims"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site A">Site A</option>
+            <option value="Site B">Site B</option>
+            <option value="Site C">Site C</option>
+          </select>
+          <div class="pims-other-site-inputs-pims_row6 mt-2"></div>
+        </td>
+      </tr>
+<!-- Row 7 -->
+      <tr>
+        <td><strong>Number of IDS/IPS</strong></td>
+        <td>
+          <select
+            class="form-control pims-main-site-select js-site-select"
+            multiple
+            data-row="pims_row7"
+            data-module="pims"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site 1">Site 1</option>
+            <option value="Site 2">Site 2</option>
+            <option value="Site 3">Site 3</option>
+          </select>
+          <div class="pims-main-site-inputs-pims_row7 mt-2"></div>
+        </td>
+        <td>
+          <select
+            class="form-control pims-other-site-select js-site-select"
+            multiple
+            data-row="pims_row7"
+            data-module="pims"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site A">Site A</option>
+            <option value="Site B">Site B</option>
+            <option value="Site C">Site C</option>
+          </select>
+          <div class="pims-other-site-inputs-pims_row7 mt-2"></div>
+        </td>
+      </tr>
+<!-- Row 8 -->
+      <tr>
+        <td><strong>Name and Number of Network & encryption technology</strong></td>
+        <td>
+          <select
+            class="form-control pims-main-site-select js-site-select"
+            multiple
+            data-row="pims_row8"
+            data-module="pims"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site 1">Site 1</option>
+            <option value="Site 2">Site 2</option>
+            <option value="Site 3">Site 3</option>
+          </select>
+          <div class="pims-main-site-inputs-pims_row8 mt-2"></div>
+        </td>
+        <td>
+          <select
+            class="form-control pims-other-site-select js-site-select"
+            multiple
+            data-row="pims_row8"
+            data-module="pims"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site A">Site A</option>
+            <option value="Site B">Site B</option>
+            <option value="Site C">Site C</option>
+          </select>
+          <div class="pims-other-site-inputs-pims_row8 mt-2"></div>
+        </td>
+      </tr>
+<!-- Row 9 -->    
+      <tr>
+        <td><strong>Is there any local, regional standard effecting</strong></td>
+        <td>
+          <select
+            class="form-control pims-main-site-select js-site-select"
+            multiple
+            data-row="pims_row9"
+            data-module="pims"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site 1">Site 1</option>
+            <option value="Site 2">Site 2</option>
+            <option value="Site 3">Site 3</option>
+          </select>
+          <div class="pims-main-site-inputs-pims_row9 mt-2"></div>
+        </td>
+        <td>
+          <select
+            class="form-control pims-other-site-select js-site-select"
+            multiple
+            data-row="pims_row9"
+            data-module="pims"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site A">Site A</option>
+            <option value="Site B">Site B</option>
+            <option value="Site C">Site C</option>
+          </select>
+          <div class="pims-other-site-inputs-pims_row9 mt-2"></div>
+        </td>
+      </tr>
+
+      <!-- Row 10 -->    
+      <tr>
+        <td><strong>Sector Specific Risk</strong></td>
+        <td>
+          <select
+            class="form-control pims-main-site-select js-site-select"
+            multiple
+            data-row="pims_row10"
+            data-module="pims"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site 1">Site 1</option>
+            <option value="Site 2">Site 2</option>
+            <option value="Site 3">Site 3</option>
+          </select>
+          <div class="pims-main-site-inputs-pims_row10 mt-2"></div>
+        </td>
+        <td>
+          <select
+            class="form-control pims-other-site-select js-site-select"
+            multiple
+            data-row="pims_row10"
+            data-module="pims"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site A">Site A</option>
+            <option value="Site B">Site B</option>
+            <option value="Site C">Site C</option>
+          </select>
+          <div class="pims-other-site-inputs-pims_row10 mt-2"></div>
+        </td>
+      </tr>
+
+    </tbody>
+  </table>
+</div>
+
+<div class="container my-5">
+  <h4 class="mb-4">PIMS Business Activities and IT Management Risk Assessment</h4>
+  <table class="table table-bordered">
+    <thead class="thead-light">
+      <tr>
+        <th style="width: 35%">Business Activities and Functions (PIMS)</th>
+        <th style="width: 55%">Select</th>
+        <th style="width: 10%">Risk Rating</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Business Rows (PIMS) -->
+      <tr>
+        <td>Types of PII handled and applicable legal/regulatory requirements</td>
+        <td>
+          <select class="form-control form-control-sm pims-risk-select" data-target="pims_business1">
+            <option value="">-- Select --</option>
+            <option value="1">Non-sensitive PII and low regulatory requirements [1]</option>
+            <option value="2">Some sensitive PII and moderate regulatory requirements [2]</option>
+            <option value="3">Highly sensitive PII and strict regulatory requirements [3]</option>
+          </select>
+        </td>
+        <td><input type="text" readonly class="form-control form-control-sm always-readonly" id="pims_business1" /></td>
+      </tr>
+
+      <tr>
+        <td>Complexity of PII processing activities</td>
+        <td>
+          <select class="form-control form-control-sm pims-risk-select" data-target="pims_business2">
+            <option value="">-- Select --</option>
+            <option value="1">Simple data handling, minimal processing [1]</option>
+            <option value="2">Moderate processing across functions [2]</option>
+            <option value="3">Complex processing across systems and departments [3]</option>
+          </select>
+        </td>
+        <td><input type="text" readonly class="form-control form-control-sm always-readonly" id="pims_business2" /></td>
+      </tr>
+
+      <tr>
+        <td>Level of PIMS maturity</td>
+        <td>
+          <select class="form-control form-control-sm pims-risk-select" data-target="pims_business3">
+            <option value="">-- Select --</option>
+            <option value="1">PIMS fully established and reviewed [1]</option>
+            <option value="2">Some controls implemented, partial maturity [2]</option>
+            <option value="3">New or non-existent PIMS framework [3]</option>
+          </select>
+        </td>
+        <td><input type="text" readonly class="form-control form-control-sm always-readonly" id="pims_business3" /></td>
+      </tr>
+
+      <!-- IT Header -->
+      <tr class="thead-light">
+        <th colspan="3" class="text-center">IT Management (PIMS)</th>
+      </tr>
+
+      <!-- IT Rows (PIMS) -->
+      <tr>
+        <td>Complexity of systems managing PII</td>
+        <td>
+          <select class="form-control form-control-sm pims-risk-select" data-target="pims_it1">
+            <option value="">-- Select --</option>
+            <option value="1">Centralized, few systems [1]</option>
+            <option value="2">Moderately distributed systems [2]</option>
+            <option value="3">Highly distributed and complex systems [3]</option>
+          </select>
+        </td>
+        <td><input type="text" readonly class="form-control form-control-sm always-readonly" id="pims_it1" /></td>
+      </tr>
+
+      <tr>
+        <td>Dependence on third-party processors and cloud services</td>
+        <td>
+          <select class="form-control form-control-sm pims-risk-select" data-target="pims_it2">
+            <option value="">-- Select --</option>
+            <option value="1">Minimal or no third-party involvement [1]</option>
+            <option value="2">Moderate outsourcing of PII processing [2]</option>
+            <option value="3">High reliance on third-party/cloud processors [3]</option>
+          </select>
+        </td>
+        <td><input type="text" readonly class="form-control form-control-sm always-readonly" id="pims_it2" /></td>
+      </tr>
+
+      <tr>
+        <td>Development and maintenance of privacy-enhancing technologies</td>
+        <td>
+          <select class="form-control form-control-sm pims-risk-select" data-target="pims_it3">
+            <option value="">-- Select --</option>
+            <option value="1">Not applicable or limited custom development [1]</option>
+            <option value="2">Moderate use of privacy tools and development [2]</option>
+            <option value="3">High use of custom privacy-focused development [3]</option>
+          </select>
+        </td>
+        <td><input type="text" readonly class="form-control form-control-sm always-readonly" id="pims_it3" /></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+
+<div class="container my-5">
+   <div class="row">
+   <div class="col-md-6 mb-3">
+      <label for="pims_excluded_control">Please mention the excluded controls of ISMS and/or PIMS (if any)</label>
+       <select class="form-control form-control-sm" id="pims_excluded_control" name="pims_excluded_control">
+            <option value="">-- Select --</option>
+            <option value="Yes">Yes</option>
+            <option value="No">No</option>
+          </select>
+    </div>
+    <div class="col-md-6 mb-3">
+      <label for="pims_privacy_regulations">Please list the privacy regulations relevant to your scope of work.</label>
+      <input type="text" class="form-control" id="pims_privacy_regulations" name="pims_privacy_regulations">
+    </div>
+ </div>
+</div>
+
+
+  <div class="container text-end my-4">
+  <button type="button" class="btn btn-danger" data-toggle="modal" data-target="#pimsAuditModal">
+  <i class="fas fa-lock mr-1"></i>Save PIMS
+</button>
+
+
+</div>
+
+<!-- PIMS Audit Notes Modal -->
+<div class="modal fade" id="pimsAuditModal" tabindex="-1" role="dialog" aria-labelledby="pimsAuditModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="pimsAuditModalLabel">PIMS Audit Notes</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <h6 class="mb-3"><strong>Note(s):</strong></h6>
+         <ol>
+          <li>Kindly provide access to internal audit reports and independent information security review reports during audit.</li>
+          <li>For BSCIC to accept your contract, your organization should have operated through at least one management review and one internal ISMS audit covering the scope of certification.</li>
+          <li>If the organization conducts all activities remotely, the certification document must indicate that no activities occur at a defined physical location.</li>
+          <li>Provide the list of office locations, cloud environments and data centers that store, process or transmit information covered under this certification</li>
+          <li>Provide a list of applications that are involved in storing, processing or transmitting information covered under this certification</li>
+          <li>Provide a list of assets, databases, data storage locations etc.</li>
+          <li>Provide a high-level network diagram for in-scope environment</li>
+          <li>Provide detailed network diagram(s) that cover the following:
+          <ul class="mb-0">
+            <li>All boundaries of the in-scope environment</li>
+            <li>Any network segmentation points which are used to reduce scope of the Audit</li>
+            <li>Boundaries between trusted and un-trusted networks</li>
+            <li>Wireless (if available) and wired networks</li>
+            <li>All other connection points applicable to the Audit</li>
+            <li>Ensure the diagram(s) includes enough detail to clearly understand how each communication point functions and is secured</li>
+          </ul></li>
+          <li>Provide data flow diagrams that explain storage, processing and transmission of converted information.</li>
+          <li>Provide a copy of SOA (Statement of Applicability) which shall include the applicable controls, justification and exclusion (If any)</li>
+        </ol>
+        <div class="form-check mt-3">
+          <input class="form-check-input" type="checkbox" id="pimsAckCheckbox">
+          <label class="form-check-label" for="pimsAckCheckbox">
+            I acknowledge and confirm the above PIMS requirements.
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary" disabled id="pimsConfirmBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+ 
+
+<!-- ===== PIMS JAVASCRIPT ===== -->
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const pimsCheckbox = document.getElementById("pimsAckCheckbox");
+    const pimsBtn = document.getElementById("pimsConfirmBtn");
+
+    if (pimsCheckbox && pimsBtn) {
+      pimsCheckbox.addEventListener("change", function () {
+        pimsBtn.disabled = !this.checked;
+      });
+    }
+
+    pimsBtn.addEventListener("click", function () {
+      const result = { questions: {}, answers: {} };
+      const modulePrefix = "pims";
+
+      // Loop through PIMS table rows
+      document.querySelectorAll("#pims-table tbody tr").forEach(row => {
+        const questionLabel = row.cells[0].innerText.trim();
+
+        result.questions[questionLabel] = { mainSites: [], otherSites: [] };
+        result.answers[questionLabel] = { mainSites: {}, otherSites: {} };
+
+        // Main site
+        const mainSelect = row.querySelector("select.pims-main-site-select");
+        const rowId = mainSelect.dataset.row;
+        const mainInputDiv = row.querySelector("div.pims-main-site-inputs-" + rowId);
+        const mainSelectedOptions = Array.from(mainSelect.selectedOptions).map(o => o.value);
+
+        result.questions[questionLabel].mainSites = mainSelectedOptions;
+        mainSelectedOptions.forEach(site => {
+          const dataSite = `${modulePrefix}_${site.replace(/\s+/g, '_')}`;
+          const input = mainInputDiv.querySelector(`input[data-site="${dataSite}"]`);
+          result.answers[questionLabel].mainSites[site] = input ? input.value : "";
+        });
+
+        // Other site
+        const otherSelect = row.querySelector("select.pims-other-site-select");
+        const otherInputDiv = row.querySelector("div.pims-other-site-inputs-" + otherSelect.dataset.row);
+        const otherSelectedOptions = Array.from(otherSelect.selectedOptions).map(o => o.value);
+
+        result.questions[questionLabel].otherSites = otherSelectedOptions;
+        otherSelectedOptions.forEach(site => {
+          const dataSite = `${modulePrefix}_${site.replace(/\s+/g, '_')}`;
+          const input = otherInputDiv.querySelector(`input[data-site="${dataSite}"]`);
+          result.answers[questionLabel].otherSites[site] = input ? input.value : "";
+        });
+      });
+
+      // Business & IT Risk Assessment
+      result.questions.businessAndIT = {};
+      result.answers.businessAndIT = {};
+      document.querySelectorAll(".pims-risk-select").forEach(select => {
+        const targetId = select.dataset.target;
+        const questionText = select.closest("tr").cells[0].innerText.trim();
+        result.questions.businessAndIT[targetId] = questionText;
+        result.answers.businessAndIT[targetId] = select.value || "";
+      });
+
+      // Other Fields
+      result.questions.organizationType = "Type of Organization (PIMS)";
+      result.answers.organizationType = document.getElementById("pims_organizationType").value || "";
+
+      result.questions.excluded_control = "Please mention the excluded controls of ISMS and/or PIMS (if any)";
+      result.answers.excluded_control = document.getElementById("pims_excluded_control").value || "";
+
+      result.questions.privacy_regulations = "Please list the privacy regulations relevant to your scope of work.";
+      result.answers.privacy_regulations = document.getElementById("pims_privacy_regulations").value || "";
+
+      // ✅ Submit the result to backend as PIMS
+      const pimsData = {
+        lead_id: document.getElementById("lead_id")?.value || null,
+        id:b001c_id || null,
+        PIMS: {
+          Questions: result.questions,
+          Answers: result.answers
+        }
+      };
+
+      const formData = new FormData();
+      formData.append("data", JSON.stringify(pimsData));
+
+      $.ajax({
+        url: url,
+        type: "POST",
+        data: formData,
+        processData: false,
+        contentType: false,
+        headers: headers,
+        success: function (response) {
+          console.log("✅ PIMS saved", response);
+          $('#pimsAuditModal').modal('hide');
+          alert("PIMS section locked and saved.");
+        },
+        error: function (xhr, status, error) {
+          console.error("❌ PIMS save failed", error);
+          alert("Failed to save PIMS data.");
+        }
+      });
+    });
+  });
+</script>
+
+
+<script>
+function renderPIMSiteInputs(container, selectedSites, inputNamePrefix, modulePrefix) {
+  const existingInputs = container.querySelectorAll('input[data-site]');
+  const existingSiteKeys = new Set([...existingInputs].map(i => i.dataset.site));
+  const selectedSiteKeys = new Set(selectedSites.map(site => `${modulePrefix}_${site.replace(/\s+/g, '_')}`));
+
+  existingInputs.forEach(input => {
+    if (!selectedSiteKeys.has(input.dataset.site)) {
+      input.closest('.form-group').remove();
+    }
+  });
+
+  selectedSites.forEach(site => {
+    const cleanSite = site.replace(/\s+/g, '_');
+    const siteKey = `${modulePrefix}_${cleanSite}`;
+    const id = `${modulePrefix}_${inputNamePrefix}-${cleanSite}`;
+
+    if (!existingSiteKeys.has(siteKey)) {
+      container.insertAdjacentHTML('beforeend', `
+        <div class="form-group mb-2">
+          <label for="${id}" class="form-label small font-weight-bold">${site}</label>
+          <input type="text" class="form-control form-control-sm"
+            name="${modulePrefix}_${inputNamePrefix}[${cleanSite}]" id="${id}"
+            data-site="${siteKey}" placeholder="Enter details for ${site}" />
+        </div>
+      `);
+    }
+  });
+}
+
+$(document).ready(function () {
+$('.js-site-select').select2({
+  placeholder: "Select site(s)",
+  width: 'resolve'
+});
+  $('.pims-main-site-select, .pims-other-site-select').on('change', function () {
+    const isMain = $(this).hasClass('pims-main-site-select');
+    const row = $(this).data('row');
+    const modulePrefix = $(this).data('module') || 'pims';
+    const selectedSites = $(this).val() || [];
+
+    const containerSelector = isMain
+      ? `.pims-main-site-inputs-${row}`
+      : `.pims-other-site-inputs-${row}`;
+    const container = document.querySelector(containerSelector);
+    const prefix = `${row}_${isMain ? 'main' : 'other'}`;
+
+    if (container) {
+      renderPIMSiteInputs(container, selectedSites, prefix, modulePrefix);
+    }
+  });
+});
+</script>
+
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.pims-risk-select').forEach(function(select) {
+      select.addEventListener('change', function () {
+        var target = this.dataset.target;
+        document.getElementById(target).value = this.value;
+      });
+    });
+  });
+</script>
+<!-- ===== END OF PIMS SECTION ===== -->
+
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  // ------------- PIMS MAIN SITES LOGIC -------------
+  const pimsHeaderRaw = document.getElementById("header-data");
+  if (!pimsHeaderRaw) {
+    console.warn("⚠️ PIMS header-data not found");
+    return;
+  }
+
+  let pimsHeaderData;
+  try {
+    pimsHeaderData = JSON.parse(pimsHeaderRaw.textContent);
+  } catch (err) {
+    console.error("❌ Error parsing PIMS header-data JSON:", err);
+    return;
+  }
+
+  const pimsQuestions = pimsHeaderData?.Questions || {};
+  const pimsAnswers = pimsHeaderData?.Answers || {};
+  let pimsMainSites = [];
+
+  for (let key in pimsAnswers) {
+    const qLabels = pimsQuestions[key];
+    const isMainSiteQuestion = Array.isArray(qLabels) &&
+      qLabels.some(q => String(q).toLowerCase().includes("main site"));
+
+    if (isMainSiteQuestion && Array.isArray(pimsAnswers[key])) {
+      pimsMainSites = pimsAnswers[key];
+      break;
+    }
+  }
+
+  const cleanedMainSites = pimsMainSites.map(site => site.replace(/\*/g, "").trim());
+  const mainOptionsHTML = cleanedMainSites
+    .map(site => `<option value="${site}">${site}</option>`)
+    .join("");
+
+  document.querySelectorAll(".pims-main-site-select").forEach(select => {
+    select.innerHTML = mainOptionsHTML;
+  });
+
+  // ------------- PIMS OTHER SITES LOGIC -------------
+const pimsAppendixRaw = document.getElementById("appendix1-data");
+if (!pimsAppendixRaw) {
+  console.warn("⚠️ PIMS appendix1-data not found");
+  return;
+}
+
+let pimsAppendixData;
+try {
+  pimsAppendixData = JSON.parse(pimsAppendixRaw.textContent);
+} catch (err) {
+  console.error("❌ Error parsing PIMS appendix1-data JSON:", err);
+  return;
+}
+
+const appendixQuestions = pimsAppendixData?.Questions || {};
+const appendixAnswers = pimsAppendixData?.Answers || {};
+
+const groups = [];
+
+for (let key in appendixQuestions) {
+  const questionArray = appendixQuestions[key];
+  if (!Array.isArray(questionArray) || questionArray.length === 0) continue;
+
+  let headingLabel = questionArray[0]?.trim();
+
+  if (headingLabel === "Site Name") {
+    headingLabel = "Multiple Site Location";
+  }
+
+  const rows = appendixAnswers[key];
+  if (!Array.isArray(rows)) continue;
+
+  const options = rows
+    .filter(row => Array.isArray(row) && row.length > 0)
+    .map(row => row[0].replace(/\*/g, "").trim());
+
+  if (options.length > 0) {
+    groups.push({ label: headingLabel, options });
+  }
+}
+
+
+let groupedOptionsHTML = "";
+groups.forEach(group => {
+  groupedOptionsHTML += `<optgroup label="${group.label}">`;
+  groupedOptionsHTML += group.options.map(site => `<option value="${site}">${site}</option>`).join("");
+  groupedOptionsHTML += `</optgroup>`;
+});
+
+document.querySelectorAll(".pims-other-site-select").forEach(select => {
+
+  // Destroy Select2 if already initialized
+  if ($(select).hasClass("select2-hidden-accessible")) {
+    $(select).select2("destroy");
+  }
+
+  // Populate with new options
+  select.innerHTML = groupedOptionsHTML;
+
+  // Re-initialize Select2
+  $(select).select2({
+    placeholder: "Select site(s)",
+    width: 'resolve'
+  });
+
+});
+
+
+});
+</script>
+
+{% if b001_data.PIMS %}
+    {{ b001_data.PIMS|json_script:"pims-data" }}
+{% elif b001c_data.PIMS %}
+    {{ b001c_data.PIMS|json_script:"pims-data" }}
+{% else %}
+    <script id="pims-data" type="application/json">{}</script>
+{% endif %}
+
+<script>
+  const pimsData = JSON.parse(document.getElementById("pims-data")?.textContent || "{}");
+  const filledpimsBy = pimsData.FilledBy;
+    if (filledpimsBy && filledpimsBy.name) {
+  const filledpimsByWrapper = document.getElementById("filled-by-wrapper");
+  const filledpimsByValue = document.getElementById("filled-pims-by-value");
+
+  if (filledpimsByWrapper && filledpimsByValue) {
+    filledpimsByValue.textContent = `${filledpimsBy.name} (${filledpimsBy.type})`;
+
+    // ✅ Force visible by adding class
+    document.getElementById('filled-by-pims-content').style.display = 'inline-block';
+   
+  }
+}
+
+  function populatePIMSForm(data, modulePrefix = "pims") {
+    // 1. Organization type dropdown
+    if (data.answers.organizationType) {
+      const orgTypeSelect = document.getElementById("pims_organizationType");
+      if (orgTypeSelect) orgTypeSelect.value = data.answers.organizationType;
+    }
+
+    // 2. Loop through each question in the JSON
+    Object.keys(data.answers).forEach(questionLabel => {
+      const questionAnswer = data.answers[questionLabel];
+      const questionSites = data.questions[questionLabel] || {};
+
+      const allRows = document.querySelectorAll("#pims-table tbody tr");
+      let matchedRow = null;
+
+      allRows.forEach(row => {
+        const label = row.cells[0].innerText.trim();
+        if (label === questionLabel) matchedRow = row;
+      });
+
+      if (!matchedRow) return;
+
+      // MAIN site fields
+      const mainSelect = matchedRow.querySelector("select.pims-main-site-select");
+      const rowId = mainSelect?.dataset?.row;
+      const mainInputDiv = matchedRow.querySelector("div.pims-main-site-inputs-" + rowId);
+
+      if (mainSelect && questionSites.mainSites) {
+        $(mainSelect).val(questionSites.mainSites).trigger("change");
+
+        renderPIMSiteInputs(mainInputDiv, questionSites.mainSites, `${rowId}_main`, modulePrefix);
+
+        questionSites.mainSites.forEach(site => {
+          const dataSite = `${modulePrefix}_${site.replace(/\s+/g, '_')}`;
+          const input = mainInputDiv.querySelector(`input[data-site="${dataSite}"]`);
+          if (input) input.value = questionAnswer.mainSites[site] || "";
+        });
+      }
+
+      // OTHER site fields
+      const otherSelect = matchedRow.querySelector("select.pims-other-site-select");
+      const otherRowId = otherSelect?.dataset?.row;
+      const otherInputDiv = matchedRow.querySelector("div.pims-other-site-inputs-" + otherRowId);
+
+      if (otherSelect && questionSites.otherSites) {
+        $(otherSelect).val(questionSites.otherSites).trigger("change");
+        renderPIMSiteInputs(otherInputDiv, questionSites.otherSites, `${otherRowId}_other`, modulePrefix);
+
+        questionSites.otherSites.forEach(site => {
+          const dataSite = `${modulePrefix}_${site.replace(/\s+/g, '_')}`;
+          const input = otherInputDiv.querySelector(`input[data-site="${dataSite}"]`);
+          if (input) input.value = questionAnswer.otherSites[site] || "";
+        });
+      }
+    });
+
+    // 3. Business & IT Risk Ratings
+    if (data.answers.businessAndIT) {
+  Object.keys(data.answers.businessAndIT).forEach(key => {
+    const select = document.querySelector(`select.pims-risk-select[data-target="${key}"]`);
+    const value = data.answers.businessAndIT[key];
+
+    if (select && value) {
+      select.value = value;
+
+      // Refresh selectpicker if used
+      $('.js-site-select').select2({
+  placeholder: "Select site(s)",
+  width: 'resolve'
+});
+
+      setTimeout(() => {
+        const targetId = select.dataset.target;
+        const input = document.getElementById(targetId);
+
+        if (input) {
+          input.value = value;
+          $(select).trigger('change');
+        } else {
+          console.warn(`⚠️ Input field with id "${targetId}" not found`);
+        }
+      }, 50);
+    } 
+  });
+}
+
+
+    // 4. Privacy Regulations & Excluded Controls
+    const excludedControl = data.answers.excluded_control;
+const excludedSelect = document.getElementById("pims_excluded_control");
+if (excludedSelect && excludedControl) { excludedSelect.value = excludedControl; 
+  }
+
+    document.getElementById("pims_privacy_regulations").value = data.answers.privacy_regulations || "";
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    if (pimsData?.Questions && pimsData?.Answers) {
+      populatePIMSForm({
+        questions: pimsData.Questions,
+        answers: pimsData.Answers
+      }, "pims");
+    } else {
+      console.warn("⚠️ No PIMS data to populate.");
+    }
+  });
+</script>

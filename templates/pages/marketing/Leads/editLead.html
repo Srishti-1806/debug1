@@ -1,0 +1,781 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+{% block content %}
+<style>
+  .custom-selectyu {
+    display: none;
+    position: absolute;
+    width: 100%;
+    padding:15px;
+    max-height: 200px; /* Set a max height for scrolling */
+    background-color: #f9f9f9;
+    overflow-y: scroll;
+    box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+    z-index: 2; /* Make sure the dropdown appears above other content */
+  }
+  .custom-selectyu.show {
+    display: block;
+    z-index: 2; 
+    overflow-y: scroll;
+  }
+  .inp {
+    height: 40px;
+    width: 100%;
+    border: 1px solid #b2b2b2;
+    outline: none;
+    padding-left: 15px;
+    position: relative; /* Ensures the input is positioned correctly relative to parent */
+    z-index: 1; /* Ensures the input is above the background but below the options */
+  }
+
+
+  .tick-icon {
+    display: none; /* Initially hide the tick icon */
+  }
+  
+  .tick-icon.show {
+    display:block; /* Show the tick icon when the "show" class is present */
+    color:white;
+    font-size:15px;
+    padding-right:10px;
+  }
+
+  
+  .option {
+    cursor: pointer;
+    display:flex;
+    justify-content:space-between;
+    padding-left:10px;
+    padding-top:5px;
+    padding-bottom:5px;
+    margin-bottom:2px;
+  }
+  
+  .option.active {
+  color:white;
+    background-color: #006eff;
+    display:flex;
+    justify-content:space-between;
+    padding-left:10px;
+    padding-top:5px;
+    padding-bottom:5px;
+    margin-bottom:2px;
+  }
+  </style>
+
+
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="row">
+        <div class="col-xl-11 col-sm-10 col-8 mb-xl-0 mb-4">
+          {% comment %} <div class="card"> {% endcomment %}
+            {% comment %} <div class="card-body p-3"> {% endcomment %}
+              <div class="row">
+                <div class="col-md-1 col-3">
+                  <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
+                    <i class="ri-attachment-line text-lg opacity-10" aria-hidden="true"></i>
+                  </div> 
+                </div>
+                <div class="col-md-11 col-9" style="display:flex; align-items:center;">
+                  <div class="numbers">
+                    <h5 class="font-weight-bolder mb-0">Edit Lead Details of `{{lead.first_name}} {{lead.middle_name}} {{lead.last_name}}` :</h5>
+                  </div>
+                </div>
+              </div>
+            {% comment %} </div> {% endcomment %}
+          {% comment %} </div> {% endcomment %}
+        </div>
+        <div class="col-xl-1 col-sm-2 col-4 mb-xl-0 mb-4">
+          <div id="loading"></div>
+        </div>
+      </div>
+      <div class="card mt-4" style="padding:30px;">
+        {% if messages %}
+          <div class="form-group">
+          <div class="col-12">
+              {% for message in messages %}
+              {% if message.tags == "error" %}
+                  <div class="alert alert-danger alert-dismissible fade show" role="alert" style="color:white; font-weight:600;">
+                  {{ message }}
+                  </div>
+              {% elif message.tags == "success" %}
+                  <div class="alert alert-success alert-dismissible fade show" role="alert" style="color:white; font-weight:600;">
+                  {{ message }}
+                  </div>
+              {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+            <form method="post" action="{% url 'edit_lead_save' %}" id="addLead">
+                {% comment %} <div class="modal-body"> {% endcomment %}
+                    {% csrf_token %}
+                    <input type="hidden" class="form-control" name="edit_id" value={{lead.id}}>
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="recipient-name" class="col-form-label">Gender:</label>
+                                <select class="form-control" name="gender">
+                                  <option selected="yes" disabled="yes">---Please Choose an option---</option>
+                                  <option value="Male" {% if lead.gender == 'Male'%} selected{% endif %}>Male</option>                                     
+                                  <option value="Female" {% if lead.gender == 'Female'%} selected{% endif %}>Female</option>                                     
+                                  <option value="Do not wish to specify" {% if lead.gender == 'Do not wish to specify'%} selected{% endif %}>Do not wish to specify</option>                                     
+                                </select>                            
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="recipient-name" class="col-form-label">First Name:</label>
+                                <input type="text" class="form-control" name="first_name" placeholder="Enter First Name" value="{{lead.first_name}}">
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="recipient-name" class="col-form-label">Middle Name:</label>
+                                <input type="text" class="form-control" name="middle_name" placeholder="Enter Middle Name" value="{{lead.middle_name}}">
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="recipient-name" class="col-form-label">Last Name:</label>
+                                <input type="text" class="form-control" name="last_name" placeholder="Enter Last Name" value="{{lead.last_name}}">
+                            </div>
+                        </div>
+                       
+                    </div>
+                   <div class="row" id="location-row">
+                     <div class="col-sm-3">
+                            <div class="form-group">
+                              <label for="message-text" class="col-form-label">Phone Number:</label>
+                              <input type="text" class="form-control" name="phone" placeholder="Enter Phone Number" value="{{lead.phone}}">
+                            </div>
+                        </div>
+  <div class="col-sm-3">
+    <div class="form-group">
+      <label for="email" class="col-form-label">E-mail:</label>
+      <input type="text" class="form-control" name="email" placeholder="Enter E-mail" value="{{lead.email}}">
+    </div>
+  </div>
+
+  <div class="col-sm-3">
+    <div class="form-group">
+      <label for="country" class="col-form-label">Country:</label>
+      <select name="country" class="form-control" id="country" onchange="updateCities(); toggleDistrictField();">
+        <option selected disabled>---Please Choose an option---</option>
+        {% for code, name in countries %}
+          <option value="{{ name }}" data-numeric="{{numeric}}" data-code="{{code}}" {% if lead.country == name %} selected{% endif %}>{{ name }}</option> 
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <div class="col-sm-3">
+    <div class="form-group">
+      <label for="city" class="col-form-label">State:</label>
+      <select name="state" id="city" class="form-control">
+        <option selected disabled>---Please Choose an option---</option>
+      </select>
+    </div>
+  </div>
+
+ 
+
+</div>
+
+                    <div class="row" id="district-row">
+                       <div class="col-sm-4 d-none" id="district-block">
+    <div class="form-group">
+      <label for="district" class="col-form-label">District:</label>
+      <input type="text" class="form-control" name="district" id="district" placeholder="Enter District" value="{{lead.district}}">
+    </div>
+  </div>
+                      <div class="col-sm-4 col-sm-3-if-india">
+    <div class="form-group">
+      <label for="pincode" class="col-form-label">Pincode/ZipCode:</label>
+      <input type="number" class="form-control" name="pincode" id="pincode" placeholder="Enter Pincode" value="{{lead.pincode}}">
+    </div>
+  </div>
+                        <div class="col-sm-4 col-sm-3-if-india">
+                            <div class="form-group">
+                                <label for="recipient-name" class="col-form-label">Company Name:</label>
+                                <input type="text" class="form-control" name="company_name" placeholder="Enter Company Name" value="{{lead.company_name}}">
+                            </div>
+                        </div>
+                        <div class="col-sm-4 col-sm-3-if-india">
+                            <div class="form-group">
+                              <label for="message-text" class="col-form-label">Designation:</label>
+                              <input type="text" class="form-control" name="designation" placeholder="Enter Designation" value="{{lead.designation}}"> 
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-3">
+                          <div class="form-group">
+                            <label for="recipient-name" class="col-form-label">Comment:</label>
+                            <input type="text" class="form-control" name="comment" placeholder="Enter Comment" value="{{lead.comment}}">
+                          </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="recipient-name" class="col-form-label">Enquiry Related To?</label>
+                                <select class="form-control" name="enquiry" onchange="enquiry_st(this.value)">
+                                    <option selected="yes" disabled="yes">---Please Choose an option---</option>
+                                    <option value="Certification" {% if lead.enquiry == 'Certification'%} selected{% endif %}>Certification</option>                                     
+                                    <option value="Training" {% if lead.enquiry == 'Training'%} selected{% endif %}>Training</option>                                     
+                                    <option value="Third Party Inspection" {% if lead.enquiry == 'Third Party Inspection'%} selected{% endif %}>Third Party Inspection</option>                                     
+                                    <option value="QCI Services" {% if lead.enquiry == 'QCI Services'%} selected{% endif %}>QCI Services</option>                                    
+                                    <option value="CDSCO" {% if lead.enquiry == 'CDSCO'%} selected{% endif %}>CDSCO</option>                                              
+                                    <option value="HRAA" {% if lead.enquiry == 'HRAA'%} selected{% endif %}>HRAA</option>       
+                                    <option value="VVBs" {% if lead.enquiry == 'VVBs'%} selected{% endif %}>VVBs</option>                                                                                       
+                                  </select>                            
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="recipient-name" class="col-form-label">Direct/RA:</label>
+                                <select class="form-control" name="market_form" onchange="enquiry_mar(this.value)">
+                                    <option selected="yes" disabled="yes">---Please Choose an option---</option>
+                                    <option value="Direct" {% if lead.market_form == 'Direct'%} selected{% endif %}>Direct</option>                                     
+                                    <option value="RA" {% if lead.market_form == 'RA'%} selected{% endif %}>RA</option>                                                                        
+                                    <option value="MSB" {% if lead.market_form == 'MSB'%} selected{% endif %}>MSB</option>                                                                        
+                                    <option value="Satellite Office" {% if lead.market_form == 'Satellite Office'%} selected{% endif %}>Satellite Office</option> 
+                                    <option value="Corporate" {% if lead.market_form == 'Corporate'%} selected{% endif %}>Direct-Corporate</option>                                                                        
+                                    <option value="Tender" {% if lead.market_form == 'Tender'%} selected{% endif %}>Tender</option>                                                                        
+                                  </select>                            
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                          <div class="form-group">
+                            <label for="message-text" class="col-form-label">Source of Lead:</label>
+                            <input type="text" class="form-control" name="reference" placeholder="Enter From Where Lead get" value="{{lead.reference}}">
+                            </div>
+                          </div>
+                        </div>
+                        
+                        <div class="row">
+                          <div class="col-sm-4" id="trainingType"style ="display:none;">
+                            <div class="form-group">
+                              <label for="recipient-name" class="col-form-label">Accreditation:</label>
+                              <select class="form-control" name="traintype" >
+                                <option selected="yes" disabled="yes">---Select option---</option> 
+                                <option value="CQI/IRCA"{% if lead.traintype == 'CQI/IRCA'%} selected{% endif %}>CQI/IRCA</option> 
+                                <option value="EG" {% if lead.traintype == 'EG'%} selected{% endif %}>EG</option> 
+                                <option value="PECB" {% if lead.traintype == 'PECB'%} selected{% endif %}>PECB</option> 
+                                <option value="Un Accreditation" {% if lead.traintype == 'Un Accreditation'%} selected{% endif %}>Un Accreditation</option> 
+                              </select>                            
+                            </div>
+                          </div>
+                           <div class="col-sm-4" id="enquiryType" style="display:none;">
+  <div class="form-group">
+    <label for="recipient-name" class="col-form-label">Accreditation*</label>
+    <select class="form-control" name="enquiryAccreditation" id="enquiryAccreditation">
+      <option selected='yes' value="">---Select option---</option> 
+      <option value="EIAC"{% if lead.traintype == 'EIAC'%} selected{% endif %}>EIAC</option> 
+      <option value="JAS-ANZ"{% if lead.traintype == 'JAS-ANZ'%} selected{% endif %}>JAS-ANZ</option> 
+      <option value="NABCB"{% if lead.traintype == 'NABCB'%} selected{% endif %}>NABCB</option> 
+      <option value="IAS"{% if lead.traintype == 'IAS'%} selected{% endif %}>IAS</option> 
+      <option value="BSCIC"{% if lead.traintype == 'BSCIC'%} selected{% endif %}>BSCIC</option> 
+    </select>                            
+  </div>
+</div>
+                          <div class="col-sm-4" id="trainingSubType" style="display:none;">
+                            <div class="form-group">
+                              <label for="recipient-name" class="col-form-label">Training type:</label>
+                              <select class="form-control" name="trainSubtype" >
+                                <option selected="yes" disabled="yes">---Select option---</option> 
+                                <option value="LA" {% if lead.trainSubtype == 'LA'%} selected{% endif %}>LA</option> 
+                                <option value="IA" {% if lead.trainSubtype == 'IA'%} selected{% endif %}>IA</option> 
+                                <option value="Awareness" {% if lead.trainSubtype == 'Awareness'%} selected{% endif %}>Awareness</option> 
+                                <option value="Inplimentation" {% if lead.trainSubtype == 'Inplimentation'%} selected{% endif %}>Inplimentation</option> 
+                                <option value="Others" {% if lead.trainSubtype == 'Others'%} selected{% endif %}>Others</option> 
+                              </select>                            
+                            </div>
+                          </div>
+                           <div class="col-sm-4">
+                              <div class="form-group">
+                                <label for="recipient-name" class="col-form-label">Select Standards:</label>
+                               <div class="abc">
+                                    <select id="standard-select" name="standard" class="form-control select2" multiple="multiple" style="width: 100%">
+  {% for standName in standard %}
+    <option value="{{ standName }}"
+      {% if standName in selected_standards %}selected{% endif %}
+    >{{ standName }}</option>
+  {% endfor %}
+  <option value="Others" {% if 'Others' in selected_standards %}selected{% endif %}>Others</option>
+</select>
+                                    
+                                </div>
+                              </div>
+                          </div>
+                             <!-- Sub-Standard multiselect fro cert-in questionnare(conditionally shown) -->
+
+                            <div class="col-sm-4" id="others_form" style="display:none;">
+                              <div class="form-group">
+                                <label for="recipient-name" class="col-form-label">Others Comment:</label>
+                                <input type="text" class="form-control" name="others" placeholder="Enter Others Comment">
+                              </div>
+                          </div>
+                        </div>
+
+                        <div class="row">
+                          <div class="col-sm-12">
+                            <div class="form-group">
+                            <label for="accreditation_comment" class="col-form-label">Comments Related to the Accreditation</label>
+                            <textarea class="form-control" name="accreditation_comment" rows="2" id="accreditation_comment" placeholder="Enter  Comments Related to the Accreditation"> {% if lead.accreditation_comment %}{{ lead.accreditation_comment }}{% endif %}</textarea>
+                            </div>
+                          </div>
+                          </div>
+
+                        <div class="row">
+                          <div class="col-sm-5">
+                            <div id="vvbDetails" style="display: none;"></div>
+                          </div>
+                        </div>
+                       <div class="row">
+  <div class="col-sm-12 d-none" id="substandard-wrapper">
+    <div class="form-group">
+      <label for="substandard-select" class="col-form-label">Select Cert-IN Questionnaire:</label>
+
+      <select class="js-example-responsive" multiple="multiple" style="width: 100%" name="substandards[]" id="substandard-select">
+        <option value="IT_Infrastructure_Details" {% if "IT_Infrastructure_Details" in lead.certInQuestionnare %}selected{% endif %}>IT Infrastructure Details</option>
+        <option value="Cloud_Infrastructure_Details" {% if "Cloud_Infrastructure_Details" in lead.certInQuestionnare %}selected{% endif %}>Cloud Infrastructure Details</option>
+        <option value="AWS_Component_Details" {% if "AWS_Component_Details" in lead.certInQuestionnare %}selected{% endif %}>AWS Component Details</option>
+        <option value="WEB_APP_Questionnaire_form" {% if "WEB_APP_Questionnaire_form" in lead.certInQuestionnare %}selected{% endif %}>WEB APP Questionnaire form</option>
+        <option value="API_QUESTIONAAIRE_FORM" {% if "API_QUESTIONAAIRE_FORM" in lead.certInQuestionnare %}selected{% endif %}>API QUESTIONAAIRE FORM</option>
+        <option value="Secure_Code_Review_Questionnaire" {% if "Secure_Code_Review_Questionnaire" in lead.certInQuestionnare %}selected{% endif %}>Secure Code Review Questionnaire</option>
+        <option value="Mobile_Android_IOS_Questionnarie_form" {% if "Mobile_Android_IOS_Questionnarie_form" in lead.certInQuestionnare %}selected{% endif %}>Mobile Android/IOS Questionnaire form</option>
+      </select>
+    </div>
+  </div>
+</div>
+
+                        <div class="row">
+                          <div class="col-sm-4" id="audit_mode" style="display: none;">
+  <div class="form-group">
+    <label class="col-form-label">Mode Of Audit:</label>
+    <select class="form-control" name="audit_mode" id="audit_mode_select">
+      <option selected disabled>---Please Choose an option---</option>
+      <option value="On-site" {% if lead.auditMode == 'On-site'%} selected{% endif %}>On-site</option>                                   
+      <option value="Remote" {% if lead.auditMode == 'Remote'%} selected{% endif %}>Remote</option> 
+      <option value="Hybrid" {% if lead.auditMode == 'Hybrid'%} selected{% endif %}>Hybrid</option>                                   
+    </select>                            
+  </div>
+</div>
+
+<div class="col-sm-3" id="audit_reason_container" style="display: none;">
+  <div class="form-group">
+    <label class="col-form-label">Audit Reason:</label>
+    <input type="text" class="form-control" name="audit_reason" placeholder="Enter Reason" value="{{lead.auditReason}}">
+  </div>
+</div>
+
+                          <div class="col-sm-4" id="ip_form" style="display:none;">
+                            <div class="form-group">
+                                  <label for="recipient-name" class="col-form-label">List of Associates:</label>
+                                  <select class="form-control" name="ip">
+                                    <option selected="yes" disabled="yes">---Please Choose an option---</option>                                 
+                                  </select>                            
+                              </div>
+                          </div>
+                          <div class="col-sm-4" id="corporate_form" style="display:none;">
+                            <div class="form-group">
+                                  <label for="recipient-name" class="col-form-label">Type of Direct:</label>
+                                  <select class="form-control" name="directType" onchange="corporate_details(this.value)">
+                                    <option selected="yes" disabled="yes">---Please Choose an option---</option> 
+                                    <option value="Individual">Individual</option> 
+                                    <option value="Corporate">Corporate</option>                                
+                                  </select>                            
+                              </div>
+                          </div>
+                          <div class="col-sm-4">
+                            <div class="form-group">
+                              <label for="recipient-name" class="col-form-label">Assigned To Team:</label>
+                              <select class="form-control" name="assignedToteam" >
+                                <option selected="yes" disabled="yes">---Please Choose an option---</option> 
+                                {% for teamUsers in teamUsers %}
+                                  <option value="{{ teamUsers.id }}" {% if lead.assignedTo == 'teamUsers.id' %} selected{% endif %}>{{ teamUsers.username }}</option>
+                                {% endfor %}                                   
+                              </select>                            
+                            </div>
+                          </div>
+                          <div class="col-sm-4">
+                            <div class="form-group">
+                              <label for="recipient-name" class="col-form-label">Assigned To Team Leader:</label>
+                              <select class="form-control" name="assignedToleader" >
+                                <option selected="yes" disabled="yes">---Please Choose an option---</option> 
+                                {% for teamleader in teamleader %}
+                                  <option value="{{ teamleader.id }}" {% if lead.assignedToleader == 'teamleader.id' %} selected{% endif %}>{{ teamleader.username }}</option>
+                                {% endfor %}                                   
+                              </select>                            
+                            </div>
+                          </div>
+                        </div>
+                        <input name="getDataCollected" type="hidden" value="{{lead.standard}}">
+                  </div>
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="window.location.href='/getLead'">Close</button>
+                    <button type="button" class="btn bg-gradient-primary" onclick="collectData()">Add</button>
+                  </div>
+                {% comment %} </div> {% endcomment %}
+              </form>
+          {% comment %} </div> {% endcomment %}
+        {% comment %} </div> {% endcomment %}
+      </div>
+    </div>   
+  </div>
+  {% comment %} modal {% endcomment %}
+
+
+
+<script>
+  
+  document.addEventListener('DOMContentLoaded', function () {
+    const auditModeSelect = document.querySelector('select[name="audit_mode"]');
+    const reasonField = document.querySelector('input[name="audit_reason"]').closest('.col-sm-3');
+
+    function toggleReasonField() {
+      const selectedValue = auditModeSelect.value;
+      if (selectedValue === 'Remote' || selectedValue === 'Hybrid') {
+        reasonField.style.display = 'block';
+      } else {
+        reasonField.style.display = 'none';
+      }
+    }
+
+    // Call on page load
+    toggleReasonField();
+
+    // Call on change
+    auditModeSelect.addEventListener('change', toggleReasonField);
+  });
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  toggleDistrictField(); // Call function on page load
+});
+</script>
+
+<script>
+function toggleDistrictField() {
+  const countrySelect = document.getElementById('country');
+  const districtBlock = document.getElementById('district-block');
+  const selected = countrySelect.value.trim().toLowerCase();
+
+  const showDistrict = selected === 'india';
+
+  // Show/hide district field
+  districtBlock.classList.toggle('d-none', !showDistrict);
+
+  // Adjust column widths
+  const cols = document.querySelectorAll('#district-row .col-sm-4, #district-row .col-sm-3-if-india');
+  cols.forEach(col => {
+    if (showDistrict) {
+      col.classList.remove('col-sm-4');
+      col.classList.add('col-sm-3');
+    } else {
+      col.classList.remove('col-sm-3');
+      col.classList.add('col-sm-4');
+    }
+  });
+}
+</script>
+<script>
+  var assignedToteam = `{{lead.assignedTo}}`;
+  $("select[name='assignedToteam']").val(assignedToteam);
+  var assignedToleader = `{{lead.assignedToleader}}`;
+  $("select[name='assignedToleader']").val(assignedToleader);
+ function enquiry_st(vall) {
+    // Show/hide training vs enquiry type
+    if (vall === 'Training') {
+      $("#trainingType").show();
+      $("#enquiryType").hide();
+
+      $("#traintype").addClass('item_required_lead');
+      $("#enquiryType select").removeClass('item_required_lead');
+
+      // Hide audit mode and reason
+      document.getElementById('audit_mode').style.display = 'none';
+      document.getElementById('audit_reason_container').style.display = 'none';
+
+    } else if (vall && vall !== "") {
+      $("#trainingType").hide();
+      $("#enquiryType").show();
+
+      $("#enquiryType select").addClass('item_required_lead');
+      $("#traintype").removeClass('item_required_lead');
+
+      // Show audit mode
+      document.getElementById('audit_mode').style.display = 'block';
+
+      // Show/hide reason based on current audit mode value
+      toggleReasonField();
+
+    } else {
+      $("#trainingType").hide();
+      $("#enquiryType").hide();
+
+      $("#traintype").removeClass('item_required_lead');
+      $("#enquiryType select").removeClass('item_required_lead');
+
+      document.getElementById('audit_mode').style.display = 'none';
+      document.getElementById('audit_reason_container').style.display = 'none';
+    }
+
+    // Handle ZED
+    const optionsContainer = document.querySelector("#standard-dropdown .options-container");
+    const zedOption = optionsContainer?.querySelector(".option[data-value='Zed']");
+
+    if (vall == 'QCI Services' && !zedOption) {
+      optionsContainer.innerHTML += `
+        <div class="option" data-value="Zed" onclick="handleOptionClick(this)">
+          <span>Zed</span>
+          <span class="ri-check-fill tick-icon"></span>
+        </div>`;
+    } else if (zedOption) {
+      optionsContainer.removeChild(zedOption);
+    }
+  }
+
+  function toggleReasonField() {
+    const auditMode = document.getElementById('audit_mode_select').value;
+    const reasonField = document.getElementById('audit_reason_container');
+
+    if (auditMode === 'Remote' || auditMode === 'Hybrid') {
+      reasonField.style.display = 'block';
+    } else {
+      reasonField.style.display = 'none';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const auditModeSelect = document.getElementById('audit_mode_select');
+    if (auditModeSelect) {
+      auditModeSelect.addEventListener('change', toggleReasonField);
+    }
+
+    // Run once on load if editing
+    const currentEnquiry = document.querySelector('[name="enquiry"]')?.value;
+    if (currentEnquiry) {
+      enquiry_st(currentEnquiry);
+    }
+  });
+  
+  function enquiry_mar(vall)
+  {
+        if(vall == "RA" || vall == "MSB" || vall == "Satellite Office" || vall == "Corporate")
+        {
+          $("#corporate_form").hide();
+          $("#tenderDetail").hide();
+        $('#loading').html(`<img src="{% static 'img/loading-gif.gif' %}"style="height:45px;">`);
+        var csrf_token = $('[name="csrfmiddlewaretoken"]').val();
+        $.ajax({
+          url: '/fetchIP/',
+          type: 'POST',
+          headers: {"X-CSRFToken": csrf_token},
+          data: {'val': vall, csrfmiddlewaretoken: csrf_token},
+          success: function(res) {
+            $("[name=ip]").html('');
+            let selectOptions = `<option selected="yes" disabled="yes" >---Please Choose an option---</option> `; 
+            console.log(res);
+            res.data.forEach(function(item) {
+
+                selectOptions += `<option value="${item.id}">${item.name}</option>`;
+            });
+            $('#loading').html(``);
+            $("[name=ip]").html(selectOptions);
+            $("#ip_form").show();
+          },
+          error: function(jqXHR, textStatus, errorThrown) {
+              console.log("Error:", textStatus, errorThrown);
+          }
+        });
+      }
+      else if(vall == "Direct")
+      {
+        $("#ip_form").hide();
+        // $("#corporate_form").show();
+      }
+      else{
+        $("#corporate_form").hide();
+        $("#ip_form").hide();
+        $("#trainingType").hide();
+      }
+  }
+  
+ 
+  function corporate_details(vall)
+  {
+    if(vall == 'Corporate')
+    {
+      $("[name=company_name]").prop("required",true);
+    }
+    else{
+      $("[name=company_name]").prop("required",false);
+    }
+  }
+ 
+function VVBDetails(val)
+  {
+    let vvbDetails = document.querySelector("#vvbDetails");
+
+    vvbDetails.innerHTML = `
+      <table class="table table-bordered">
+        <thead>
+          <tr>
+            <th scope="col">Standard</th>
+            <th scope="col">VVB Services</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${val.map((item, index) => `
+            <tr>
+              <td>${item}</td>
+              <td>
+                <input type="radio" name="vvbService${index}" id="vvbCertificate${index}">
+                <label for="vvbCertificate${index}">Certification</label>
+                <input type="radio" name="vvbService${index}" id="vvbReport${index}">
+                <label for="vvbReport${index}">Reporting & Audit</label> 
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+    
+    vvbDetails.style.display = "block";
+
+  }
+  
+
+  function collectData()
+  {
+    let StandardValues = [];
+    let standardOptions = document.querySelectorAll('#standard-dropdown .option.active');
+    standardOptions.forEach(option => {
+        const value = option.getAttribute('data-value');
+        StandardValues.push(value);
+    });
+
+    document.querySelector("input[name=getDataCollected]").value = JSON.stringify(StandardValues);
+    $("#addLead").submit();
+  }
+  
+  
+  enquiry_st('{{lead.enquiry}}');
+  enquiry_mar('{{lead.market_form}}');
+  corporate_details('{{lead.directType}}');
+  </script>
+
+<script>
+  $(document).ready(function () {
+    // Initialize Select2 on the dropdown
+    $('#standard-select').select2({
+      placeholder: "Select Standards",
+      width: 'resolve',
+      templateSelection: function (selectedOption) {
+        const text = selectedOption.text.trim();
+        const upperText = text.toUpperCase();
+
+        // ✅ If the option starts with "ISO", show only the last word
+        if (upperText.startsWith("ISO")) {
+          const parts = text.split(" ");
+          const lastWord = parts[parts.length - 1];
+          return lastWord || text;
+        }
+
+        // Otherwise show full text as it is
+        return text;
+      }
+    });
+
+    // Handle changes on Select2
+    $('#standard-select').on('change', function () {
+      const selectedOptions = $(this).val() || [];
+
+      // Convert all selected values to uppercase for consistent comparison
+      const upperSelected = selectedOptions.map(opt => opt.toUpperCase());
+
+      // ✅ Extract displayed text: only show last word if starts with ISO, else full
+      const selectedText = selectedOptions.map(function (value) {
+        const upperValue = value.toUpperCase();
+        if (upperValue.startsWith("ISO")) {
+          const parts = value.split(" ");
+          return parts[parts.length - 1];
+        }
+        return value;
+      }).join(", ");
+
+      // Update the custom input display
+      $("#optionSelect").val(selectedText);
+
+      // Show/hide 'Others' form
+      if (upperSelected.includes('OTHERS')) {
+        document.getElementById("others_form").style.display = "block";
+      } else {
+        document.getElementById("others_form").style.display = "none";
+      }
+
+      // Show/hide substandard multiselect if CERT-IN is selected
+      const showSubStandard = upperSelected.includes("CERT-IN");
+      const subStandardWrapper = document.getElementById("substandard-wrapper");
+
+      if (showSubStandard) {
+        subStandardWrapper.classList.remove("d-none");
+      } else {
+        subStandardWrapper.classList.add("d-none");
+        $('#substandard-select').val([]).trigger('change');
+      }
+
+      // ✅ Show/hide VVB Details if enquiry == VVBs
+      const enquiryValue = document.querySelector("select[name='enquiry']").value;
+      if (enquiryValue === "VVBs") {
+        VVBDetails(selectedOptions);
+      } else {
+        document.getElementById("vvbDetails").style.display = "none";
+      }
+    });
+
+    // Optional: close select2 dropdown on outside click
+    document.addEventListener('click', function (event) {
+      const select2Container = document.querySelector('.select2-container');
+      if (select2Container && !select2Container.contains(event.target)) {
+        $('#standard-select').select2('close');
+      }
+    });
+  });
+</script>
+
+  <script>
+    function updateCities() {
+      var numeric = $('#country').find(':selected').data('numeric');
+      var code = $('#country').find(':selected').data('code');
+      if (code) {
+          $.ajax({
+              url: '/get_cities/',
+              type: 'GET',
+              data: {'code': code},
+              success: function(res) {
+                  $('#city').empty();
+                  // Iterate through each city received from the server and append as an option
+                  $('#city').append('<option selected="yes" disabled="yes">---Please Choose an option---</option>');
+                  $.each(res.cities, function(index, city) {
+                      $('#city').append(`<option value="${city}" ${city == '{{lead.state}}'?'selected':''}>${city}</option>`);
+                  });
+                  // Enable the city select box
+                  $('#city').prop('disabled', false);
+                  //$('#currency').val(res.currency);
+              },
+              error: function(jqXHR, textStatus, errorThrown) {
+                  console.log("Error:", textStatus, errorThrown);
+              }
+          });
+      } else {
+          $('#city').html('<option selected="yes" disabled="yes">---Select a Country First---</option>');
+          $('#city').prop('disabled', true);
+      }
+  }
+  updateCities();
+  
+  </script>
+  {% endblock content %}

@@ -1,0 +1,224 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+{% block content %}
+<style>
+    .custom-selectyu {
+        display: none;
+        position: absolute;
+        width: 100%;
+        padding: 15px;
+        max-height: 200px;
+        /* Set a max height for scrolling */
+        background-color: #f9f9f9;
+        overflow-y: scroll;
+        box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+        z-index: 2;
+        /* Make sure the dropdown appears above other content */
+    }
+
+    .custom-selectyu.show {
+        display: block;
+        z-index: 2;
+        overflow-y: scroll;
+    }
+
+    .inp {
+        height: 40px;
+        width: 100%;
+        border: 1px solid #b2b2b2;
+        outline: none;
+        padding-left: 15px;
+        position: relative;
+        /* Ensures the input is positioned correctly relative to parent */
+        z-index: 1;
+        /* Ensures the input is above the background but below the options */
+    }
+
+
+    .tick-icon {
+        display: none;
+        /* Initially hide the tick icon */
+    }
+
+    .tick-icon.show {
+        display: block;
+        /* Show the tick icon when the "show" class is present */
+        color: white;
+        font-size: 15px;
+        padding-right: 10px;
+    }
+
+
+    .option {
+        cursor: pointer;
+        display: flex;
+        justify-content: space-between;
+        padding-left: 10px;
+        padding-top: 5px;
+        padding-bottom: 5px;
+        margin-bottom: 2px;
+    }
+
+    .option.active {
+        color: white;
+        background-color: #006eff;
+        display: flex;
+        justify-content: space-between;
+        padding-left: 10px;
+        padding-top: 5px;
+        padding-bottom: 5px;
+        margin-bottom: 2px;
+    }
+
+    .line-container {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .line {
+        flex: 1;
+        height: 1px;
+        background-color: #000;
+        /* Change to desired color */
+        margin: 0 10px;
+    }
+
+    .or-text {
+        padding: 0 10px;
+        font-weight: bold;
+        color: #000;
+        /* Change to desired color */
+    }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="row">
+                <div class="col-xl-11 col-sm-10 col-8 mb-xl-0 mb-4">
+                    {% comment %} <div class="card"> {% endcomment %}
+                        {% comment %} <div class="card-body p-3"> {% endcomment %}
+                            <div class="row">
+                                <div class="col-md-1 col-3">
+                                    <div
+                                        class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
+                                        <i class="ri-attachment-line text-lg opacity-10" aria-hidden="true"></i>
+                                    </div>
+                                </div>
+                                <div class="col-md-11 col-9" style="display:flex; align-items:center;">
+                                    <div class="numbers">
+                                        <h5 class="font-weight-bolder mb-0">ZED Fixed Charges:</h5>
+                                    </div>
+                                </div>
+                            </div>
+                            {% comment %}
+                        </div> {% endcomment %}
+                        {% comment %} </div> {% endcomment %}
+                </div>
+                <div class="col-xl-1 col-sm-2 col-4 mb-xl-0 mb-4">
+                    <div id="loading"></div>
+                </div>
+            </div>
+            <div class="card mt-4" style="padding:30px;" id="field">
+                {% if messages %}
+                <div class="form-group">
+                    <div class="col-12">
+                        {% for message in messages %}
+                        {% if message.tags == "error" %}
+                        <div class="alert alert-danger alert-dismissible fade show" role="alert"
+                            style="color:white; font-weight:600;">
+                            {{ message }}
+                        </div>
+                        {% elif message.tags == "success" %}
+                        <div class="alert alert-success alert-dismissible fade show" role="alert"
+                            style="color:white; font-weight:600;">
+                            {{ message }}
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+                <div class="row" style="border-bottom: 2px solid black; margin-bottom: 20px; padding-bottom: 10px;">
+                    <form method="post" action="{% url 'ZED_save_charges' %}" id="addLead">
+                        {% csrf_token %}
+                        <table class="table-bordered" cellpadding="3">
+                            <tbody style="font-weight: 600; text-align: center;">
+                                <tr>
+                                    <td></td>
+                                    <td colspan="2">Initial Charges</td>
+                                    <td>Surveillance Charges</td>
+                                </tr>
+                                <tr>
+                                    <td></td>
+                                    <td>Direct</td>
+                                    <td>IP</td>
+                                    <td></td>
+                                </tr>
+                                <tr>
+                                    <td>Bronze</td>
+                                    <td><input type="number" placeholder="Enter Price" min="0" name="bronze_direct"></td>
+                                    <td><input type="number" placeholder="Enter Price" min="0" name="bronze_ip"></td>
+                                    <td><input type="number" placeholder="Enter Price" min="0" name="bronze_surv"></td>
+                                </tr>
+                                <tr>
+                                    <td>Silver</td>
+                                    <td><input type="number" placeholder="Enter Price" min="0" name="silver_direct"></td>
+                                    <td><input type="number" placeholder="Enter Price" min="0" name="silver_ip"></td>
+                                    <td><input type="number" placeholder="Enter Price" min="0" name="silver_surv"></td>
+                                </tr>
+                                <tr>
+                                    <td>Gold</td>
+                                    <td><input type="number" placeholder="Enter Price" min="0" name="gold_direct"></td>
+                                    <td><input type="number" placeholder="Enter Price" min="0" name="gold_ip"></td>
+                                    <td><input type="number" placeholder="Enter Price" min="0" name="gold_surv"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <button type="submit" class="btn bg-gradient-primary" style="margin: 10px 0px;">Submit</button>
+                    </form>
+                </div>
+                <div>
+                        <table class="table-bordered" cellpadding="5">
+                            <tbody>
+                                <tr style="font-weight: 600; text-align: center;">
+                                    <td></td>
+                                    <td colspan="2">Initial Charges</td>
+                                    <td>Surveillance Charges</td>
+                                </tr>
+                            {% for zed in charges %}
+                                <tr style="font-weight: 600; text-align: center;">
+                                    <td>{{ zed.created_at }}</td>
+                                    <td>Direct</td>
+                                    <td>IP</td>
+                                    <td></td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: 600; text-align: center;">Bronze</td>
+                                    <td>₹ {{ zed.initial.bronze.direct }}</td>
+                                    <td>₹ {{ zed.initial.bronze.ip }}</td>
+                                    <td>₹ {{ zed.surveillance.bronze }}</td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: 600; text-align: center;">Silver</td>
+                                    <td>₹ {{ zed.initial.silver.direct }}</td>
+                                    <td>₹ {{ zed.initial.silver.ip }}</td>
+                                    <td>₹ {{ zed.surveillance.silver }}</td>
+                                </tr>
+                                <tr>
+                                    <td style="font-weight: 600; text-align: center;">Gold</td>
+                                    <td>₹ {{ zed.initial.gold.direct }}</td>
+                                    <td>₹ {{ zed.initial.gold.ip }}</td>
+                                    <td>₹ {{ zed.surveillance.gold }}</td>
+                                </tr>
+                            {% endfor %}
+                            </tbody>
+                        </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock content %}

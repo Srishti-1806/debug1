@@ -1,0 +1,895 @@
+{% extends '../Common/Assets/base.html' %}
+{% load static %}
+{% block title %}Application Details - {{ application.full_name }}{% endblock %}
+{% block content %}
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/3.5.0/remixicon.min.css" rel="stylesheet">
+    <style>
+        .workflow-timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+        .step {
+            display: flex;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        .step-number {
+            width: 50px;
+            height: 50px;
+            background: #e0e0e0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #666;
+            margin-right: 20px;
+            flex-shrink: 0;
+            z-index: 2;
+        }
+        .step.active .step-number {
+            background: #007bff;
+            color: white;
+        }
+        .step.completed .step-number {
+            background: #28a745;
+            color: white;
+        }
+        .step-content {
+            flex: 1;
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 3px solid #e0e0e0;
+        }
+        .step.active .step-content {
+            border-left-color: #007bff;
+            background: #f8f9ff;
+        }
+        .step.completed .step-content {
+            border-left-color: #28a745;
+            background: #f0f8f5;
+        }
+        .step-line {
+            position: absolute;
+            left: 24px;
+            top: 50px;
+            width: 2px;
+            height: 30px;
+            background: #e0e0e0;
+        }
+        .step.completed .step-line {
+            background: #28a745;
+        }
+        
+        .info-section {
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .info-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .info-item label {
+            font-weight: 600;
+            color: #666;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+        }
+        
+        .info-item span {
+            font-size: 1rem;
+            color: #333;
+            margin-top: 5px;
+        }
+    </style>
+    
+<div class="container-fluid p-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1>{{ application.full_name }}</h1>
+            <p class="text-muted">Application ID: {{ application.id }}</p>
+        </div>
+        <div class="text-end">
+            <div class="mb-2">
+                <span class="badge bg-primary" style="font-size: 0.875rem; padding: 0.5rem 1rem;">
+                    Status: {{ application.get_status_display }}
+                </span>
+                {% if application.auditor_user_account_id and application.operational_status %}
+                <span class="badge bg-info ms-1" style="font-size: 0.875rem; padding: 0.5rem 1rem;">
+                    {{ application.operational_status }}
+                </span>
+                {% endif %}
+            </div>
+            {% if application.public_token %}
+            <div class="d-flex flex-column gap-2 align-items-end">
+                <a class="btn btn-outline-primary btn-sm" href="{% url 'admin_view_step1' application.pk %}">
+                    Upgrade
+                </a>
+                <div class="btn-group btn-group-sm">
+                    <a class="btn btn-outline-secondary" href="{% url 'step1_blank_format' 'audit_log' %}" target="_blank" rel="noopener">Audit Log Format</a>
+                    <a class="btn btn-outline-secondary" href="{% url 'step1_blank_format' 'medical_self_declaration' %}" target="_blank" rel="noopener">Medical Format</a>
+                </div>
+                <form method="post" action="{% url 'resend_step1_public_link' application.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-primary btn-sm">Resend Public Link</button>
+                </form>
+                {% if step1_public_link %}
+                <div class="small text-muted text-end" style="max-width: 320px; word-break: break-all;">
+                    <div class="fw-semibold mb-1">Unique public link</div>
+                    {{ step1_public_link }}
+                </div>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+
+
+    <!-- Applicant Information -->
+    <div class="info-section">
+        <h5 class="mb-4">
+            <i class="ri-user-line"></i> Personal Information
+        </h5>
+        <div class="info-row">
+            {% if application.prefix %}
+            <div class="info-item">
+                <label>Prefix</label>
+                <span>{{ application.prefix }}</span>
+            </div>
+            {% endif %}
+            <div class="info-item">
+                <label>Full Name</label>
+                <span>{{ application.full_name }}</span>
+            </div>
+            <div class="info-item">
+                <label>Email</label>
+                <span>{{ application.email }}</span>
+            </div>
+            {% if application.alternate_email %}
+            <div class="info-item">
+                <label>Alternate Email</label>
+                <span>{{ application.alternate_email }}</span>
+            </div>
+            {% endif %}
+            <div class="info-item">
+                <label>Phone</label>
+                <span>{{ application.phone }}</span>
+            </div>
+            <div class="info-item">
+                <label>Date of Birth</label>
+                <span>{{ application.date_of_birth|date:"M d, Y" }}</span>
+            </div>
+            <div class="info-item">
+                <label>Nationality</label>
+                <span>{{ application.nationality }}</span>
+            </div>
+            {% if application.gender %}
+            <div class="info-item">
+                <label>Gender</label>
+                <span>{{ application.gender }}</span>
+            </div>
+            {% endif %}
+            {% if application.enrollment_status %}
+            <div class="info-item">
+                <label>Enrollment Status</label>
+                <span>{{ application.enrollment_status }}</span>
+            </div>
+            {% endif %}
+            {% if application.computer_skill %}
+            <div class="info-item">
+                <label>Computer Skill</label>
+                <span>{{ application.computer_skill }}</span>
+            </div>
+            {% endif %}
+            {% if application.total_experience %}
+            <div class="info-item">
+                <label>Total Experience</label>
+                <span>{{ application.total_experience }}</span>
+            </div>
+            {% endif %}
+            <div class="info-item">
+                <label>Submission Date</label>
+                <span>{{ application.submission_date|date:"M d, Y H:i" }}</span>
+            </div>
+        </div>
+        {% if application.address %}
+        <div class="info-item">
+            <label>Address</label>
+            <span>{{ application.address }}</span>
+        </div>
+        {% endif %}
+    </div>
+
+    {% if application.applying_roles or application.standards_applying_for or language_skill_rows %}
+    <div class="info-section">
+        <h5 class="mb-4">
+            <i class="ri-task-line"></i> Qualification Preferences
+        </h5>
+        <div class="row">
+            <div class="col-md-6 mb-4">
+                <label class="form-label"><strong>Applying Roles</strong></label>
+                {% if application.applying_roles %}
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for role in application.applying_roles %}
+                            <span class="badge bg-light text-dark border">{{ role }}</span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">No roles selected.</p>
+                {% endif %}
+            </div>
+            <div class="col-md-6 mb-4">
+                <label class="form-label"><strong>Standards Applying For</strong></label>
+                {% if application.standards_applying_for %}
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for standard in application.standards_applying_for %}
+                            <span class="badge bg-light text-dark border">{{ standard }}</span>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <p class="text-muted mb-0">No standards selected.</p>
+                {% endif %}
+            </div>
+        </div>
+        <label class="form-label"><strong>Language Skills</strong></label>
+        <div class="table-responsive">
+            <table class="table table-sm table-bordered align-middle">
+                <thead>
+                    <tr>
+                        <th>Language</th>
+                        <th>Reading</th>
+                        <th>Writing</th>
+                        <th>Speaking</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for language_name, language_values in language_skill_rows %}
+                    <tr>
+                        <td>{{ language_name }}</td>
+                        <td>{{ language_values.reading|yesno:"Yes,No" }}</td>
+                        <td>{{ language_values.writing|yesno:"Yes,No" }}</td>
+                        <td>{{ language_values.speaking|yesno:"Yes,No" }}</td>
+                    </tr>
+                    {% endfor %}
+                    {% if other_language.name %}
+                    <tr>
+                        <td>{{ other_language.name }}</td>
+                        <td>{{ other_language.reading|yesno:"Yes,No" }}</td>
+                        <td>{{ other_language.writing|yesno:"Yes,No" }}</td>
+                        <td>{{ other_language.speaking|yesno:"Yes,No" }}</td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if lead_auditor_certificate_rows %}
+    <div class="info-section">
+        <h5 class="mb-4">
+            <i class="ri-award-line"></i> Lead Auditor Certificate Credentials
+        </h5>
+        {% for certificate in lead_auditor_certificate_rows %}
+        <div class="info-row {% if not forloop.last %}mb-4{% endif %}">
+            <div class="info-item">
+                <label>Status</label>
+                <span>{{ certificate.status|default:"-" }}</span>
+            </div>
+            <div class="info-item">
+                <label>Standard</label>
+                <span>{{ certificate.standard|default:"-" }}</span>
+            </div>
+            <div class="info-item">
+                <label>Reg. Body</label>
+                <span>{{ certificate.reg_body|default:"-" }}</span>
+            </div>
+            <div class="info-item">
+                <label>Certificate No.</label>
+                <span>{{ certificate.certificate_no|default:"-" }}</span>
+            </div>
+            <div class="info-item">
+                <label>Issue Date</label>
+                <span>{{ certificate.issue_date|date:"M d, Y"|default:"-" }}</span>
+            </div>
+            <div class="info-item">
+                <label>Industry Sector Approved</label>
+                <span>{{ certificate.industry_sector_approved|default:"-" }}</span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if education_details %}
+    <div class="info-section">
+        <h5 class="mb-4">
+            <i class="ri-book-open-line"></i> Education
+        </h5>
+        <div class="table-responsive">
+            <table class="table table-sm table-bordered">
+                <thead>
+                    <tr>
+                        <th>Qualification</th>
+                        <th>Year</th>
+                        <th>Duration</th>
+                        <th>Relevant Subjects</th>
+                        <th>Institute</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in education_details %}
+                    <tr>
+                        <td>{{ row.qualification_level }}</td>
+                        <td>{{ row.year_of_completion }}</td>
+                        <td>{{ row.duration }}</td>
+                        <td>{{ row.relevant_subjects }}</td>
+                        <td>{{ row.college_university_institute }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if work_experiences %}
+    <div class="info-section">
+        <h5 class="mb-4">
+            <i class="ri-briefcase-line"></i> Professional Work Experience
+        </h5>
+        <div class="table-responsive">
+            <table class="table table-sm table-bordered">
+                <thead>
+                    <tr>
+                        <th>Period</th>
+                        <th>Company / Location</th>
+                        <th>Business Activity</th>
+                        <th>Department / Duties</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in work_experiences %}
+                    <tr>
+                        <td>{{ row.period }}</td>
+                        <td>{{ row.company_location }}</td>
+                        <td>{{ row.business_activity }}</td>
+                        <td>{{ row.department_designation_duties }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if training_records %}
+    <div class="info-section">
+        <h5 class="mb-4">
+            <i class="ri-graduation-cap-line"></i> Training
+        </h5>
+        <div class="table-responsive">
+            <table class="table table-sm table-bordered">
+                <thead>
+                    <tr>
+                        <th>S. No.</th>
+                        <th>Event / Publication</th>
+                        <th>Topics</th>
+                        <th>Date</th>
+                        <th>Duration</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in training_records %}
+                    <tr>
+                        <td>{{ row.s_no }}</td>
+                        <td>{{ row.event_publication_name }}</td>
+                        <td>{{ row.topics }}</td>
+                        <td>{{ row.date|date:"M d, Y" }}</td>
+                        <td>{{ row.duration }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if audit_experiences %}
+    <div class="info-section">
+        <h5 class="mb-4">
+            <i class="ri-bar-chart-box-line"></i> Audit Summary
+        </h5>
+        <div class="table-responsive">
+            <table class="table table-sm table-bordered">
+                <thead>
+                    <tr>
+                        <th>Standard</th>
+                        <th>No. of Audits Done</th>
+                        <th>Remarks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in audit_experiences %}
+                    <tr>
+                        <td>{{ row.standard }}</td>
+                        <td>{{ row.no_of_audits_done }}</td>
+                        <td>{{ row.remarks }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Audit Logs -->
+    {% if audit_logs %}
+    <div class="info-section">
+        <h5 class="mb-4">
+            <i class="ri-file-list-line"></i> Audit Logs
+        </h5>
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Source</th>
+                        <th>Audit Firm</th>
+                        <th>Period</th>
+                        <th>Hours</th>
+                        <th>Document</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in audit_logs %}
+                    <tr>
+                        <td>
+                            {% if log.source == 'POST_ACCOUNT' %}
+                            <span class="badge bg-primary">Profile</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Step 1</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ log.audit_firm }}</td>
+                        <td>{{ log.start_date|date:"M d, Y" }} - {{ log.end_date|date:"M d, Y" }}</td>
+                        <td>{{ log.hours_worked }}</td>
+                        <td>
+                            {% if log.document %}
+                                <a href="{{ log.document.url }}" target="_blank">
+                                    <i class="ri-download-line"></i> Download
+                                </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if consultancy_logs %}
+    <div class="info-section">
+        <h5 class="mb-4">
+            <i class="ri-briefcase-4-line"></i> Consultancy Logs
+        </h5>
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Source</th>
+                        <th>Consultancy Firm</th>
+                        <th>Period</th>
+                        <th>Hours</th>
+                        <th>Document</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in consultancy_logs %}
+                    <tr>
+                        <td>
+                            {% if log.source == 'POST_ACCOUNT' %}
+                            <span class="badge bg-primary">Profile</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Step 1</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ log.consultancy_firm }}</td>
+                        <td>{{ log.start_date|date:"M d, Y" }} - {{ log.end_date|date:"M d, Y" }}</td>
+                        <td>{{ log.hours_worked }}</td>
+                        <td>
+                            {% if log.document %}
+                                <a href="{{ log.document.url }}" target="_blank">
+                                    <i class="ri-download-line"></i> Download
+                                </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if b024_addon_rows %}
+    <div class="info-section">
+        <h5 class="mb-4">
+            <i class="ri-add-box-line"></i> B024 Addon Codes
+        </h5>
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>IAF</th>
+                        <th>NACE</th>
+                        <th>TA</th>
+                        <th>CAT</th>
+                        <th>Reevaluation Date</th>
+                        <th>Authorization</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in b024_addon_rows %}
+                    <tr>
+                        <td>{{ row.iaf|default:"—" }}</td>
+                        <td>{{ row.nace|default:"—" }}</td>
+                        <td>{{ row.ta|default:"—" }}</td>
+                        <td>{{ row.cat|default:"—" }}</td>
+                        <td>{{ row.reevaluation_date|default:"—" }}</td>
+                        <td>{{ row.authorization|default:"—"|linebreaksbr }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if b024 %}
+        <a href="{% url 'step5_codes' application.pk %}" class="btn btn-sm btn-outline-primary mt-2">Edit on Step 4</a>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Medical Declaration -->
+    {% if medical_declaration %}
+    <div class="info-section">
+        <h5 class="mb-4">
+            <i class="ri-health-book-line"></i> Medical & Accidental Declaration
+        </h5>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label class="form-label"><strong>Medical Conditions</strong></label>
+                    <span class="badge bg-{{ medical_declaration.has_medical_conditions|yesno:"danger,success" }}">
+                        {{ medical_declaration.has_medical_conditions|yesno:"Yes,No" }}
+                    </span>
+                    {% if medical_declaration.medical_conditions_details %}
+                        <p class="mt-2">{{ medical_declaration.medical_conditions_details }}</p>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label class="form-label"><strong>Accidents</strong></label>
+                    <span class="badge bg-{{ medical_declaration.has_accidents|yesno:"danger,success" }}">
+                        {{ medical_declaration.has_accidents|yesno:"Yes,No" }}
+                    </span>
+                    {% if medical_declaration.accidents_details %}
+                        <p class="mt-2">{{ medical_declaration.accidents_details }}</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if application.technical_file_review.reviewer_experience or application.technical_file_review.author_experience or application.other_relevant_experience or application.signature_file %}
+    <div class="info-section">
+        <h5 class="mb-4">
+            <i class="ri-file-edit-line"></i> Additional Experience & Declaration
+        </h5>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label"><strong>Reviewer of Technical Files / Design Dossiers</strong></label>
+                <p class="mb-0">{{ application.technical_file_review.reviewer_experience|default:"-" }}</p>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label"><strong>Author / Consultant for Technical Files / Design Dossiers</strong></label>
+                <p class="mb-0">{{ application.technical_file_review.author_experience|default:"-" }}</p>
+            </div>
+            <div class="col-md-8 mb-3">
+                <label class="form-label"><strong>Other Relevant Experience</strong></label>
+                <p class="mb-0">{{ application.other_relevant_experience|default:"-" }}</p>
+            </div>
+            <div class="col-md-2 mb-3">
+                <label class="form-label"><strong>Declaration</strong></label>
+                <p class="mb-0">{{ application.declaration_confirmed|yesno:"Confirmed,Not Confirmed" }}</p>
+            </div>
+            <div class="col-md-2 mb-3">
+                <label class="form-label"><strong>Signature Date</strong></label>
+                <p class="mb-0">{{ application.signature_date|date:"M d, Y"|default:"-" }}</p>
+            </div>
+            {% if application.signature_file %}
+            <div class="col-12">
+                <a href="{{ application.signature_file.url }}" target="_blank">
+                    <i class="ri-download-line"></i> Download Signature File
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
+    {% if application_documents %}
+    <div class="info-section">
+        <h5 class="mb-4">
+            <i class="ri-attachment-2"></i> Enclosures
+        </h5>
+        <div class="table-responsive">
+            <table class="table table-sm table-bordered">
+                <thead>
+                    <tr>
+                        <th>Document Type</th>
+                        <th>File</th>
+                        <th>Uploaded</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for document in application_documents %}
+                    <tr>
+                        <td>{{ document.get_document_type_display }}</td>
+                        <td>
+                            <a href="{{ document.file.url }}" target="_blank">
+                                <i class="ri-download-line"></i> {{ document.file.name|cut:"auditor_documents/application_enclosures/" }}
+                            </a>
+                        </td>
+                        <td>{{ document.uploaded_at|date:"M d, Y H:i" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if b031 and b031_document_rows %}
+    <div class="info-section">
+        <h5 class="mb-4">
+            <i class="ri-file-paper-2-line"></i> B031 Agreement Summary
+            {% if b031 %}
+            <span class="badge bg-secondary ms-2">{{ b031.get_status_display }}</span>
+            {% endif %}
+        </h5>
+        <div class="table-responsive">
+            <table class="table table-sm table-bordered">
+                <thead>
+                    <tr>
+                        <th>Document</th>
+                        <th>Original</th>
+                        <th>Applicant Signed</th>
+                        <th>Final (Countersigned)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in b031_document_rows %}
+                    <tr>
+                        <td>{{ row.label }}</td>
+                        <td>{% if row.original %}<a href="{{ row.original.url }}" target="_blank" rel="noopener">Download</a>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+                        <td>{% if row.applicant %}<a href="{{ row.applicant.url }}" target="_blank" rel="noopener">Download</a>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+                        <td>{% if row.final %}<a href="{{ row.final.url }}" target="_blank" rel="noopener">Download</a>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <div class="mt-2">
+            <a href="{% url 'step2_b031' application.pk %}" class="btn btn-sm btn-outline-primary">
+                <i class="ri-external-link-line"></i> Open Step 2
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Workflow Steps -->
+    <div class="info-section">
+        <h5 class="mb-4">
+            <i class="ri-map-2-line"></i> Qualification Workflow
+        </h5>
+
+            {% if messages %}
+    {% for message in messages %}
+        <div class="alert alert-{{ message.tags }}">
+        {{ message }}
+        </div>
+    {% endfor %}
+    {% endif %}
+
+        
+        <div class="workflow-timeline">
+            <!-- Step 1: Application -->
+            <div class="step {% if application.status != 'DRAFT' %}completed{% else %}active{% endif %}">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6>Step 1: Application & Documents</h6>
+                            <p class="text-muted mb-0">Submitted on {{ application.submission_date|date:"M d, Y" }}</p>
+                        </div>
+                        {% if application.status != 'DRAFT' %}
+                        <a href="{% url 'admin_view_step1' application.pk %}" class="btn btn-sm btn-outline-secondary">
+                            <i class="ri-eye-line"></i> View Submission
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="step-line"></div>
+            </div>
+
+            <!-- Step 2: B031 Agreement -->
+            <div class="step {% if aq_timeline.step2_completed %}completed{% elif aq_timeline.step2_active %}active{% endif %}">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6>Step 2: B031 Agreement & Annexures</h6>
+                            <p class="text-muted mb-2">Download forms, sign, and upload</p>
+                        </div>
+                        <a href="{% url 'step2_b031' application.pk %}" class="btn btn-sm btn-outline-primary">
+                            Manage
+                        </a>
+                    </div>
+                </div>
+                <div class="step-line"></div>
+            </div>
+
+            <!-- Step 3: B075 Form -->
+            <div class="step {% if aq_timeline.step3_completed %}completed{% elif aq_timeline.step3_active %}active{% endif %}">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6>Step 3: B075 Form (Public Link)</h6>
+                            <p class="text-muted mb-2">Send form link to applicant for filling</p>
+                        </div>
+                        <div class="btn-group btn-group-sm" role="group">
+                            <a href="{% url 'step3_b075_form' application.pk %}" class="btn btn-outline-primary">
+                                Manage
+                            </a>
+                            {% if aq_timeline.step3_viewable %}
+                            <a href="{% url 'admin_view_step3' application.pk %}" class="btn btn-outline-secondary">
+                                <i class="ri-eye-line"></i> View
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="step-line"></div>
+            </div>
+
+            <!-- Step 4: Code Allocation -->
+            <div class="step {% if aq_timeline.step4_completed %}completed{% elif aq_timeline.step4_active %}active{% endif %}">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6>Step 4: Code Allocation</h6>
+                            <p class="text-muted mb-2">Allocate NACE/category codes to auditor</p>
+                        </div>
+                        <a href="{% url 'step5_codes' application.pk %}" class="btn btn-sm btn-outline-primary">
+                            Allocate Codes
+                        </a>
+                    </div>
+                </div>
+                <div class="step-line"></div>
+            </div>
+
+            <!-- Step 5: TTA Meeting (Moved from Step 7) -->
+            <div class="step {% if aq_timeline.step5_completed %}completed{% elif aq_timeline.step5_active %}active{% endif %}">
+                <div class="step-number">5</div>
+                <div class="step-content">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6>Step 5: TTA Meeting</h6>
+                            <p class="text-muted mb-2">Schedule and send meeting link</p>
+                        </div>
+                        <a href="{% url 'step6_tta' application.pk %}" class="btn btn-sm btn-outline-primary">
+                            Schedule TTA
+                        </a>
+                    </div>
+                </div>
+                <div class="step-line"></div>
+            </div>
+
+            <!-- Step 6: Create Account -->
+            <div class="step {% if aq_timeline.step6_completed %}completed{% elif aq_timeline.step6_active %}active{% endif %}">
+                <div class="step-number">6</div>
+                <div class="step-content">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6>Step 6: Create Auditor Account</h6>
+                            <p class="text-muted mb-2">Generate credentials and send to auditor</p>
+                        </div>
+                        {% if application.status == 'ACCOUNT_CREATED_STEP4' or application.status == 'ONBOARDED' %}
+                            <span class="badge bg-success align-self-center">Account Created</span>
+                        {% elif can_create_auditor_account %}
+                            <form method="post" action="{% url 'step4_create_account' application.pk %}" style="display: inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-primary">
+                                    Create Account
+                                </button>
+                            </form>
+                        {% elif application.status == 'TTA_SCHEDULED_STEP6' %}
+                            <a href="{% url 'step6_tta' application.pk %}" class="btn btn-sm btn-outline-secondary">
+                                Mark TTA Complete First
+                            </a>
+                        {% else %}
+                            <button type="button" class="btn btn-sm btn-outline-secondary" disabled title="Complete Step 5: TTA before creating an account">
+                                Create Account
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="step-line"></div>
+            </div>
+
+            <!-- Step 7: Witness Review -->
+            <div class="step text-muted d-none">
+                <div class="step-number">7</div>
+                <div class="step-content bg-light">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6>Step 7: Witness Review <span class="badge bg-secondary ms-2">Deferred</span></h6>
+                            <p class="text-muted mb-2">Send review link to witness</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="step-line"></div>
+            </div>
+
+            <!-- Step 8: Empanelment Letter -->
+            <div class="step {% if aq_timeline.step8_completed %}completed{% elif aq_timeline.step8_active %}active{% endif %}">
+                <div class="step-number">8</div>
+                <div class="step-content">
+                    <div class="d-flex justify-content-between">
+                        <div>
+                            <h6>Step 8: Empanelment Letter</h6>
+                            <p class="text-muted mb-2">Send final empanelment letter</p>
+                        </div>
+                        <a href="{% url 'step8_empanelment' application.pk %}" class="btn btn-sm btn-outline-primary">
+                            Send Letter
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Onbaording Successful -->
+            {% if application.status == 'ONBOARDED' %}
+                <div class="alert alert-success mt-4">
+                    <i class="ri-checkbox-circle-fill"></i>
+                    <strong>Onboarding Successful!</strong> The auditor has been successfully onboarded.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Back Button -->
+    <div class="mt-4">
+        <a href="{% url 'auditor_application_list' %}" class="btn btn-secondary">
+            <i class="ri-arrow-left-line"></i> Back to List
+        </a>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+{% endblock content %}

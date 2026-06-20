@@ -1,0 +1,22 @@
+Subject: Test
+From: info@hypertonic.co.in
+To: dev+test@example.com
+Message-ID: <177858044420.2264.14395778439074996765@hypertonic.co.in>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="===============5875917748015785049=="
+
+--===============5875917748015785049==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+body
+
+--===============5875917748015785049==
+Content-Type: text/plain
+Content-Transfer-Encoding: base64
+Content-Disposition: attachment; filename="test.txt"
+MIME-Version: 1.0
+
+aGk=
+
+--===============5875917748015785049==--

@@ -1,0 +1,815 @@
+<!-- ===== IT-SMS SECTION ===== -->
+<div id="itsms-section" class="container my-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+       <h4 class="mb-4">B094 (IT-SMS Questionnaire)</h4>
+
+    <!-- Filled By Text Display (hidden by default) -->
+    <!-- <div id="filled-by-wrapper">
+  <div id="filled-by-itsms-content" style="display:none;">
+    <span class="fw-bold"><strong>Filled By:</strong></span>
+    <span id="filled-itsms-by-value">lead_36</span>
+  </div>
+</div> -->
+
+  </div>
+  <h7 class="mb-3">DETAILS OF THE ORGANIZATION </h4>
+  <table class="table table-bordered" id="itsms-table">
+    <thead class="thead-light">
+      <tr>
+        <th style="width: 30%">REQUIRED DETAILS</th>
+        <th style="width: 35%">MAIN SITE</th>
+        <th style="width: 35%">OTHER SITES</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Row 1 -->
+      <tr>
+        <td><strong>Number of IT support staff</strong></td>
+        <td>
+          <select class="form-control itsms-main-site-select js-site-select" multiple data-row="itsms_row1" data-live-search="true" data-module="itsms" style="width: 100%">
+            <option value="IT-SMS Site 1">IT-SMS Site 1</option>
+            <option value="IT-SMS Site 2">IT-SMS Site 2</option>
+            <option value="IT-SMS Site 3">IT-SMS Site 3</option>
+          </select>
+          <div class="itsms-main-site-inputs-itsms_row1 mt-2"></div>
+        </td>
+        <td>
+          <select class="form-control itsms-other-site-select js-site-select" multiple data-row="itsms_row1" data-live-search="true" data-module="itsms" style="width: 100%">
+            <option value="IT-SMS Site A">IT-SMS Site A</option>
+            <option value="IT-SMS Site B">IT-SMS Site B</option>
+            <option value="IT-SMS Site C">IT-SMS Site C</option>
+          </select>
+          <div class="itsms-other-site-inputs-itsms_row1 mt-2"></div>
+        </td>
+      </tr>
+      <!-- Row 2 -->
+      <tr>
+        <td><strong>Number of IT service desks</strong></td>
+        <td>
+          <select class="form-control itsms-main-site-select js-site-select" multiple data-row="itsms_row2" data-live-search="true" data-module="itsms" style="width: 100%">
+            <option value="IT-SMS Site 1">IT-SMS Site 1</option>
+            <option value="IT-SMS Site 2">IT-SMS Site 2</option>
+          </select>
+          <div class="itsms-main-site-inputs-itsms_row2 mt-2"></div>
+        </td>
+        <td>
+          <select class="form-control itsms-other-site-select js-site-select" multiple data-row="itsms_row2" data-live-search="true" data-module="itsms" style="width: 100%">
+            <option value="IT-SMS Site A">IT-SMS Site A</option>
+            <option value="IT-SMS Site B">IT-SMS Site B</option>
+          </select>
+          <div class="itsms-other-site-inputs-itsms_row2 mt-2"></div>
+        </td>
+      </tr>
+      <!-- Row 3 -->
+      <tr>
+        <td><strong>Number of end-user devices (PCs, laptops, mobile devices)</strong></td>
+        <td>
+          <select class="form-control itsms-main-site-select js-site-select" multiple data-row="itsms_row3" data-live-search="true" data-module="itsms" style="width: 100%">
+            <option value="IT-SMS Site 1">IT-SMS Site 1</option>
+            <option value="IT-SMS Site 2">IT-SMS Site 2</option>
+          </select>
+          <div class="itsms-main-site-inputs-itsms_row3 mt-2"></div>
+        </td>
+        <td>
+          <select class="form-control itsms-other-site-select js-site-select" multiple data-row="itsms_row3" data-live-search="true" data-module="itsms" style="width: 100%">
+            <option value="IT-SMS Site A">IT-SMS Site A</option>
+            <option value="IT-SMS Site B">IT-SMS Site B</option>
+          </select>
+          <div class="itsms-other-site-inputs-itsms_row3 mt-2"></div>
+        </td>
+      </tr>
+      <!-- Row 4 -->
+      <tr>
+        <td><strong>Number of software applications managed</strong></td>
+        <td>
+          <select class="form-control itsms-main-site-select js-site-select" multiple data-row="itsms_row4" data-live-search="true" data-module="itsms" style="width: 100%">
+            <option value="IT-SMS Site 1">IT-SMS Site 1</option>
+            <option value="IT-SMS Site 2">IT-SMS Site 2</option>
+          </select>
+          <div class="itsms-main-site-inputs-itsms_row4 mt-2"></div>
+        </td>
+        <td>
+          <select class="form-control itsms-other-site-select js-site-select" multiple data-row="itsms_row4" data-live-search="true" data-module="itsms" style="width: 100%">
+            <option value="IT-SMS Site A">IT-SMS Site A</option>
+            <option value="IT-SMS Site B">IT-SMS Site B</option>
+          </select>
+          <div class="itsms-other-site-inputs-itsms_row4 mt-2"></div>
+        </td>
+      </tr>
+      <!-- Row 5 -->
+      <tr>
+        <td><strong>Number of servers used for service delivery</strong></td>
+        <td>
+          <select class="form-control itsms-main-site-select js-site-select" multiple data-row="itsms_row5" data-live-search="true" data-module="itsms" style="width: 100%">
+            <option value="IT-SMS Site 1">IT-SMS Site 1</option>
+            <option value="IT-SMS Site 2">IT-SMS Site 2</option>
+          </select>
+          <div class="itsms-main-site-inputs-itsms_row5 mt-2"></div>
+        </td>
+        <td>
+          <select class="form-control itsms-other-site-select js-site-select" multiple data-row="itsms_row5" data-live-search="true" data-module="itsms" style="width: 100%">
+            <option value="IT-SMS Site A">IT-SMS Site A</option>
+            <option value="IT-SMS Site B">IT-SMS Site B</option>
+          </select>
+          <div class="itsms-other-site-inputs-itsms_row5 mt-2"></div>
+        </td>
+      </tr>
+      <!-- Row 6 -->
+      <tr>
+        <td><strong>Number of network switches</strong></td>
+        <td>
+          <select class="form-control itsms-main-site-select js-site-select" multiple data-row="itsms_row6" data-live-search="true" data-module="itsms" style="width: 100%">
+            <option value="IT-SMS Site 1">IT-SMS Site 1</option>
+            <option value="IT-SMS Site 2">IT-SMS Site 2</option>
+          </select>
+          <div class="itsms-main-site-inputs-itsms_row6 mt-2"></div>
+        </td>
+        <td>
+          <select class="form-control itsms-other-site-select js-site-select" multiple data-row="itsms_row6" data-live-search="true" data-module="itsms" style="width: 100%">
+            <option value="IT-SMS Site A">IT-SMS Site A</option>
+            <option value="IT-SMS Site B">IT-SMS Site B</option>
+          </select>
+          <div class="itsms-other-site-inputs-itsms_row6 mt-2"></div>
+        </td>
+      </tr>
+      <!-- Row 7 -->
+      <tr>
+        <td><strong>Number of firewalls deployed</strong></td>
+        <td>
+          <select class="form-control itsms-main-site-select js-site-select" multiple data-row="itsms_row7" data-live-search="true" data-module="itsms" style="width: 100%">
+            <option value="IT-SMS Site 1">IT-SMS Site 1</option>
+            <option value="IT-SMS Site 2">IT-SMS Site 2</option>
+          </select>
+          <div class="itsms-main-site-inputs-itsms_row7 mt-2"></div>
+        </td>
+        <td>
+          <select class="form-control itsms-other-site-select js-site-select" multiple data-row="itsms_row7" data-live-search="true" data-module="itsms" style="width: 100%">
+            <option value="IT-SMS Site A">IT-SMS Site A</option>
+            <option value="IT-SMS Site B">IT-SMS Site B</option>
+          </select>
+          <div class="itsms-other-site-inputs-itsms_row7 mt-2"></div>
+        </td>
+      </tr>
+      <!-- Row 8 -->
+      <tr>
+        <td><strong>Number of routers in use</strong></td>
+        <td>
+          <select class="form-control itsms-main-site-select js-site-select" multiple data-row="itsms_row8" data-live-search="true" data-module="itsms" style="width: 100%">
+            <option value="IT-SMS Site 1">IT-SMS Site 1</option>
+            <option value="IT-SMS Site 2">IT-SMS Site 2</option>
+          </select>
+          <div class="itsms-main-site-inputs-itsms_row8 mt-2"></div>
+        </td>
+        <td>
+          <select class="form-control itsms-other-site-select js-site-select" multiple data-row="itsms_row8" data-live-search="true" data-module="itsms" style="width: 100%">
+            <option value="IT-SMS Site A">IT-SMS Site A</option>
+            <option value="IT-SMS Site B">IT-SMS Site B</option>
+          </select>
+          <div class="itsms-other-site-inputs-itsms_row8 mt-2"></div>
+        </td>
+      </tr>
+      <!-- Row 9 -->
+      <tr>
+        <td><strong>Compliance with service management standards (e.g., ISO 20000)</strong></td>
+        <td>
+          <select class="form-control itsms-main-site-select js-site-select" multiple data-row="itsms_row9" data-live-search="true" data-module="itsms" style="width: 100%">
+            <option value="IT-SMS Site 1">IT-SMS Site 1</option>
+            <option value="IT-SMS Site 2">IT-SMS Site 2</option>
+          </select>
+          <div class="itsms-main-site-inputs-itsms_row9 mt-2"></div>
+        </td>
+        <td>
+          <select class="form-control itsms-other-site-select js-site-select" multiple data-row="itsms_row9" data-live-search="true" data-module="itsms" style="width: 100%">
+            <option value="IT-SMS Site A">IT-SMS Site A</option>
+            <option value="IT-SMS Site B">IT-SMS Site B</option>
+          </select>
+          <div class="itsms-other-site-inputs-itsms_row9 mt-2"></div>
+        </td>
+      </tr>
+      <!-- Row 10 -->
+      <tr>
+        <td><strong>Sector-specific risks impacting IT services</strong></td>
+        <td>
+          <select class="form-control itsms-main-site-select js-site-select" multiple data-row="itsms_row10" data-live-search="true" data-module="itsms" style="width: 100%">
+            <option value="IT-SMS Site 1">IT-SMS Site 1</option>
+            <option value="IT-SMS Site 2">IT-SMS Site 2</option>
+          </select>
+          <div class="itsms-main-site-inputs-itsms_row10 mt-2"></div>
+        </td>
+        <td>
+          <select class="form-control itsms-other-site-select js-site-select" multiple data-row="itsms_row10" data-live-search="true" data-module="itsms" style="width: 100%">
+            <option value="IT-SMS Site A">IT-SMS Site A</option>
+            <option value="IT-SMS Site B">IT-SMS Site B</option>
+          </select>
+          <div class="itsms-other-site-inputs-itsms_row10 mt-2"></div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+
+  <div class="row">
+    <div class="col-md-8">
+      <label for="serviceDeliverySelect" class="form-label"><strong>Service Delivery</strong></label>
+      <select id="serviceDeliverySelect" class="js-example-responsive" multiple="multiple" style="width: 100%">
+        <option value="Help Desk">Help Desk</option>
+        <option value="Incident/Problem Management">Incident/ Problem Management</option>
+        <option value="Change Management">Change Management</option>
+        <option value="Configuration Management">Configuration Management</option>
+        <option value="Financial/Asset Management">Financial/ Asset Management</option>
+        <option value="Release Management">Release Management</option>
+        <option value="Capacity Management">Capacity Management</option>
+        <option value="Data Management">Data Management</option>
+        <option value="Business Continuity">Business Continuity</option>
+        <option value="Security Administration">Security Administration</option>
+        <option value="Service Level Management">Service Level Management</option>
+        <option value="Availability Management">Availability Management</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+
+
+      <!-- Other input appears only if "Other" is selected -->
+           <div class="col-md-4" id="serviceDeliveryOtherInput" style="display: none;">
+      <div class="form-group">
+        <label for="serviceDeliveryOtherText" class="form-label">If other, please specify:</label>
+        <input type="text" class="form-control" id="serviceDeliveryOtherText" name="serviceDeliveryOtherText" placeholder="Enter other service delivery">
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ===== INCIDENT/PROBLEM MANAGEMENT SECTION ===== -->
+<div class="container my-5">
+  <h5 class="mb-4">Incident / Problem Management</h5>
+  <table class="table table-bordered">
+    <tbody>
+
+      <!-- Row 1 -->
+      <tr>
+        <td style="width: 35%"><strong>1. How are customer calls logged and handled?</strong></td>
+        <td>
+          <select class="form-control form-control-sm" id="callHandlingMethod" name="callHandlingMethod">
+            <option value="">-- Select --</option>
+            <option value="Help Desk">By Help Desk</option>
+            <option value="1st Level Support">1st Level Support</option>
+            <option value="2nd Level Support">2nd Level Support</option>
+          </select>
+        </td>
+      </tr>
+
+      <!-- Row 2 -->
+      <tr>
+        <td><strong>2. How many problems are logged in per month</strong><br>
+          <small>(i) Mainframe/Large Servers &nbsp;&nbsp; (ii) LINUX/Unix/NT &nbsp;&nbsp; (iii) Network &nbsp;&nbsp; (iv) Other</small>
+        </td>
+        <td>
+          <div class="row">
+            <div class="col-md-6 mb-2">
+              <label for="mainframeProblems" class="form-label small">Mainframe/Large Servers</label>
+              <input type="text" class="form-control form-control-sm" id="mainframeProblems" name="mainframeProblems">
+            </div>
+            <div class="col-md-6 mb-2">
+              <label for="linuxProblems" class="form-label small">LINUX/Unix/NT</label>
+              <input type="text" class="form-control form-control-sm" id="linuxProblems" name="linuxProblems">
+            </div>
+            <div class="col-md-6 mb-2">
+              <label for="networkProblems" class="form-label small">Network</label>
+              <input type="text" class="form-control form-control-sm" id="networkProblems" name="networkProblems">
+            </div>
+            <div class="col-md-6 mb-2">
+              <label for="otherProblems" class="form-label small">Other (Please specify)</label>
+              <input type="text" class="form-control form-control-sm" id="otherProblems" name="otherProblems">
+            </div>
+          </div>
+        </td>
+      </tr>
+
+      <!-- Row 3 -->
+      <tr>
+        <td><strong>3. Do you have an escalation procedure? (Please specify)</strong></td>
+        <td>
+          <input type="text" class="form-control form-control-sm" id="escalationProcedure" name="escalationProcedure" placeholder="Enter escalation procedure">
+        </td>
+      </tr>
+
+      <!-- Row 4 -->
+      <tr>
+        <td><strong>4. What are the incident and problem resolution priorities and timelines? (Define in Hrs.)</strong></td>
+        <td>
+          <input type="text" class="form-control form-control-sm" id="resolutionPriorities" name="resolutionPriorities" placeholder="Define priorities and timelines in hours">
+        </td>
+      </tr>
+
+      <!-- Row 5 -->
+      <tr>
+        <td><strong>5. What is the policy regarding call-out/standby? (Are there any assumptions regarding out-of-hours support?)</strong></td>
+        <td>
+          <input type="text" class="form-control form-control-sm" id="calloutPolicy" name="calloutPolicy" placeholder="Enter policy details">
+        </td>
+      </tr>
+
+    </tbody>
+  </table>
+</div>
+
+<!-- ===== CHANGE & SERVICE LEVEL MANAGEMENT SECTION ===== -->
+<div class="container my-5">
+  <h5 class="mb-4">Change Management & Service Level Management</h5>
+  <table class="table table-bordered">
+    <tbody>
+
+      <!-- Change Management -->
+      <tr class="table-active">
+        <td colspan="2"><strong>Change Management</strong></td>
+      </tr>
+
+      <tr>
+        <td style="width: 40%">Is there a regular Change Control meeting? (And associated processes)?</td>
+        <td><input type="text" class="form-control form-control-sm" name="changeControlMeeting" placeholder="Enter details"></td>
+      </tr>
+
+      <tr>
+        <td>How many change requests are raised per month?</td>
+        <td><input type="text" class="form-control form-control-sm" name="monthlyChangeRequests" placeholder="Enter number or range"></td>
+      </tr>
+
+      <!-- Service Level Management -->
+      <tr class="table-active">
+        <td colspan="2"><strong>Service Level Management</strong></td>
+      </tr>
+
+      <tr>
+        <td>1. Are there formal Service Level Agreements with users?</td>
+        <td><input type="text" class="form-control form-control-sm" name="slaWithUsers" placeholder="Enter response"></td>
+      </tr>
+
+      <tr>
+        <td>2. How do you handle scheduled outages for hardware and software installation, testing and maintenance?</td>
+        <td><input type="text" class="form-control form-control-sm" name="scheduledOutagesHandling" placeholder="Describe the process"></td>
+      </tr>
+
+      <tr>
+        <td>3. Is there a Disaster Recovery plan? Is it based on a Business Impact Analysis (BIA)?</td>
+        <td><input type="text" class="form-control form-control-sm" name="drPlanWithBIA" placeholder="Enter response and BIA status"></td>
+      </tr>
+
+      <tr>
+        <td>4. What level of Disaster Recovery testing is carried out? How frequently?</td>
+        <td><input type="text" class="form-control form-control-sm" name="drTestingFrequency" placeholder="Describe DR testing details"></td>
+      </tr>
+
+      <tr>
+        <td>5. Is there a chargeback/accounting system in operation?</td>
+        <td><input type="text" class="form-control form-control-sm" name="chargebackSystem" placeholder="Enter response"></td>
+      </tr>
+
+    </tbody>
+  </table>
+</div>
+<div class="container text-end my-4">
+  <button class="btn btn-danger" id="lock-sms" name="lock-sms">
+    Save IT-SMS
+  </button>
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+  function renderITSMSInputs(container, selectedSites, inputNamePrefix) {
+  // Step 1: Save current input values
+  const existingInputs = {};
+  container.querySelectorAll("input").forEach(input => {
+    existingInputs[input.id] = input.value;
+  });
+
+  // Step 2: Build a Set of selected site IDs
+  const selectedIds = new Set(selectedSites.map(site => inputNamePrefix + '-' + site.replace(/\s+/g, '_')));
+
+  // Step 3: Remove inputs for unselected sites
+  container.querySelectorAll(".form-group").forEach(group => {
+    const input = group.querySelector("input");
+    if (input && !selectedIds.has(input.id)) {
+      group.remove();
+    }
+  });
+
+  // Step 4: Render or restore each selected site input
+  selectedSites.forEach(function(site) {
+    const id = inputNamePrefix + '-' + site.replace(/\s+/g, '_');
+    if (document.getElementById(id)) return; // already rendered
+
+    const savedValue = existingInputs[id] || "";
+    const html = `
+      <div class="form-group mb-2">
+        <label for="${id}" class="form-label small font-weight-bold">${site}</label>
+        <input type="text" class="form-control form-control-sm"
+               name="${inputNamePrefix}[${site}]"
+               id="${id}"
+               placeholder="Enter details for ${site}"
+               value="${savedValue}" />
+      </div>`;
+    container.insertAdjacentHTML('beforeend', html);
+  });
+}
+    $('.itsms-main-site-select, .itsms-other-site-select').on('change', function () {
+      var isMain = $(this).hasClass('itsms-main-site-select');
+      var row = $(this).data('row');
+      var selected = $(this).val() || [];
+      var containerSelector = isMain
+        ? '.itsms-main-site-inputs-' + row
+        : '.itsms-other-site-inputs-' + row;
+      var container = document.querySelector(containerSelector);
+      var prefix = row + (isMain ? '_main' : '_other');
+      if (container) {
+        renderITSMSInputs(container, selected, prefix);
+      }
+    });
+  });
+</script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const select = $('#serviceDeliverySelect');
+
+    // Initialize Select2 if not already initialized elsewhere
+    if (!select.hasClass("select2-hidden-accessible")) {
+      select.select2({
+        width: 'resolve' // or '100%' based on preference
+      });
+    }
+
+    select.on('change', function () {
+      const selected = $(this).val() || [];
+      if (selected.includes("Other")) {
+        $('#serviceDeliveryOtherInput').show();
+      } else {
+        $('#serviceDeliveryOtherInput').hide();
+        $('#serviceDeliveryOtherText').val('');
+      }
+    });
+  });
+</script>
+
+
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  // ---------- IT-SMS MAIN SITES ----------
+  const itsmsHeaderRaw = document.getElementById("header-data");
+  if (!itsmsHeaderRaw) {
+    console.warn("⚠️ IT-SMS header-data not found");
+    return;
+  }
+
+  let itsmsHeaderData;
+  try {
+    itsmsHeaderData = JSON.parse(itsmsHeaderRaw.textContent);
+  } catch (err) {
+    console.error("❌ Error parsing IT-SMS header-data JSON:", err);
+    return;
+  }
+
+  const itsmsQuestions = itsmsHeaderData?.Questions || {};
+  const itsmsAnswers = itsmsHeaderData?.Answers || {};
+  let itsmsMainSites = [];
+
+  for (let key in itsmsAnswers) {
+    const qLabels = itsmsQuestions[key];
+    const isMainSiteQuestion = Array.isArray(qLabels) &&
+      qLabels.some(q => String(q).toLowerCase().includes("main site"));
+
+    if (isMainSiteQuestion && Array.isArray(itsmsAnswers[key])) {
+      itsmsMainSites = itsmsAnswers[key];
+      break;
+    }
+  }
+
+  const cleanedMainSites = itsmsMainSites.map(site => site.replace(/\*/g, "").trim());
+  const mainOptionsHTML = cleanedMainSites
+    .map(site => `<option value="${site}">${site}</option>`)
+    .join("");
+
+  document.querySelectorAll(".itsms-main-site-select").forEach(select => {
+    select.innerHTML = mainOptionsHTML;
+    
+  });
+
+  // ---------- IT-SMS OTHER SITES ----------
+const itsmsAppendixRaw = document.getElementById("appendix1-data");
+if (!itsmsAppendixRaw) {
+  console.warn("⚠️ IT-SMS appendix1-data not found");
+  return;
+}
+
+let itsmsAppendixData;
+try {
+  itsmsAppendixData = JSON.parse(itsmsAppendixRaw.textContent);
+} catch (err) {
+  console.error("❌ Error parsing IT-SMS appendix1-data JSON:", err);
+  return;
+}
+
+const appendixQuestions = itsmsAppendixData?.Questions || {};
+const appendixAnswers = itsmsAppendixData?.Answers || {};
+
+const groups = [];
+
+for (let key in appendixQuestions) {
+  const questionArray = appendixQuestions[key];
+  if (!Array.isArray(questionArray) || questionArray.length === 0) continue;
+
+  let headingLabel = questionArray[0]?.trim();
+
+  if (headingLabel === "Site Name") {
+    headingLabel = "Multiple Site Location";
+  }
+
+  const rows = appendixAnswers[key];
+  if (!Array.isArray(rows)) continue;
+
+  const options = rows
+    .filter(row => Array.isArray(row) && row.length > 0)
+    .map(row => row[0].replace(/\*/g, "").trim());
+
+  if (options.length > 0) {
+    groups.push({ label: headingLabel, options });
+  }
+}
+
+let groupedOptionsHTML = "";
+groups.forEach(group => {
+  groupedOptionsHTML += `<optgroup label="${group.label}">`;
+  groupedOptionsHTML += group.options.map(site => `<option value="${site}">${site}</option>`).join("");
+  groupedOptionsHTML += `</optgroup>`;
+});
+
+document.querySelectorAll(".itsms-other-site-select").forEach(select => {
+
+  // Destroy Select2 if already initialized
+  if ($(select).hasClass("select2-hidden-accessible")) {
+    $(select).select2("destroy");
+  }
+
+  // Populate with new grouped options
+  select.innerHTML = groupedOptionsHTML;
+
+  // Re-initialize Select2
+  $(select).select2({
+    placeholder: "Select site(s)",
+    width: 'resolve'
+  });
+});
+
+});
+</script>
+
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const lockITSMSBtn = document.getElementById("lock-sms");
+
+    lockITSMSBtn.addEventListener("click", function () {
+      const result = { questions: {}, answers: {} };
+      const modulePrefix = "itsms";
+
+      // Loop through IT-SMS table rows
+      document.querySelectorAll("#itsms-table tbody tr").forEach(row => {
+        const questionLabel = row.cells[0].innerText.trim();
+
+        result.questions[questionLabel] = { mainSites: [], otherSites: [] };
+        result.answers[questionLabel] = { mainSites: {}, otherSites: {} };
+
+        // Main site
+        const mainSelect = row.querySelector("select.itsms-main-site-select");
+        const rowId = mainSelect?.dataset.row;
+        const mainInputDiv = row.querySelector("div.itsms-main-site-inputs-" + rowId);
+        const mainSelectedOptions = Array.from(mainSelect?.selectedOptions || []).map(o => o.value);
+
+        result.questions[questionLabel].mainSites = mainSelectedOptions;
+        mainSelectedOptions.forEach(site => {
+          const dataSite = `${rowId}_main-${site.replace(/\s+/g, '_')}`;
+          const input = mainInputDiv.querySelector(`input[id="${dataSite}"]`);
+          result.answers[questionLabel].mainSites[site] = input ? input.value : "";
+        });
+
+        // Other site
+        const otherSelect = row.querySelector("select.itsms-other-site-select");
+        const otherInputDiv = row.querySelector("div.itsms-other-site-inputs-" + otherSelect.dataset.row);
+        const otherSelectedOptions = Array.from(otherSelect?.selectedOptions || []).map(o => o.value);
+
+        result.questions[questionLabel].otherSites = otherSelectedOptions;
+        otherSelectedOptions.forEach(site => {
+          const dataSite = `${rowId}_other-${site.replace(/\s+/g, '_')}`;
+          const input = otherInputDiv.querySelector(`input[id="${dataSite}"]`);
+          result.answers[questionLabel].otherSites[site] = input ? input.value : "";
+        });
+      });
+
+      // Service Delivery (multi-select and optional "Other" field)
+      result.questions.serviceDelivery = "Service Delivery";
+      const serviceDeliveryOptions = $("#serviceDeliverySelect").val() || [];
+      result.answers.serviceDelivery = {
+        selected: serviceDeliveryOptions,
+        other: serviceDeliveryOptions.includes("Other")
+          ? document.getElementById("serviceDeliveryOtherText").value || ""
+          : ""
+      };
+
+      // Incident/Problem Management
+      // Incident/Problem Management (with labels)
+result.questions.incidentManagement = {
+  callHandlingMethod: "1. How are customer calls logged and handled?",
+  mainframeProblems: "2. How many problems are logged per month – Mainframe/Large Servers",
+  linuxProblems: "2. How many problems are logged per month – LINUX/Unix/NT",
+  networkProblems: "2. How many problems are logged per month – Network",
+  otherProblems: "2. How many problems are logged per month – Other",
+  escalationProcedure: "3. Do you have an escalation procedure? (Please specify)",
+  resolutionPriorities: "4. What are the incident and problem resolution priorities and timelines? (Define in Hrs.)",
+  calloutPolicy: "5. What is the policy regarding call-out/standby? (Are there any assumptions regarding out-of-hours support?)"
+};
+
+result.answers.incidentManagement = {
+  callHandlingMethod: document.getElementById("callHandlingMethod").value || "",
+  mainframeProblems: document.getElementById("mainframeProblems").value || "",
+  linuxProblems: document.getElementById("linuxProblems").value || "",
+  networkProblems: document.getElementById("networkProblems").value || "",
+  otherProblems: document.getElementById("otherProblems").value || "",
+  escalationProcedure: document.getElementById("escalationProcedure").value || "",
+  resolutionPriorities: document.getElementById("resolutionPriorities").value || "",
+  calloutPolicy: document.getElementById("calloutPolicy").value || ""
+};
+
+     
+      // Change & Service Level Management
+     result.questions.changeServiceLevel = {
+  changeControlMeeting: "Is there a regular Change Control meeting? (And associated processes)?",
+  monthlyChangeRequests: "How many change requests are raised per month?",
+  slaWithUsers: "1. Are there formal Service Level Agreements with users?",
+  scheduledOutagesHandling: "2. How do you handle scheduled outages for hardware and software installation, testing and maintenance?",
+  drPlanWithBIA: "3. Is there a Disaster Recovery plan? Is it based on a Business Impact Analysis (BIA)?",
+  drTestingFrequency: "4. What level of Disaster Recovery testing is carried out? How frequently?",
+  chargebackSystem: "5. Is there a chargeback/accounting system in operation?"
+};
+      result.answers.changeServiceLevel = {
+        changeControlMeeting: document.querySelector("input[name='changeControlMeeting']").value || "",
+        monthlyChangeRequests: document.querySelector("input[name='monthlyChangeRequests']").value || "",
+        slaWithUsers: document.querySelector("input[name='slaWithUsers']").value || "",
+        scheduledOutagesHandling: document.querySelector("input[name='scheduledOutagesHandling']").value || "",
+        drPlanWithBIA: document.querySelector("input[name='drPlanWithBIA']").value || "",
+        drTestingFrequency: document.querySelector("input[name='drTestingFrequency']").value || "",
+        chargebackSystem: document.querySelector("input[name='chargebackSystem']").value || ""
+      };
+
+      // ✅ Submit the result to backend as IT-SMS
+      const itsmsData = {
+        lead_id: document.getElementById("lead_id")?.value || null,
+        id:b001c_id || null,
+        IT_SMS: {
+          Questions: result.questions,
+          Answers: result.answers
+        }
+      };
+console.log("📤 IT-SMS Data to be sent:", itsmsData);
+      const formData = new FormData();
+      formData.append("data", JSON.stringify(itsmsData));
+
+      $.ajax({
+        url: url,
+        type: "POST",
+        data: formData,
+        processData: false,
+        contentType: false,
+        headers: headers,
+        success: function (response) {
+          console.log("✅ IT-SMS saved", response);
+          alert("IT-SMS section locked and saved.");
+        },
+        error: function (xhr, status, error) {
+          console.error("❌ IT-SMS save failed", error);
+          alert("Failed to save IT-SMS data.");
+        }
+      });
+    });
+  });
+</script>
+
+
+{% if b001_data.IT_SMS %}
+  {{ b001_data.IT_SMS|json_script:"itsms-data" }}
+
+{% elif b001c_data.IT_SMS %}
+  {{ b001c_data.IT_SMS|json_script:"itsms-data" }}
+{% else %}
+  <script id="itsms-data" type="application/json">{}
+  </script>
+{% endif %}
+
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const itsmsData = JSON.parse(document.getElementById("itsms-data")?.textContent || "{}");
+    const filledItsmsBy = itsmsData.FilledBy;
+    console.log("FilledBy data:", filledItsmsBy);
+    if (filledItsmsBy && filledItsmsBy.name) {
+  const filledItsmsByWrapper = document.getElementById("filled-by-wrapper");
+  const filledItsmsByValue = document.getElementById("filled-itsms-by-value");
+
+  if (filledItsmsByWrapper && filledItsmsByValue) {
+    filledItsmsByValue.textContent = `${filledItsmsBy.name} (${filledItsmsBy.type})`;
+
+    // ✅ Force visible by adding class
+    document.getElementById('filled-by-itsms-content').style.display = 'inline-block';
+   
+  }
+}
+
+    function populateITSMSForm(data, modulePrefix = "itsms") {
+      // Populate site-based table fields
+      const tableRows = document.querySelectorAll("#itsms-table tbody tr");
+
+      tableRows.forEach(row => {
+        const questionLabel = row.cells[0]?.innerText.trim();
+        if (!questionLabel || !data.questions[questionLabel]) return;
+
+        const questionSites = data.questions[questionLabel];
+        const questionAnswer = data.answers[questionLabel];
+
+        // MAIN SITE
+        const mainSelect = row.querySelector("select.itsms-main-site-select");
+        const rowId = mainSelect?.dataset?.row;
+        const mainInputDiv = row.querySelector(`div.itsms-main-site-inputs-${rowId}`);
+
+        if (mainSelect && questionSites.mainSites) {
+        $(mainSelect).val(questionSites.mainSites).trigger("change");
+          questionSites.mainSites.forEach(site => {
+            const inputId = `${rowId}_main-${site.replace(/\s+/g, '_')}`;
+            const input = mainInputDiv.querySelector(`input[id="${inputId}"]`);
+            if (input) input.value = questionAnswer.mainSites[site] || "";
+          });
+        }
+
+        // OTHER SITE
+        const otherSelect = row.querySelector("select.itsms-other-site-select");
+        const otherRowId = otherSelect?.dataset?.row;
+        const otherInputDiv = row.querySelector(`div.itsms-other-site-inputs-${otherRowId}`);
+
+        if (otherSelect && questionSites.otherSites) {
+        $(otherSelect).val(questionSites.otherSites).trigger("change");
+          questionSites.otherSites.forEach(site => {
+            const inputId = `${rowId}_other-${site.replace(/\s+/g, '_')}`;
+            const input = otherInputDiv.querySelector(`input[id="${inputId}"]`);
+            if (input) input.value = questionAnswer.otherSites[site] || "";
+          });
+        }
+      });
+
+     // Populate Service Delivery (for Select2)
+if (data.answers.serviceDelivery) {
+  const selected = data.answers.serviceDelivery.selected || [];
+  $("#serviceDeliverySelect").val(selected).trigger("change");
+
+  if (selected.includes("Other")) {
+    document.getElementById("serviceDeliveryOtherText").value = data.answers.serviceDelivery.other || "";
+    $("#serviceDeliveryOtherInput").show();
+  } else {
+    $("#serviceDeliveryOtherInput").hide();
+    document.getElementById("serviceDeliveryOtherText").value = "";
+  }
+}
+
+
+      // Incident/Problem Management
+      if (data.answers.incidentManagement) {
+        document.getElementById("callHandlingMethod").value = data.answers.incidentManagement.callHandlingMethod || "";
+        document.getElementById("mainframeProblems").value = data.answers.incidentManagement.mainframeProblems || "";
+        document.getElementById("linuxProblems").value = data.answers.incidentManagement.linuxProblems || "";
+        document.getElementById("networkProblems").value = data.answers.incidentManagement.networkProblems || "";
+        document.getElementById("otherProblems").value = data.answers.incidentManagement.otherProblems || "";
+        document.getElementById("escalationProcedure").value = data.answers.incidentManagement.escalationProcedure || "";
+        document.getElementById("resolutionPriorities").value = data.answers.incidentManagement.resolutionPriorities || "";
+        document.getElementById("calloutPolicy").value = data.answers.incidentManagement.calloutPolicy || "";
+      }
+
+      // Change & Service Level Management
+      if (data.answers.changeServiceLevel) {
+        document.querySelector("input[name='changeControlMeeting']").value = data.answers.changeServiceLevel.changeControlMeeting || "";
+        document.querySelector("input[name='monthlyChangeRequests']").value = data.answers.changeServiceLevel.monthlyChangeRequests || "";
+        document.querySelector("input[name='slaWithUsers']").value = data.answers.changeServiceLevel.slaWithUsers || "";
+        document.querySelector("input[name='scheduledOutagesHandling']").value = data.answers.changeServiceLevel.scheduledOutagesHandling || "";
+        document.querySelector("input[name='drPlanWithBIA']").value = data.answers.changeServiceLevel.drPlanWithBIA || "";
+        document.querySelector("input[name='drTestingFrequency']").value = data.answers.changeServiceLevel.drTestingFrequency || "";
+        document.querySelector("input[name='chargebackSystem']").value = data.answers.changeServiceLevel.chargebackSystem || "";
+      }
+    }
+
+    if (itsmsData?.Questions && itsmsData?.Answers) {
+      populateITSMSForm({
+        questions: itsmsData.Questions,
+        answers: itsmsData.Answers
+      });
+    } else {
+      console.warn("⚠️ No IT-SMS data found to populate.");
+    }
+  });
+</script>

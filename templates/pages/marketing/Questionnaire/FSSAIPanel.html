@@ -1,0 +1,566 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+{% block content %}
+
+<style>
+  .custom-selectyu {
+    display: none;
+    position: absolute;
+    width: 100%;
+    padding:15px;
+    max-height: 200px; /* Set a max height for scrolling */
+    background-color: #f9f9f9;
+    overflow-y: scroll;
+    box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+    z-index: 2; /* Make sure the dropdown appears above other content */
+  }
+  .custom-selectyu.show {
+    display: block;
+    z-index: 2; 
+    overflow-y: scroll;
+  }
+  .inp {
+    height: 40px;
+    width: 100%;
+    border: 1px solid #b2b2b2;
+    outline: none;
+    padding-left: 15px;
+    position: relative; /* Ensures the input is positioned correctly relative to parent */
+    z-index: 1; /* Ensures the input is above the background but below the options */
+  }
+
+
+  .tick-icon {
+    display: none; /* Initially hide the tick icon */
+  }
+  
+  .tick-icon.show {
+    display:block; /* Show the tick icon when the "show" class is present */
+    color:white;
+    font-size:15px;
+    padding-right:10px;
+  }
+
+  
+  .option {
+    cursor: pointer;
+    display:flex;
+    justify-content:space-between;
+    padding-left:10px;
+    padding-top:5px;
+    padding-bottom:5px;
+    margin-bottom:2px;
+  }
+  
+  .option.active {
+  color:white;
+    background-color: #006eff;
+    display:flex;
+    justify-content:space-between;
+    padding-left:10px;
+    padding-top:5px;
+    padding-bottom:5px;
+    margin-bottom:2px;
+  }
+</style>
+<div id="fssai_section" class="container my-5">
+  <h4 class="mb-4">FSSAI Questionnaire</h4>
+
+  <div class="row mb-3">
+    <div class="col-md-6">
+      <label for="fbo_name" class="form-label">Name of FBO:</label>
+      <input type="text" class="form-control" id="fbo_name" name="fbo_name" placeholder="Enter Name of FBO">
+    </div>
+
+    <div class="col-md-6">
+      <label for="fssai_license" class="form-label">License Number:</label>
+      <input type="text" class="form-control" id="fssai_license" name="fssai_license" placeholder="Enter License Number">
+    </div>
+    </div>
+<div class="row mb-3">
+    <div class="col-md-12">
+      <label for="address" class="form-label">Address:</label>
+      <textarea class="form-control" name="address" rows="2" id="address" placeholder="Enter Address"></textarea>
+      <!-- <input type="text" class="form-control" id="address" name="address" placeholder="Enter Address"> -->
+    </div>
+    </div>
+<div class="row mb-3">
+  <div class="col-md-6">
+      <label for="contact_person_name" class="form-label">Name of Contact Person from FBO:</label>
+      <input type="text" class="form-control" id="contact_person_name" name="contact_person_name" placeholder="Enter Contact Person Name">
+    </div>
+    <div class="col-md-6">
+      <label for="contact_details" class="form-label">Contact details (Phone no):</label>
+      <input type="text" class="form-control" id="contact_details" name="contact_details" placeholder="Enter Phone & Email">
+    </div>
+    
+  </div>
+  
+  <div class="row mb-3">
+    <div class="col-md-6">
+      <label for="email" class="form-label">Contact details (Email ID):</label>
+      <input type="email" class="form-control" id="email" name="email" placeholder="Enter  Email">
+    </div>
+    <div class="col-md-6">
+      <label for="production_lines" class="form-label">No. of Production Line/Product Groups:</label>
+      <input type="number" class="form-control" id="production_lines" name="production_lines" placeholder="Enter Number">
+    </div>
+    
+  </div>
+
+  <div class="row mb-3">
+  <div class="col-md-12">
+      <label for="scope_business" class="form-label">Scope (Kind of Business):</label>
+      <textarea class="form-control" name="scope_business" rows="2" id="scope_business" placeholder="Enter Scope"></textarea>
+    </div>
+    </div>
+    
+<div class="row mb-3">
+  <div class="col-md-6">
+      <label for="haccp_study" class="form-label">No. of HACCP Study:</label>
+      <input type="number" class="form-control" id="haccp_study" name="haccp_study" placeholder="Enter Number">
+    </div>
+    <div class="col-md-6">
+      <label for="no_employees" class="form-label">Number of Employees/Food Handlers:</label>
+      <input type="number" class="form-control" id="no_employees" name="no_employees" placeholder="Enter Number">
+    </div>
+
+    
+    </div>
+<div class="row mb-3">
+  <div class="col-md-6">
+      <label for="area_storage" class="form-label">Area of Storage:</label>
+      <input type="text" class="form-control" id="area_storage" name="area_storage" placeholder="Enter Area">
+    </div>
+    <div class="col-md-6">
+      <label for="consultancy_agency" class="form-label">Agency Empanelled for Consultancy (if any):</label>
+      <input type="text" class="form-control" id="consultancy_agency" name="consultancy_agency" placeholder="Enter Agency Name">
+    </div>
+  </div>
+
+  <div class="row mb-3">
+    <div class="col-md-6">
+      <label for="training_agency" class="form-label">Agency Empanelled for Training (if any):</label>
+      <input type="text" class="form-control" id="training_agency" name="training_agency" placeholder="Enter Agency Name">
+    </div>
+    <div class="col-md-6">
+      <label for="audit_window" class="form-label">Proposed Audit Window:</label>
+      <input type="text" class="form-control" id="audit_window" name="audit_window" placeholder="Enter Audit Window">
+    </div>
+  </div>
+
+  <!-- Client Signature and Date -->
+  <div class="row mt-4">
+    <div class="col-md-6">
+      <label for="signature_file" class="form-label">Client Signature*</label>
+      <input type="file" class="form-control" name="signature_file" id="signature_file" accept="image/*">
+      <div id="signature-preview" class="mt-2"></div>
+    </div>
+
+    <div class="col-md-6">
+      <label for="signed_date" class="form-label">Date*</label>
+      <input type="date" class="form-control" name="signed_date" id="signed_date" readonly>
+    </div>
+  </div>
+
+  <!-- Acknowledgment Checkbox -->
+  <div class="form-check text-center mt-4">
+    <input type="checkbox" class="form-check-input" id="acknowledgment" required>
+    <label class="form-check-label" for="acknowledgment">
+      I acknowledge that I have reviewed and confirmed all the information provided in this B001 form including all questionnaires.
+    </label>
+  </div>
+
+  <!-- Lock FSSAI Button -->
+  <div class="container text-end my-4">
+    <button type="button" class="btn btn-danger" id="lock-fssai" name="lock-fssai">
+      <i class="fas fa-lock me-1"></i>Save FSSAI
+    </button>
+  </div>
+</div>
+
+ <!-- Hidden field to pass lead_id -->
+<input type="hidden" id="lead_id" name="lead_id" value="{{ lead.id }}">
+<input type="hidden" id="enteredBy" name="enteredBy" value="{{ user.id }}">
+
+
+
+<script>
+  const IS_PANEL = {{ is_panel|yesno:"true,false" }};
+  const url = IS_PANEL
+  ? `${BASE_URL}update_b001_form_save/`
+  : `${BASE_URL}api/update_b001_form/`;
+
+const headers = IS_PANEL
+  ? {'X-CSRFToken': getCSRFToken()
+} // no auth header for panel
+  : {
+      Authorization: "Bearer 746accd7-e928-4c51-939d-97f15ba2ac12",
+    };
+</script>
+
+
+
+<script>
+function setFormReadOnly() {
+  const allElements = document.querySelectorAll("input, select, textarea, button");
+  allElements.forEach(el => {
+    if (el.closest('#passwordModal')) return;
+
+    if (el.type === "file" || el.tagName === "BUTTON" || el.classList.contains("btn")) {
+      el.disabled = true;
+    } else if (el.tagName === "SELECT") {
+      el.disabled = true;
+    } else {
+      el.readOnly = true;
+    }
+  });
+
+  // Disable custom action buttons
+  document.querySelectorAll(".addStackedRow, .removeStackedRow, .addTempSiteRow, .removeTempSiteRow, #addAddressBtn, .remove-btn")
+    .forEach(btn => {
+      if (btn.closest('#passwordModal')) return;
+      btn.disabled = true;
+      btn.classList.add("disabled");
+      btn.style.pointerEvents = "none";
+    });
+
+  // 🛑 Disable custom standard dropdown interaction
+  const dropdownContainer = document.getElementById("standard-dropdown");
+  if (dropdownContainer) {
+    dropdownContainer.classList.add("readonly");
+    dropdownContainer.querySelectorAll('.option').forEach(opt => {
+      opt.style.pointerEvents = 'none';
+      opt.classList.add('disabled-option');  // Optional: visually gray out
+    });
+
+    // Prevent clicking on the input to toggle dropdown
+    const inputTrigger = document.querySelector("#optionSelect");
+    if (inputTrigger) {
+      inputTrigger.parentElement.onclick = null; // remove toggle function
+    }
+  }
+
+  // 🔒 Lock "Others" input field if shown
+  const othersField = document.getElementById("others");
+  if (othersField) {
+    othersField.readOnly = true;
+  }
+}
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  const today = new Date().toISOString().split("T")[0];
+  const dateInput = document.getElementById("signed_date");
+  if (dateInput) dateInput.value = today;
+
+  const lockBtn = document.getElementById("lock-fssai");
+
+  // Initial Data (old saved footer)
+  const initialData = JSON.parse(document.getElementById("fssai-data")?.textContent || "{}");
+  const fssaiInitialData = initialData || {};
+  const footerInitialData = fssaiInitialData.footer || {};
+
+  lockBtn.addEventListener("click", function (event) {
+    event.preventDefault();
+
+    const signatureFile = document.getElementById("signature_file");
+    const acknowledgmentCheckbox = document.getElementById("acknowledgment");
+
+    // Validation like CERTIN
+    if (signatureFile && signatureFile.files.length > 0) {
+      if (!acknowledgmentCheckbox || acknowledgmentCheckbox.checked === false) {
+        alert("Please check the acknowledgment box.");
+        return;
+      }
+    }
+
+    // Main JSON
+    const fssaiData = {
+      lead_id: document.getElementById("lead_id")?.value || null,
+      FSSAI: {}
+    };
+
+    const questions = {};
+    const answers = {};
+
+    // Collect all fields
+    const fields = document.querySelectorAll("#fssai_section input, #fssai_section select, #fssai_section textarea");
+
+    let usingConsultant = "No";
+    let trainingOutsourced = "No";
+
+    fields.forEach(field => {
+      const id = field.id || field.name;
+      if (!id || id === "signature_file") return;
+
+      let value = field.type === "checkbox" ? (field.checked ? "Yes" : "No")
+               : field.type === "radio" ? (field.checked ? field.value.trim() : null)
+               : field.value.trim();
+
+      if (value === null) return;
+
+      if (id === "using_consultant") usingConsultant = value;
+      if (id === "training_outsourced") trainingOutsourced = value;
+
+      const consultantFields = ["consultant_name", "consultant_email", "consultant_mobile", "consultancy_name"];
+      if (usingConsultant === "No" && consultantFields.includes(id)) return;
+
+      const trainerFields = ["trainer_name", "trainer_email", "trainer_mobile"];
+      if (trainingOutsourced === "No" && trainerFields.includes(id)) return;
+
+      let label = "";
+      const labelElem = document.querySelector(`label[for="${field.id}"]`);
+      if (labelElem) label = labelElem.innerText.trim();
+      else if (field.placeholder) label = field.placeholder.trim();
+      else label = id;
+
+      questions[id] = label;
+      answers[id] = value;
+    });
+
+    // Add Shift Employee Table
+    const employeeRows = [];
+    $("#shiftTableContainer table tbody tr").each(function () {
+      const $row = $(this);
+      const firstInput = $row.find("input")[0];
+      const shiftMatch = firstInput?.name?.match(/staff_(.+?)_/);
+      if (!shiftMatch) return;
+
+      const shift = shiftMatch[1];
+
+      const rowData = {
+        "Shift": shift,
+        "Mgmt/Admin": $row.find(`input[name="staff_${shift}_management"]`).val(),
+        "Production/QA": $row.find(`input[name="staff_${shift}_production"]`).val(),
+        "Design": $row.find(`input[name="staff_${shift}_design"]`).val(),
+        "Unskilled": $row.find(`input[name="staff_${shift}_unskilled"]`).val(),
+        "Driver(s)": $row.find(`input[name="staff_${shift}_drivers"]`).val(),
+        "Temps": $row.find(`input[name="staff_${shift}_temporaries"]`).val(),
+        "Contractual": $row.find(`input[name="staff_${shift}_contractual"]`).val(),
+        "Casuals": $row.find(`input[name="staff_${shift}_casuals"]`).val(),
+        "Trainees": $row.find(`input[name="staff_${shift}_trainees"]`).val(),
+      };
+
+      employeeRows.push(rowData);
+    });
+
+    if (employeeRows.length > 0) {
+      questions["shift_employee_table"] = [
+        "Shift", "Mgmt/Admin", "Production/QA", "Design", "Unskilled",
+        "Driver(s)", "Temps", "Contractual", "Casuals", "Trainees"
+      ];
+      answers["shift_employee_table"] = employeeRows;
+    }
+
+    // Add shift timing table
+    const timingRows = [];
+    $("#shiftTimingTableContainer table tbody tr").each(function () {
+      const $row = $(this);
+      const shift = $row.find("td").eq(1).text().trim();
+      const time = $row.find(`input[name="timing_${shift}"]`).val();
+      const process = $row.find(`input[name="process_${shift}"]`).val();
+
+      timingRows.push([shift, time, process]);
+    });
+
+    if (timingRows.length > 0) {
+      questions["shift_timing_table"] = ["Shifts", "Timings", "Processes/Activities"];
+      answers["shift_timing_table"] = timingRows;
+    }
+
+    // Attach questions & answers
+    fssaiData.FSSAI.Questions = questions;
+    fssaiData.FSSAI.Answers = answers;
+
+    // =============== FOOTER LIKE CERTIN ===============
+
+    const signedDate = document.getElementById("signed_date")?.value || "";
+    const acknowledged = acknowledgmentCheckbox?.checked || false;
+
+    const formData = new FormData();
+
+    if (signatureFile && signatureFile.files.length > 0) {
+      // NEW FILE selected
+      const file = signatureFile.files[0];
+      formData.append("signature_file", file);
+      console.log("NEW Signature:", file.name);
+
+      fssaiData.FSSAI.footer = {
+        signature_file: file.name,
+        signed_date: signedDate,
+        acknowledged: acknowledged
+      };
+
+    } else if (footerInitialData.signature_file) {
+      // OLD FILE EXISTS
+      console.log("OLD signature kept:", footerInitialData.signature_file);
+
+      fssaiData.FSSAI.footer = {
+        signature_file: footerInitialData.signature_file,
+        signed_date: signedDate,
+        acknowledged: acknowledged
+      };
+
+    } else {
+      // No file at all
+      fssaiData.FSSAI.footer = {
+        signed_date: signedDate,
+        acknowledged: acknowledged
+      };
+    }
+
+    formData.append("data", JSON.stringify(fssaiData));
+
+    console.log("➡️ Sending FSSAI data:", fssaiData);
+
+    $.ajax({
+      url: url,
+      type: "POST",
+      data: formData,
+      processData: false,
+      contentType: false,
+      headers: headers,
+      success: function (response) {
+        console.log("FSSAI Saved", response);
+        alert("FSSAI section locked and saved.");
+      },
+      error: function (xhr, status, error) {
+        console.error("❌ FSSAI save failed", error);
+        alert("Failed to save FSSAI data.");
+      }
+    });
+
+  });
+
+});
+</script>
+
+
+
+
+{{ b001_data.FSSAI|json_script:"fssai-data" }}
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const today = new Date().toISOString().split("T")[0];
+  const dateInput = document.getElementById("signed_date");
+  if (dateInput) dateInput.value = today;
+
+  const fssaiData = JSON.parse(document.getElementById("fssai-data")?.textContent || "{}");
+  console.log("Loaded FSSAI Data:", fssaiData);
+
+  if (!fssaiData.Questions || !fssaiData.Answers) return;
+
+  const answers = fssaiData.Answers;
+
+  // Populate basic fields except shift tables
+  Object.keys(answers).forEach(fieldId => {
+    if (fieldId === "shift_employee_table" || fieldId === "shift_timing_table") return;
+
+    const field = document.getElementById(fieldId);
+    if (field) {
+        if (field.tagName === "TEXTAREA") {
+    field.value = answers[fieldId] || "";
+  }  else {
+        field.value = answers[fieldId];
+        if (field.tagName === "SELECT") {
+          field.dispatchEvent(new Event("change"));
+        }
+      }
+    }
+  });
+
+  const footerData = fssaiData.footer;
+  console.log("Footer Data:", footerData);
+    const signedDateInput = document.getElementById("signed_date");
+    const acknowledgmentCheckbox = document.getElementById("acknowledgment");
+    console.log("Acknowledgment Checkbox Element:", acknowledgmentCheckbox);  
+    const signaturePreview = document.getElementById("signature-preview");
+
+    if (footerData) {
+        if (footerData.signed_date) {
+            signedDateInput.value = footerData.signed_date;
+            console.log("✅ Populated signed date:", footerData.signed_date);
+        }
+
+        if (footerData.acknowledged) {
+            acknowledgmentCheckbox.checked = (footerData.acknowledged === true || footerData.acknowledged === "true");
+            console.log("✅ Populated acknowledgment checkbox:", footerData.acknowledged);
+        }
+
+   
+        if (footerData.signature_file) {
+            const img = document.createElement("img");
+            img.src = `${BASE_URL}media/${footerData.signature_file}`;
+            img.style.maxWidth = "100%";
+            img.style.height = "auto";
+            signaturePreview.appendChild(img);
+            console.log("✅ Displayed signature from URL:", footerData.signature_file);
+        }
+    } else {
+        console.warn("⚠️ No 'footer' section found in CERTIN data.");
+    }
+  // Detect shifts to render tables if shift data exists
+  let shiftsToRender = [];
+  if (Array.isArray(answers.shift_employee_table)) {
+    shiftsToRender = answers.shift_employee_table.map(row => row["Shift"]);
+  } else if (Array.isArray(answers.shift_timing_table)) {
+    shiftsToRender = answers.shift_timing_table.map(row => row[0]);
+  }
+
+  if (shiftsToRender.length) {
+    renderShiftTable(shiftsToRender);
+    renderShiftTimingTable(shiftsToRender);
+
+    // Populate shift employee data
+    if (Array.isArray(answers.shift_employee_table)) {
+      answers.shift_employee_table.forEach(row => {
+        const shift = row["Shift"];
+        if (!shift) return;
+
+        const mapping = {
+          "management": row["Mgmt/Admin"],
+          "production": row["Production/QA"],
+          "design": row["Design"],
+          "unskilled": row["Unskilled"],
+          "drivers": row["Driver(s)"],
+          "temporaries": row["Temps"],
+          "contractual": row["Contractual"],
+          "casuals": row["Casuals"],
+          "trainees": row["Trainees"]
+        };
+
+        Object.entries(mapping).forEach(([role, value]) => {
+          const inputName = `staff_${shift}_${role}`;
+          const input = document.querySelector(`input[name="${inputName}"]`);
+          if (input) input.value = value;
+        });
+      });
+    }
+
+    // Populate shift timing data
+    if (Array.isArray(answers.shift_timing_table)) {
+      answers.shift_timing_table.forEach(row => {
+        const [shift, time, process] = row;
+        const timeInput = document.querySelector(`input[name="timing_${shift}"]`);
+        const processInput = document.querySelector(`input[name="process_${shift}"]`);
+
+        if (timeInput) timeInput.value = time;
+        if (processInput) processInput.value = process;
+      });
+    }
+  }
+});
+var formstatus = {{ b001_status| default:0 }};
+  console.log("Form status:", formstatus);
+document.addEventListener("DOMContentLoaded", function () {
+  if (formstatus === 1) {
+    setFormReadOnly();
+  }
+});
+</script>
+
+ {% endblock content %}

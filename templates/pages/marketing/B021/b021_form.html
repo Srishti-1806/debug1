@@ -1,0 +1,706 @@
+{% extends '../../Common/Assets/base.html' %}
+{% block content %}
+<style>
+    .ncr-form-page {
+        min-height: 100vh;
+        padding: 1px 0 28px;
+        background: #F4F7FA;
+        color: #1F2937;
+        font-family: Inter, Roboto, Arial, sans-serif;
+    }
+
+    .ncr-form-page .ncr-form-container {
+        width: calc(100% - 32px);
+        max-width: 1250px;
+        margin: 24px auto;
+        padding: 28px;
+        background: #FFFFFF;
+        border-radius: 10px;
+        box-shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+        box-sizing: border-box;
+    }
+
+    .ncr-form-page .ncr-form-header {
+        margin-bottom: 26px;
+        padding: 16px 20px;
+        border-radius: 7px;
+        background: #194F78;
+        color: #FFFFFF;
+        font-size: 21px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        line-height: 1.25;
+        text-align: center;
+    }
+
+    .ncr-form-page .form-section {
+        margin-top: 24px;
+        padding: 22px;
+        background: #FFFFFF;
+        border: 1px solid #E2E8F0;
+        border-radius: 8px;
+    }
+
+    .ncr-form-page .section-header {
+        margin-bottom: 18px;
+    }
+
+    .ncr-form-page .section-title {
+        margin: 0;
+        padding-left: 12px;
+        border-left: 4px solid #194F78;
+        color: #194F78;
+        font-size: 17px;
+        font-weight: 700;
+        line-height: 1.25;
+    }
+
+    .ncr-form-page .section-helper {
+        margin: 5px 0 0;
+        color: #64748B;
+        font-size: 12px;
+        line-height: 1.45;
+    }
+
+    .ncr-form-page .form-grid,
+    .ncr-form-page .form-grid-two {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px 24px;
+    }
+
+    .ncr-form-page .form-grid-three {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .ncr-form-page .form-grid-full {
+        grid-column: 1 / -1;
+    }
+
+    .ncr-form-page .form-group {
+        min-width: 0;
+    }
+
+    .ncr-form-page .form-label,
+    .ncr-form-page .radio-fieldset legend {
+        display: block;
+        margin: 0 0 6px;
+        color: #26384A;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.35;
+    }
+
+    .ncr-form-page .form-helper {
+        margin: -2px 0 8px;
+        color: #64748B;
+        font-size: 11px;
+        line-height: 1.4;
+    }
+
+    .ncr-form-page input[type="text"],
+    .ncr-form-page input[type="email"],
+    .ncr-form-page input[type="date"],
+    .ncr-form-page input[type="number"],
+    .ncr-form-page select,
+    .ncr-form-page textarea,
+    .ncr-form-page .form-control {
+        width: 100%;
+        padding: 10px 12px;
+        color: #1F2937;
+        background: #FFFFFF;
+        border: 1px solid #D6DEE8;
+        border-radius: 6px;
+        box-sizing: border-box;
+        font-size: 14px;
+        line-height: 1.4;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .ncr-form-page input[type="text"],
+    .ncr-form-page input[type="email"],
+    .ncr-form-page input[type="date"],
+    .ncr-form-page input[type="number"],
+    .ncr-form-page select {
+        height: 42px;
+    }
+
+    .ncr-form-page textarea {
+        resize: vertical;
+    }
+
+    .ncr-form-page input:focus,
+    .ncr-form-page select:focus,
+    .ncr-form-page textarea:focus {
+        border-color: #2563A6;
+        box-shadow: 0 0 0 3px rgba(37, 99, 166, 0.12);
+        outline: none;
+    }
+
+    .ncr-form-page input[readonly],
+    .ncr-form-page textarea[readonly] {
+        background: #F8FAFC;
+        color: #64748B;
+    }
+
+    .ncr-form-page input:disabled,
+    .ncr-form-page select:disabled,
+    .ncr-form-page textarea:disabled {
+        background: #F1F5F9;
+        cursor: not-allowed;
+        opacity: 0.8;
+    }
+
+    .ncr-form-page .textarea-small { min-height: 110px; }
+    .ncr-form-page .textarea-medium { min-height: 125px; }
+    .ncr-form-page .textarea-large { min-height: 150px; }
+
+    .ncr-form-page .radio-fieldset {
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+    }
+
+    .ncr-form-page .radio-card-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .ncr-form-page .radio-card {
+        display: flex;
+        align-items: center;
+        min-width: 110px;
+        min-height: 40px;
+        margin: 0;
+        padding: 9px 14px;
+        border: 1px solid #CBD5E1;
+        border-radius: 7px;
+        background: #FFFFFF;
+        color: #1F2937;
+        cursor: pointer;
+        gap: 9px;
+        transition: border-color .2s ease, background-color .2s ease, color .2s ease, box-shadow .2s ease;
+    }
+
+    .ncr-form-page .radio-card input[type="radio"] {
+        flex: 0 0 auto;
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        accent-color: #2563A6;
+    }
+
+    .ncr-form-page .radio-card-title {
+        display: block;
+        font-size: 13px;
+        line-height: 1.2;
+    }
+
+    .ncr-form-page .radio-card.is-selected {
+        background: #EAF2FB;
+        border-color: #2563A6;
+        color: #194F78;
+        box-shadow: 0 0 0 3px rgba(37, 99, 166, 0.08);
+        font-weight: 600;
+    }
+
+    .ncr-form-page .radio-card.is-success.is-selected {
+        background: #ECFDF3;
+        border-color: #12B76A;
+        color: #067647;
+    }
+
+    .ncr-form-page .radio-card.is-error.is-selected {
+        background: #FEF3F2;
+        border-color: #F04438;
+        color: #B42318;
+    }
+
+    .ncr-form-page .radio-card.is-warning.is-selected {
+        background: #FFF7ED;
+        border-color: #F79009;
+        color: #B54708;
+    }
+
+    .ncr-form-page .auditee-meta-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr);
+        gap: 20px;
+        align-items: end;
+    }
+
+    .ncr-form-page .approval-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .ncr-form-page .approval-card {
+        min-width: 0;
+        padding: 18px;
+        border: 1px solid #E2E8F0;
+        border-radius: 8px;
+        background: #F8FAFC;
+    }
+
+    .ncr-form-page .approval-card-title {
+        margin: 0 0 14px;
+        color: #194F78;
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+    .ncr-form-page .approval-card .form-group + .form-group {
+        margin-top: 14px;
+    }
+
+    .ncr-form-page .rejection-reason-container {
+        transition: opacity .18s ease;
+    }
+
+    .ncr-form-page .rejection-reason-container.is-hidden {
+        display: none;
+    }
+
+    .ncr-form-page .form-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-top: 28px;
+        padding-top: 22px;
+        border-top: 1px solid #E2E8F0;
+    }
+
+    .ncr-form-page .btn-primary,
+    .ncr-form-page .btn-secondary,
+    .ncr-form-page .btn-outline {
+        min-height: 42px;
+        margin: 0;
+        padding: 11px 22px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 1.2;
+        cursor: pointer;
+        text-transform: none;
+    }
+
+    .ncr-form-page .btn-primary {
+        border: none;
+        background: #194F78;
+        color: #FFFFFF;
+    }
+
+    .ncr-form-page .btn-primary:hover {
+        background: #123D5E;
+        color: #FFFFFF;
+    }
+
+    .ncr-form-page .btn-secondary {
+        border: 1px solid #B8CCE1;
+        background: #EAF2FB;
+        color: #194F78;
+    }
+
+    .ncr-form-page .btn-outline {
+        border: 1px solid #CBD5E1;
+        background: #FFFFFF;
+        color: #475569;
+    }
+
+    .ncr-form-page .field-error {
+        margin-top: 5px;
+        color: #B42318;
+        font-size: 11px;
+    }
+
+    @media (max-width: 991.98px) {
+        .ncr-form-page .ncr-form-container { padding: 22px; }
+        .ncr-form-page .form-grid,
+        .ncr-form-page .form-grid-two,
+        .ncr-form-page .form-grid-three { gap: 16px; }
+    }
+
+    @media (max-width: 767.98px) {
+        .ncr-form-page .ncr-form-container {
+            width: calc(100% - 20px);
+            padding: 18px;
+        }
+        .ncr-form-page .form-section { padding: 16px; }
+        .ncr-form-page .form-grid,
+        .ncr-form-page .form-grid-two,
+        .ncr-form-page .form-grid-three,
+        .ncr-form-page .auditee-meta-grid,
+        .ncr-form-page .approval-grid {
+            grid-template-columns: 1fr;
+        }
+        .ncr-form-page .radio-card { width: 100%; }
+    }
+
+    @media (max-width: 479.98px) {
+        .ncr-form-page .ncr-form-container {
+            margin: 14px auto;
+            padding: 14px;
+        }
+        .ncr-form-page .ncr-form-header {
+            padding: 14px;
+            font-size: 17px;
+        }
+        .ncr-form-page .section-title { font-size: 15px; }
+        .ncr-form-page .form-actions .btn-primary,
+        .ncr-form-page .form-actions .btn-secondary,
+        .ncr-form-page .form-actions .btn-outline {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="ncr-form-page">
+    <div class="ncr-form-container">
+        <div class="ncr-form-header">{% if selected_b021_type == "AOC" %}AREA OF CONCERN &amp; CORRECTIVE ACTION FORM{% else %}NON-CONFORMITY &amp; CORRECTIVE ACTION FORM{% endif %}</div>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <section class="form-section">
+                <div class="section-header">
+                    <h2 class="section-title">Basic Audit Information</h2>
+                    {% if source_b030 %}
+                    <p class="section-helper">Prefilled from latest B030 audit report for this company{% if source_b030.arn %}: {{ source_b030.arn }}{% endif %}.</p>
+                    {% endif %}
+                </div>
+                <div class="form-grid">
+                    <div class="form-group form-grid-full">
+                        <label class="form-label" for="ncr_b004_plan_id">B004 Audit Plan</label>
+                        <p class="form-helper">Select an acknowledged B004 audit plan.</p>
+                        <select class="form-control" id="ncr_b004_plan_id" name="b004_plan_id" data-b021-plan-select>
+                            <option value="">Select acknowledged B004 plan</option>
+                            {% for plan in plans %}
+                            <option value="{{ plan.id }}" data-client="{{ plan.company_name|default:'' }}" data-cpn="{{ plan.cpn|default:'' }}" data-coid="{{ plan.coid|default:'' }}" data-arn="{{ plan.arn|default:'' }}" data-standard="{{ plan.ms_standards|default:'' }}" data-team-leader="{{ plan.team_leader|default:'' }}" data-audit-cycle="{{ plan.audit_cycle|default:'' }}" {% if selected_plan and selected_plan.id == plan.id %}selected{% endif %}>{{ plan.company_name|default:plan.cpn|default:plan.arn|default:plan.id }}{% if plan.arn %} - {{ plan.arn }}{% endif %}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="ncr_client_name">Client Name</label>
+                        <input type="text" class="form-control" id="ncr_client_name" name="client_name" value="{{ record.client_name|default:initial.client_name|default:'' }}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="ncr_arn">{% if selected_b021_type == "AOC" %}COID (if Applicable){% else %}Audit Report No. (ARN){% endif %}</label>
+                        {% if selected_b021_type == "AOC" %}
+                        <input type="hidden" name="arn" value="{{ record.arn|default:initial.arn|default:'' }}">
+                        <input type="text" class="form-control" id="ncr_arn" name="coid_display" value="{% if record.b004_plan and record.b004_plan.coid %}{{ record.b004_plan.coid }}{% else %}{{ initial.coid|default:'' }}{% endif %}" readonly>
+                        {% else %}
+                        <input type="text" class="form-control" id="ncr_arn" name="arn" value="{{ record.arn|default:initial.arn|default:'' }}">
+                        {% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="ncr_cpn">Client Permanent No. (CPN)</label>
+                        <input type="text" class="form-control" id="ncr_cpn" name="cpn" value="{{ record.cpn|default:initial.cpn|default:'' }}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="ncr_audit_date">Date of Commencement</label>
+                        <input type="date" class="form-control" id="ncr_audit_date" name="audit_date" value="{% if record.audit_date %}{{ record.audit_date|date:'Y-m-d' }}{% else %}{{ initial.audit_date|default:'' }}{% endif %}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="ncr_auditor">{% if selected_b021_type == "AOC" %}Originator of AOC{% else %}Originator of NCR{% endif %}</label>
+                        <input type="text" class="form-control" id="ncr_auditor" name="auditor" value="{{ record.auditor|default:initial.auditor|default:'' }}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="ncr_date_due">Date Due</label>
+                        <input type="date" class="form-control" id="ncr_date_due" name="date_due" value="{{ record.date_due|date:'Y-m-d' }}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="ncr_team_leader">Team Leader</label>
+                        <input type="text" class="form-control" id="ncr_team_leader" name="team_leader" value="{{ record.team_leader|default:initial.team_leader|default:'' }}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="ncr_reference">{% if selected_b021_type == "AOC" %}AOC Reference{% else %}NCR Reference{% endif %}</label>
+                        <input type="text" class="form-control" id="ncr_reference" name="ncr_reference" value="{{ record.ncr_reference|default:initial.ncr_reference|default:'' }}">
+                    </div>
+                </div>
+            </section>
+
+            <section class="form-section">
+                <div class="section-header">
+                    <h2 class="section-title">{% if selected_b021_type == "AOC" %}AOC Classification{% else %}Non-Conformity Classification{% endif %}</h2>
+                </div>
+                <div class="form-grid-two">
+                    <fieldset class="radio-fieldset">
+                        <legend class="form-label">Type of B021</legend>
+                        <div class="radio-card-group">
+                            <label class="radio-card {% if selected_b021_type == 'AOC' %}is-warning{% else %}is-error{% endif %}">
+                                <input type="radio" name="finding_type" value="{{ selected_b021_type }}" checked>
+                                <span class="radio-card-content"><span class="radio-card-title">{{ selected_b021_type }}</span></span>
+                            </label>
+                        </div>
+                        {% if selected_b021_type == "NC" %}
+                        <p class="form-helper mt-2">Select the non-conformity severity.</p>
+                        <div class="radio-card-group">
+                            <label class="radio-card is-error">
+                                <input type="radio" name="nc_category" value="Major" {% if record.nc_category == "Major" or not record and initial.nc_category == "Major" %}checked{% endif %}>
+                                <span class="radio-card-content"><span class="radio-card-title">Major</span></span>
+                            </label>
+                            <label class="radio-card is-warning">
+                                <input type="radio" name="nc_category" value="Minor" {% if record.nc_category == "Minor" or not record and initial.nc_category != "Major" %}checked{% endif %}>
+                                <span class="radio-card-content"><span class="radio-card-title">Minor</span></span>
+                            </label>
+                        </div>
+                        {% endif %}
+                    </fieldset>
+
+                    <fieldset class="radio-fieldset">
+                        <legend class="form-label">Audit Cycle</legend>
+                        <div class="radio-card-group">
+                            <label class="radio-card">
+                                <input type="radio" name="audit_cycle" value="Stage-2" {% if record.audit_cycle == "Stage-2" or not record and initial.audit_cycle == "Stage-2" or not record and not initial.audit_cycle %}checked{% endif %}>
+                                <span class="radio-card-content"><span class="radio-card-title">Stage 2</span></span>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="audit_cycle" value="SA1" {% if record.audit_cycle == "SA1" or not record and initial.audit_cycle == "SA1" %}checked{% endif %}>
+                                <span class="radio-card-content"><span class="radio-card-title">SA 1</span></span>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="audit_cycle" value="SA2" {% if record.audit_cycle == "SA2" or not record and initial.audit_cycle == "SA2" %}checked{% endif %}>
+                                <span class="radio-card-content"><span class="radio-card-title">SA 2</span></span>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="audit_cycle" value="REA" {% if record.audit_cycle == "REA" or not record and initial.audit_cycle == "REA" %}checked{% endif %}>
+                                <span class="radio-card-content"><span class="radio-card-title">REA</span></span>
+                            </label>
+                            <label class="radio-card">
+                                <input type="radio" name="audit_cycle" value="SPA" {% if record.audit_cycle == "SPA" or not record and initial.audit_cycle == "SPA" %}checked{% endif %}>
+                                <span class="radio-card-content"><span class="radio-card-title">SPA</span></span>
+                            </label>
+                        </div>
+                    </fieldset>
+                </div>
+            </section>
+
+            <section class="form-section">
+                <div class="section-header">
+                    <h2 class="section-title">Standard and Clause Details</h2>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group form-grid-full">
+                        <label class="form-label" for="ncr_standard">MS Standard</label>
+                        <input type="text" class="form-control" id="ncr_standard" name="standard" value="{{ record.standard|default:initial.standard|default:'' }}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="ncr_clause_reference">Clause Reference</label>
+                        <input type="text" class="form-control" id="ncr_clause_reference" name="clause_reference" value="{{ record.clause_reference|default:initial.clause_reference|default:'' }}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="ncr_department">{% if selected_b021_type == "AOC" %}Concerned Department{% else %}Department{% endif %}</label>
+                        <input type="text" class="form-control" id="ncr_department" name="department" value="{{ record.department|default:initial.department|default:'' }}">
+                    </div>
+                </div>
+            </section>
+
+            <section class="form-section">
+                <div class="section-header">
+                    <h2 class="section-title">{% if selected_b021_type == "AOC" %}Area(s) of Concern{% else %}Non-Conformity Details{% endif %}</h2>
+                    <p class="section-helper">To be completed by the auditor.</p>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group form-grid-full">
+                        <label class="form-label" for="ncr_requirement">Requirement</label>
+                        <p class="form-helper">Specify the applicable standard or other requirement.</p>
+                        <textarea class="form-control textarea-medium" id="ncr_requirement" name="requirement">{{ record.requirement|default:initial.requirement|default:'' }}</textarea>
+                    </div>
+                    <div class="form-group form-grid-full">
+                        <label class="form-label" for="ncr_finding_details">{% if selected_b021_type == "AOC" %}Failure (Wording of AOC){% else %}Failure / Wording of NC{% endif %}</label>
+                        <p class="form-helper">{% if selected_b021_type == "AOC" %}Clearly describe the area of concern observed during the audit.{% else %}Clearly describe the observed non-conformity.{% endif %}</p>
+                        <textarea class="form-control textarea-large" id="ncr_finding_details" name="finding_details">{{ record.finding_details|default:initial.finding_details|default:'' }}</textarea>
+                    </div>
+                    <div class="form-group form-grid-full">
+                        <label class="form-label" for="ncr_objective_evidence">Evidence</label>
+                        <p class="form-helper">Reference supporting evidence, document number, photograph, record, or other material.</p>
+                        <textarea class="form-control textarea-small" id="ncr_objective_evidence" name="objective_evidence">{{ record.objective_evidence|default:initial.objective_evidence|default:'' }}</textarea>
+                    </div>
+                </div>
+            </section>
+
+            <section class="form-section">
+                <div class="section-header">
+                    <h2 class="section-title">To Be Filled by Auditee</h2>
+                    <p class="section-helper">Complete the immediate correction, root-cause analysis, and corrective-action details.</p>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group form-grid-full">
+                        <label class="form-label" for="ncr_correction">Identified Corrections</label>
+                        <p class="form-helper">Describe the immediate correction taken to address the identified issue.</p>
+                        <textarea class="form-control textarea-small" id="ncr_correction" name="correction">{{ record.correction|default:initial.correction|default:'' }}</textarea>
+                    </div>
+                    <div class="form-group form-grid-full">
+                        <label class="form-label" for="ncr_root_cause">Root Cause Analysis</label>
+                        <p class="form-helper">Explain the underlying reason why the non-conformity occurred.</p>
+                        <textarea class="form-control textarea-large" id="ncr_root_cause" name="root_cause">{{ record.root_cause|default:initial.root_cause|default:'' }}</textarea>
+                    </div>
+                    <div class="form-group form-grid-full">
+                        <label class="form-label" for="ncr_corrective_action">{% if selected_b021_type == "AOC" %}Corrective Action{% else %}Corrective Action{% endif %}</label>
+                        <p class="form-helper">Describe the action planned to eliminate the root cause and prevent recurrence.</p>
+                        <textarea class="form-control textarea-large" id="ncr_corrective_action" name="corrective_action">{{ record.corrective_action|default:initial.corrective_action|default:'' }}</textarea>
+                    </div>
+                    <div class="auditee-meta-grid form-grid-full">
+                        <div class="form-group">
+                            <label class="form-label" for="ncr_auditee">Auditee</label>
+                            <input type="text" class="form-control" id="ncr_auditee" name="auditee" value="{{ record.auditee|default:initial.responsible_person|default:initial.auditee|default:'' }}">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="ncr_auditee_dated">Date</label>
+                            <input type="date" class="form-control" id="ncr_auditee_dated" name="auditee_dated" value="{{ record.auditee_dated|date:'Y-m-d' }}">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="form-section">
+                <div class="section-header">
+                    <h2 class="section-title">To Be Filled by Auditor</h2>
+                    <p class="section-helper">Review the proposed corrective action, record the decision, and complete the status and approvals.</p>
+                </div>
+                <div class="form-grid">
+                    <fieldset class="radio-fieldset form-grid-full">
+                        <legend class="form-label">Proposed Corrective Action</legend>
+                        <p class="form-helper">Select whether the proposed corrective action is acceptable.</p>
+                        <div class="radio-card-group" data-decision-radio-group>
+                            <label class="radio-card is-success">
+                                <input type="radio" name="proposed_corrective_action_status" value="Accepted" {% if record.proposed_corrective_action_status == "Accepted" or not record %}checked{% endif %}>
+                                <span class="radio-card-content"><span class="radio-card-title">Accepted</span></span>
+                            </label>
+                            <label class="radio-card is-error">
+                                <input type="radio" name="proposed_corrective_action_status" value="Rejected" {% if record.proposed_corrective_action_status == "Rejected" %}checked{% endif %}>
+                                <span class="radio-card-content"><span class="radio-card-title">Rejected</span></span>
+                            </label>
+                        </div>
+                    </fieldset>
+
+                    <div class="form-group form-grid-full rejection-reason-container">
+                        <label class="form-label" for="ncr_rejection_reason">Reason for Rejection</label>
+                        <p class="form-helper">Required when the proposed corrective action is rejected.</p>
+                        <textarea class="form-control textarea-small" id="ncr_rejection_reason" name="rejection_reason">{{ record.rejection_reason|default:'' }}</textarea>
+                    </div>
+
+                    <fieldset class="radio-fieldset form-grid-full">
+                        <legend class="form-label">Corrective Action Status</legend>
+                        <p class="form-helper">Select the current implementation status.</p>
+                        <div class="radio-card-group">
+                            <label class="radio-card is-success">
+                                <input type="radio" name="corrective_action_status" value="Completed" {% if record.corrective_action_status == "Completed" or not record %}checked{% endif %}>
+                                <span class="radio-card-content"><span class="radio-card-title">Completed</span></span>
+                            </label>
+                            <label class="radio-card is-warning">
+                                <input type="radio" name="corrective_action_status" value="Not Completed" {% if record.corrective_action_status == "Not Completed" %}checked{% endif %}>
+                                <span class="radio-card-content"><span class="radio-card-title">Not Completed</span></span>
+                            </label>
+                        </div>
+                    </fieldset>
+                </div>
+
+                <div class="section-header" style="margin-top: 24px;">
+                    <h2 class="section-title">Approvals</h2>
+                </div>
+                <div class="approval-grid">
+                    <div class="approval-card">
+                        <h3 class="approval-card-title">Originator Approval</h3>
+                        <div class="form-group">
+                        <label class="form-label" for="ncr_originator_approval">Originator Approval</label>
+                            <textarea class="form-control textarea-small" id="ncr_originator_approval" name="originator_approval">{{ record.originator_approval|default:'' }}</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="ncr_originator_approval_date">Originator Approval Date</label>
+                            <input type="date" class="form-control" id="ncr_originator_approval_date" name="originator_approval_date" value="{{ record.originator_approval_date|date:'Y-m-d' }}">
+                        </div>
+                    </div>
+                    <div class="approval-card">
+                        <h3 class="approval-card-title">Team Leader Approval</h3>
+                        <div class="form-group">
+                            <label class="form-label" for="ncr_team_leader_approval">Approval Notes</label>
+                            <textarea class="form-control textarea-small" id="ncr_team_leader_approval" name="team_leader_approval">{{ record.team_leader_approval|default:'' }}</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="ncr_team_leader_approval_date">Team Leader Approval Date</label>
+                            <input type="date" class="form-control" id="ncr_team_leader_approval_date" name="team_leader_approval_date" value="{{ record.team_leader_approval_date|date:'Y-m-d' }}">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="form-actions">
+                <a href="{% url 'b021_list' %}" class="btn btn-outline">Cancel</a>
+                            <button type="submit" class="btn btn-primary">{% if selected_b021_type == "AOC" %}Save AOC{% else %}Save B021{% endif %}</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const page = document.querySelector('.ncr-form-page');
+        if (!page) return;
+
+        function updateRadioCards(group) {
+            group.querySelectorAll('.radio-card').forEach(function(card) {
+                const input = card.querySelector('input[type="radio"]');
+                card.classList.toggle('is-selected', Boolean(input && input.checked));
+            });
+        }
+
+        page.querySelectorAll('.radio-card-group').forEach(function(group) {
+            updateRadioCards(group);
+            group.addEventListener('change', function() {
+                updateRadioCards(group);
+                updateRejectionReason();
+            });
+        });
+
+        function updateRejectionReason() {
+            const rejected = page.querySelector('input[name="proposed_corrective_action_status"][value="Rejected"]');
+            const container = page.querySelector('.rejection-reason-container');
+            if (!container || !rejected) return;
+            container.classList.toggle('is-hidden', !rejected.checked);
+        }
+
+        const select = page.querySelector('[data-b021-plan-select]');
+        const field = (name) => page.querySelector(`[name="${name}"]`);
+        if (select) {
+            select.addEventListener('change', function() {
+                const option = select.options[select.selectedIndex];
+                if (!option) return;
+                const mappings = {
+                    client_name: 'client',
+                    cpn: 'cpn',
+                    arn: 'arn',
+                    coid_display: 'coid',
+                    standard: 'standard',
+                    team_leader: 'teamLeader'
+                };
+                Object.keys(mappings).forEach((name) => {
+                    const input = field(name);
+                    const value = option.dataset[mappings[name]] || '';
+                    if (input && value) input.value = value;
+                });
+                const cycle = option.dataset.auditCycle || '';
+                if (cycle) {
+                    const normalized = cycle === 'Stage-2' || cycle === 'Stage 2' ? 'Stage-2' : cycle;
+                    const cycleInput = page.querySelector(`[name="audit_cycle"][value="${normalized}"]`);
+                    if (cycleInput) {
+                        cycleInput.checked = true;
+                        const cycleGroup = cycleInput.closest('.radio-card-group');
+                        if (cycleGroup) updateRadioCards(cycleGroup);
+                    }
+                }
+            });
+        }
+
+        updateRejectionReason();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>B021 PDF</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 14mm 10mm 12mm 10mm;
+        }
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11px;
+            color: #111;
+            margin: 0;
+            padding: 0;
+        }
+        .page {
+            page-break-after: always;
+        }
+        .page.last {
+            page-break-after: auto;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+        td, th {
+            border: 1px solid #666;
+            padding: 3px 5px;
+            vertical-align: top;
+            word-wrap: break-word;
+        }
+        .no-border {
+            border: none !important;
+        }
+        .header-table td {
+            border: none;
+            padding: 0;
+            vertical-align: middle;
+        }
+        .logo-cell {
+            width: 58px;
+        }
+        .logo {
+            width: 52px;
+            height: auto;
+        }
+        .company-title {
+            font-size: 18px;
+            font-weight: 700;
+            text-align: left;
+            padding-left: 8px;
+        }
+        .meta-box td {
+            border: 1px solid #8a8a8a;
+            font-size: 10px;
+            padding: 3px 4px;
+        }
+        .meta-label {
+            width: 34%;
+            font-weight: 700;
+        }
+        .meta-value {
+            width: 16%;
+        }
+        .band {
+            margin-top: 8px;
+            margin-bottom: 8px;
+            padding: 4px 6px;
+            background: #174f7e;
+            color: #fff;
+            text-align: center;
+            font-size: 14px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        .label {
+            background: #b7c6e5;
+            font-weight: 700;
+        }
+        .subnote {
+            display: block;
+            margin-top: 6px;
+            font-size: 9px;
+            font-weight: 700;
+        }
+        .section-row td {
+            border-left: 1px solid #666;
+            border-right: 1px solid #666;
+            border-top: 1px solid #666;
+            border-bottom: 1px solid #666;
+            padding: 4px 5px;
+        }
+        .section-title {
+            font-weight: 700;
+            font-size: 12px;
+        }
+        .checkbox {
+            display: inline-block;
+            width: 11px;
+            height: 11px;
+            border: 1px solid #555;
+            text-align: center;
+            line-height: 10px;
+            font-size: 10px;
+            font-weight: 700;
+            margin-left: 4px;
+        }
+        .large-cell {
+            height: 86px;
+        }
+        .medium-cell {
+            height: 64px;
+        }
+        .small-cell {
+            height: 42px;
+        }
+        .signature-cell {
+            height: 34px;
+            font-size: 10px;
+        }
+        .big-text {
+            font-size: 15px;
+        }
+        .note {
+            margin-top: 3px;
+            font-size: 9px;
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <table class="header-table">
+            <tr>
+                <td class="logo-cell">{% if logo_src %}<img src="{{ logo_src }}" alt="Logo" class="logo">{% endif %}</td>
+                <td class="company-title">BSCIC CERTIFICATIONS PRIVATE LIMITED</td>
+                <td style="width: 41%;">
+                    <table class="meta-box">
+                        <tr>
+                            <td class="meta-label">Issue no.</td>
+                            <td class="meta-value">02</td>
+                            <td class="meta-label">Effective Date</td>
+                            <td>08.08.2024</td>
+                        </tr>
+                        <tr>
+                            <td class="meta-label">Revision No.</td>
+                            <td class="meta-value">00</td>
+                            <td class="meta-label">Page No.</td>
+                            <td>1</td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+
+        <div class="band">{{ finding_title }}</div>
+
+        <table>
+            <tr>
+                <td class="label" style="width: 26%;">CLIENT NAME</td>
+                <td style="width: 24%;">{{ record.client_name|default:"" }}</td>
+                <td class="label" style="width: 26%;">AUDIT REPORT NO. (ARN)</td>
+                <td style="width: 24%;">{{ record.arn|default:"" }}</td>
+            </tr>
+            <tr>
+                <td class="label">CLIENT PERMANENT NO. (CPN)</td>
+                <td>{{ record.cpn|default:"" }}</td>
+                <td class="label">DATE OF COMMENCE</td>
+                <td>{{ record.audit_date|date:"d.m.Y"|default:"" }}</td>
+            </tr>
+            <tr>
+                <td class="label">ORIGINATOR OF NCR</td>
+                <td>{{ record.auditor|default:"" }}</td>
+                <td class="label">DATE DUE</td>
+                <td>{{ record.date_due|date:"d.m.Y"|default:"" }}</td>
+            </tr>
+            <tr>
+                <td class="label">TEAM LEADER</td>
+                <td>{{ record.team_leader|default:"" }}</td>
+                <td class="label">NCR REFERENCE</td>
+                <td>{{ record.ncr_reference|default:"" }}</td>
+            </tr>
+            <tr>
+                <td class="label">NON-CONFORMITY TYPE</td>
+                <td>
+                    MAJOR <span class="checkbox">{% if record.nc_category == "Major" %}X{% endif %}</span>
+                    &nbsp;&nbsp; MINOR <span class="checkbox">{% if record.nc_category == "Minor" or not record.nc_category %}X{% endif %}</span>
+                </td>
+                <td class="label">AUDIT CYCLE</td>
+                <td>
+                    STAGE 2 <span class="checkbox">{% if record.audit_cycle == "Stage-2" or record.audit_cycle == "Stage 2" %}X{% endif %}</span>
+                    &nbsp; SA 1 <span class="checkbox">{% if record.audit_cycle == "SA1" %}X{% endif %}</span>
+                    &nbsp; SA 2 <span class="checkbox">{% if record.audit_cycle == "SA2" %}X{% endif %}</span>
+                    &nbsp; REA <span class="checkbox">{% if record.audit_cycle == "REA" %}X{% endif %}</span>
+                    &nbsp; SPA <span class="checkbox">{% if record.audit_cycle == "SPA" %}X{% endif %}</span>
+                </td>
+            </tr>
+        </table>
+
+        <table style="margin-top: 8px;">
+            <tr>
+                <td class="label" style="width: 26%;">MS STANDARD</td>
+                <td>{{ record.standard|default:"" }}</td>
+            </tr>
+            <tr>
+                <td class="label">CLAUSE REFERENCE</td>
+                <td>{{ record.clause_reference|default:"" }}</td>
+            </tr>
+            <tr>
+                <td class="label">DEPARTMENT</td>
+                <td>{{ record.department|default:"" }}</td>
+            </tr>
+        </table>
+
+        <table style="margin-top: 8px;">
+            <tr class="section-row">
+                <td colspan="2">
+                    <span class="section-title">{% if record.finding_type == "AOC" %}AREA OF CONCERN{% else %}NON-CONFORMITY{% endif %}</span><br>
+                    TO BE FILLED BY AUDITOR
+                </td>
+            </tr>
+            <tr>
+                <td class="label" style="width: 26%;">
+                    REQUIREMENT
+                    <span class="subnote">(Standard/ Other requirement, Please specify)</span>
+                </td>
+                <td class="large-cell">{{ record.requirement|default:"" }}</td>
+            </tr>
+            <tr>
+                <td class="label">
+                    {% if record.finding_type == "AOC" %}AREA OF CONCERN{% else %}FAILURE{% endif %}
+                    <span class="subnote">{% if record.finding_type == "AOC" %}(Details of concern){% else %}(Wording of NC){% endif %}</span>
+                </td>
+                <td class="large-cell">{{ record.finding_details|default:"" }}</td>
+            </tr>
+            <tr>
+                <td class="label">
+                    EVIDENCE
+                    <span class="subnote">(Reference of Evidence, Doc. No./ photo/ others)</span>
+                </td>
+                <td class="medium-cell">{{ record.objective_evidence|default:"" }}</td>
+            </tr>
+            <tr class="section-row">
+                <td colspan="2">TO BE FILLED BY AUDITEE</td>
+            </tr>
+            <tr>
+                <td class="label">IDENTIFIED CORRECTIONS</td>
+                <td class="medium-cell">{{ record.correction|default:"" }}</td>
+            </tr>
+            <tr>
+                <td class="label">ROOT CAUSE ANALYSIS</td>
+                <td class="large-cell">{{ record.root_cause|default:"" }}</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="page last">
+        <table class="header-table">
+            <tr>
+                <td class="logo-cell">{% if logo_src %}<img src="{{ logo_src }}" alt="Logo" class="logo">{% endif %}</td>
+                <td class="company-title">BSCIC CERTIFICATIONS PRIVATE LIMITED</td>
+                <td style="width: 41%;">
+                    <table class="meta-box">
+                        <tr>
+                            <td colspan="4" style="text-align: center; font-weight: 700;">{{ form_code_title }}</td>
+                        </tr>
+                        <tr>
+                            <td class="meta-label">Issue no.</td>
+                            <td class="meta-value">02</td>
+                            <td class="meta-label">Effective Date</td>
+                            <td>08.08.2024</td>
+                        </tr>
+                        <tr>
+                            <td class="meta-label">Revision No.</td>
+                            <td class="meta-value">00</td>
+                            <td class="meta-label">Page No.</td>
+                            <td>2</td>
+                        </tr>
+                    </table>
+                </td>
+            </tr>
+        </table>
+
+        <table style="margin-top: 8px;">
+            <tr>
+                <td class="label" style="width: 26%;">CORRECTIVE ACTION</td>
+                <td class="large-cell">{{ record.corrective_action|default:"" }}</td>
+            </tr>
+        </table>
+
+        <table style="margin-top: 8px;">
+            <tr>
+                <td class="label" style="width: 18%;">AUDITEE</td>
+                <td class="big-text" style="width: 32%;">{{ record.auditee|default:"" }}</td>
+                <td class="label" style="width: 12%;">DATED</td>
+                <td class="big-text" style="width: 38%;">{{ record.auditee_dated|date:"d.m.Y"|default:"" }}</td>
+            </tr>
+        </table>
+
+        <table style="margin-top: 28px;">
+            <tr class="section-row">
+                <td colspan="4">TO BE FILLED BY AUDITOR</td>
+            </tr>
+            <tr>
+                <td class="label" style="width: 25%;">PROPOSED CORRECTIVE ACTION</td>
+                <td class="label" style="width: 20%;">ACCEPTED <span class="checkbox">{% if record.proposed_corrective_action_status == "Accepted" or not record.proposed_corrective_action_status %}X{% endif %}</span></td>
+                <td class="label" style="width: 20%;">REJECTED <span class="checkbox">{% if record.proposed_corrective_action_status == "Rejected" %}X{% endif %}</span></td>
+                <td style="width: 35%;"></td>
+            </tr>
+            <tr>
+                <td class="label">IF REJECTED PLEASE SPECIFY THE REASON</td>
+                <td colspan="3" class="medium-cell big-text">{{ record.rejection_reason|default:"NA" }}</td>
+            </tr>
+            <tr>
+                <td class="label">CORRECTIVE ACTION STATUS</td>
+                <td class="label">COMPLETED <span class="checkbox">{% if record.corrective_action_status == "Completed" or not record.corrective_action_status %}X{% endif %}</span></td>
+                <td class="label">NOT COMPLETED <span class="checkbox">{% if record.corrective_action_status == "Not Completed" %}X{% endif %}</span></td>
+                <td></td>
+            </tr>
+            <tr>
+                <td class="label">ORIGINATOR APPROVAL</td>
+                <td colspan="1" class="signature-cell">{{ record.originator_approval|default:"" }}</td>
+                <td class="label">TEAM LEADER APPROVAL</td>
+                <td class="signature-cell">{{ record.team_leader_approval|default:"" }}</td>
+            </tr>
+            <tr>
+                <td class="label">DATED</td>
+                <td>{{ record.originator_approval_date|date:"d.m.Y"|default:"" }}</td>
+                <td class="label">DATED</td>
+                <td>{{ record.team_leader_approval_date|date:"d.m.Y"|default:"" }}</td>
+            </tr>
+        </table>
+
+        <div class="note">
+            Note*: Effectiveness of the NC closure will be verified during next audit visit, implementation of the same will be noted in B030 under Logo/CAP/CAT sheet.
+        </div>
+    </div>
+</body>
+</html>

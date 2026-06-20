@@ -1,0 +1,426 @@
+<!-- Air Emission Table -->
+<div id="section-air" class="env-section my-4">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+       <h4 class="mb-4">B058 (EMS Questionnaire)</h4>
+
+    <!-- Filled By Text Display (hidden by default) -->
+    <!-- <div id="filled-by-wrapper">
+  <div id="filled-by-ems-content" style="display:none;">
+    <span class="fw-bold"><strong>Filled By:</strong></span>
+    <span id="filled-ems-by-value">lead_36</span>
+  </div>
+</div> -->
+  </div>
+  <p><strong>Please fill if your organization uses machines that emit particulate into air such as emissions from DG sets, Chimneys, furnace etc.</strong></p>
+  <h5>Air Emission</h5>
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Type of Emission</th>
+        <th>Activities</th>
+        <th>Site legislation / Regulation / Consent</th>
+        <th style="width: 80px;">Action</th>
+      </tr>
+    </thead>
+    <tbody id="air-table-body">
+      <tr>
+        <td><input type="text" class="form-control" name="air_type[]"></td>
+        <td><input type="text" class="form-control" name="air_activities[]"></td>
+        <td><input type="text" class="form-control" name="air_regulation[]"></td>
+        <td><button type="button" class="btn btn-sm btn-success add-row-air">+</button></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Waste Liquid Release Table -->
+<div id="section-waste" class="env-section my-4">
+  <p><strong>Please fill in if your organization releases wastewater or liquid such as liquid chemicals, coolants, wastewater (other than Sanitary waste)</strong></p>
+  <h5>Waste Effluent Release</h5>
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Type of Discharge</th>
+        <th>Activity</th>
+        <th>Method of Discharge</th>
+        <th>Legislation / Regulation / License</th>
+        <th style="width: 80px;">Action</th>
+      </tr>
+    </thead>
+    <tbody id="waste-table-body">
+      <tr>
+        <td><input type="text" class="form-control" name="waste_type[]"></td>
+        <td><input type="text" class="form-control" name="waste_activity[]"></td>
+        <td><input type="text" class="form-control" name="waste_method[]"></td>
+        <td><input type="text" class="form-control" name="waste_regulation[]"></td>
+        <td><button type="button" class="btn btn-sm btn-success add-row-waste">+</button></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Land Waste Table -->
+<div id="section-land" class="env-section my-4">
+  <p><strong>Please fill in if your organization releases waste which is released in land by digging or during the process such as painting, spraying, Ash handling</strong></p>
+  <h5>Land Release</h5>
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Material</th>
+        <th>Purpose</th>
+        <th>Controls</th>
+        <th>Means of Disposal</th>
+        <th style="width: 80px;">Action</th>
+      </tr>
+    </thead>
+    <tbody id="land-table-body">
+      <tr>
+        <td><input type="text" class="form-control" name="land_type[]"></td>
+        <td><input type="text" class="form-control" name="land_activity[]"></td>
+        <td><input type="text" class="form-control" name="land_control[]"></td>
+        <td><input type="text" class="form-control" name="land_regulation[]"></td>
+        <td><button type="button" class="btn btn-sm btn-success add-row-land">+</button></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Energy Emission Table -->
+<div id="section-energy" class="env-section my-4">
+  <p><strong>Please fill in if in your organization anything used which emits energy such as nuclear, heat, light, radiation etc.</strong></p>
+  <h5>Energy Emission</h5>
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Type of Energy emission</th>
+        <th>Activities Creating this emission</th>
+        <th>Emission Control</th>
+        <th>Legislation / Regulation / License</th>
+        <th style="width: 80px;">Action</th>
+      </tr>
+    </thead>
+    <tbody id="energy-table-body">
+      <tr>
+        <td><input type="text" class="form-control" name="energy_type[]"></td>
+        <td><input type="text" class="form-control" name="energy_activity[]"></td>
+        <td><input type="text" class="form-control" name="energy_control[]"></td>
+        <td><input type="text" class="form-control" name="energy_regulation[]"></td>
+        <td><button type="button" class="btn btn-sm btn-success add-row-energy">+</button></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Noise Emission Table -->
+<div id="section-noise" class="env-section my-4">
+  <p><strong>Please fill in if in your organization anything used which emits energy such as nuclear, heat, light, radiation etc.</strong></p>
+  <h5>Noise Emission</h5>
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Measured decibel in the area</th>
+        <th>Activities Creating this emission</th>
+        <th>Emission Control</th>
+        <th>Legislation/Regulation /License</th>
+        <th style="width: 80px;">Action</th>
+      </tr>
+    </thead>
+    <tbody id="noise-table-body">
+      <tr>
+        <td><input type="text" class="form-control" name="noise_type[]"></td>
+        <td><input type="text" class="form-control" name="noise_activity[]"></td>
+        <td><input type="text" class="form-control" name="noise_control[]"></td>
+        <td><input type="text" class="form-control" name="noise_regulation[]"></td>
+        <td><button type="button" class="btn btn-sm btn-success add-row-noise">+</button></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- Nuclear Emission Table -->
+<div id="section-nuclear" class="env-section my-4">
+  <p><strong>Please fill in if in your organization anything used which emits energy such as nuclear, heat, light, radiation etc.</strong></p>
+  <h5>Nuclear Emission</h5>
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Type of Nuclear/other emission</th>
+        <th>Activities Creating this emission</th>
+        <th>Emission Control</th>
+        <th>Legislation / Regulation / License</th>
+        <th style="width: 80px;">Action</th>
+      </tr>
+    </thead>
+    <tbody id="nuclear-table-body">
+      <tr>
+        <td><input type="text" class="form-control" name="nuclear_type[]"></td>
+        <td><input type="text" class="form-control" name="nuclear_activity[]"></td>
+        <td><input type="text" class="form-control" name="nuclear_control[]"></td>
+        <td><input type="text" class="form-control" name="nuclear_regulation[]"></td>
+        <td><button type="button" class="btn btn-sm btn-success add-row-nuclear">+</button></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="container text-end my-4">
+  <button class="btn btn-danger" id="lock-ems" name="lock-ems">
+    Save EMS
+  </button>
+</div>
+
+<!-- jQuery Script for Add/Remove Row -->
+{% if b001_data.EMS %}
+    {{ b001_data.EMS|json_script:"ems-data" }}
+{% elif b001c_data.EMS %}
+    {{ b001c_data.EMS|json_script:"ems-data" }}
+{% else %}
+    <script id="ems-data" type="application/json">{}</script>
+{% endif %}
+
+<script>
+$(document).ready(function () {
+  const tableConfig = {
+    AirEmission: {
+      id: "#air-table-body",
+      fields: ["air_type[]", "air_activities[]", "air_regulation[]"],
+      addClass: "add-row-air",
+      rowHTML: () => `
+        <tr>
+          <td><input type="text" class="form-control" name="air_type[]"></td>
+          <td><input type="text" class="form-control" name="air_activities[]"></td>
+          <td><input type="text" class="form-control" name="air_regulation[]"></td>
+          <td>
+            <div class="d-flex">
+              <button type="button" class="btn btn-sm btn-success add-row-air">+</button>
+              <button type="button" class="btn btn-sm btn-danger remove-row-air ml-2">×</button>
+            </div>
+          </td>
+        </tr>`
+    },
+    WasteEffluent: {
+      id: "#waste-table-body",
+      fields: ["waste_type[]", "waste_activity[]", "waste_method[]", "waste_regulation[]"],
+      addClass: "add-row-waste",
+      rowHTML: () => `
+        <tr>
+          <td><input type="text" class="form-control" name="waste_type[]"></td>
+          <td><input type="text" class="form-control" name="waste_activity[]"></td>
+          <td><input type="text" class="form-control" name="waste_method[]"></td>
+          <td><input type="text" class="form-control" name="waste_regulation[]"></td>
+          <td>
+            <div class="d-flex">
+              <button type="button" class="btn btn-sm btn-success add-row-waste">+</button>
+              <button type="button" class="btn btn-sm btn-danger remove-row-waste ml-2">×</button>
+            </div>
+          </td>
+        </tr>`
+    },
+    LandRelease: {
+      id: "#land-table-body",
+      fields: ["land_type[]", "land_activity[]", "land_control[]", "land_regulation[]"],
+      addClass: "add-row-land",
+      rowHTML: () => `
+        <tr>
+          <td><input type="text" class="form-control" name="land_type[]"></td>
+          <td><input type="text" class="form-control" name="land_activity[]"></td>
+          <td><input type="text" class="form-control" name="land_control[]"></td>
+          <td><input type="text" class="form-control" name="land_regulation[]"></td>
+          <td>
+            <div class="d-flex">
+              <button type="button" class="btn btn-sm btn-success add-row-land">+</button>
+              <button type="button" class="btn btn-sm btn-danger remove-row-land ml-2">×</button>
+            </div>
+          </td>
+        </tr>`
+    },
+    EnergyEmission: {
+      id: "#energy-table-body",
+      fields: ["energy_type[]", "energy_activity[]", "energy_control[]", "energy_regulation[]"],
+      addClass: "add-row-energy",
+      rowHTML: () => `
+        <tr>
+          <td><input type="text" class="form-control" name="energy_type[]"></td>
+          <td><input type="text" class="form-control" name="energy_activity[]"></td>
+          <td><input type="text" class="form-control" name="energy_control[]"></td>
+          <td><input type="text" class="form-control" name="energy_regulation[]"></td>
+          <td>
+            <div class="d-flex">
+              <button type="button" class="btn btn-sm btn-success add-row-energy">+</button>
+              <button type="button" class="btn btn-sm btn-danger remove-row-energy ml-2">×</button>
+            </div>
+          </td>
+        </tr>`
+    },
+    NoiseEmission: {
+      id: "#noise-table-body",
+      fields: ["noise_type[]", "noise_activity[]", "noise_control[]", "noise_regulation[]"],
+      addClass: "add-row-noise",
+      rowHTML: () => `
+        <tr>
+          <td><input type="text" class="form-control" name="noise_type[]"></td>
+          <td><input type="text" class="form-control" name="noise_activity[]"></td>
+          <td><input type="text" class="form-control" name="noise_control[]"></td>
+          <td><input type="text" class="form-control" name="noise_regulation[]"></td>
+          <td>
+            <div class="d-flex">
+              <button type="button" class="btn btn-sm btn-success add-row-noise">+</button>
+              <button type="button" class="btn btn-sm btn-danger remove-row-noise ml-2">×</button>
+            </div>
+          </td>
+        </tr>`
+    },
+    NuclearEmission: {
+      id: "#nuclear-table-body",
+      fields: ["nuclear_type[]", "nuclear_activity[]", "nuclear_control[]", "nuclear_regulation[]"],
+      addClass: "add-row-nuclear",
+      rowHTML: () => `
+        <tr>
+          <td><input type="text" class="form-control" name="nuclear_type[]"></td>
+          <td><input type="text" class="form-control" name="nuclear_activity[]"></td>
+          <td><input type="text" class="form-control" name="nuclear_control[]"></td>
+          <td><input type="text" class="form-control" name="nuclear_regulation[]"></td>
+          <td>
+            <div class="d-flex">
+              <button type="button" class="btn btn-sm btn-success add-row-nuclear">+</button>
+              <button type="button" class="btn btn-sm btn-danger remove-row-nuclear ml-2">×</button>
+            </div>
+          </td>
+        </tr>`
+    }
+  };
+
+  // ✅ Add/Remove row logic
+  Object.entries(tableConfig).forEach(([_, config]) => {
+    const { id, addClass, rowHTML } = config;
+
+    $(document).on("click", `.${addClass}`, function () {
+      $(id).append(rowHTML());
+    });
+
+    $(document).on("click", `.remove-row-${addClass.split('-')[2]}`, function () {
+      const $table = $(id);
+      if ($table.find("tr").length > 1) {
+        $(this).closest("tr").remove();
+      } else {
+        alert("At least one row is required.");
+      }
+    });
+  });
+
+  // ✅ Load EMS data from backend into form
+  const emsData = JSON.parse(document.getElementById("ems-data")?.textContent || '{}');
+  const answers = emsData.Answers || {};
+const filledEmsBy = emsData.FilledBy;
+    console.log("FilledBy data:", filledEmsBy);
+    if (filledEmsBy && filledEmsBy.name) {
+  const filledEmsByWrapper = document.getElementById("filled-by-wrapper");
+  const filledEmsByValue = document.getElementById("filled-ems-by-value");
+
+  if (filledEmsByWrapper && filledEmsByValue) {
+    filledEmsByValue.textContent = `${filledEmsBy.name} (${filledEmsBy.type})`;
+
+    // ✅ Force visible by adding class
+    document.getElementById('filled-by-ems-content').style.display = 'inline-block';
+   
+  }
+}
+  Object.entries(answers).forEach(([key, rows]) => {
+  const config = tableConfig[key];
+  if (!config || !rows.length) return;
+
+  const $tbody = $(config.id);
+  $tbody.find("tr:gt(0)").remove(); // Clear old rows except the first
+
+  rows.forEach((rowData, rowIndex) => {
+    if (rowIndex > 0) {
+      $tbody.find(`.${config.addClass}:last`).trigger("click");
+    }
+
+    const $row = $tbody.find("tr").eq(rowIndex);
+
+    
+
+    config.fields.forEach((fieldName, colIndex) => {
+      const input = $row.find(`input[name="${fieldName}"]`);
+      const header = emsData.Questions?.[key]?.[colIndex];
+      if (header && rowData.hasOwnProperty(header)) {
+        input.val(rowData[header]);
+      }
+    });
+  });
+});
+
+
+  // ✅ Save data on lock button click
+  $('#lock-ems').on('click', function () {
+  const questions = {};
+  const answers = {};
+
+  Object.entries(tableConfig).forEach(([key, config]) => {
+    const headers = [];
+    $(`${config.id}`).closest('.env-section').find('thead th').each(function (index) {
+      if (index < config.fields.length) {
+        headers.push($(this).text().trim());
+      }
+    });
+
+    questions[key] = headers;
+
+    const rows = [];
+    $(`${config.id} tr`).each(function () {
+      const rowData = {};
+      $(this).find('input').each(function (index) {
+        const header = headers[index];
+        if (header) {
+          rowData[header] = $(this).val();
+        }
+      });
+      rows.push(rowData);
+    });
+
+    answers[key] = rows;
+  });
+
+  const leadId = document.getElementById("lead_id").value;
+    if (!leadId) {
+        alert("Lead ID not found!");
+        return;
+    }
+
+  const finalJson = {
+    lead_id: leadId, // Replace or dynamically fetch this value
+    id:b001c_id || null,
+    EMS: {
+      Questions: questions,
+      Answers: answers
+    }
+    // Optionally include status and status_why:
+    // status: 3,
+    // status_why: "EMS section completed"
+  };
+
+  // Wrap in FormData to match backend format
+  const formData = new FormData();
+  formData.append("data", JSON.stringify(finalJson));
+
+  $.ajax({
+    url: url,  // ✅ Use your actual endpoint here
+    type: "POST",
+    data: formData,
+    processData: false,
+    contentType: false,
+    headers: headers,
+    success: function (response) {
+      console.log("✅ EMS data submitted:", response);
+      alert("EMS section locked and saved successfully!");
+    },
+    error: function (xhr, status, error) {
+      console.error("❌ EMS submission error:", error);
+      alert("Failed to save EMS data.");
+    }
+  });
+});
+
+});
+</script>

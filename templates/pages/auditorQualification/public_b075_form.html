@@ -1,0 +1,394 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B075 Interview Evaluation Form</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            background: #262626;
+            color: #f5f5f5;
+            font-family: Arial, Helvetica, sans-serif;
+            padding: 22px 14px;
+        }
+
+        .sheet {
+            max-width: 1040px;
+            margin: 0 auto;
+            padding: 8px 0 20px;
+        }
+
+        .doc-header {
+            text-align: center;
+            margin-bottom: 14px;
+        }
+
+        .doc-header h1 {
+            margin: 0;
+            font-size: 1.05rem;
+            letter-spacing: 0.04em;
+            color: #a5a6ff;
+            font-weight: 500;
+        }
+
+        .doc-header h2 {
+            margin: 10px 0 0;
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: #e5e5e5;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        td, th {
+            border: 1px solid #dedede;
+            color: #f5f5f5;
+            padding: 4px 8px;
+            vertical-align: top;
+            font-size: 0.9rem;
+            line-height: 1.25;
+        }
+
+        .top-table td {
+            height: 36px;
+        }
+
+        .label-cell {
+            font-weight: 700;
+            width: 25%;
+        }
+
+        .input-cell {
+            width: 25%;
+        }
+
+        .mini-label {
+            width: 14%;
+            font-weight: 700;
+        }
+
+        .plain-input,
+        .plain-textarea {
+            width: 100%;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #fff;
+            padding: 0;
+            font-size: 0.9rem;
+        }
+
+        .plain-textarea {
+            resize: vertical;
+            min-height: 70px;
+        }
+
+        .key-table {
+            margin-top: 34px;
+            margin-bottom: 36px;
+        }
+
+        .key-table th,
+        .key-table td {
+            background: #555;
+            text-align: center;
+            font-weight: 700;
+            padding: 2px 6px;
+        }
+
+        .criteria-table th {
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .desc-col {
+            width: 28%;
+            font-weight: 700;
+        }
+
+        .rating-col {
+            width: 5%;
+            text-align: center;
+        }
+
+        .rating-option {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 18px;
+            height: 18px;
+            margin: 0 auto;
+            accent-color: #2563eb;
+            cursor: pointer;
+        }
+
+        .rating-cell {
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .answer-col {
+            width: 47%;
+        }
+
+        .remark-col {
+            width: 20%;
+        }
+
+        .tall-row td {
+            height: 72px;
+        }
+
+        .conclusion-box {
+            margin-top: 22px;
+            margin-bottom: 28px;
+        }
+
+        .conclusion-box td {
+            height: 128px;
+            font-weight: 700;
+        }
+
+        .signature-table td {
+            height: 54px;
+            background: #565656;
+        }
+
+        .signature-label {
+            width: 25%;
+            font-weight: 700;
+        }
+
+        .date-label {
+            width: 25%;
+            font-weight: 700;
+        }
+
+        .action-row {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 18px;
+        }
+
+        .btn {
+            border-radius: 0;
+            font-weight: 700;
+            padding: 10px 18px;
+        }
+
+        .loading-spinner {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.55);
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 14px;
+            z-index: 9999;
+        }
+
+        .loading-spinner.active {
+            display: flex;
+        }
+
+        .spinner-ring {
+            width: 48px;
+            height: 48px;
+            border: 4px solid rgba(255,255,255,0.2);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 992px) {
+            .sheet {
+                overflow-x: auto;
+            }
+
+            .sheet-inner {
+                min-width: 980px;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="sheet">
+    <div class="sheet-inner">
+        <div class="doc-header">
+            <h1>BSCIC CERTIFICATIONSPVT. LTD</h1>
+            <h2>INTERVIEW EVALUATION FORM</h2>
+        </div>
+
+        <form method="post" id="b075Form">
+            {% csrf_token %}
+
+            <table class="top-table">
+                <tr>
+                    <td class="label-cell">Name:</td>
+                    <td class="input-cell"><input type="text" name="name" class="plain-input" value="{{ b075.form_data.name|default:'' }}" required></td>
+                    <td class="label-cell">Address</td>
+                    <td class="input-cell"><input type="text" name="address" class="plain-input" value="{{ b075.form_data.address|default:'' }}"></td>
+                </tr>
+                <tr>
+                    <td class="label-cell">Interviewer’s Name:</td>
+                    <td class="input-cell"><input type="text" name="interviewer_name" class="plain-input" value="{{ b075.form_data.interviewer_name|default:'' }}" required></td>
+                    <td class="label-cell">Date of Interview</td>
+                    <td class="input-cell"><input type="text" name="date_of_interview" class="plain-input" value="{{ b075.form_data.date_of_interview|default:'' }}" required></td>
+                </tr>
+                <tr>
+                    <td class="label-cell" rowspan="2">Telephone:</td>
+                    <td class="mini-label">Home:</td>
+                    <td colspan="2"><input type="text" name="telephone_home" class="plain-input" value="{{ b075.form_data.telephone_home|default:'' }}"></td>
+                </tr>
+                <tr>
+                    <td class="mini-label">Work:</td>
+                    <td colspan="2"><input type="text" name="telephone_work" class="plain-input" value="{{ b075.form_data.telephone_work|default:'' }}"></td>
+                </tr>
+            </table>
+
+            <table class="key-table">
+                <tr>
+                    <th>KEY</th>
+                    <th>DESCRIPTION</th>
+                </tr>
+                <tr>
+                    <td>NS</td>
+                    <td>Not Satisfactory</td>
+                </tr>
+                <tr>
+                    <td>S</td>
+                    <td>Satisfactory</td>
+                </tr>
+                <tr>
+                    <td>NA</td>
+                    <td>Not Applicable</td>
+                </tr>
+            </table>
+
+            <table class="criteria-table">
+                <tr>
+                    <th class="desc-col"></th>
+                    <th class="rating-col">NA</th>
+                    <th class="rating-col">S</th>
+                    <th class="rating-col">NS</th>
+                    <th class="answer-col">ANSWERS FROM INTERVIEWED RESOURCE</th>
+                    <th class="remark-col">REMARKS FROM EVALUATOR’S PANEL</th>
+                </tr>
+                {% for row in evaluation_rows %}
+                <tr class="tall-row">
+                    <td class="desc-col">{{ row.label }}</td>
+                    <td class="rating-col rating-cell"><input type="checkbox" name="na_{{ row.slug }}" class="rating-option" value="on" {% if row.na %}checked{% endif %} data-group="{{ row.slug }}"></td>
+                    <td class="rating-col rating-cell"><input type="checkbox" name="s_{{ row.slug }}" class="rating-option" value="on" {% if row.s %}checked{% endif %} data-group="{{ row.slug }}"></td>
+                    <td class="rating-col rating-cell"><input type="checkbox" name="ns_{{ row.slug }}" class="rating-option" value="on" {% if row.ns %}checked{% endif %} data-group="{{ row.slug }}"></td>
+                    <td class="answer-col"><textarea name="answer_{{ row.slug }}" class="plain-textarea">{{ row.answer }}</textarea></td>
+                    <td class="remark-col"><textarea name="remark_{{ row.slug }}" class="plain-textarea">{{ row.remark }}</textarea></td>
+                </tr>
+                {% endfor %}
+            </table>
+
+            {% if b079_rows %}
+            <div style="margin-top: 28px; margin-bottom: 28px;">
+                <h3 style="font-size: 1rem; font-weight: 700; margin-bottom: 12px;">B079 CDR</h3>
+                <table class="top-table">
+                    {% for row in b079_rows %}
+                    <tr>
+                        <td class="label-cell">{{ row.label }}{% if not read_only_mode %} <span style="color:#f87171;">*</span>{% endif %}</td>
+                        <td colspan="3">
+                            {% if read_only_mode %}
+                            {{ row.value|default:"—" }}
+                            {% else %}
+                            <input type="text" name="b079_{{ row.slug }}" class="plain-input" value="{{ row.value|default:'' }}" required>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </table>
+            </div>
+            {% endif %}
+
+            <table class="conclusion-box">
+                <tr>
+                    <td>
+                        Evaluator’s Conclusion &amp; Recommendation:
+                        <textarea name="evaluator_conclusion" class="plain-textarea" style="margin-top:8px; min-height:82px;" required>{{ b075.form_data.evaluator_conclusion|default:'' }}</textarea>
+                    </td>
+                </tr>
+            </table>
+
+            <table class="signature-table">
+                <tr>
+                    <td class="signature-label">Interviewee’s<br>Signature:</td>
+                    <td><input type="text" name="interviewee_signature" class="plain-input" value="{{ b075.form_data.interviewee_signature|default:'' }}"></td>
+                    <td class="date-label">Date:</td>
+                    <td><input type="text" name="interviewee_date" class="plain-input" value="{{ b075.form_data.interviewee_date|default:'' }}"></td>
+                </tr>
+                <tr>
+                    <td class="signature-label">Interviewers Panel<br>Signature:</td>
+                    <td><input type="text" name="panel_signature" class="plain-input" value="{{ b075.form_data.panel_signature|default:'' }}"></td>
+                    <td class="date-label">Date:</td>
+                    <td><input type="text" name="panel_date" class="plain-input" value="{{ b075.form_data.panel_date|default:'' }}"></td>
+                </tr>
+            </table>
+
+            {% if not read_only_mode %}
+            <div class="action-row">
+                {% if is_admin %}
+                <a href="{% url 'auditor_application_detail' application.pk %}" class="btn btn-secondary">Back to Application</a>
+                {% endif %}
+                <button type="reset" class="btn btn-outline-light">Reset</button>
+                <button type="submit" class="btn btn-primary">Submit Evaluation</button>
+            </div>
+            {% else %}
+            {% if is_admin %}
+            <div class="action-row">
+                <a href="{% url 'auditor_application_detail' application.pk %}" class="btn btn-secondary">Back to Application</a>
+            </div>
+            {% endif %}
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<div class="loading-spinner" id="loadingSpinner">
+    <div class="spinner-ring"></div>
+    <div style="color:#fff;">Submitting interview evaluation...</div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script>
+    const form = document.getElementById('b075Form');
+    if (form) {
+        form.addEventListener('submit', function() {
+            document.getElementById('loadingSpinner').classList.add('active');
+        });
+
+        form.querySelectorAll('.rating-option').forEach(function(option) {
+            option.addEventListener('change', function() {
+                if (!this.checked) {
+                    return;
+                }
+
+                const group = this.getAttribute('data-group');
+                form.querySelectorAll('.rating-option[data-group="' + group + '"]').forEach(function(otherOption) {
+                    if (otherOption !== option) {
+                        otherOption.checked = false;
+                    }
+                });
+            });
+        });
+    }
+</script>
+</body>
+</html>

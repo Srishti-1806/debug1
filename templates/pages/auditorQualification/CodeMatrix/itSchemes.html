@@ -1,0 +1,334 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Include Select2 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<style>
+    /* Professional Select2 Styling */
+    .select2-container--default .select2-selection--multiple {
+        border: 1px solid #d2d6da !important;
+        border-radius: 8px !important;
+        min-height: 40px;
+        padding: 2px 5px;
+    }
+    .select2-container--default.select2-container--focus .select2-selection--multiple {
+        border-color: #2152ff !important;
+    }
+    .select2-container--default .select2-selection--multiple .select2-selection__choice {
+        background-color: #eef2ff !important;
+        border: 1px solid #2152ff !important;
+        color: #2152ff !important;
+        border-radius: 4px !important;
+        font-size: 12px;
+        font-weight: 600;
+    }
+    .select2-dropdown { border: 1px solid #e9ecef !important; box-shadow: 0 4px 15px rgba(0,0,0,0.1); z-index: 1070; }
+    
+    .form-control:focus { border-color: #2152ff !important; box-shadow: 0 0 0 2px rgba(33, 82, 255, 0.1) !important; }
+    .table thead th { background-color: #f8f9fa; border-bottom: 1px solid #e9ecef !important; padding: 12px !important; }
+    .form-label { margin-bottom: 0.5rem; color: #252f40; }
+</style>
+
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb bg-transparent mb-0 pb-0 pt-1 px-0">
+                    <li class="breadcrumb-item text-sm"><a class="opacity-5 text-dark" href="/codeMatrixView/">Dashboard</a></li>
+                    <li class="breadcrumb-item text-sm text-dark active">IT Schemes & Energy</li>
+                </ol>
+                <h6 class="font-weight-bolder mb-0">IT Scheme Configuration</h6>
+            </nav>
+            <div class="d-flex gap-2">
+                <button type="button" id="saveIT" class="btn btn-sm btn-dark mb-0 shadow-sm px-4">
+                    <i class="ri-save-line me-1"></i> Save Scheme
+                </button>
+                <a href="/codeMatrixView/" class="btn btn-sm btn-white border mb-0 shadow-sm">Cancel</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- General Settings -->
+    <div class="card shadow-sm border-0 mb-4" style="border-radius: 12px;">
+        <div class="card-body">
+            <h6 class="text-uppercase text-muted text-xxs font-weight-bolder mb-3">Settings</h6>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="form-label text-xs font-weight-bold">Select Standard</label>
+                        <select class="form-control" name="standard" id="standard">
+                            <option selected value="">--- Select Standard ---</option>
+                            {% for standard in standards %}
+                                <option value="{{ standard.standardName }}">{{ standard.standardName }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label class="form-label text-xs font-weight-bold">Accreditation Bodies</label>
+                        <select class="form-control select2-multiple" multiple="multiple" id="accreditation" name="accreditation[]">
+                            {% for acc in accreditations %}
+                                <option value="{{ acc.name }}">{{ acc.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Qualification Criteria -->
+    <div class="card shadow-sm border-0 mb-4" style="border-radius: 12px;">
+        <div class="card-header pb-0 bg-transparent border-0">
+            <h6 class="text-uppercase text-muted text-xxs font-weight-bolder">Qualification Criteria</h6>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive col-lg-10">
+                <table class="table align-items-center mb-0" data-type="qualification">
+                    <thead>
+                        <tr>
+                            <th class="text-xxs font-weight-bolder opacity-7 text-uppercase">Criteria Key</th>
+                            <th class="text-xxs font-weight-bolder opacity-7 text-uppercase" style="width: 150px;">Max Marks</th>
+                            <th class="text-center text-xxs font-weight-bolder opacity-7 text-uppercase">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><input type="text" class="form-control form-control-sm" name="knowledge" placeholder="Requirements..."></td>
+                            <td><input type="text" class="form-control form-control-sm" name="maxMarks" placeholder="Marks"></td>
+                            <td class="text-center">
+                                <button type="button" class="btn btn-link text-primary btn-add mb-0 p-1"><i class="ri-add-circle-line fs-5"></i></button>
+                                <button type="button" class="btn btn-link text-danger btn-remove mb-0 p-1"><i class="ri-delete-bin-line fs-5"></i></button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Matrix Mapping -->
+    <div class="card shadow-sm border-0" style="border-radius: 12px;">
+        <div class="card-header pb-0 bg-transparent border-0">
+            <h6 class="text-uppercase text-muted text-xxs font-weight-bolder">Knowledge & Skills Matrix Mapping</h6>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table align-items-center mb-0" data-type="itScheme">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="text-uppercase text-dark text-xxs font-weight-bolder opacity-9 ps-3" style="width: 40%;">Associated IAF Code</th>
+                            <th class="text-uppercase text-dark text-xxs font-weight-bolder opacity-9 ps-2">Requirements Description</th>
+                            <th class="text-center text-uppercase text-dark text-xxs font-weight-bolder opacity-9">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="p-3">
+                                <select class="form-control select2-multiple" multiple="multiple" name="iafCode[]">
+                                    {% for iaf in iaf %}
+                                        <option value="{{ iaf.iafCode }}">{{ iaf.iafCode }} - {{ iaf.iafDesc }}</option>
+                                    {% endfor %}
+                                </select>
+                            </td>
+                            <td class="p-3">
+                                <textarea class="form-control" name="itKnowledgeAndSkills" placeholder="Enter specific mapping details..." rows="2"></textarea>
+                            </td>
+                            <td class="text-center">
+                                <button type="button" class="btn btn-link text-primary btn-add mb-0 p-1"><i class="ri-add-circle-line fs-5"></i></button>
+                                <button type="button" class="btn btn-link text-danger btn-remove mb-0 p-1"><i class="ri-delete-bin-line fs-5"></i></button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+
+<script>
+(() => {
+    // 🛠️ Professional Select2 Initializer
+    function initSelect2(container) {
+        $(container).find('.select2-multiple').each(function() {
+            // Important: Clean up any internal Select2 IDs before re-init
+            $(this).removeAttr('data-select2-id');
+            $(this).find('option').removeAttr('data-select2-id');
+            
+            $(this).select2({
+                placeholder: "Select options...",
+                allowClear: true,
+                width: '100%',
+                dropdownAutoWidth: true
+            });
+        });
+    }
+
+    $(document).ready(() => initSelect2(document.body));
+
+    function handleRowButtons(event) {
+        if (event.target.closest(".btn-add")) {
+            const btn = event.target.closest(".btn-add");
+            const currentRow = btn.closest('tr');
+            
+            // 1. Clone the row
+            const clonedRow = currentRow.cloneNode(true);
+
+            // 🛠️ CRITICAL FIX: Clean the clone perfectly
+            // Remove the Select2 generated HTML
+            $(clonedRow).find('.select2-container').remove();
+            
+            // Re-show the original select and strip internal attributes
+            const select = $(clonedRow).find('select');
+            select.removeClass('select2-hidden-accessible')
+                  .removeAttr('data-select2-id')
+                  .val(null); 
+            
+            // Clear text inputs/textareas
+            clonedRow.querySelectorAll('input, textarea').forEach(el => el.value = '');
+
+            // 2. Insert into DOM
+            currentRow.parentNode.insertBefore(clonedRow, currentRow.nextSibling);
+            
+            // 3. Initialize Select2 ONLY on the new row
+            initSelect2(clonedRow);
+
+        } else if (event.target.closest(".btn-remove")) {
+            const btn = event.target.closest(".btn-remove");
+            const currentRow = btn.closest('tr');
+            const tbody = currentRow.parentNode;
+            if (tbody.querySelectorAll('tr').length > 1) {
+                $(currentRow).find('.select2-multiple').select2('destroy');
+                currentRow.remove();
+            } else {
+                snackbar("At least one row is required.");
+            }
+        }
+    }
+
+    
+    
+    document.addEventListener("click", handleRowButtons);
+
+    $(document).ready(() => {
+        initSelect2(document.body);
+        
+        // CHECK FOR EDIT MODE
+        const urlParams = new URLSearchParams(window.location.search);
+        const schemeId = urlParams.get('id');
+        if (schemeId) {
+            loadSchemeData(schemeId);
+        }
+    });
+
+    function loadSchemeData(id) {
+        // Show loading overlay if you have one
+        fetch(`/get_itscheme_data/?itScheme=${id}`)
+            .then(res => res.json())
+            .then(response => {
+                if (!response.success) return alert("Failed to load data");
+                
+                const data = response.data;
+                
+                // 1. Set Standard and Accreditations
+                document.getElementById('standard').value = data.standard;
+                $('#accreditation').val(data.accreditation).trigger('change');
+
+                // 2. Populate Qualification Criteria Table
+                const qualTbody = document.querySelector('[data-type="qualification"] tbody');
+                qualTbody.innerHTML = ''; // Clear default row
+                
+                data.qualificationData.forEach(item => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td><input type="text" class="form-control form-control-sm" name="knowledge" value="${item.knowledge || ''}"></td>
+                        <td><input type="text" class="form-control form-control-sm" name="maxMarks" value="${item.maxMarks || ''}"></td>
+                        <td class="text-center">
+                            <button type="button" class="btn btn-link text-primary btn-add mb-0 p-1"><i class="ri-add-circle-line fs-5"></i></button>
+                            <button type="button" class="btn btn-link text-danger btn-remove mb-0 p-1"><i class="ri-delete-bin-line fs-5"></i></button>
+                        </td>
+                    `;
+                    qualTbody.appendChild(row);
+                });
+
+                // 3. Populate Knowledge & Skills Matrix Mapping Table
+                const matrixTbody = document.querySelector('[data-type="itScheme"] tbody');
+                matrixTbody.innerHTML = ''; // Clear default row
+
+                data.knowledgeCode.forEach(item => {
+                    const row = document.createElement('tr');
+                    
+                    // Extract just the codes from the iafCode objects returned by your view
+                    const selectedCodes = item.iafCode.map(obj => obj.iafCode);
+                    
+                    row.innerHTML = `
+                        <td class="p-3">
+                            <select class="form-control select2-multiple" multiple="multiple" name="iafCode[]">
+                                {% for iaf in iaf %}
+                                    <option value="{{ iaf.iafCode }}">{{ iaf.iafCode }} - {{ iaf.iafDesc }}</option>
+                                {% endfor %}
+                            </select>
+                        </td>
+                        <td class="p-3">
+                            <textarea class="form-control" name="itKnowledgeAndSkills" rows="2">${item.itKnowledgeAndSkills || ''}</textarea>
+                        </td>
+                        <td class="text-center">
+                            <button type="button" class="btn btn-link text-primary btn-add mb-0 p-1"><i class="ri-add-circle-line fs-5"></i></button>
+                            <button type="button" class="btn btn-link text-danger btn-remove mb-0 p-1"><i class="ri-delete-bin-line fs-5"></i></button>
+                        </td>
+                    `;
+                    matrixTbody.appendChild(row);
+                    
+                    // Initialize Select2 and set values for this specific row
+                    const select = $(row).find('select');
+                    initSelect2(row);
+                    select.val(selectedCodes).trigger('change');
+                });
+            })
+            .catch(err => console.error("Error loading scheme:", err));
+    }
+
+    // Save Logic
+    document.getElementById("saveIT").addEventListener("click", () => {
+        const getTableData = (selector, fields) =>
+        [...document.querySelectorAll(`${selector} tbody tr`)].map(row => {
+            const obj = {};
+            fields.forEach(f => {
+                const el = row.querySelector(`[name="${f}"]`);
+                if (!el) return;
+                if (el.tagName === 'SELECT') {
+                    obj[f.replace('[]', '')] = $(el).val() || [];
+                } else {
+                    obj[f] = el.value;
+                }
+            });
+            return obj;
+        });
+
+        const data = {
+            standard: document.getElementById("standard").value,
+            accreditation: $("#accreditation").val() || [],
+            knowledgeCode: getTableData("[data-type=itScheme]", ["itKnowledgeAndSkills", "iafCode[]"]),
+            qualificationData: getTableData("[data-type=qualification]", ["knowledge", "maxMarks"]),
+        };
+
+        fetch('/save_ITScheme/', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-CSRFToken': '{{ csrf_token }}' },
+            body: JSON.stringify(data)
+        }).then(res => res.json()).then(res => {
+          if(res.success) {
+            snackbar('Scheme configuration saved!');
+            setTimeout(() => window.location.href = "/codeMatrixView/?view=viewIt", 1000);
+          }
+        });
+    });
+})();
+</script>
+{% endblock content %}

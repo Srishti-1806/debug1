@@ -1,0 +1,37 @@
+{% extends "pages/auditor/auditor_base.html" %}
+
+{% block title %}Edit Competence{% endblock %}
+{% block breadcrumb %}Maintenance Competence{% endblock %}
+{% block page_title %}Edit Competence Record{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-lg-8 col-md-10 mx-auto">
+      <div class="card">
+        <div class="card-header pb-0">
+          <h6>Edit Competence Record</h6>
+        </div>
+        <div class="card-body">
+          <form method="post" action="{% url 'update_competence' competence.pk %}">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label for="id_heading" class="form-label">Title</label>
+              {{ form.heading }}
+            </div>
+            <div class="mb-3">
+              <label for="id_content" class="form-label">Details</label>
+              {{ form.content }}
+            </div>
+            <div class="d-flex justify-content-end">
+              <a href="{% url 'manage_competence' %}" class="btn btn-secondary me-2">Cancel</a>
+              <button type="submit" class="btn btn-gradient-info">Update Record</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

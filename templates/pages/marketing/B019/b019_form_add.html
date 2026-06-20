@@ -1,0 +1,2743 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    /* Common table styles */
+    .form-table th,
+    .form-table td {
+        vertical-align: middle !important;
+        padding: 0.5rem;
+        border: 1px solid #dee2e6;
+    }
+
+    .form-table th {
+        background-color: #f8f9fa;
+        font-weight: bold;
+    }
+
+    .form-table textarea {
+        min-height: 40px;
+    }
+
+    .text-center-v {
+        vertical-align: middle;
+        text-align: center;
+    }
+
+    fieldset {
+        border: 1px solid #ddd !important;
+        padding: 1.5rem !important;
+        margin-bottom: 1.5rem !important;
+    }
+
+    legend {
+        width: auto !important;
+        padding: 0 10px !important;
+        font-size: 1.2rem;
+        font-weight: bold;
+    }
+
+    .fixed-table {
+        table-layout: fixed;
+        width: 100%;
+    }
+
+    .fixed-table th,
+    .fixed-table td {
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+        white-space: normal;
+    }
+
+    /* ERP Section */
+    .erp-section {
+        background: #fff;
+        border-radius: 10px;
+        border: 1px solid #eee;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        margin-bottom: 25px;
+    }
+
+    .erp-section-header {
+        padding: 12px 18px;
+        border-bottom: 1px solid #eee;
+        background: #f8f9fa;
+        font-weight: 600;
+    }
+
+    .erp-section-body {
+        padding: 20px;
+    }
+
+    .erp-input {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .erp-input label {
+        font-size: 13px;
+        color: #666;
+        margin-bottom: 4px;
+        font-weight: 600;
+    }
+
+    .erp-input input,
+    .erp-input select,
+    .erp-input textarea {
+        width: 100%;
+        height: 42px;
+        padding: 6px 10px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        font-size: 14px;
+    }
+
+    .erp-input textarea {
+        height: 70px;
+        resize: none;
+    }
+
+    .erp-input input:focus,
+    .erp-input select:focus,
+    .erp-input textarea:focus {
+        border-color: #0d6efd;
+        outline: none;
+    }
+
+    .erp-input-group-box {
+        background: #f8f9fb;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid #e3e6ea;
+        height: 100%;
+    }
+
+    .group-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: #344767;
+        margin-bottom: 6px;
+        display: block;
+    }
+
+    .erp-input-group-box input,
+    .erp-input-group-box select,
+    .erp-input-group-box textarea {
+        width: 100%;
+        height: 38px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        padding: 6px 10px;
+        font-size: 14px;
+        background: #fff;
+    }
+
+    .erp-input-group-box textarea {
+        height: 38px;
+        resize: none;
+    }
+
+    .erp-input-group-box input::placeholder {
+        font-size: 13px;
+        color: #999;
+    }
+
+    .erp-subsection {
+        background: #f9fafb;
+        padding: 15px;
+        border-radius: 8px;
+    }
+
+    .erp-subtitle {
+        font-size: 14px;
+        font-weight: 600;
+        margin-bottom: 10px;
+        color: #444;
+    }
+
+    /* Man-day grid */
+    .md-line-table {
+        display: grid;
+        grid-template-columns: repeat(11, 1fr);
+        border: 1px solid #dcdcdc;
+        border-radius: 8px;
+        overflow: hidden;
+        width: 100%;
+    }
+
+    .md-line-table > div {
+        border-right: 1px solid #dcdcdc;
+        border-bottom: 1px solid #dcdcdc;
+    }
+
+    .md-line-table > div:nth-child(11n) {
+        border-right: none;
+    }
+
+    .md-line-table > div:nth-last-child(-n+11) {
+        border-bottom: none;
+    }
+
+    .md-head {
+        background: #f8f9fa;
+        text-align: center;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 4px 2px;
+        color: #344767;
+        white-space: nowrap;
+    }
+
+    .md-line-table .form-control {
+        width: 100%;
+        height: 32px;
+        border: none;
+        border-radius: 0;
+        text-align: center;
+        padding: 2px;
+        font-size: 12px;
+    }
+
+    .md-line-table .form-control:focus {
+        box-shadow: none;
+        outline: none;
+    }
+
+    /* Team lines */
+    .team-heading {
+        line-height: 1.4;
+    }
+
+    .team-lines {
+        border-top: 1px solid #000;
+        border-bottom: 1px solid #000;
+        background: #fff;
+    }
+
+    .team-line {
+        display: flex;
+        align-items: center;
+        border-bottom: 1px solid #000;
+        padding: 6px 0;
+    }
+
+    .team-line:last-child {
+        border-bottom: none;
+    }
+
+    .team-line .label {
+        min-width: 140px;
+        font-weight: 600;
+        padding-left: 5px;
+        color: #000;
+    }
+
+    .line-input {
+        border: none;
+        border-bottom: 1px solid #000;
+        outline: none;
+        width: 100%;
+        height: 28px;
+        line-height: 28px;
+        padding: 0 8px;
+        background: transparent;
+    }
+
+    .b019-team-member-dropdown {
+        height: 32px;
+        padding: 4px 8px;
+        line-height: 1.35;
+    }
+
+    .role-select-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+    }
+
+    .role-select-wrap .line-input {
+        flex: 1 1 auto;
+        min-width: 0;
+        margin-bottom: 0 !important;
+    }
+
+    .role-clear-btn {
+        flex: 0 0 30px;
+        width: 30px;
+        height: 30px;
+        border: 1px solid #c7ced6;
+        border-radius: 50%;
+        background: #fff;
+        color: #495057;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        line-height: 1;
+        padding: 0;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .role-clear-btn:hover:not(:disabled) {
+        border-color: #dc3545;
+        color: #dc3545;
+    }
+
+    .role-clear-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
+
+    .team-member-badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding-top: 6px;
+    }
+
+    .team-member-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: 1px solid #cfd4da;
+        border-radius: 16px;
+        background: #f8f9fa;
+        color: #212529;
+        padding: 4px 8px;
+        font-size: 12px;
+        line-height: 1.2;
+    }
+
+    .team-member-remove {
+        border: 0;
+        background: transparent;
+        color: #6c757d;
+        line-height: 1;
+        padding: 0 2px;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .team-member-remove:hover {
+        color: #dc3545;
+    }
+
+    @media (max-width: 576px) {
+        .team-line {
+            align-items: flex-start;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .team-line .label {
+            min-width: 0;
+        }
+    }
+
+    .ncr-table {
+        border: 1px solid #e3e6ea;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .ncr-table thead th {
+        background: #f8f9fb;
+        color: #344767;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 10px;
+        border-bottom: 1px solid #e3e6ea;
+    }
+
+    .ncr-table tbody td {
+        padding: 10px;
+        vertical-align: middle;
+        border-bottom: 1px solid #eef0f3;
+    }
+
+    .ncr-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .ncr-input {
+        height: 38px;
+        border-radius: 6px;
+        border: 1px solid #ccd3dc;
+        font-size: 14px;
+    }
+
+    .ncr-input:focus {
+        border-color: #0d6efd;
+        box-shadow: 0 0 0 2px rgba(13,110,253,0.08);
+    }
+
+    .ncr-table textarea.ncr-input {
+        min-height: 38px;
+        resize: vertical;
+    }
+
+    #addNcrRow {
+        border-radius: 20px;
+        padding: 5px 14px;
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .remove-ncr-row {
+        border-radius: 20px;
+        font-size: 12px;
+        padding: 4px 10px;
+    }
+
+    .ncr-thead th {
+        background: #eef3f8 !important;
+        color: #263544;
+        font-size: 13px;
+        font-weight: 700;
+        padding: 12px 10px;
+        border-bottom: 2px solid #d8e0ea;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        vertical-align: middle;
+    }
+
+    .ncr-thead th span {
+        display: block;
+        line-height: 1.3;
+    }
+
+    .audit-text p {
+        font-size: 13.5px;
+        line-height: 1.6;
+        color: #444;
+        margin-bottom: 10px;
+    }
+
+    .audit-note {
+        background: #f8f9fb;
+        padding: 10px 12px;
+        border-left: 4px solid #0d6efd;
+        border-radius: 6px;
+    }
+
+    .audit-note p {
+        margin: 0;
+        font-size: 13px;
+        color: #333;
+    }
+
+    .scope-details-box {
+        padding: 10px 0;
+    }
+
+    .scope-row {
+        display: grid;
+        grid-template-columns: 280px 1fr;
+        gap: 12px;
+        align-items: start;
+        margin-bottom: 14px;
+    }
+
+    .scope-label {
+        font-weight: 600;
+        color: #1f3b64;
+        padding-top: 8px;
+        margin: 0;
+    }
+
+    .scope-field {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .scope-field textarea,
+    .scope-field input,
+    .scope-field select {
+        width: 100%;
+        border-radius: 6px;
+        border: 1px solid #ccd3dc;
+        padding: 8px 12px;
+        font-size: 14px;
+    }
+
+    .scope-textarea {
+        min-height: 70px;
+        resize: vertical;
+    }
+
+    .scope-fixed-text {
+        padding-top: 8px;
+        font-size: 15px;
+        color: #222;
+        line-height: 1.4;
+        min-width: 0;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: normal;
+    }
+
+    @media (max-width: 768px) {
+        .scope-row {
+            grid-template-columns: 1fr;
+            gap: 4px;
+        }
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+
+            <div class="row mb-4">
+                <div class="col-md-1 col-3">
+                    <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
+                        <i class="ri-attachment-line text-lg opacity-10" aria-hidden="true"></i>
+                    </div>
+                </div>
+
+                <div class="col-md-11 col-9 d-flex align-items-center">
+                    <div class="numbers">
+                        <h5 class="font-weight-bolder mb-0">{{ page_title }}</h5>
+                    </div>
+                </div>
+            </div>
+
+            <form method="post" id="b019Form" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <input type="hidden" name="man_day_distribution_json" id="man_day_distribution_json">
+                <input type="hidden" name="sa_programme_header_json" id="sa_programme_header_json">
+                <input type="hidden" name="sa_programme_checklist_json" id="sa_programme_checklist_json">
+                <input type="hidden" name="ra_surveillance_programme_json" id="ra_surveillance_programme_json">
+                <input type="hidden" name="b012_id" id="b012_id_hidden" value="{% if b012_source %}{{ b012_source.id }}{% endif %}">
+
+                <div class="card mt-4" style="padding:30px;">
+                    {% if instance %}
+                    <fieldset>
+                        <legend>Edit Mode</legend>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p class="mb-1"><strong>Reference No:</strong> {{ instance.ref_no }}</p>
+                                <p class="mb-1"><strong>Team Leader:</strong> {{ instance.team_leader_name }}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="formTypeSelector" class="form-label">B019 Form Type</label>
+                                <select id="formTypeSelector" class="form-control">
+                                    {% for value, label in b019_form_type_options %}
+                                        <option value="{{ value }}" {% if selected_form_type == value %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </fieldset>
+                    {% elif b012_source %}
+                    <fieldset>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p class="mb-1"><strong>Client Representative Name:</strong> {{ b012_source.lead_name }}</p>
+                                <p class="mb-1"><strong>Company Name:</strong> {{ b012_source.company_name }}</p>
+                            </div>
+
+                            <div class="col-md-6">
+                                <p class="mb-1"><strong>Management Standard:</strong> {{ b012_source.management_standard }}</p>
+                            </div>
+                        </div>
+
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <label for="formTypeSelector" class="form-label">B019 Form Type</label>
+                                <select id="formTypeSelector" class="form-control">
+                                    {% for value, label in b019_form_type_options %}
+                                        <option value="{{ value }}" {% if selected_form_type == value %}selected{% endif %}>{{ label }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                    </fieldset>
+                    {% else %}
+                    <fieldset>
+                        <legend>Start Here</legend>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="b012SourceSelector">Lead Name</label>
+                                    <select id="b012SourceSelector" class="form-control">
+                                        <option value="">--- Select Lead Name ---</option>
+                                        {% for item in b012_options %}
+                                            <option value="{{ item.id }}">{{ item.label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <small class="text-muted d-block mt-1">
+                                        Selecting a lead will load B019 from the linked B012 record.
+                                    </small>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label for="formTypeSelector">B019 Form Type</label>
+                                    <select id="formTypeSelector" class="form-control">
+                                        {% for value, label in b019_form_type_options %}
+                                            <option value="{{ value }}" {% if selected_form_type == value %}selected{% endif %}>{{ label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+                                <p class="mb-0 text-muted mt-2">
+                                    The B019 form is generated from the selected B012 Appendix B record.
+                                </p>
+                            </div>
+                        </div>
+                    </fieldset>
+                    {% endif %}
+
+                    <div id="b019FormContainer" style="display:none;">
+                        <input type="hidden" name="form_type" id="form_type_hidden_input">
+
+                        <h4 class="text-center font-weight-bolder" id="form-main-title"></h4>
+                        <div class="sa2-only" style="max-width: 260px; margin: 0 auto 1rem auto;">
+                            <div class="form-group mb-0">
+                                <label>{{ form.sa_cycle.label }}</label>
+                                {{ form.sa_cycle }}
+                            </div>
+                        </div>
+                        <hr>
+
+                        <!-- SECTION 1 -->
+                        <div class="erp-section">
+                            <div class="erp-section-header">
+                                <h6 class="mb-0">Client & Form Details</h6>
+                            </div>
+
+                            <div class="erp-section-body">
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <div class="erp-input">
+                                            <label>Client Name</label>
+                                            {{ form.client_name }}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="erp-input">
+                                            <label>Company Name</label>
+                                            {{ form.client_company_name }}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="erp-input">
+                                            <label>Contact No</label>
+                                            {{ form.client_contact_no }}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="erp-input">
+                                            <label>Email</label>
+                                            {{ form.client_email }}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="erp-input">
+                                            <label>Reference No</label>
+                                            {{ form.ref_no }}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="erp-input">
+                                            <label>Date</label>
+                                            {{ form.form_date }}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-12">
+                                        <div class="erp-input">
+                                            <label>Address</label>
+                                            {{ form.client_address }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <p class="mt-3"><strong id="dynamic-greeting">Dear Client,</strong></p>
+
+                        <div class="form-group">
+                            <label><strong>Subject:</strong></label>
+                            {{ form.subject }}
+                        </div>
+
+                        <p>Thank you for choosing BSCIC as your Certification Body.</p>
+                        <p>We wish to confirm the Audits as per following Schedule:</p>
+
+                        <!-- SECTION 2 -->
+                        <div class="erp-section">
+                            <div class="erp-section-header">
+                                <h6 class="mb-0">Audit Schedule & Details</h6>
+                            </div>
+
+                            <div class="erp-section-body">
+
+                                <div class="row g-3">
+                                    <div class="col-md-3">
+                                        <div class="erp-input-group-box">
+                                            <label class="group-title">{{ form.cpn_no.label }}</label>
+                                            {{ form.cpn_no }}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <div class="erp-input-group-box">
+                                            <label class="group-title">Employee Strength</label>
+                                            <div class="row g-2">
+                                                <div class="col-6">
+                                                    {{ form.employee_strength_actual }}
+                                                </div>
+                                                <div class="col-6">
+                                                    {{ form.employee_strength_converted }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <div class="erp-input-group-box">
+                                            <label class="group-title">Shift</label>
+                                            {{ form.shift }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row g-3 mt-1">
+                                    <div class="col-md-8">
+                                        <div class="erp-input-group-box">
+                                            <label class="group-title">{{ form.iaf_nace_code.label }}</label>
+                                            {{ form.iaf_nace_code }}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="erp-input-group-box">
+                                            <label class="group-title">{{ form.accreditation.label }}</label>
+                                            {{ form.accreditation }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row g-3 mt-1">
+                                    <div class="col-md-6">
+                                        <div class="erp-input-group-box">
+                                            <label class="group-title">{{ form.audit_category.label }}</label>
+                                            {{ form.audit_category }}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-4">
+                                        <div class="erp-input-group-box">
+                                            <label class="group-title">{{ form.audit_mode.label }}</label>
+                                            {{ form.audit_mode }}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <div class="erp-input-group-box">
+                                            <label class="group-title">{{ form.start_datetime.label }}</label>
+                                            {{ form.start_datetime }}
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="erp-input-group-box">
+                                            <label class="group-title">{{ form.end_datetime.label }}</label>
+                                            {{ form.end_datetime }}
+                                        </div>
+                                    </div>
+
+                                </div>
+
+                                <!-- Man-day Distribution SA-2 -->
+                                <div class="erp-subsection mt-4 sa2-only">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <h6 class="erp-subtitle mb-0">Man-day Distribution (Scheme Wise)</h6>
+                                        <button type="button" id="autoCalculateMandaysButton" class="btn btn-sm btn-info">
+                                            <i class="fas fa-calculator"></i> Auto-Calculate from B012
+                                        </button>
+                                    </div>
+
+                                    <div class="md-line-table">
+                                        <div class="md-head">QMS</div>
+                                        <div class="md-head">EMS</div>
+                                        <div class="md-head">OHSMS</div>
+                                        <div class="md-head">EnMS</div>
+                                        <div class="md-head">FSMS</div>
+                                        <div class="md-head">HACCP</div>
+                                        <div class="md-head">MD-QMS</div>
+                                        <div class="md-head">ISMS</div>
+                                        <div class="md-head">ITSMS</div>
+                                        <div class="md-head">BCMS</div>
+                                        <div class="md-head">Total MD</div>
+
+                                        <div><input type="number" step="0.01" class="form-control man-day-input" id="md_qms" value="0"></div>
+                                        <div><input type="number" step="0.01" class="form-control man-day-input" id="md_ems" value="0"></div>
+                                        <div><input type="number" step="0.01" class="form-control man-day-input" id="md_ohsms" value="0"></div>
+                                        <div><input type="number" step="0.01" class="form-control man-day-input" id="md_enms" value="0"></div>
+                                        <div><input type="number" step="0.01" class="form-control man-day-input" id="md_fsms" value="0"></div>
+                                        <div><input type="number" step="0.01" class="form-control man-day-input" id="md_haccp" value="0"></div>
+                                        <div><input type="number" step="0.01" class="form-control man-day-input" id="md_mdqms" value="0"></div>
+                                        <div><input type="number" step="0.01" class="form-control man-day-input" id="md_isms" value="0"></div>
+                                        <div><input type="number" step="0.01" class="form-control man-day-input" id="md_itsms" value="0"></div>
+                                        <div><input type="number" step="0.01" class="form-control man-day-input" id="md_bcms" value="0"></div>
+                                        <div><input type="number" class="form-control bg-light fw-bold" id="md_total" readonly></div>
+                                    </div>
+                                </div>
+
+                                <!-- Man-day Distribution PRA/RA -->
+                                <div class="erp-subsection mt-4 pra-ra-only">
+                                    <h6 class="erp-subtitle">Man-day Distribution (Scheme Wise)</h6>
+
+                                    <div class="md-line-table">
+                                        <div class="md-head">QMS</div>
+                                        <div class="md-head">EMS</div>
+                                        <div class="md-head">OHSMS</div>
+                                        <div class="md-head">EnMS</div>
+                                        <div class="md-head">FSMS</div>
+                                        <div class="md-head">HACCP</div>
+                                        <div class="md-head">MD-QMS</div>
+                                        <div class="md-head">ISMS</div>
+                                        <div class="md-head">ITSMS</div>
+                                        <div class="md-head">BCMS</div>
+                                        <div class="md-head">Total MD</div>
+
+                                        <div><input type="number" step="0.01" class="form-control man-day-input-small" data-scheme="qms"></div>
+                                        <div><input type="number" step="0.01" class="form-control man-day-input-small" data-scheme="ems"></div>
+                                        <div><input type="number" step="0.01" class="form-control man-day-input-small" data-scheme="ohsms"></div>
+                                        <div><input type="number" step="0.01" class="form-control man-day-input-small" data-scheme="enms"></div>
+                                        <div><input type="number" step="0.01" class="form-control man-day-input-small" data-scheme="fsms"></div>
+                                        <div><input type="number" step="0.01" class="form-control man-day-input-small" data-scheme="haccp"></div>
+                                        <div><input type="number" step="0.01" class="form-control man-day-input-small" data-scheme="mdqms"></div>
+                                        <div><input type="number" step="0.01" class="form-control man-day-input-small" data-scheme="isms"></div>
+                                        <div><input type="number" step="0.01" class="form-control man-day-input-small" data-scheme="itsms"></div>
+                                        <div><input type="number" step="0.01" class="form-control man-day-input-small" data-scheme="bcms"></div>
+                                        <div><input type="number" class="form-control bg-light fw-bold" id="md_total_small" readonly></div>
+                                    </div>
+                                </div>
+
+                                <!-- Audit Team -->
+                                <div class="erp-subsection mt-4">
+                                    <h6 class="erp-subtitle team-heading">
+                                        BSCIC Audit Team - Team Structure & Roles
+                                    </h6>
+
+                                    <div class="team-lines">
+                                        <div class="team-line">
+                                            <span class="label">Team Leader:</span>
+                                            <div class="w-100">
+                                                <div class="role-select-wrap">
+                                                    <select id="id_team_leader_name" name="team_leader_name" class="line-input role-select-input">
+                                                        <option value="">-- Select Team Leader --</option>
+                                                        {% for auditor in onboarded_auditors %}
+                                                        <option value="{{ auditor.value }}" {% if form.team_leader_name.value == auditor.value %}selected{% endif %}>{{ auditor.label }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                    <button type="button" class="role-clear-btn" data-clear-role="team_leader" aria-label="Clear Team Leader">x</button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="team-line">
+                                            <span class="label">Team Members:</span>
+                                            <input type="hidden" name="team_members" id="team_members_hidden" value="{{ form.team_members.value|default_if_none:'' }}">
+                                            <div class="w-100">
+                                                <div class="role-select-wrap">
+                                                    <select id="team_members_select" class="line-input b019-team-member-dropdown role-select-input">
+                                                        <option value="">-- Select Team Member --</option>
+                                                        {% for auditor in onboarded_auditors %}
+                                                        <option value="{{ auditor.value }}">{{ auditor.label }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                                <div id="team_members_preview" class="team-member-badges"></div>
+                                            </div>
+                                        </div>
+
+                                        <div class="team-line">
+                                            <span class="label">Technical Expert:</span>
+                                            <div class="w-100">
+                                                <div class="role-select-wrap">
+                                                    <select name="technical_expert" class="line-input role-select-input">
+                                                        <option value="">-- Select Technical Expert --</option>
+                                                        {% for auditor in onboarded_auditors %}
+                                                        <option value="{{ auditor.value }}" {% if form.technical_expert.value == auditor.value %}selected{% endif %}>{{ auditor.label }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                    <button type="button" class="role-clear-btn" data-clear-role="technical_expert" aria-label="Clear Technical Expert">x</button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="team-line">
+                                            <span class="label">Observer:</span>
+                                            <div class="w-100">
+                                                <div class="role-select-wrap">
+                                                    <select name="observer" class="line-input role-select-input">
+                                                        <option value="">-- Select Observer --</option>
+                                                        {% for auditor in onboarded_auditors %}
+                                                        <option value="{{ auditor.value }}" {% if form.observer.value == auditor.value %}selected{% endif %}>{{ auditor.label }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                    <button type="button" class="role-clear-btn" data-clear-role="observer" aria-label="Clear Observer">x</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- IAF Holder + ARN -->
+                                <div class="row g-3 mt-3">
+                                    <div class="col-md-9">
+                                        <div class="erp-input-group-box">
+                                            <label class="group-title">{{ form.iaf_nace_holder_in_team.label }}</label>
+                                            <select name="iaf_nace_holder_in_team" id="id_iaf_nace_holder_in_team" class="form-control">
+                                                <option value="">-- Select IAF/NACE Holder --</option>
+                                                {% for auditor in onboarded_auditors %}
+                                                <option value="{{ auditor.value }}" {% if form.iaf_nace_holder_in_team.value == auditor.value %}selected{% endif %}>{{ auditor.label }}</option>
+                                                {% endfor %}
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-3">
+                                        <div class="erp-input-group-box">
+                                            <label class="group-title">{{ form.arn_no.label }}</label>
+                                            {{ form.arn_no }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row g-3 mt-3 sa2-only">
+                                    <div class="col-md-4">
+                                        <div class="erp-input-group-box">
+                                            <label class="group-title">{{ form.certificate_no.label }}</label>
+                                            {{ form.certificate_no }}
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-8">
+                                        <div class="erp-input-group-box">
+                                            <label class="group-title">SA Programme</label>
+                                            {{ form.sa_programme_summary }}
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row g-3 mt-3 pra-only">
+                                    <div class="col-md-12">
+                                        <div class="erp-input-group-box">
+                                            <label class="group-title">Registration Audit Mandays</label>
+                                            <input type="text" name="registration_audit_mandays" class="form-control">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="ra-only mt-3">
+                                    <div class="erp-input-group-box">
+                                        <label class="group-title">Surveillance Audits(SA) Programme</label>
+                                        <table class="table table-sm mb-0" id="raProgrammeTable">
+                                            <thead>
+                                                <tr>
+                                                    <th></th>
+                                                    <th>Mandays</th>
+                                                    <th>MM/YYYY</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr>
+                                                    <th>SA (1st)</th>
+                                                    <td><input type="text" name="ra_sa1_md" class="form-control"></td>
+                                                    <td><input type="text" name="ra_sa1_date" class="form-control" placeholder="e.g. 06/26"></td>
+                                                </tr>
+                                                <tr>
+                                                    <th>SA (2nd)</th>
+                                                    <td><input type="text" name="ra_sa2_md" class="form-control"></td>
+                                                    <td><input type="text" name="ra_sa2_date" class="form-control" placeholder="e.g. 06/27"></td>
+                                                </tr>
+                                                <tr>
+                                                    <th>REA</th>
+                                                    <td><input type="text" name="ra_rea_md" class="form-control"></td>
+                                                    <td><input type="text" name="ra_rea_date" class="form-control" placeholder="e.g. 04/28"></td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- SECTION 3 -->
+                        <div id="ncr-section-wrapper">
+                            <div class="erp-section mb-4">
+
+                                <div class="erp-section-header d-flex justify-content-between align-items-center">
+                                    <h6 class="mb-0" id="ncr-legend">Non-Conformity Report (NCR)</h6>
+
+                                    <button type="button" id="addNcrRow" class="btn btn-sm btn-primary">
+                                        + Add NCR Row
+                                    </button>
+                                </div>
+
+                                <div class="erp-section-body">
+                                    <div class="table-responsive">
+                                        <table class="table ncr-table mb-0" id="ncrTable">
+                                            <thead class="ncr-thead">
+                                                <tr>
+                                                    <th style="width: 20%;">
+                                                        <span>NCR Reference</span>
+                                                    </th>
+                                                    <th style="width: 35%;">
+                                                        <span>Details of Non-Conformity</span>
+                                                    </th>
+                                                    <th style="width: 35%;">
+                                                        <span>Management Standard / Document Reference</span>
+                                                    </th>
+                                                    <th style="width: 8%;" class="text-center">
+                                                        <span>Action</span>
+                                                    </th>
+                                                </tr>
+                                            </thead>
+
+                                            <tbody>
+                                                <tr class="ncr-row">
+                                                    <td>
+                                                        <input type="text" name="ncr_reference" class="form-control ncr-input">
+                                                    </td>
+
+                                                    <td>
+                                                        <textarea name="details_of_non_conformity" class="form-control ncr-input" rows="1"></textarea>
+                                                    </td>
+
+                                                    <td>
+                                                        <input type="text" name="management_standard_reference" class="form-control ncr-input">
+                                                    </td>
+
+                                                    <td class="text-center">
+                                                        <button type="button" class="btn btn-sm btn-outline-danger remove-ncr-row">
+                                                            Remove
+                                                        </button>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <!-- SECTION 4 -->
+                        <fieldset>
+
+                            <div class="erp-subsection mt-3">
+
+                                <h6 class="erp-subtitle">Audit Objectives & Audit Criteria</h6>
+
+                                {% if form_instance and form_instance.man_day_distribution.fsms %}
+                                <div class="audit-text">
+                                    <p>
+                                        To assess the effectiveness of the management system, verify that the client has identified the necessary controls based on a risk assessment and to evaluate whether the established information security objectives have been met. The audit criteria will be based on the standards outlined in FSMS with respect to FSMS , ensuring that all relevant practices and requirements are examined to confirm compliance and effectiveness, including applicable statutory and regulatory requirements relevant to the scope......
+                                    </p>
+                                </div>
+                                {% elif form_instance and form_instance.man_day_distribution.fssc %}
+                                <div class="audit-text">
+                                    <p>
+                                        To assess the effectiveness of the management system, verify that the client has identified the necessary controls based on a risk assessment and to evaluate whether the established information security objectives have been met. The audit criteria will be based on the standards outlined in FSSC with respect to FSSC , ensuring that all relevant practices and requirements are examined to confirm compliance and effectiveness, including applicable statutory and regulatory requirements relevant to the scope......
+                                    </p>
+                                </div>
+                                {% elif form_instance and form_instance.man_day_distribution.haccp %}
+                                <div class="audit-text">
+                                    <p>
+                                        To assess the effectiveness of the management system, verify that the client has identified the necessary controls based on a risk assessment and to evaluate whether the established information security objectives have been met. The audit criteria will be based on the standards outlined in HACCP with respect to HACCP , ensuring that all relevant practices and requirements are examined to confirm compliance and effectiveness, including applicable statutory and regulatory requirements relevant to the scope......
+                                    </p>
+                                </div>
+                                {% else %}
+                                <!-- SA-2 -->
+                                <div class="sa2-only audit-text">
+                                    <p>
+                                        To assess the <strong>continuing conformity, effectiveness, and potential areas of improvement</strong>
+                                        of the MD-QMS with respect to applicable statutory and regulatory requirements (relevant to scope),
+                                        along with the maintenance of registration and defined processes and documentation of the MD-QMS
+                                        developed by the client.
+                                    </p>
+                                </div>
+
+                                <!-- PRA -->
+                                <div class="pra-only audit-text">
+                                    <p>
+                                        To assess the <strong>conformity of IMS documented information</strong> meeting the requirements of
+                                        ISO 9001:2015, ISO 14001:2015, and ISO 45001:2018, and to evaluate the organization readiness
+                                        for Stage 2 planning, including defined processes and documentation developed by the client.
+                                    </p>
+                                </div>
+
+                                <!-- RA -->
+                                <div class="ra-only audit-text">
+                                    <p>
+                                        To assess the <strong>effectiveness of the management system</strong>, verify that the client has
+                                        identified necessary controls based on risk assessment, and evaluate whether established objectives
+                                        have been achieved. The audit will be conducted based on ISO 9001:2015, ISO 14001:2015, and
+                                        ISO 45001:2018 standards, including all applicable statutory and regulatory requirements.
+                                    </p>
+                                </div>
+                                <div class="food-scheme-only audit-text" style="display: none;">
+                                    <p id="food-scheme-dynamic-text"></p>
+                                </div>
+                                {% endif %}
+
+                                <!-- Common Note -->
+                                <div class="audit-note mt-3">
+                                    <p>
+                                        <strong>Note:</strong> Please ensure that for all registered scope activities, the complete production
+                                        process and related operations are available for assessment during the audit visit.
+                                    </p>
+                                </div>
+
+                            </div>
+                            <hr>
+
+                            <div class="row">
+
+                                <div class="scope-details-box">
+
+                                    <!-- Scope -->
+                                    <div class="scope-row">
+                                        <label class="scope-label">{{ form.scope_for_audit.label }}:</label>
+                                        <div class="scope-field">
+                                            <textarea name="scope_for_audit" class="form-control scope-textarea" rows="2">{{ form.scope_for_audit.value|default_if_none:'' }}</textarea>
+                                        </div>
+                                    </div>
+
+                                    <!-- Specific Requirement -->
+                                    <div class="scope-row">
+                                        <label class="scope-label">Specific Requirement:</label>
+                                        {% with specific_requirement_value=form.specific_requirement.value|default_if_none:'' %}
+                                            <div class="scope-fixed-text" id="specificRequirementDisplay">
+                                                {% if specific_requirement_value %}
+                                                    {{ specific_requirement_value }}
+                                                {% else %}
+                                                    Coverage of any specific clause or any other specified requirement
+                                                {% endif %}
+                                            </div>
+
+                                            <input type="hidden"
+                                                   id="id_specific_requirement"
+                                                   name="specific_requirement"
+                                                   value="{% if specific_requirement_value %}{{ specific_requirement_value }}{% else %}Coverage of any specific clause or any other specified requirement{% endif %}">
+                                        {% endwith %}
+                                    </div>
+
+                                    <!-- Note -->
+                                    <div class="scope-row">
+                                        <label class="scope-label">Note:</label>
+                                        <div class="scope-fixed-text">
+                                            Please validate additional questionnaire during audit
+                                        </div>
+
+                                        <input type="hidden"
+                                               name="note"
+                                               value="Please validate additional questionnaire during audit">
+                                    </div>
+
+                                    <!-- Temporary Sites -->
+                                    <div class="scope-row ra-only sa2-only">
+                                        <label class="scope-label">{{ form.temporary_sites_to_visit.label }}:</label>
+                                        <div class="scope-field">
+                                            {{ form.temporary_sites_to_visit }}
+                                        </div>
+                                    </div>
+
+                                </div>
+                        </fieldset>
+
+                        <!-- SECTION 5 -->
+                        <div class="sa2-only">
+                            <fieldset>
+                                <legend>Surveillance Audit (SA) Programme</legend>
+
+                                <p><strong>SA. Frequency</strong></p>
+
+                                <table class="table table-bordered form-table" id="saProgrammeHeader">
+                                    <thead>
+                                        <tr>
+                                            <th>S.A. Conduct Number</th>
+                                            <th>SA 1</th>
+                                            <th>SA 2</th>
+                                            <th>SA 3</th>
+                                            <th>REA</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <th>Audit Conduct No.</th>
+                                            <td><input type="text" class="form-control" name="sa_header_conduct_sa1" placeholder="SA 1 ARN"></td>
+                                            <td><input type="text" class="form-control" name="sa_header_conduct_sa2" placeholder="SA 2 ARN"></td>
+                                            <td><input type="text" class="form-control" name="sa_header_conduct_sa3" placeholder="RA ARN"></td>
+                                            <td><input type="text" class="form-control" name="sa_header_conduct_rea" placeholder="REA ARN"></td>
+                                        </tr>
+                                        <tr>
+                                            <th>Man Day(s)</th>
+                                            <td><input type="number" step="0.01" class="form-control" name="sa_header_man_day_sa1"></td>
+                                            <td><input type="number" step="0.01" class="form-control" name="sa_header_man_day_sa2"></td>
+                                            <td><input type="number" step="0.01" class="form-control" name="sa_header_man_day_sa3"></td>
+                                            <td><input type="number" step="0.01" class="form-control" name="sa_header_man_day_rea"></td>
+                                        </tr>
+                                        <tr>
+                                            <th>MM/YYYY</th>
+                                            <td><input type="text" class="form-control" name="sa_header_date_sa1" placeholder="e.g. 01/24"></td>
+                                            <td><input type="text" class="form-control" name="sa_header_date_sa2" placeholder="e.g. 01/25"></td>
+                                            <td><input type="text" class="form-control" name="sa_header_date_sa3" placeholder="e.g. 11/25"></td>
+                                            <td><input type="text" class="form-control" name="sa_header_date_rea" placeholder="e.g. 11/25"></td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+
+                                <hr>
+
+                                <p><strong>Functions/ Area/ Site</strong></p>
+
+                                <div class="table-responsive">
+                                    <table class="table table-bordered form-table" id="saProgrammeChecklist">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 60%;">Audit Registration Number (ARN)</th>
+                                                <th class="text-center-v"><span id="saChecklistHeadingSa1">SA 1</span></th>
+                                                <th class="text-center-v"><span id="saChecklistHeadingSa2">SA 2</span></th>
+                                                <th class="text-center-v"><span id="saChecklistHeadingRea">REA</span></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for item in b019_checklist_rows %}
+                                            <tr>
+                                                <td style="word-wrap: break-word; white-space: normal;" data-activity-label="{{ item.label }}">{{ item.label }}</td>
+                                                <td class="text-center-v">
+                                                    {% if item.cell_type == 'text' %}
+                                                        <input type="text" class="form-control form-control-sm" data-activity="{{ item.slug }}" data-column="sa1" data-cell-type="text" value="{{ item.sa1_value|default_if_none:'' }}">
+                                                    {% else %}
+                                                        <input type="checkbox" data-activity="{{ item.slug }}" data-column="sa1" data-cell-type="checkbox" {% if item.sa1 %}checked{% endif %}>
+                                                    {% endif %}
+                                                </td>
+                                                <td class="text-center-v">
+                                                    {% if item.cell_type == 'text' %}
+                                                        <input type="text" class="form-control form-control-sm" data-activity="{{ item.slug }}" data-column="sa2" data-cell-type="text" value="{{ item.sa2_value|default_if_none:'' }}">
+                                                    {% else %}
+                                                        <input type="checkbox" data-activity="{{ item.slug }}" data-column="sa2" data-cell-type="checkbox" {% if item.sa2 %}checked{% endif %}>
+                                                    {% endif %}
+                                                </td>
+                                                <td class="text-center-v">
+                                                    {% if item.cell_type == 'text' %}
+                                                        <input type="text" class="form-control form-control-sm" data-activity="{{ item.slug }}" data-column="rea" data-cell-type="text" value="{{ item.rea_value|default_if_none:'' }}">
+                                                    {% else %}
+                                                        <input type="checkbox" data-activity="{{ item.slug }}" data-column="rea" data-cell-type="checkbox" {% if item.rea %}checked{% endif %}>
+                                                    {% endif %}
+                                                </td>
+                                            </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </fieldset>
+                        </div>
+
+                        <!-- Instructions -->
+                        <fieldset>
+                            <legend>Auditor Instructions & Guidelines</legend>
+                            <p class="text-muted small">(Auditors are requested to please keep the same scope in the report, in case if any change is to be first approved with the hqs)</p>
+                            <p>BSCIC team leader will come in contact with you and provide you the audit plan b004 for above audits.</p>
+                            <p>Night shift to be audited (if applicable) if night shift audit is not feasible then Auditor may plan to verify night shift records. Auditor is required to identify timings for this activity in audit plan.</p>
+                            <p>Team Leader will identify the technical competence required to audit each part of the organization and allocate appropriate team members accordingly in B004.</p>
+                            <p>Audit team is also required to include the temporary sites in B004 which are planned for on-site visit.</p>
+                            <p>Every audit will start with an opening meeting addressed by our team leader as per the Audit plan B004.</p>
+                            <p>Official language of Audit conduct and reporting will be english local language if needed, will be used with the operators who can't express themselves in english/other languages.</p>
+                            <p>last 1 year implementation records must be available satisfying all the requirements of standard.</p>
+                            <p>BSCIC Team would like to avail some facilities such as an office space for their meeting and reporting and Normal working lunch arrangements.</p>
+                            <p>BSCIC team leader will leave a report at the end of the audit during a closing meeting as per the Audit plan b004.</p>
+                            <p>In case of Remote Audit, Auditor shall share the meeting link with client and BSCIC Audit & Compliance Department before the audit.</p>
+                            <p><strong>BSCIC head quarters wishes you a pleasant interaction and best of luck.</strong></p>
+                        </fieldset>
+
+                        <!-- Final Confirmation -->
+                        <fieldset>
+                            <legend>Final Confirmation</legend>
+
+                            <div class="sa2-only">
+                                <p>Should you have any query on Plan or Team, please contact <strong>Harsh Vardhan, Coordinator - Surveillance Assessment</strong> directly at +91-9311123477 or mail to: <strong>assessment2@bsc-icc.co</strong> with in 2 days of getting this Allocation or else we will consider an automatic confirmation from your end.</p>
+                            </div>
+
+                            <div class="pra-ra-only">
+                                <p>Should you have any query on Plan or Team, please contact <strong>Mr. Nitesh Kumar, Assessment Coordinator</strong> directly at +91 8130791903 / +91 9810882505 or mail to <strong>nitesh.kumar@bsc-icc.co</strong> with in 2 days of getting this Allocation or else we will consider an automatic confirmation from your end.</p>
+                            </div>
+
+                            <p class="mt-4">best regards</p>
+
+                            <div class="sa2-only">
+                                <p><strong>Harsh Vardhan</strong><br>(Coordinator - Surveillance Assessment)</p>
+                            </div>
+
+                            <div class="pra-ra-only">
+                                <p><strong>Nitesh Kumar</strong><br>Assessment Coordinator</p>
+                            </div>
+
+                            <hr>
+
+                            <p><strong>enclosed documents :</strong></p>
+                            <ol>
+                                <li class="sa2-only">previous report copy(if applicable)</li>
+                                <li>blank audit report pack</li>
+                                <li class="sa2-only">quality manual/ documentation of organization (if applicable)</li>
+                            </ol>
+
+                            <p><strong>note:</strong> team leader is requested to plan & communicate audit schedule to client and BSCIC in advance</p>
+                            <p><strong>cc:</strong> BSCIC team, BSCIC client file</p>
+
+                            <hr>
+
+                            <p><strong>this form can be emailed</strong></p>
+                            <p><em>* "Declaration on COI :- This is to confirm that client and any member of above audit team has no COI situation and has no personal and professional conflict with each other"</em></p>
+                        </fieldset>
+
+                        <!-- Enclosed Documents Upload -->
+                        <fieldset>
+                            <legend>Enclosed Documents - Upload Files</legend>
+                            <div class="form-group">
+                                <label for="enclosed_documents" class="form-label">Upload Documents (PDF, Word, Excel, Images, ZIP)</label>
+                                <input type="file" id="enclosed_documents" name="enclosed_documents" class="form-control" multiple accept=".pdf,.doc,.docx,.xlsx,.jpg,.png,.txt,.zip">
+                                <small class="form-text text-muted">You can select multiple files. Supported types: PDF, DOC, DOCX, XLSX, JPG, PNG, TXT, ZIP</small>
+                            </div>
+
+                            {% if enclosed_documents %}
+                            <div class="mt-3">
+                                <h6>Currently Uploaded Documents:</h6>
+                                <ul class="list-group">
+                                    {% for doc in enclosed_documents %}
+                                    <li class="list-group-item">
+                                        <a href="{{ doc.file.url }}" target="_blank" class="text-decoration-none">
+                                            {{ doc.file_name }}
+                                        </a>
+                                        <small class="text-muted d-block">Uploaded on {{ doc.uploaded_at|date:"d M Y, H:i" }}</small>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                            {% endif %}
+                        </fieldset>
+
+                        <!-- Signatures -->
+                        <fieldset>
+                            <legend>Signatories</legend>
+
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label>{{ form.authorized_signatory_applicant.label }}</label>
+                                        {{ form.authorized_signatory_applicant }}
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label>{{ form.audit_team_lead_signature.label }}</label>
+                                        {{ form.audit_team_lead_signature }}
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label>{{ form.audit_team_member_signature.label }}</label>
+                                        {{ form.audit_team_member_signature }}
+                                    </div>
+                                </div>
+                            </div>
+                        
+                        <script>
+                        (function(){
+                            var prefillUrl = "{% url 'b019_prefill' %}";
+                            var b012Hidden = document.getElementById('b012_id_hidden');
+                            var arnInput = document.getElementById('arn_no_input') || document.querySelector('[name="arn_no"]');
+                            var formTypeEl = document.querySelector('[name="form_type"]') || document.getElementById('formTypeSelector');
+                            var saCycleEl = document.querySelector('[name="sa_cycle"]') || document.getElementById('id_sa_cycle');
+                            var startEl = document.querySelector('[name="start_datetime"]');
+                            var endEl = document.querySelector('[name="end_datetime"]');
+
+                            async function updateFromB012(){
+                                var b012_id = b012Hidden?b012Hidden.value:null;
+                                var formType = formTypeEl?formTypeEl.value:null;
+                                var saCycle = saCycleEl?saCycleEl.value:null;
+                                if(!b012_id) return;
+                                try{
+                                    var url = prefillUrl + '?b012_id=' + encodeURIComponent(b012_id) + '&form_type=' + encodeURIComponent(formType||'') + '&sa_cycle=' + encodeURIComponent(saCycle||'');
+                                    var resp = await fetch(url, {credentials: 'same-origin'});
+                                    var json = await resp.json();
+                                    if(json && json.success && json.data && json.data.fields){
+                                        var fields = json.data.fields || {};
+                                        if(fields.arn_no !== undefined && arnInput){ arnInput.value = fields.arn_no || ''; }
+                                        // If backend provides ISO datetimes, set them in inputs (trim seconds if present)
+                                        if(fields.start_datetime && startEl){
+                                            try{ startEl.value = fields.start_datetime.replace(' ', 'T').replace(/:\d{2}Z?$/,''); }catch(e){}
+                                        }
+                                        if(fields.end_datetime && endEl){
+                                            try{ endEl.value = fields.end_datetime.replace(' ', 'T').replace(/:\d{2}Z?$/,''); }catch(e){}
+                                        }
+                                    }
+                                }catch(e){ console.error('B019 prefill error', e); }
+                            }
+
+                            function init(){
+                                // ensure datetime-local type
+                                ['start_datetime','end_datetime'].forEach(function(name){
+                                    var el = document.querySelector('[name="'+name+'"]');
+                                    if(el){ try{ el.type = 'datetime-local'; }catch(e){} }
+                                });
+
+                                if(formTypeEl) formTypeEl.addEventListener('change', updateFromB012);
+                                if(saCycleEl) saCycleEl.addEventListener('change', updateFromB012);
+                                // Also bind to any other form-type selectors that may exist on the page
+                                document.addEventListener('change', function(e){
+                                    var t = e.target;
+                                    if(!t) return;
+                                    if(t.id === 'formTypeSelector' || (t.name && t.name === 'form_type')){
+                                        updateFromB012();
+                                    }
+                                    if(t.name && t.name === 'sa_cycle'){
+                                        updateFromB012();
+                                    }
+                                });
+
+                                var b012Select = document.getElementById('b012SourceSelector') || document.querySelector('select[name="b012_id"]');
+                                if(b012Select){
+                                    b012Select.addEventListener('change', function(e){
+                                        var hidden = document.getElementById('b012_id_hidden');
+                                        if(hidden) hidden.value = e.target.value;
+                                        updateFromB012();
+                                    });
+                                }
+
+                                // Initial update
+                                updateFromB012();
+                            }
+
+                            if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+                            else init();
+                        })();
+                        </script>
+                        </fieldset>
+
+                        <hr>
+
+                        <div class="modal-footer mt-4">
+                            <a href="{% url 'b019_list' %}" class="btn btn-secondary">Cancel</a>
+                            {% if instance %}
+                            {% endif %}
+                            <button type="submit" class="btn bg-gradient-primary">Save B019 Form</button>
+                        </div>
+
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% if b019_prefill %}
+    {{ b019_prefill|json_script:"b019-prefill-data" }}
+{% endif %}
+
+{% if b019_instance_data %}
+    {{ b019_instance_data|json_script:"b019-instance-data" }}
+{% endif %}
+
+{% if instance %}
+    {{ instance.man_day_distribution|json_script:"md-data" }}
+    {{ instance.sa_programme_checklist|json_script:"check-data" }}
+    {{ instance.sa_programme_header|json_script:"head-data" }}
+    {{ instance.ra_surveillance_programme|json_script:"ra-data" }}
+
+    <script id="ncr-data" type="application/json">
+        [
+            {% for ncr in ncr_details %}
+            {
+                "ref": "{{ ncr.ncr_reference|escapejs }}",
+                "detail": "{{ ncr.details_of_non_conformity|escapejs }}",
+                "std": "{{ ncr.management_standard_reference|escapejs }}"
+            }{% if not forloop.last %},{% endif %}
+            {% endfor %}
+        ]
+    </script>
+{% endif %}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const actual = document.getElementById("id_employee_strength_actual");
+    const converted = document.getElementById("id_employee_strength_converted");
+
+    if (actual) actual.placeholder = "Actual";
+    if (converted) converted.placeholder = "Converted";
+});
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const selector = document.getElementById('formTypeSelector');
+    const formTypeSelector = selector;
+    const formContainer = document.getElementById('b019FormContainer');
+    const formTitle = document.getElementById('form-main-title');
+    const hiddenInput = document.getElementById('form_type_hidden_input');
+    const saCycleSelector = document.getElementById('id_sa_cycle');
+    const b012SourceSelector = document.getElementById('b012SourceSelector');
+    const teamLeaderHiddenInput = document.getElementById('id_team_leader_name');
+    const teamMembersHiddenInput = document.getElementById('team_members_hidden');
+    const teamMembersSelect = document.getElementById('team_members_select');
+    const teamMembersPreview = document.getElementById('team_members_preview');
+    const teamLeaderLabel = document.getElementById('selectedTeamLeaderLabel');
+    const technicalExpertSelect = document.querySelector('[name="technical_expert"]');
+    const observerRoleSelect = document.querySelector('[name="observer"]');
+    const auditTeamLeadSignatureInput = document.querySelector('[name="audit_team_lead_signature"]');
+    const auditTeamMemberSignatureInput = document.querySelector('[name="audit_team_member_signature"]');
+    const iafHolderSelect = document.querySelector('[name="iaf_nace_holder_in_team"]');
+    const roleClearButtons = {
+        teamLeader: document.querySelector('[data-clear-role="team_leader"]'),
+        technicalExpert: document.querySelector('[data-clear-role="technical_expert"]'),
+        observer: document.querySelector('[data-clear-role="observer"]'),
+    };
+    const ncrWrapper = document.getElementById('ncr-section-wrapper');
+    const ncrLegend = document.getElementById('ncr-legend');
+    const clientNameInput = document.getElementById('id_client_name');
+    const companyNameInput = document.getElementById('id_client_company_name');
+    const refNoInput = document.getElementById('id_ref_no');
+    const greetingElement = document.getElementById('dynamic-greeting');
+    const ncrTableBody = document.querySelector('#ncrTable tbody');
+    const addNcrButton = document.getElementById('addNcrRow');
+    const ncrTemplateRow = ncrTableBody ? ncrTableBody.querySelector('.ncr-row').cloneNode(true) : null;
+    const prefillUrl = "{% url 'b019_prefill' %}";
+    const b019PrefillEl = document.getElementById('b019-prefill-data');
+    const isEditMode = !!document.getElementById('b019-instance-data');
+    const specificRequirementPrefix = 'Coverage of any specific clause or any other specified requirement';
+    const specificRequirementDisplay = document.getElementById('specificRequirementDisplay');
+    const specificRequirementInput = document.getElementById('id_specific_requirement') || document.querySelector('[name="specific_requirement"]');
+    let b012CodeHolderNames = [];
+    let selectedTeamMemberNames = [];
+
+    const manageSection = (selector, show) => {
+        document.querySelectorAll(selector).forEach(el => {
+            el.style.display = show ? '' : 'none';
+            el.querySelectorAll('input, select, textarea').forEach(control => {
+                control.disabled = !show;
+            });
+        });
+    };
+
+    function updateGreeting() {
+        if (!clientNameInput || !greetingElement) return;
+
+        const val = clientNameInput.value.trim();
+        greetingElement.textContent = val ? `Dear ${val},` : 'Dear Client,';
+    }
+
+    function parseSelectionList(value) {
+        if (!value) return [];
+        if (Array.isArray(value)) {
+            return value.map((item) => String(item).trim()).filter(Boolean);
+        }
+
+        const text = String(value).trim();
+        if (!text) return [];
+
+        if (text.startsWith('[') && text.endsWith(']')) {
+            try {
+                const parsed = JSON.parse(text);
+                if (Array.isArray(parsed)) {
+                    return parsed.map((item) => String(item).trim()).filter(Boolean);
+                }
+            } catch (error) {
+                // fall through to splitting by common separators
+            }
+        }
+
+        return text
+            .split(/[\n;,|]+/) 
+            .map((item) => item.trim())
+            .filter(Boolean);
+    }
+
+    function normalizePersonName(value) {
+        return String(value || '').replace(/\s+/g, ' ').trim();
+    }
+
+    function uniqueNames(values) {
+        const seen = new Set();
+        return (values || []).map(normalizePersonName).filter((value) => {
+            if (!value || seen.has(value)) return false;
+            seen.add(value);
+            return true;
+        });
+    }
+
+    function ensureSelectOption(selectEl, value, label) {
+        if (!selectEl || !value) return null;
+        const normalized = normalizePersonName(value);
+        const existing = Array.from(selectEl.options).find((option) => normalizePersonName(option.value) === normalized);
+        if (existing) return existing;
+
+        const option = document.createElement('option');
+        option.value = normalized;
+        option.textContent = label || normalized;
+        selectEl.appendChild(option);
+        return option;
+    }
+
+    function setSelectValue(selectEl, value) {
+        if (!selectEl || value === undefined || value === null) return;
+        const normalized = String(value || '').trim();
+        if (!normalized) {
+            selectEl.value = '';
+            return;
+        }
+
+        ensureSelectOption(selectEl, normalized);
+        selectEl.value = normalized;
+    }
+
+    function getTeamMemberValues() {
+        if (selectedTeamMemberNames.length) {
+            return uniqueNames(selectedTeamMemberNames);
+        }
+        return uniqueNames(parseSelectionList(teamMembersHiddenInput?.value || ''));
+    }
+
+    function syncAuditTeamSignatories() {
+        const leaderName = normalizePersonName(teamLeaderHiddenInput?.value);
+        const memberNames = getTeamMemberValues();
+
+        if (auditTeamLeadSignatureInput) {
+            auditTeamLeadSignatureInput.value = leaderName;
+        }
+
+        if (auditTeamMemberSignatureInput) {
+            auditTeamMemberSignatureInput.value = memberNames.join(', ');
+        }
+    }
+
+    function renderTeamMembers(values) {
+        selectedTeamMemberNames = uniqueNames(Array.isArray(values) ? values : parseSelectionList(values || ''));
+        selectedTeamMemberNames.forEach((member) => ensureSelectOption(teamMembersSelect, member));
+        if (teamMembersSelect) {
+            teamMembersSelect.value = '';
+        }
+        if (teamMembersHiddenInput) {
+            teamMembersHiddenInput.value = selectedTeamMemberNames.length ? JSON.stringify(selectedTeamMemberNames) : '';
+        }
+        if (!teamMembersPreview) return;
+
+        teamMembersPreview.innerHTML = '';
+        selectedTeamMemberNames.forEach((member, index) => {
+            const badge = document.createElement('span');
+            badge.className = 'team-member-badge';
+
+            const label = document.createElement('span');
+            label.textContent = `TM${index + 1}: ${member}`;
+
+            const removeButton = document.createElement('button');
+            removeButton.type = 'button';
+            removeButton.className = 'team-member-remove';
+            removeButton.setAttribute('aria-label', `Remove ${member}`);
+            removeButton.textContent = 'x';
+            removeButton.addEventListener('click', () => removeTeamMember(member));
+
+            badge.appendChild(label);
+            badge.appendChild(removeButton);
+            teamMembersPreview.appendChild(badge);
+        });
+
+        syncAuditTeamSignatories();
+    }
+
+    function setTeamMemberValue(value) {
+        renderTeamMembers(Array.isArray(value) ? value : parseSelectionList(value || ''));
+    }
+
+    function addTeamMember(member) {
+        const normalized = normalizePersonName(member);
+        if (!normalized) return;
+        if (hasTeamMember(normalized)) {
+            if (teamMembersSelect) teamMembersSelect.value = '';
+            return;
+        }
+        if (isSelectedByOtherRole(normalized)) {
+            alertRoleDuplicate(normalized);
+            if (teamMembersSelect) teamMembersSelect.value = '';
+            return;
+        }
+        renderTeamMembers([...getTeamMemberValues(), normalized]);
+        syncTeamRoleAvailability();
+    }
+
+    function removeTeamMember(member) {
+        const normalized = normalizePersonName(member);
+        renderTeamMembers(getTeamMemberValues().filter((name) => normalizePersonName(name) !== normalized));
+        syncTeamRoleAvailability();
+    }
+
+    function hasTeamMember(member) {
+        const normalized = normalizePersonName(member);
+        return getTeamMemberValues().some((name) => normalizePersonName(name) === normalized);
+    }
+
+    function isSelectedByOtherRole(member) {
+        const normalized = normalizePersonName(member);
+        return Boolean(normalized && [
+            normalizePersonName(teamLeaderHiddenInput?.value),
+            normalizePersonName(technicalExpertSelect?.value),
+            normalizePersonName(observerRoleSelect?.value),
+        ].includes(normalized));
+    }
+
+    function alertRoleDuplicate(member) {
+        if (typeof Swal !== 'undefined' && Swal.fire) {
+            Swal.fire({
+                icon: 'warning',
+                title: 'Already selected',
+                text: `${member} is already selected in another audit team role.`,
+            });
+        } else {
+            alert(`${member} is already selected in another audit team role.`);
+        }
+    }
+
+    function applySelectAvailability(selectEl, excludedNames, preserveCurrent = false) {
+        if (!selectEl) return;
+        const currentValue = normalizePersonName(selectEl.value);
+
+        Array.from(selectEl.options).forEach((option) => {
+            if (!option.value) {
+                option.disabled = false;
+                option.hidden = false;
+                option.style.display = '';
+                return;
+            }
+
+            const optionValue = normalizePersonName(option.value);
+            const shouldHide = excludedNames.has(optionValue) && !(preserveCurrent && optionValue === currentValue);
+            option.disabled = shouldHide;
+            option.hidden = shouldHide;
+            option.style.display = shouldHide ? 'none' : '';
+        });
+
+        const selectedOption = selectEl.selectedOptions[0];
+        if (selectedOption?.disabled) {
+            selectEl.value = '';
+        }
+    }
+
+    function applyTeamMemberAvailability(excludedNames, preserveCurrent = false) {
+        if (!teamMembersSelect) return;
+        const currentValues = new Set(getTeamMemberValues());
+
+        Array.from(teamMembersSelect.options).forEach((option) => {
+            if (!option.value) {
+                option.disabled = false;
+                option.hidden = false;
+                option.style.display = '';
+                return;
+            }
+
+            const optionValue = normalizePersonName(option.value);
+            const shouldHide = excludedNames.has(optionValue) && !(preserveCurrent && currentValues.has(optionValue));
+            option.disabled = shouldHide;
+            option.hidden = shouldHide;
+            option.style.display = shouldHide ? 'none' : '';
+        });
+
+        if (teamMembersSelect.value && teamMembersSelect.selectedOptions[0]?.disabled) {
+            setTeamMemberValue('');
+        }
+    }
+
+    function syncRoleClearButtons() {
+        const values = {
+            teamLeader: normalizePersonName(teamLeaderHiddenInput?.value),
+            technicalExpert: normalizePersonName(technicalExpertSelect?.value),
+            observer: normalizePersonName(observerRoleSelect?.value),
+        };
+
+        Object.keys(roleClearButtons).forEach((key) => {
+            const button = roleClearButtons[key];
+            if (button) {
+                button.disabled = !values[key];
+            }
+        });
+    }
+
+    function clearRoleValue(role) {
+        if (role === 'team_leader' && teamLeaderHiddenInput) {
+            teamLeaderHiddenInput.value = '';
+        } else if (role === 'technical_expert' && technicalExpertSelect) {
+            technicalExpertSelect.value = '';
+        } else if (role === 'observer' && observerRoleSelect) {
+            observerRoleSelect.value = '';
+        }
+
+        syncTeamRoleAvailability();
+    }
+
+    function syncTeamRoleAvailability() {
+        let leaderName = normalizePersonName(teamLeaderHiddenInput?.value);
+        let memberNames = getTeamMemberValues();
+
+        if (leaderName) {
+            memberNames = memberNames.filter((name) => normalizePersonName(name) !== leaderName);
+        }
+
+        let expertName = normalizePersonName(technicalExpertSelect?.value);
+        if (expertName && [leaderName, ...memberNames].includes(expertName)) {
+            technicalExpertSelect.value = '';
+            expertName = '';
+        }
+
+        let observerName = normalizePersonName(observerRoleSelect?.value);
+        if (observerName && [leaderName, ...memberNames, expertName].includes(observerName)) {
+            observerRoleSelect.value = '';
+            observerName = '';
+        }
+
+        memberNames = memberNames.filter((name) => {
+            const normalized = normalizePersonName(name);
+            return normalized !== expertName && normalized !== observerName;
+        });
+
+        applySelectAvailability(teamLeaderHiddenInput, new Set([...memberNames, expertName, observerName].filter(Boolean)), true);
+        applyTeamMemberAvailability(new Set([leaderName, expertName, observerName, ...memberNames].filter(Boolean)));
+        applySelectAvailability(technicalExpertSelect, new Set([leaderName, ...memberNames, observerName].filter(Boolean)), true);
+        applySelectAvailability(observerRoleSelect, new Set([leaderName, ...memberNames, expertName].filter(Boolean)), true);
+        renderTeamMembers(memberNames);
+        syncRoleClearButtons();
+        syncAuditTeamSignatories();
+    }
+
+    function syncCodeHolderOptions(codeHolders, selectedValue = '') {
+        if (!iafHolderSelect) return;
+
+        b012CodeHolderNames = uniqueNames(parseSelectionList(codeHolders));
+        const currentValue = normalizePersonName(selectedValue || iafHolderSelect.value);
+        iafHolderSelect.innerHTML = '<option value="">-- Select IAF/NACE Holder --</option>';
+
+        b012CodeHolderNames.forEach((name) => {
+            ensureSelectOption(iafHolderSelect, name);
+        });
+
+        if (currentValue && b012CodeHolderNames.includes(currentValue)) {
+            iafHolderSelect.value = currentValue;
+        } else {
+            iafHolderSelect.value = '';
+        }
+    }
+
+    if (teamMembersSelect) {
+        teamMembersSelect.addEventListener('change', () => {
+            addTeamMember(teamMembersSelect.value);
+        });
+
+        if (teamMembersHiddenInput?.value) {
+            const hiddenValues = parseSelectionList(teamMembersHiddenInput.value);
+            if (hiddenValues.length) {
+                renderTeamMembers(hiddenValues);
+            }
+        }
+    }
+
+    function updateSubjectForType(formType) {
+        const subjectInput = document.querySelector('[name="subject"]');
+        if (!subjectInput) return;
+
+        if (isEditMode && subjectInput.value.trim()) {
+            return;
+        }
+
+        const subjectMap = {
+            'SA-2': 'Surveillance Audit Allocation',
+            'PRA': 'Pre-Assessment Audit Allocation',
+            'RA': 'Auditor Allocation',
+        };
+
+        subjectInput.value = subjectMap[formType] || subjectInput.value || '';
+    }
+
+    function buildCompanyInitials(companyName) {
+        const words = String(companyName || '').match(/[A-Za-z0-9]+/g) || [];
+       const initials = words.slice(0, 3).map((word) => word.charAt(0).toUpperCase()).join('');
+       return initials || 'NA';
+    }
+
+    function updateRefNo() {
+        if (!refNoInput) return;
+        const formType = selector?.value || hiddenInput?.value || 'SA-2';
+        const suffix = (formType === 'PRA' || formType === 'RA') ? '002' : '003';
+        refNoInput.value = `BSCIC/${buildCompanyInitials(companyNameInput?.value || '')}/${suffix}`;
+    }
+
+    const schemeKeys = ['qms', 'ems', 'ohsms', 'enms', 'fsms', 'haccp', 'mdqms', 'isms', 'itsms', 'bcms'];
+    let b012DistributionBase = {};
+
+    function getAuditTypeSelection() {
+        if (!selector) return null;
+        if (selector.value === 'SA-2') {
+            return saCycleSelector?.value || 'SA1';
+        }
+        return selector.value;
+    }
+
+    function getAuditRatio(auditType) {
+        switch ((auditType || '').toUpperCase()) {
+            case 'SA1':
+            case 'SA2':
+                return 1 / 3;
+            case 'REA':
+                return 2 / 3;
+            case 'PRA':
+                return 1 / 4;
+            case 'RA':
+                return 3 / 4;
+            default:
+                return 1;
+        }
+    }
+
+    function setBaseDistribution(distribution) {
+        b012DistributionBase = {};
+        if (!distribution || typeof distribution !== 'object') {
+            return;
+        }
+
+        schemeKeys.forEach((key) => {
+            const raw = parseFloat(distribution[key]);
+            b012DistributionBase[key] = Number.isFinite(raw) ? raw : 0;
+        });
+    }
+
+    function applyAuditDistribution() {
+        if (isEditMode) {
+            return;
+        }
+
+        const auditType = getAuditTypeSelection();
+        const ratio = getAuditRatio(auditType);
+
+        if (!auditType || !Number.isFinite(ratio)) {
+            return;
+        }
+
+        let foodScheme = null;
+        if (b012DistributionBase.fsms > 0) foodScheme = 'FSMS';
+        else if (b012DistributionBase.fssc > 0) foodScheme = 'FSSC';
+        else if (b012DistributionBase.haccp > 0) foodScheme = 'HACCP';
+
+        const foodSchemeTextEl = document.getElementById('food-scheme-dynamic-text');
+        const foodSchemeContainer = document.querySelector('.food-scheme-only.audit-text');
+        
+        if (foodScheme && foodSchemeTextEl && foodSchemeContainer) {
+            foodSchemeTextEl.textContent = `To assess the effectiveness of the management system, verify that the client has identified the necessary controls based on a risk assessment and to evaluate whether the established information security objectives have been met. The audit criteria will be based on the standards outlined in ${foodScheme} with respect to ${foodScheme} , ensuring that all relevant practices and requirements are examined to confirm compliance and effectiveness, including applicable statutory and regulatory requirements relevant to the scope......`;
+            
+            document.querySelectorAll('.sa2-only.audit-text, .pra-only.audit-text, .ra-only.audit-text').forEach(el => el.style.display = 'none');
+            foodSchemeContainer.style.display = 'block';
+        } else if (foodSchemeContainer) {
+            foodSchemeContainer.style.display = 'none';
+            const selectedType = document.getElementById('form_type_selector')?.value;
+            if (selectedType === 'SA-2') document.querySelectorAll('.sa2-only.audit-text').forEach(el => el.style.display = 'block');
+            else if (selectedType === 'PRA') document.querySelectorAll('.pra-only.audit-text').forEach(el => el.style.display = 'block');
+            else if (selectedType === 'RA') document.querySelectorAll('.ra-only.audit-text').forEach(el => el.style.display = 'block');
+        }
+
+        schemeKeys.forEach((schemeKey) => {
+            const baseValue = parseFloat(b012DistributionBase?.[schemeKey]) || 0;
+            const calculated = Number((baseValue * ratio).toFixed(2));
+
+            const saInput = document.getElementById(`md_${schemeKey}`);
+            if (saInput) {
+                saInput.value = calculated;
+            }
+
+            document.querySelectorAll(`.man-day-input-small[data-scheme="${schemeKey}"]`).forEach((input) => {
+                input.value = calculated;
+            });
+        });
+
+        if (selector?.value === 'PRA') {
+            const regField = document.querySelector('[name="registration_audit_mandays"]');
+            if (regField) {
+                const totalBase = schemeKeys.reduce((sum, key) => sum + (parseFloat(b012DistributionBase?.[key]) || 0), 0);
+                regField.value = Number((totalBase * ratio).toFixed(2));
+            }
+        }
+
+        calculateTotalMD();
+    }
+
+    window.setBaseDistribution = setBaseDistribution;
+    window.applyAuditDistribution = applyAuditDistribution;
+
+    function applyFormTypeSelection(selectedType) {
+        if (!selectedType) {
+            if (formContainer) formContainer.style.display = 'none';
+            return;
+        }
+
+        hiddenInput.value = selectedType;
+        // If a form input with name=form_type exists (the real form field), sync it too
+        try{
+            const formTypeInput = document.querySelector('[name="form_type"]');
+            if(formTypeInput) formTypeInput.value = selectedType;
+        }catch(e){}
+        updateSubjectForType(selectedType);
+        updateRefNo();
+
+        manageSection('.sa2-only', false);
+        manageSection('.pra-only', false);
+        manageSection('.ra-only', false);
+        manageSection('.pra-ra-only', false);
+        ncrWrapper.style.display = 'none';
+        formContainer.style.display = 'block';
+
+        let computedAuditCategory = '';
+        if (selectedType === 'SA-2') {
+            const cycleValue = saCycleSelector ? (saCycleSelector.value || '') : '';
+            const cycleLabel = cycleValue ? ` - ${cycleValue}` : '';
+            formTitle.textContent = `B019 SURVEILLANCE AUDITOR ALLOCATION${cycleLabel}`;
+            computedAuditCategory = cycleValue || 'SA1';
+            manageSection('.sa2-only', true);
+            ncrWrapper.style.display = '';
+            ncrLegend.textContent = 'Non-Conformity Report (NCR)';
+            syncSaProgrammeChecklistHeadings();
+        } else if (selectedType === 'PRA') {
+            formTitle.textContent = 'B019 PRE-ASSESSMENT AUDITOR ALLOCATION';
+            computedAuditCategory = 'PRA';
+            manageSection('.pra-only', true);
+            manageSection('.pra-ra-only', true);
+        } else if (selectedType === 'RA') {
+            formTitle.textContent = 'B019 REGISTRATION ASSESSMENT AUDITOR ALLOCATION';
+            computedAuditCategory = 'RA';
+            manageSection('.ra-only', true);
+            manageSection('.pra-ra-only', true);
+            ncrWrapper.style.display = '';
+            ncrLegend.textContent = 'Details of Findings from Stage 1 audit';
+        }
+
+        // Update the audit_category input to reflect selection
+        try{
+            const auditCatInput = document.querySelector('[name="audit_category"]');
+            if(auditCatInput){
+                if(computedAuditCategory) auditCatInput.value = computedAuditCategory;
+                else auditCatInput.value = selectedType === 'SA-2' ? (saCycleSelector?.value || 'SA1') : (selectedType || '');
+            }
+        }catch(e){}
+
+        applyAuditDistribution();
+
+        if (!b019PrefillEl && !isEditMode) {
+            fetchAndApplyPrefill();
+        }
+    }
+
+    function setTeamLeaderValue(teamLeaderId, teamLeaderName) {
+        if (teamLeaderHiddenInput) {
+            teamLeaderHiddenInput.value = teamLeaderName || '';
+        }
+
+        if (teamLeaderLabel) {
+            teamLeaderLabel.textContent = teamLeaderName || '-';
+        }
+
+        if (b012SourceSelector && teamLeaderId) {
+            b012SourceSelector.value = teamLeaderId;
+        }
+    }
+
+    function syncSpecificRequirementDisplay(value) {
+        const text = String(value || '').trim() || specificRequirementPrefix;
+
+        if (specificRequirementDisplay) {
+            const suffix = text.startsWith(specificRequirementPrefix)
+                ? text.slice(specificRequirementPrefix.length).trim()
+                : text;
+
+            specificRequirementDisplay.textContent = '';
+            specificRequirementDisplay.appendChild(document.createTextNode(specificRequirementPrefix));
+
+            if (suffix) {
+                specificRequirementDisplay.appendChild(document.createTextNode(' '));
+                const suffixNode = document.createElement('strong');
+                suffixNode.textContent = suffix;
+                specificRequirementDisplay.appendChild(suffixNode);
+            }
+        }
+
+        if (specificRequirementInput) {
+            specificRequirementInput.value = text;
+        }
+    }
+
+    syncSpecificRequirementDisplay(specificRequirementInput ? specificRequirementInput.value : '');
+
+    function slugifyActivity(value) {
+        return String(value || '')
+            .toLowerCase()
+            .trim()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-+|-+$/g, '');
+    }
+
+    function normalizeSaChecklistData(data) {
+        const normalized = {};
+
+        if (Array.isArray(data)) {
+            data.forEach((item, index) => {
+                if (!item || typeof item !== 'object') return;
+                const label = item.label || item.name || '';
+                const key = item.slug || slugifyActivity(label) || `checklist-row-${index}`;
+                normalized[key] = item;
+                if (label) normalized[slugifyActivity(label)] = item;
+            });
+            return normalized;
+        }
+
+        if (data && typeof data === 'object') {
+            Object.keys(data).forEach((key) => {
+                const item = data[key] || {};
+                normalized[key] = item;
+                const label = item.label || item.name || '';
+                if (label) normalized[slugifyActivity(label)] = item;
+            });
+        }
+
+        return normalized;
+    }
+
+    function getChecklistBoolean(row, col) {
+        const aliases = {
+            stage1: ['stage1', 'col1'],
+            stage2: ['stage2', 'col2'],
+            sa1: ['sa1', 'col3'],
+            sa2: ['sa2', 'col4'],
+            rea: ['rea', 'col5'],
+        };
+
+        return (aliases[col] || [col]).some((key) => !!row[key]);
+    }
+
+    function getChecklistText(row, col) {
+        const value = Object.prototype.hasOwnProperty.call(row, `${col}_value`)
+            ? row[`${col}_value`]
+            : row[col];
+        return typeof value === 'boolean' || value === undefined || value === null ? '' : String(value);
+    }
+
+    function applySaProgrammeChecklistData(data) {
+        const saChecklistData = normalizeSaChecklistData(data);
+
+        document.querySelectorAll('#saProgrammeChecklist input[data-activity]').forEach((el) => {
+            const act = el.dataset.activity;
+            const col = el.dataset.column;
+            const row = saChecklistData[act] || {};
+
+            if (el.type === 'checkbox') {
+                el.checked = getChecklistBoolean(row, col);
+            } else {
+                el.value = getChecklistText(row, col);
+            }
+        });
+    }
+
+    function applyB012Prefill(payload) {
+        if (!payload) return;
+
+        const fields = payload.fields || {};
+        const jsonFields = payload.json_fields || {};
+        const b012IdInput = document.getElementById('b012_id_hidden');
+
+        if (b012IdInput && payload.source && payload.source.id) {
+            b012IdInput.value = payload.source.id;
+        }
+
+        Object.keys(fields).forEach((key) => {
+            const input = document.querySelector(`[name="${key}"]`);
+            if (input) {
+                if (input.tagName === 'SELECT') {
+                    setSelectValue(input, fields[key] ?? '');
+                } else {
+                    input.value = fields[key] ?? '';
+                }
+            }
+        });
+        if (Object.prototype.hasOwnProperty.call(fields, 'specific_requirement')) {
+            syncSpecificRequirementDisplay(fields.specific_requirement);
+        }
+        updateRefNo();
+
+        if (Object.prototype.hasOwnProperty.call(jsonFields, 'b012_code_holders')) {
+            syncCodeHolderOptions(jsonFields.b012_code_holders, fields.iaf_nace_holder_in_team || '');
+        }
+
+        const teamMembersFromPayload = parseSelectionList(fields.team_members || teamMembersHiddenInput?.value || '');
+        setTeamMemberValue(teamMembersFromPayload);
+        syncTeamRoleAvailability();
+
+        Object.keys(jsonFields).forEach((key) => {
+            const hidden = document.getElementById(`${key}_json`);
+            if (hidden) {
+                hidden.value = JSON.stringify(jsonFields[key] || {});
+            }
+        });
+
+        const saHeaderData = jsonFields.sa_programme_header || {};
+        if (saHeaderData && typeof saHeaderData === 'object') {
+            document.querySelectorAll('#saProgrammeHeader input').forEach((el) => {
+                el.value = saHeaderData?.[el.name] ?? '';
+            });
+            syncSaProgrammeChecklistHeadings();
+        }
+
+        const saChecklistData = jsonFields.sa_programme_checklist || {};
+        if (saChecklistData && typeof saChecklistData === 'object') {
+            applySaProgrammeChecklistData(saChecklistData);
+        }
+
+        const raProgrammeData = jsonFields.ra_surveillance_programme || {};
+        if (raProgrammeData && typeof raProgrammeData === 'object') {
+            Object.keys(raProgrammeData).forEach((key) => {
+                const el = document.querySelector(`[name="${key}"]`);
+                if (el) {
+                    el.value = raProgrammeData[key] ?? '';
+                }
+            });
+        }
+
+        const distributionData = jsonFields.man_day_distribution || {};
+        if (distributionData && typeof distributionData === 'object') {
+            Object.keys(distributionData).forEach((key) => {
+                const directEl = document.getElementById(`md_${key}`);
+                if (directEl) {
+                    directEl.value = distributionData[key] ?? '';
+                }
+
+                document.querySelectorAll(`.man-day-input-small[data-scheme="${key}"]`).forEach((el) => {
+                    el.value = distributionData[key] ?? '';
+                });
+            });
+        }
+
+        if (selector && payload.form_type) {
+            selector.value = payload.form_type;
+            updateSubjectForType(payload.form_type);
+            applyFormTypeSelection(payload.form_type);
+        }
+
+        setBaseDistribution(jsonFields.man_day_distribution || {});
+        applyAuditDistribution();
+
+        if (formContainer) {
+            formContainer.style.display = 'block';
+        }
+
+        calculateTotalMD();
+        updateGreeting();
+    }
+
+    function clearFormFields() {
+        document.querySelectorAll('#b019FormContainer input:not([type="hidden"]), #b019FormContainer textarea, #b019FormContainer select').forEach(el => {
+            if (el.id === 'formTypeSelector' || el.id === 'b012SourceSelector') return;
+
+            if (el.type === 'checkbox' || el.type === 'radio') {
+                el.checked = false;
+            } else if (el.tagName === 'SELECT') {
+                el.selectedIndex = 0;
+            } else {
+                el.value = '';
+            }
+        });
+
+        ['man_day_distribution_json', 'sa_programme_header_json', 'sa_programme_checklist_json', 'ra_surveillance_programme_json'].forEach((id) => {
+            const hidden = document.getElementById(id);
+            if (hidden) {
+                hidden.value = '';
+            }
+        });
+
+        setTeamMemberValue('');
+        syncRoleClearButtons();
+
+        if (ncrTableBody && ncrTemplateRow) {
+            ncrTableBody.innerHTML = '';
+            const row = ncrTemplateRow.cloneNode(true);
+            row.querySelectorAll('input, textarea').forEach(input => input.value = '');
+            ncrTableBody.appendChild(row);
+            updateNcrButtons();
+        }
+    }
+
+    if (b019PrefillEl) {
+        try {
+            const payload = JSON.parse(b019PrefillEl.textContent || '{}');
+            applyB012Prefill(payload);
+        } catch (error) {
+            console.error('Failed to parse B019 prefill payload', error);
+        }
+    }
+
+    function applyPrefillData(payload) {
+        if (!payload || !payload.data) return;
+
+        const data = payload.data;
+        const fields = data.fields || {};
+        const jsonFields = data.json_fields || {};
+
+        Object.keys(fields).forEach((key) => {
+            const input = document.querySelector(`[name="${key}"]`);
+            if (input) {
+                if (input.tagName === 'SELECT') {
+                    setSelectValue(input, fields[key] ?? '');
+                } else {
+                    input.value = fields[key] ?? '';
+                }
+            }
+        });
+        if (Object.prototype.hasOwnProperty.call(fields, 'specific_requirement')) {
+            syncSpecificRequirementDisplay(fields.specific_requirement);
+        }
+        updateRefNo();
+
+        if (Object.prototype.hasOwnProperty.call(jsonFields, 'b012_code_holders')) {
+            syncCodeHolderOptions(jsonFields.b012_code_holders, fields.iaf_nace_holder_in_team || '');
+        }
+
+        const teamMembersFromPayload = parseSelectionList(fields.team_members || teamMembersHiddenInput?.value || '');
+        setTeamMemberValue(teamMembersFromPayload);
+        syncTeamRoleAvailability();
+
+        Object.keys(jsonFields).forEach((key) => {
+            const hidden = document.getElementById(`${key}_json`) || document.getElementById(`${key}-json`);
+            if (hidden) {
+                hidden.value = JSON.stringify(jsonFields[key] || {});
+            }
+        });
+
+        if (Object.prototype.hasOwnProperty.call(jsonFields, 'sa_programme_checklist')) {
+            applySaProgrammeChecklistData(jsonFields.sa_programme_checklist);
+        }
+
+        const ncrRows = data.ncr_details || [];
+        if (ncrRows.length > 0 && ncrTableBody && ncrTemplateRow) {
+            ncrTableBody.innerHTML = '';
+
+            ncrRows.forEach(item => {
+                const row = ncrTemplateRow.cloneNode(true);
+                row.querySelector('[name="ncr_reference"]').value = item.ref || '';
+                row.querySelector('[name="details_of_non_conformity"]').value = item.detail || '';
+                row.querySelector('[name="management_standard_reference"]').value = item.std || '';
+                ncrTableBody.appendChild(row);
+            });
+
+            updateNcrButtons();
+        }
+
+        setBaseDistribution(jsonFields.man_day_distribution || {});
+        applyAuditDistribution();
+        calculateTotalMD();
+        updateGreeting();
+        formContainer.style.display = 'block';
+    }
+
+    async function fetchAndApplyPrefill() {
+        if (!b012SourceSelector || !formTypeSelector) return;
+
+        const teamLeaderId = b012SourceSelector.value;
+        const formType = formTypeSelector.value;
+
+        if (!teamLeaderId || !formType) {
+            formContainer.style.display = 'none';
+            return;
+        }
+
+        const teamLeaderName = b012SourceSelector.options[b012SourceSelector.selectedIndex].text;
+        setTeamLeaderValue(teamLeaderId, teamLeaderName);
+
+        formContainer.style.display = 'block';
+        clearFormFields();
+
+        const response = await fetch(`${prefillUrl}?b012_id=${encodeURIComponent(teamLeaderId)}&form_type=${encodeURIComponent(formType)}`, {
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        });
+
+        const payload = await response.json();
+
+        if (!payload.success) {
+            return;
+        }
+
+        setTeamLeaderValue(payload.team_leader?.id || teamLeaderId, payload.team_leader?.label || teamLeaderName);
+        applyPrefillData(payload);
+    }
+
+    function calculateTotalMD() {
+        let t1 = 0;
+        let t2 = 0;
+
+        document.querySelectorAll('.man-day-input').forEach(i => {
+            t1 += parseFloat(i.value) || 0;
+        });
+
+        const mdTotal = document.getElementById('md_total');
+        if (mdTotal) {
+            mdTotal.value = t1.toFixed(2);
+        }
+
+        document.querySelectorAll('.man-day-input-small').forEach(i => {
+            t2 += parseFloat(i.value) || 0;
+        });
+
+        const mdTotalSmall = document.getElementById('md_total_small');
+        if (mdTotalSmall) {
+            mdTotalSmall.value = t2.toFixed(2);
+        }
+    }
+
+    function updateNcrButtons() {
+        if (!ncrTableBody) return;
+
+        const rows = ncrTableBody.querySelectorAll('.ncr-row');
+
+        rows.forEach(r => {
+            const btn = r.querySelector('.remove-ncr-row');
+            if (btn) {
+                btn.style.display = rows.length > 1 ? '' : 'none';
+            }
+        });
+    }
+
+    function syncSaProgrammeChecklistHeadings() {
+        const sa1Heading = document.getElementById('saChecklistHeadingSa1');
+        const sa2Heading = document.getElementById('saChecklistHeadingSa2');
+        const reaHeading = document.getElementById('saChecklistHeadingRea');
+        if (!sa1Heading || !sa2Heading || !reaHeading) return;
+
+        const sa1Input = document.querySelector('#saProgrammeHeader [name="sa_header_conduct_sa1"]');
+        const sa2Input = document.querySelector('#saProgrammeHeader [name="sa_header_conduct_sa2"]');
+        const reaInput = document.querySelector('#saProgrammeHeader [name="sa_header_conduct_rea"]');
+
+        const sa1Value = (sa1Input?.value || '').trim();
+        const sa2Value = (sa2Input?.value || '').trim();
+        const reaValue = (reaInput?.value || '').trim();
+
+        sa1Heading.textContent = sa1Value || 'SA 1';
+        sa2Heading.textContent = sa2Value || 'SA 2';
+        reaHeading.textContent = reaValue || 'REA';
+    }
+
+    // 3. EVENT LISTENERS
+    if (b012SourceSelector) {
+        b012SourceSelector.addEventListener('change', function() {
+            const selectedB012Id = this.value;
+            if (!selectedB012Id) return;
+
+            const currentFormType = formTypeSelector ? formTypeSelector.value : '';
+            const formTypeQuery = currentFormType ? `&form_type=${encodeURIComponent(currentFormType)}` : '';
+
+            window.location.href = `{% url 'b019_add' %}?b012_id=${selectedB012Id}${formTypeQuery}`;
+        });
+    }
+
+    if (selector) {
+        selector.addEventListener('change', function() {
+            applyFormTypeSelection(this.value);
+        });
+    }
+
+    if (saCycleSelector) {
+        saCycleSelector.addEventListener('change', function() {
+            if (selector && selector.value === 'SA-2') {
+                const cycleValue = this.value || '';
+                const cycleLabel = cycleValue ? ` - ${cycleValue}` : '';
+                formTitle.textContent = `B019 SURVEILLANCE AUDITOR ALLOCATION${cycleLabel}`;
+            }
+            applyAuditDistribution();
+            // update audit_category when SA cycle changed
+            try{
+                const auditCatInput = document.querySelector('[name="audit_category"]');
+                if(auditCatInput && selector && selector.value === 'SA-2'){
+                    auditCatInput.value = this.value || 'SA1';
+                }
+            }catch(e){}
+            updateRefNo();
+        });
+    }
+
+    if (clientNameInput) {
+        clientNameInput.addEventListener('input', updateGreeting);
+    }
+
+    if (companyNameInput) {
+        companyNameInput.addEventListener('input', updateRefNo);
+    }
+
+    document.querySelectorAll('.man-day-input, .man-day-input-small').forEach(i => {
+        i.addEventListener('input', calculateTotalMD);
+    });
+
+    document.querySelectorAll('#saProgrammeHeader [name="sa_header_conduct_sa1"], #saProgrammeHeader [name="sa_header_conduct_sa2"], #saProgrammeHeader [name="sa_header_conduct_rea"]').forEach((el) => {
+        el.addEventListener('input', syncSaProgrammeChecklistHeadings);
+    });
+
+    syncSaProgrammeChecklistHeadings();
+
+    if (addNcrButton && ncrTemplateRow && ncrTableBody) {
+        addNcrButton.addEventListener('click', () => {
+            const newRow = ncrTemplateRow.cloneNode(true);
+            newRow.querySelectorAll('input, textarea').forEach(i => i.value = '');
+            ncrTableBody.appendChild(newRow);
+            updateNcrButtons();
+        });
+    }
+
+    if (ncrTableBody) {
+        ncrTableBody.addEventListener('click', (e) => {
+            if (e.target.classList.contains('remove-ncr-row')) {
+                e.target.closest('.ncr-row').remove();
+                updateNcrButtons();
+            }
+        });
+    }
+
+    const mainForm = document.getElementById('b019Form');
+
+    if (mainForm) {
+        mainForm.addEventListener('submit', function(event) {
+            updateRefNo();
+            syncTeamRoleAvailability();
+            if (!isEditMode) {
+                const sourceField = document.getElementById('b012_id_hidden');
+
+                if (!sourceField || !sourceField.value) {
+                    event.preventDefault();
+                    alert('B012 source is missing.');
+                    return false;
+                }
+
+            }
+
+            const type = selector.value;
+            const mdData = {};
+
+            if (type === 'SA-2') {
+                document.querySelectorAll('.man-day-input').forEach(i => {
+                    mdData[i.id.replace('md_', '')] = parseFloat(i.value) || 0;
+                });
+
+                mdData['total'] = document.getElementById('md_total').value;
+            } else {
+                document.querySelectorAll('.man-day-input-small').forEach(i => {
+                    mdData[i.dataset.scheme] = parseFloat(i.value) || 0;
+                });
+
+                mdData['total'] = document.getElementById('md_total_small').value;
+            }
+
+            document.getElementById('man_day_distribution_json').value = JSON.stringify(mdData);
+
+            if (type === 'RA') {
+                const ra = {};
+                document.querySelectorAll('#raProgrammeTable input').forEach(i => {
+                    ra[i.name] = i.value;
+                });
+
+                document.getElementById('ra_surveillance_programme_json').value = JSON.stringify(ra);
+            }
+
+            const head = {};
+            document.querySelectorAll('#saProgrammeHeader input').forEach(i => {
+                head[i.name] = i.value;
+            });
+
+            document.getElementById('sa_programme_header_json').value = JSON.stringify(head);
+
+            if (teamMembersHiddenInput) {
+                renderTeamMembers(getTeamMemberValues());
+            }
+
+            const checks = {};
+            document.querySelectorAll('#saProgrammeChecklist input[data-activity]').forEach(c => {
+                const activity = c.dataset.activity;
+                const row = c.closest('tr');
+                const label = row?.querySelector('[data-activity-label]')?.dataset.activityLabel || '';
+
+                if (!checks[activity]) {
+                    checks[activity] = {
+                        slug: activity,
+                        label: label,
+                        cell_type: c.dataset.cellType || (c.type === 'checkbox' ? 'checkbox' : 'text'),
+                    };
+                }
+
+                checks[activity].cell_type = c.dataset.cellType || checks[activity].cell_type;
+
+                if (c.type === 'checkbox') {
+                    checks[activity][c.dataset.column] = c.checked;
+                } else {
+                    checks[activity][`${c.dataset.column}_value`] = c.value;
+                }
+            });
+
+            document.getElementById('sa_programme_checklist_json').value = JSON.stringify(checks);
+        });
+    }
+
+    const instanceDataEl = document.getElementById('b019-instance-data');
+
+    if (instanceDataEl) {
+        let instanceData = null;
+
+        try {
+            instanceData = JSON.parse(instanceDataEl.textContent || '{}');
+        } catch (error) {
+            console.error('Failed to parse B019 instance data', error);
+        }
+
+        const parseJsonScript = (id, fallback) => {
+            const el = document.getElementById(id);
+            if (!el) return fallback;
+            try {
+                return JSON.parse(el.textContent || '') ?? fallback;
+            } catch (error) {
+                return fallback;
+            }
+        };
+
+        const savedType = instanceData?.form_type || 'SA-2';
+
+        if (selector) {
+            selector.value = savedType;
+            hiddenInput.value = savedType;
+            updateSubjectForType(savedType);
+            applyFormTypeSelection(savedType);
+        }
+
+        setSelectValue(teamLeaderHiddenInput, instanceData?.team_leader_name);
+
+        const savedTeamMembers = parseSelectionList(instanceData?.team_members || teamMembersHiddenInput?.value || '');
+        setTeamMemberValue(savedTeamMembers);
+
+        const technicalExpertSelect = document.querySelector('[name="technical_expert"]');
+        if (technicalExpertSelect && instanceData?.technical_expert !== undefined) {
+            setSelectValue(technicalExpertSelect, instanceData.technical_expert);
+        }
+
+        const observerSelect = document.querySelector('[name="observer"]');
+        if (observerSelect && instanceData?.observer !== undefined) {
+            setSelectValue(observerSelect, instanceData.observer);
+        }
+
+        const iafHolderSelect = document.querySelector('[name="iaf_nace_holder_in_team"]');
+        if (iafHolderSelect && instanceData?.iaf_nace_holder_in_team !== undefined) {
+            setSelectValue(iafHolderSelect, instanceData.iaf_nace_holder_in_team);
+        }
+
+        if (teamLeaderLabel) {
+            teamLeaderLabel.textContent = instanceData?.team_leader_name || '-';
+        }
+
+        const mdData = parseJsonScript('md-data', {});
+        if (savedType === 'SA-2') {
+            Object.keys(mdData || {}).forEach((key) => {
+                const el = document.getElementById('md_' + key);
+                if (el) {
+                    el.value = mdData[key];
+                }
+            });
+        } else {
+            document.querySelectorAll('.man-day-input-small').forEach((el) => {
+                const scheme = el.dataset.scheme;
+                el.value = mdData[scheme] || 0;
+            });
+        }
+
+        const headData = parseJsonScript('head-data', {});
+        document.querySelectorAll('#saProgrammeHeader input').forEach((el) => {
+            el.value = headData?.[el.name] ?? '';
+        });
+
+        syncSaProgrammeChecklistHeadings();
+
+        const checkData = parseJsonScript('check-data', {});
+        applySaProgrammeChecklistData(checkData);
+
+        const raData = parseJsonScript('ra-data', {});
+        Object.keys(raData || {}).forEach((key) => {
+            const el = document.querySelector(`[name="${key}"]`);
+            if (el) {
+                el.value = raData[key];
+            }
+        });
+
+        const ncrData = parseJsonScript('ncr-data', []);
+        if (Array.isArray(ncrData) && ncrData.length > 0 && ncrTableBody && ncrTemplateRow) {
+            ncrTableBody.innerHTML = '';
+            ncrData.forEach((item) => {
+                const row = ncrTemplateRow.cloneNode(true);
+                row.querySelector('[name="ncr_reference"]').value = item?.ref || '';
+                row.querySelector('[name="details_of_non_conformity"]').value = item?.detail || '';
+                row.querySelector('[name="management_standard_reference"]').value = item?.std || '';
+                ncrTableBody.appendChild(row);
+            });
+            updateNcrButtons();
+        }
+
+        if (instanceData?.ref_no) {
+            const refNoInput = document.querySelector('[name="ref_no"]');
+
+            if (refNoInput) {
+                refNoInput.value = instanceData.ref_no;
+            }
+        }
+    }
+
+    [teamLeaderHiddenInput, technicalExpertSelect, observerRoleSelect].forEach((selectEl) => {
+        if (selectEl) {
+            selectEl.addEventListener('change', syncTeamRoleAvailability);
+        }
+    });
+
+    [
+        ['team_leader', roleClearButtons.teamLeader],
+        ['technical_expert', roleClearButtons.technicalExpert],
+        ['observer', roleClearButtons.observer],
+    ].forEach(([role, button]) => {
+        if (button) {
+            button.addEventListener('click', () => clearRoleValue(role));
+        }
+    });
+
+    syncTeamRoleAvailability();
+
+    updateNcrButtons();
+    calculateTotalMD();
+
+    if (selector) {
+        selector.dispatchEvent(new Event('change'));
+    }
+});
+</script>
+
+<script src="{% static 'js/b019_manday_calculator.js' %}"></script>
+
+{% endblock content %}

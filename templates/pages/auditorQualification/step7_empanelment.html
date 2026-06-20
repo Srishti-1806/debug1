@@ -1,0 +1,285 @@
+{% extends '../Common/Assets/base.html' %}
+{% load static %}
+{% block title %}Empanelment Letter - {{ application.full_name }}{% endblock %}
+{% block content %}
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/3.5.0/remixicon.min.css" rel="stylesheet">
+    <style>
+        .empanelment-number {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin: 20px 0;
+        }
+        .empanelment-number h5 {
+            font-size: 0.875rem;
+            opacity: 0.9;
+            text-transform: uppercase;
+        }
+        .empanelment-number h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin: 0;
+        }
+        .success-badge {
+            background: linear-gradient(135deg, #11b981 0%, #059669 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+        }
+    </style>
+
+<div class="container-fluid p-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Step 7: Final - Empanelment Letter</h2>
+            <p class="text-muted">{{ application.full_name }}</p>
+        </div>
+        <a href="{% url 'auditor_application_detail' application.pk %}" class="btn btn-secondary">
+            Back
+        </a>
+    </div>
+
+    {% if application.status == 'ONBOARDED' %}
+    <!-- Success State -->
+    <div class="success-badge mb-4">
+        <h3>
+            <i class="ri-check-double-line"></i> CONGRATULATIONS!
+        </h3>
+        <p class="mb-0" style="font-size: 1.1rem;">
+            Auditor has been successfully onboarded
+        </p>
+    </div>
+
+    <div class="row">
+        <div>
+            <div class="card mb-3">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="ri-file-check-line"></i> Empanelment Letter Sent
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="empanelment-number">
+                        <h5>Empanelment Number</h5>
+                        <h3>{{ empanelment.empanelment_number }}</h3>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted">Letter Date</label>
+                            <p class="h6">{{ empanelment.letter_date|date:"F j, Y" }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted">Sent To</label>
+                            <p class="h6">{{ application.email }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted">Sent Date</label>
+                            <p class="h6">{{ empanelment.sent_date|date:"M d, Y H:i" }}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label text-muted">Status</label>
+                            <p class="h6">
+                                <span class="badge bg-success">
+                                    {% if empanelment.is_acknowledged %}Acknowledged{% else %}Sent{% endif %}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+
+                    {% if empanelment.letter_document %}
+                    <div class="mt-3">
+                        <a href="{{ empanelment.letter_document.url }}" class="btn btn-primary" target="_blank">
+                            <i class="ri-download-line"></i> Download Letter (PDF)
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">Onboarding Complete</h6>
+                </div>
+                <div class="card-body">
+                    <h6 class="mb-3">What Happens Next?</h6>
+                    <ul>
+                        <li>Auditor can now log in to their dashboard</li>
+                        <li>Auditor can view their allocated codes</li>
+                        <li>Auditor can access assigned audits</li>
+                        <li>Auditor can submit audit reports</li>
+                        <li>Auditor appears in auditor directory</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card mb-3">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0">
+                        <i class="ri-check-line"></i> Onboarding Summary
+                    </h6>
+                </div>
+                <div class="card-body small">
+                    <div class="mb-3">
+                        <strong>Auditor:</strong> {{ application.full_name }}
+                    </div>
+                    <div class="mb-3">
+                        <strong>Email:</strong> {{ application.email }}
+                    </div>
+                    <div class="mb-3">
+                        <strong>Username:</strong> {{ application.credentials.username }}
+                    </div>
+                    <div class="mb-3">
+                        <strong>Allocated Codes:</strong>
+                        <div class="mt-2">
+                            {% for alloc in application.code_allocations.all %}
+                                <span class="badge bg-primary">{{ alloc.category.code }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <strong>Onboarded Date:</strong><br>
+                        {{ application.updated_at|date:"M d, Y H:i" }}
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">All Steps Completed</h6>
+                </div>
+                <div class="card-body small">
+                    <div class="mb-2">✓ Step 1: Application</div>
+                    <div class="mb-2">✓ Step 2: B031 Agreement</div>
+                    <div class="mb-2">✓ Step 3: B075 Form</div>
+                    <div class="mb-2">✓ Step 4: Account Created</div>
+                    <div class="mb-2">✓ Step 5: Codes Allocated</div>
+                    <div class="mb-2">✓ Step 6: Witness Review</div>
+                    <div class="mb-2">✓ Step 7: TTA Meeting</div>
+                    <div class="mb-2">✓ Step 8: Empanelment Letter</div>
+                    <p class="text-success mt-3 mb-0">
+                        <strong>Status: ONBOARDED</strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <!-- Send Letter Form -->
+    <div class="row">
+        <div>
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="ri-mail-send-line"></i> Send Empanelment Letter
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <div class="alert alert-light border mb-4">
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <div class="text-muted small">Reference Number</div>
+                                    <div class="fw-semibold">{{ reference_number }}</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="text-muted small">Letter Date</div>
+                                    <input type="date" name="letter_date" class="form-control" value="{{ letter_date|date:'Y-m-d' }}" {% if empanelment.review_status == 'APPROVED' %}readonly{% endif %}>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="text-muted small">Recipient</div>
+                                    <div class="fw-semibold">{{ recipient_name }}</div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="text-muted small">Review Status</div>
+                                    <div class="fw-semibold">
+                                        <span class="badge {% if empanelment.review_status == 'APPROVED' %}bg-success{% else %}bg-secondary{% endif %}">
+                                            {{ empanelment.get_review_status_display }}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <strong>Letter Document (optional PDF attachment)</strong>
+                            </label>
+                            <input type="file" name="letter_document" class="form-control"
+                                   accept=".pdf">
+                            <small class="text-muted">Leave empty to send the generated letter as HTML email only.</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                <strong>Empanelment Number</strong>
+                            </label>
+                            <input type="text" name="empanelment_number" class="form-control" value="{{ empanelment.empanelment_number }}" {% if empanelment.review_status == 'APPROVED' %}readonly{% endif %}>
+                            <small class="text-muted">This number is generated from the current application record, but can be edited here.</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label"><strong>Allocated Codes in Letter</strong></label>
+                            <div class="border rounded p-3 bg-light">
+                                {% if code_rows %}
+                                <div class="d-flex flex-wrap gap-2">
+                                    {% for row in code_rows %}
+                                    <span class="badge bg-primary">{{ row.code }}</span>
+                                    {% endfor %}
+                                </div>
+                                {% else %}
+                                <span class="text-muted">No allocated codes found for this application.</span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <strong>Next Steps:</strong>
+                            <ol class="mb-0 mt-2">
+                                <li>Review the backend-filled letter details above.</li>
+                                <li>Optionally attach a signed PDF version.</li>
+                                <li>Click "Send Letter & Complete Onboarding".</li>
+                                <li>The generated HTML letter will be mailed to the auditor.</li>
+                            </ol>
+                        </div>
+
+                        <div class="d-flex gap-2 mt-4">
+                            {% if empanelment.review_status == 'DRAFT' %}
+                            <button type="submit" name="action" value="save_draft" class="btn btn-secondary w-50">
+                                <i class="ri-save-line"></i> Save Draft
+                            </button>
+                            <button type="submit" name="action" value="approve" class="btn btn-primary w-50">
+                                <i class="ri-check-double-line"></i> Approve Letter
+                            </button>
+                            {% elif empanelment.review_status == 'APPROVED' %}
+                            <button type="submit" name="action" value="save_draft" class="btn btn-secondary w-50">
+                                <i class="ri-edit-line"></i> Edit Letter
+                            </button>
+                            <button type="submit" name="action" value="send_letter" class="btn btn-success w-50">
+                                <i class="ri-mail-send-line"></i> Send Letter & Complete Onboarding
+                            </button>
+                            {% endif %}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+ 
+    </div>
+    {% endif %}
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+
+{% endblock content %}

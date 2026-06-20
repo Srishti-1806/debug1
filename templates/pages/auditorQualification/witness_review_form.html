@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>B027 Auditor Witness Review Record</title>
+
+<link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/3.5.0/remixicon.min.css" rel="stylesheet">
+
+<style>
+body {
+    background:
+        radial-gradient(circle at top left, rgba(15, 23, 42, 0.08), transparent 28%),
+        radial-gradient(circle at top right, rgba(14, 165, 233, 0.10), transparent 26%),
+        #eef3f9;
+    font-family: "Segoe UI", Arial, sans-serif;
+    padding: 24px 0 40px;
+}
+
+.paper {
+    background: #fff;
+    border: 1px solid #d8e0ea;
+    border-radius: 22px;
+    box-shadow: 0 24px 50px rgba(15, 23, 42, 0.10);
+    overflow: hidden;
+}
+
+.paper-header {
+    background: linear-gradient(135deg, #0f172a, #1f3c63);
+    color: #fff;
+    padding: 22px 24px;
+}
+
+.paper-header h1 {
+    font-size: 1.35rem;
+    margin: 0;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+}
+
+.paper-header p {
+    margin: 6px 0 0;
+    color: rgba(255, 255, 255, 0.82);
+}
+
+.section-card {
+    border: 1px solid #d8e0ea;
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 18px;
+}
+
+.section-title {
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    border-bottom: 1px solid #d8e0ea;
+}
+
+.doc-table,
+.rating-table {
+    margin: 0;
+    border-color: #d8e0ea;
+}
+
+.doc-table td,
+.doc-table th,
+.rating-table td,
+.rating-table th {
+    border-color: #d8e0ea;
+    vertical-align: middle;
+}
+
+.field-label {
+    background: #f8fafc;
+    font-weight: 600;
+    width: 18%;
+}
+
+.field-control,
+.rating-select {
+    border: 0;
+    border-bottom: 1px solid #cbd5e1;
+    border-radius: 0;
+    box-shadow: none;
+    padding-left: 0;
+    background-color: transparent;
+}
+
+.field-control:focus,
+.rating-select:focus {
+    box-shadow: none;
+    border-color: #0f172a;
+}
+
+.textarea-field {
+    min-height: 88px;
+    resize: vertical;
+}
+
+.rating-key {
+    color: #475569;
+    font-size: 0.95rem;
+}
+
+.skill-label {
+    font-size: 0.95rem;
+    line-height: 1.35;
+}
+
+.rating-select {
+    min-width: 110px;
+}
+
+.footer-actions {
+    background: #f8fafc;
+    border-top: 1px solid #d8e0ea;
+}
+
+@media (max-width: 768px) {
+    body {
+        padding-top: 12px;
+    }
+
+    .paper-header h1 {
+        font-size: 1.15rem;
+    }
+}
+</style>
+</head>
+
+<body>
+<div class="container-xl">
+    <div class="paper">
+        <div class="paper-header">
+            <h1>B027 AUDITOR WITNESS REVIEW RECORD - QMS</h1>
+            <p>Complete the document below and submit it to record the witness review.</p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="p-3 p-md-4">
+                <div class="alert alert-info mb-4">
+                    <strong>Auditor:</strong> {{ witness_review.application.full_name }}
+                    <span class="ms-2"><strong>Witness:</strong> {{ witness_review.witness_email }}</span>
+                </div>
+
+                <div class="section-card">
+                    <div class="section-title">Document Details</div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered doc-table mb-0">
+                            <tbody>
+                                {% for row in metadata_rows %}
+                                <tr>
+                                    {% for field in row %}
+                                    <td class="field-label">{{ field.label }}</td>
+                                    <td>
+                                        {% if field.type == 'date' %}
+                                            <input type="date" name="{{ field.name }}" class="form-control field-control" value="{{ field.value }}">
+                                        {% else %}
+                                            <input type="text" name="{{ field.name }}" class="form-control field-control" value="{{ field.value }}">
+                                        {% endif %}
+                                    </td>
+                                    {% endfor %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="section-card">
+                    <div class="section-title">Management Standards / Reference Data ISO 9001:2015</div>
+                    <div class="p-3">
+                        <div class="row g-3">
+                            {% for field in summary_fields %}
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">{{ field.label }}</label>
+                                <textarea name="{{ field.name }}" class="form-control field-control textarea-field" rows="3">{{ field.value }}</textarea>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-card">
+                    <div class="section-title">Witness Sign Off</div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered doc-table mb-0">
+                            <tbody>
+                                {% for row in signoff_rows %}
+                                <tr>
+                                    {% for field in row %}
+                                    <td class="field-label">{{ field.label }}</td>
+                                    <td>
+                                        {% if field.type == 'static' %}
+                                            <span class="rating-key">G = Good | A = Adequate | N = Not Fully Acceptable | NA = Not Audited</span>
+                                        {% elif field.type == 'date' %}
+                                            <input type="date" name="{{ field.name }}" class="form-control field-control" value="{{ field.value }}">
+                                        {% else %}
+                                            <input type="text" name="{{ field.name }}" class="form-control field-control" value="{{ field.value }}">
+                                        {% endif %}
+                                    </td>
+                                    {% endfor %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="section-card">
+                    <div class="section-title">Rating Matrix</div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered rating-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Required Skill</th>
+                                    <th>Rating</th>
+                                    <th>Required Skill</th>
+                                    <th>Rating</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for section in rating_sections %}
+                                <tr>
+                                    <td colspan="4" class="fw-bold bg-light">{{ section.title }}</td>
+                                </tr>
+                                {% for row in section.rows %}
+                                <tr>
+                                    <td class="skill-label">{{ row.0.label }}</td>
+                                    <td>
+                                        <select name="{{ row.0.name }}" class="form-select rating-select">
+                                            <option value="">Select</option>
+                                            {% for value,label in rating_options %}
+                                            <option value="{{ value }}" {% if row.0.value == value %}selected{% endif %}>{{ label }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </td>
+                                    {% if row.1 %}
+                                    <td class="skill-label">{{ row.1.label }}</td>
+                                    <td>
+                                        <select name="{{ row.1.name }}" class="form-select rating-select">
+                                            <option value="">Select</option>
+                                            {% for value,label in rating_options %}
+                                            <option value="{{ value }}" {% if row.1.value == value %}selected{% endif %}>{{ label }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </td>
+                                    {% else %}
+                                    <td></td>
+                                    <td></td>
+                                    {% endif %}
+                                </tr>
+                                {% endfor %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="section-card">
+                    <div class="section-title">Certification Recommendation</div>
+                    <div class="p-3">
+                        <div class="row g-3">
+                            {% for field in recommendation_fields %}
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">{{ field.label }}</label>
+                                <div class="d-flex gap-4 flex-wrap">
+                                    {% for value,label in yes_no_options %}
+                                    <label class="form-check">
+                                        <input class="form-check-input" type="radio" name="{{ field.name }}" value="{{ value }}" {% if field.value == value %}checked{% endif %}>
+                                        <span class="form-check-label">{{ label }}</span>
+                                    </label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-card">
+                    <div class="section-title">Low Rating</div>
+                    <div class="p-3">
+                        <div class="row g-3">
+                            {% for field in low_rating_fields %}
+                            <div class="col-12 {% if field.type == 'text' %}col-md-4{% endif %}">
+                                <label class="form-label fw-semibold">{{ field.label }}</label>
+                                {% if field.type == 'textarea' %}
+                                    <textarea name="{{ field.name }}" class="form-control field-control textarea-field" rows="3">{{ field.value }}</textarea>
+                                {% else %}
+                                    <input type="text" name="{{ field.name }}" class="form-control field-control" value="{{ field.value }}">
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-card">
+                    <div class="section-title">Overall Reporting</div>
+                    <div class="p-3">
+                        <div class="alert alert-light border mb-3">
+                            <div class="fw-semibold mb-1">Authorization Personnel</div>
+                            <div class="text-muted small">Mr. Dharmendra Mishra (DCE) &amp; Ms. Avinash Kaur (DGM - A&amp;A)</div>
+                        </div>
+
+                        <div class="row g-3 align-items-end">
+                            {% for field in reporting_fields %}
+                            <div class="col-12 col-md-4">
+                                <label class="form-label fw-semibold">{{ field.label }}</label>
+                                {% if field.type == 'date' %}
+                                    <input type="date" name="{{ field.name }}" class="form-control field-control" value="{{ field.value }}">
+                                {% else %}
+                                    <input type="text" name="{{ field.name }}" class="form-control field-control" value="{{ field.value }}">
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+
+                            <div class="col-12">
+                                <label class="form-label fw-semibold d-block">Authorized Grade</label>
+                                <div class="d-flex flex-wrap gap-4">
+                                    <label class="form-check form-check-inline mb-0">
+                                        <input class="form-check-input" type="checkbox" name="lead_auditor_team_leader" {% if form_data.lead_auditor_team_leader %}checked{% endif %}>
+                                        <span class="form-check-label">Lead Auditor (Team Leader)</span>
+                                    </label>
+                                    <label class="form-check form-check-inline mb-0">
+                                        <input class="form-check-input" type="checkbox" name="lead_auditor_team_member" {% if form_data.lead_auditor_team_member %}checked{% endif %}>
+                                        <span class="form-check-label">Lead Auditor (Team Member)</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 footer-actions p-3 rounded-4">
+                    <div class="text-muted small">This submission stores the B027 form fields and records the witness review status.</div>
+                    <div class="d-flex gap-2">
+                        <button type="reset" class="btn btn-outline-secondary">
+                            <i class="ri-refresh-line"></i> Reset
+                        </button>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="ri-save-3-line"></i> Submit Review
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>

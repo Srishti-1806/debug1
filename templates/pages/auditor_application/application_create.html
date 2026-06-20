@@ -1,0 +1,661 @@
+{% extends 'pages/Common/Assets/base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    .form-section-title {
+        background-color: #f8f9fa;
+        padding: 10px;
+        border-left: 5px solid #5e72e4;
+        margin-bottom: 20px;
+        font-weight: bold;
+        text-transform: uppercase;
+        font-size: 0.85rem;
+    }
+    .mdqms-note { color: #f5365c; font-weight: bold; font-size: 0.8rem; }
+    .table-formset input, .table-formset select, .table-formset textarea {
+        font-size: 0.8rem !important;
+        padding: 0.4rem !important;
+    }
+    .card-header h6 { margin-bottom: 0; }
+    .sticky-submit {
+        position: sticky;
+        bottom: 20px;
+        z-index: 100;
+        background: rgba(255, 255, 255, 0.9);
+        padding: 15px;
+        border-radius: 10px;
+        box-shadow: 0 -5px 15px rgba(0,0,0,0.05);
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12 text-center mb-4">
+            <h4 class="font-weight-bolder">Application Form – Certification Personnel: Medical</h4>
+            <p class="text-secondary">BSCIC Certifications Private Limited | Form 23</p>
+        </div>
+    </div>
+
+
+    <form method="post" enctype="multipart/form-data" id="applicationForm">
+        {% csrf_token %}
+
+        <div class="form-group mb-3">
+                <label for="id_applicant">Applicant Username:</label>
+                <input type="text" class="form-control" id="applicant_field" name="applicant" required>
+                {# Add error display #}
+                {% if form.errors.applicant %}
+                     <div class="invalid-feedback d-block">{{ form.errors.applicant }}</div>
+                {% endif %}
+            </div>
+
+        <!-- Section 1: Personal Data -->
+        <div class="card mb-4">
+            <div class="card-header"><h6 class="text-primary">Section 1 – Personal Data</h6></div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label>Full Name</label>
+                        {{ form.full_name }}
+                        {% if form.full_name.errors %}
+                            <div class="invalid-feedback d-block">{{ form.full_name.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label>Nationality</label>
+                        {{ form.nationality }}
+                        {% if form.nationality.errors %}
+                            <div class="invalid-feedback d-block">{{ form.nationality.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label>Date of Birth</label>
+                        {{ form.date_of_birth }}
+                        {% if form.date_of_birth.errors %}
+                            <div class="invalid-feedback d-block">{{ form.date_of_birth.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <label>Gender</label>
+                        {{ form.gender }}
+                        {% if form.gender.errors %}
+                            <div class="invalid-feedback d-block">{{ form.gender.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-9 mb-3">
+                        <label>Address (City, Country, Pincode, State)</label>
+                        {{ form.full_address }}
+                        {% if form.full_address.errors %}
+                            <div class="invalid-feedback d-block">{{ form.full_address.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label>Contact No.</label>
+                        {{ form.contact_no }}
+                        {% if form.contact_no.errors %}
+                            <div class="invalid-feedback d-block">{{ form.contact_no.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label>Email ID</label>
+                        {{ form.email_id }}
+                        {% if form.email_id.errors %}
+                            <div class="invalid-feedback d-block">{{ form.email_id.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="row mt-3">
+                    <div class="col-md-6">
+                        <label class="d-block">Enrollment Status</label>
+                        {% for radio in form.enrollment_status %}
+                            <div class="form-check form-check-inline">
+                                {{ radio }}
+                            </div>
+                        {% endfor %}
+                        {% if form.enrollment_status.errors %}
+                            <div class="invalid-feedback d-block">{{ form.enrollment_status.errors }}</div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Applying for Role -->
+        <div class="card mb-4">
+            <div class="card-header"><h6>Applying for Role</h6></div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            {{ form.is_auditor }} <label>Auditor</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            {{ form.is_lead_auditor }} <label>Lead Auditor</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            {{ form.is_witness_observer }} <label>Witness Observer</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            {{ form.is_technical_expert }} <label>Technical Expert</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            {{ form.is_application_reviewer }} <label>Application Reviewer</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="form-check">
+                            {{ form.is_certification_decisions_reviewer }} <label>Certification Decisions Reviewer</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            {{ form.is_technical_file_reviewer_mdqms }} <label class="mdqms-note">Technical File Reviewer for MDQMS only</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            {{ form.is_clinical_specialist_mdqms }} <label class="mdqms-note">Clinical Specialist for MDQMS only</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Language & Computer Skills -->
+        <div class="row">
+            <div class="col-md-8">
+                <div class="card mb-4">
+                    <div class="card-header"><h6>Language Skills</h6></div>
+                    <div class="card-body">
+                        <table class="table table-sm table-borderless align-middle">
+                            <thead><tr><th>Language</th><th>Reading</th><th>Writing</th><th>Speaking</th></tr></thead>
+                            <tbody>
+                                <tr><td>English</td><td>{{ form.english_reading }}</td><td>{{ form.english_writing }}</td><td>{{ form.english_speaking }}</td></tr>
+                                <tr><td>Hindi</td><td>{{ form.hindi_reading }}</td><td>{{ form.hindi_writing }}</td><td>{{ form.hindi_speaking }}</td></tr>
+                                <tr>
+                                    <td>{{ form.other_language_name }}</td>
+                                    <td>{{ form.other_language_reading }}</td>
+                                    <td>{{ form.other_language_writing }}</td>
+                                    <td>{{ form.other_language_speaking }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card mb-4">
+                    <div class="card-header"><h6>Computer Skills</h6></div>
+                    <div class="card-body">
+                        {% for radio in form.computer_skills %}
+                            <div class="form-check">
+                                {{ radio }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Standards Card -->
+        <div class="card mb-4">
+            <div class="card-header"><h6>Standard Applying for</h6></div>
+            <div class="card-body">
+                <div class="row">
+                    {% for checkbox in form.standards_applying_for %}
+                        <div class="col-md-3 col-sm-6 mb-1 text-xs">
+                            <div class="form-check">
+                                {{ checkbox }}
+                            </div>
+                        </div>
+                    {% endfor %}
+                    {% if form.standards_applying_for.errors %}
+                        <div class="invalid-feedback d-block">{{ form.standards_applying_for.errors }}</div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Lead Auditor Registration Formset -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6>Lead Auditor Registration (IRCA, etc.)</h6>
+                <button type="button" class="btn btn-xs btn-outline-primary add-row" data-prefix="lead_auditor">Add Row</button>
+            </div>
+            <div class="card-body px-0 pt-0 pb-2">
+                {{ lead_auditor.management_form }}
+                <div class="table-responsive">
+                    <table class="table table-formset align-items-center mb-0">
+                        <thead class="bg-light">
+                            <tr class="text-xxs font-weight-bolder">
+                                <th>Status</th>
+                                <th>Standard</th>
+                                <th>Reg. Body</th>
+                                <th>Cert No.</th>
+                                <th>Date</th>
+                                <th>Sector</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="lead_auditor-list">
+                            {% for f in lead_auditor %}
+                            <tr class="formset-row">
+                                <td>{{ f.status }}
+                                    {% if f.status.errors %}
+                                        <div class="invalid-feedback d-block">{{ f.status.errors }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>{{ f.standard }}
+                                    {% if f.standard.errors %}
+                                        <div class="invalid-feedback d-block">{{ f.standard.errors }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>{{ f.reg_body }}
+                                    {% if f.reg_body.errors %}
+                                        <div class="invalid-feedback d-block">{{ f.reg_body.errors }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>{{ f.certificate_no }}
+                                    {% if f.certificate_no.errors %}
+                                        <div class="invalid-feedback d-block">{{ f.certificate_no.errors }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>{{ f.issue_date }}
+                                    {% if f.issue_date.errors %}
+                                        <div class="invalid-feedback d-block">{{ f.issue_date.errors }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>{{ f.industry_sector_approved }}
+                                    {% if f.industry_sector_approved.errors %}
+                                        <div class="invalid-feedback d-block">{{ f.industry_sector_approved.errors }}</div>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if f.instance.pk %}
+                                    {{ f.DELETE }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Education Formset -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6>Section 2 – Education</h6>
+                <button type="button" class="btn btn-xs btn-outline-primary add-row" data-prefix="education">Add Education</button>
+            </div>
+            <div class="card-body px-0 pt-0 pb-2">
+                {{ education.management_form }}
+                <div class="table-responsive">
+                    <table class="table table-formset align-items-center mb-0">
+                        <thead class="bg-light">
+                            <tr class="text-xxs">
+                                <th>Qualification Level</th>
+                                <th>Year</th>
+                                <th>Duration</th>
+                                <th>Relevant Subjects</th>
+                                <th>College/Institute</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="education-list">
+                            {% for f in education %}
+                            <tr class="formset-row">
+                                <td>{{ f.qualification_level }}
+                                    {% if f.qualification_level.errors %}
+                                        <div class="invalid-feedback d-block">{{ f.qualification_level.errors }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>{{ f.year_of_completion }}
+                                    {% if f.year_of_completion.errors %}
+                                        <div class="invalid-feedback d-block">{{ f.year_of_completion.errors }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>{{ f.duration }}
+                                    {% if f.duration.errors %}
+                                        <div class="invalid-feedback d-block">{{ f.duration.errors }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>{{ f.relevant_subjects }}
+                                    {% if f.relevant_subjects.errors %}
+                                        <div class="invalid-feedback d-block">{{ f.relevant_subjects.errors }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>{{ f.college_university_institute }}
+                                    {% if f.college_university_institute.errors %}
+                                        <div class="invalid-feedback d-block">{{ f.college_university_institute.errors }}</div>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if f.instance.pk %}
+                                        {{ f.DELETE }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Work Experience Formset -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6>Section 3 – Professional Work Experience</h6>
+                <button type="button" class="btn btn-xs btn-outline-primary add-row" data-prefix="work">Add Experience</button>
+            </div>
+            <div class="card-body px-0 pt-0 pb-2">
+                {{ work.management_form }}
+                <div class="table-responsive">
+                    <table class="table table-formset mb-0">
+                        <thead class="bg-light">
+                            <tr>
+                                <th>From</th>
+                                <th>To</th>
+                                <th>Company/Location</th>
+                                <th>Business Activity</th>
+                                <th>Responsibilities</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="work-list">
+                            {% for f in work %}
+                            <tr>
+                                <td>{{ f.period_from }}
+                                    {% if f.period_from.errors %}
+                                        <div class="invalid-feedback d-block">{{ f.period_from.errors }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>{{ f.period_to }}
+                                    {% if f.period_to.errors %}
+                                        <div class="invalid-feedback d-block">{{ f.period_to.errors }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>{{ f.company_location }}
+                                    {% if f.company_location.errors %}
+                                        <div class="invalid-feedback d-block">{{ f.company_location.errors }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>{{ f.business_activity }}
+                                    {% if f.business_activity.errors %}
+                                        <div class="invalid-feedback d-block">{{ f.business_activity.errors }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>{{ f.department_designation_duties }}
+                                    {% if f.department_designation_duties.errors %}
+                                        <div class="invalid-feedback d-block">{{ f.department_designation_duties.errors }}</div>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if f.instance.pk %}
+                                        {{ f.DELETE }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Audit Experience & Training (Combined Card) -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between">
+                        <h6>Section 4 – Training</h6>
+                        <button type="button" class="btn btn-xs btn-outline-primary add-row" data-prefix="training">+</button>
+                    </div>
+                    <div class="card-body px-0 pt-0 pb-2">
+                        {{ training.management_form }}
+                        <div class="table-responsive">
+                            <table class="table table-formset mb-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th>Event</th>
+                                        <th>Date</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="training-list">
+                                    {% for f in training %}
+                                    <tr>
+                                        <td>{{ f.event_publication_name }}
+                                            {{f.s_no.as_hidden}}
+                                            {% if f.event_publication_name.errors %}
+                                                <div class="invalid-feedback d-block">{{ f.event_publication_name.errors }}</div>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ f.date }}
+                                            {% if f.date.errors %}
+                                                <div class="invalid-feedback d-block">{{ f.date.errors }}</div>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-center">
+                                            {% if f.instance.pk %}
+                                                {{ f.DELETE }}
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card mb-4">
+                    <div class="card-header d-flex justify-content-between">
+                        <h6>Section 5 – Auditing Exp</h6>
+                        <button type="button" class="btn btn-xs btn-outline-primary add-row" data-prefix="audit">+</button>
+                    </div>
+                    <div class="card-body px-0 pt-0 pb-2">
+                        {{ audit.management_form }}
+                        <div class="table-responsive">
+                            <table class="table table-formset mb-0">
+                                <thead class="bg-light">
+                                    <tr>
+                                        <th>Standard</th>
+                                        <th>Audits</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="audit-list">
+                                    {% for f in audit %}
+                                    <tr>
+                                        <td>{{ f.standard }}
+                                            {% if f.standard.errors %}
+                                                <div class="invalid-feedback d-block">{{ f.standard.errors }}</div>
+                                            {% endif %}
+                                        </td>
+                                        <td>{{ f.no_of_audits_done }}
+                                            {% if f.no_of_audits_done.errors %}
+                                                <div class="invalid-feedback d-block">{{ f.no_of_audits_done.errors }}</div>
+                                            {% endif %}
+                                        </td>
+                                        <td class="text-center">
+                                            {% if f.instance.pk %}
+                                                {{ f.DELETE }}
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MDQMS Experience -->
+        <div class="card mb-4">
+            <div class="card-header"><h6 class="text-danger">Section 6 & 7 – MDQMS Specifics</h6></div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-12 mb-3">
+                        <label>Reviewer of Technical Files / Design Dossiers</label>
+                        {{ form.as_reviewer_of_technical_files }}
+                        {% if form.as_reviewer_of_technical_files.errors %}
+                            <div class="invalid-feedback d-block">{{ form.as_reviewer_of_technical_files.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-12 mb-3">
+                        <label>Author / Consultant for Technical Files</label>
+                        {{ form.as_author_of_technical_files }}
+                        {% if form.as_author_of_technical_files.errors %}
+                            <div class="invalid-feedback d-block">{{ form.as_author_of_technical_files.errors }}</div>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            {{ form.part_of_standardization_orgs }} <label>Standardization Orgs Participation</label>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check">
+                            {{ form.part_of_committees }} <label>Committee Participation</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Documents -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h6>Section 7 – Enclosures (Upload Documents)</h6>
+                <button type="button" class="btn btn-xs btn-outline-primary add-row" data-prefix="document">Add File</button>
+            </div>
+            <div class="card-body px-0 pt-0 pb-2">
+                {{ document.management_form }}
+                <div class="table-responsive">
+                    <table class="table table-formset mb-0">
+                        <thead>
+                            <tr>
+                                <th>Document Type</th>
+                                <th>Upload File</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="document-list">
+                            {% for f in document %}
+                            <tr>
+                                <td>{{ f.document_type }}
+                                    {% if f.document_type.errors %}
+                                        <div class="invalid-feedback d-block">{{ f.document_type.errors }}</div>
+                                    {% endif %}
+                                </td>
+                                <td>{{ f.file }}
+                                    {% if f.file.errors %}
+                                        <div class="invalid-feedback d-block">{{ f.file.errors }}</div>
+                                    {% endif %}
+                                </td>
+                                <td class="text-center">
+                                    {% if f.instance.pk %}
+                                        {{ f.DELETE }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Hidden Templates for JavaScript -->
+        <div style="display:none;">
+            <div id="lead_auditor-empty">
+                <tr class="formset-row">
+                    <td>{{ lead_auditor.empty_form.status }}</td>
+                    <td>{{ lead_auditor.empty_form.standard }}</td>
+                    <td>{{ lead_auditor.empty_form.reg_body }}</td>
+                    <td>{{ lead_auditor.empty_form.certificate_no }}</td>
+                    <td>{{ lead_auditor.empty_form.issue_date }}</td>
+                    <td>{{ lead_auditor.empty_form.industry_sector_approved }}</td>
+                    <td class="text-center"></td>
+                </tr>
+            </div>
+            <div id="education-empty">
+                <tr class="formset-row">
+                    <td>{{ education.empty_form.qualification_level }}</td>
+                    <td>{{ education.empty_form.year_of_completion }}</td>
+                    <td>{{ education.empty_form.duration }}</td>
+                    <td>{{ education.empty_form.relevant_subjects }}</td>
+                    <td>{{ education.empty_form.college_university_institute }}</td>
+                    <td class="text-center"></td>
+                </tr>
+            </div>
+            <div id="work-empty">
+                <tr class="formset-row">
+                    <td>{{ work.empty_form.period_from }}</td>
+                    <td>{{ work.empty_form.period_to }}</td>
+                    <td>{{ work.empty_form.company_location }}</td>
+                    <td>{{ work.empty_form.business_activity }}</td>
+                    <td>{{ work.empty_form.department_designation_duties }}</td>
+                    <td class="text-center"></td>
+                </tr>
+            </div>
+            <div id="training-empty">
+                <tr class="formset-row">
+                    <td>{{ training.empty_form.event_publication_name }}
+                        {{training.empty_form.s_no.as_hidden}}
+                    </td>
+                    <td>{{ training.empty_form.date }}</td>
+                    <td class="text-center"></td>
+                </tr>
+            </div>
+            <div id="audit-empty">
+                <tr class="formset-row">
+                    <td>{{ audit.empty_form.standard }}</td>
+                    <td>{{ audit.empty_form.no_of_audits_done }}</td>
+                    <td class="text-center"></td>
+                </tr>
+            </div>
+            <div id="document-empty">
+                <tr class="formset-row">
+                    <td>{{ document.empty_form.document_type }}</td>
+                    <td>{{ document.empty_form.file }}</td>
+                    <td class="text-center"></td>
+                </tr>
+            </div>
+        </div>
+
+        <div class="sticky-submit text-center">
+            <button type="submit" class="btn bg-gradient-primary w-50">Submit Final Application</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    document.querySelectorAll('.add-row').forEach(btn => {
+        btn.addEventListener('click', function() {
+            const prefix = this.dataset.prefix;
+            const totalForms = document.getElementById(`id_${prefix}-TOTAL_FORMS`);
+            const formIdx = parseInt(totalForms.value);
+            const emptyForm = document.getElementById(`${prefix}-empty`).innerHTML.replace(/__prefix__/g, formIdx);
+            document.getElementById(`${prefix}-list`).insertAdjacentHTML('beforeend', emptyForm);
+            totalForms.value = formIdx + 1;
+        });
+    });
+</script>
+{% endblock %}

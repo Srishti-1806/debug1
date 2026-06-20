@@ -1,0 +1,230 @@
+{% extends '../Common/Assets/base.html' %}
+{% load static %}
+{% block title %}{{ page_title }} - Auditor Qualification{% endblock %}
+
+{% block content %}
+
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/3.5.0/remixicon.min.css" rel="stylesheet">
+    <style>
+        .category-card {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        .category-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        .allocation-badge {
+            font-size: 1.25rem;
+            font-weight: bold;
+        }
+        .search-box {
+            position: relative;
+        }
+        .search-box input {
+            padding-left: 40px;
+        }
+        .search-box i {
+            position: absolute;
+            left: 12px;
+            top: 12px;
+            color: #999;
+        }
+    </style>
+
+<div class="container-fluid p-4">
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>{{ page_title }}</h2>
+            <p class="text-muted">Manage audit code categories and standards</p>
+        </div>
+        <a href="{% url 'audit_code_category_create' %}" class="btn btn-primary btn-lg">
+            <i class="ri-add-line"></i> Add Category
+        </a>
+    </div>
+ 
+    <!-- Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Categories</h6>
+                    <h3 class="text-primary">{{ total_categories }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="text-muted">Active Categories</h6>
+                    <h3 class="text-success">{{ active_categories }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+ 
+    <!-- Search Bar -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="d-flex gap-2">
+                <div class="search-box flex-grow-1">
+                    <i class="ri-search-line"></i>
+                    <input type="text" name="search" class="form-control" 
+                           placeholder="Search by code or category name..."
+                           value="{{ search_query }}">
+                </div>
+                <button type="submit" class="btn btn-primary">
+                    <i class="ri-search-line"></i> Search
+                </button>
+                {% if search_query %}
+                <a href="{% url 'audit_code_category_list' %}" class="btn btn-secondary">
+                    Clear
+                </a>
+                {% endif %}
+            </form>
+        </div>
+    </div>
+ 
+    <!-- Categories Grid -->
+    {% if category_stats %}
+    <div class="row">
+        {% for stat in category_stats %}
+        <div class="col-md-6 col-lg-4 mb-3">
+            <div class="card category-card h-100">
+                <div class="card-body">
+                    <!-- Header with Status -->
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <h6 class="card-title mb-1">
+                                {{ stat.category.code }}
+                            </h6>
+                            <p class="text-muted small">{{ stat.category.name }}</p>
+                        </div>
+                        <span class="badge {% if stat.category.is_active %}bg-success{% else %}bg-secondary{% endif %}">
+                            {% if stat.category.is_active %}Active{% else %}Inactive{% endif %}
+                        </span>
+                    </div>
+                    
+                    <!-- Description -->
+                    <p class="small text-secondary mb-3">
+                        {{ stat.category.description }}
+                    </p>
+                    
+                    <!-- Allocation Stats -->
+                    <div class="bg-light p-3 rounded mb-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <small class="text-muted d-block">Auditors Allocated</small>
+                                <span class="allocation-badge text-primary">{{ stat.allocation_count }}</span>
+                            </div>
+                            {% if stat.allocation_count > 0 %}
+                            <small class="text-muted text-center">
+                                {{ stat.allocation_count }} auditor{{ stat.allocation_count|pluralize }}
+                            </small>
+                            {% else %}
+                            <small class="text-muted">No allocations</small>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+ 
+                <!-- Action Buttons -->
+                <div class="card-footer bg-light">
+                    <div class="btn-group w-100" role="group">
+                        <!-- Edit Button -->
+                        <a href="{% url 'audit_code_category_edit' stat.category.id %}" 
+                           class="btn btn-sm btn-outline-primary" title="Edit category">
+                            <i class="ri-edit-line"></i> Edit
+                        </a>
+ 
+                        <!-- Toggle Button -->
+                        <form method="post" action="{% url 'audit_code_category_toggle' stat.category.id %}" 
+                              style="display: contents;">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-sm btn-outline-warning" 
+                                    title="{% if stat.category.is_active %}Deactivate{% else %}Activate{% endif %}">
+                                <i class="ri-refresh-line"></i>
+                            </button>
+                        </form>
+ 
+                        <!-- Delete Button -->
+                        {% if stat.allocation_count == 0 %}
+                        <button type="button" class="btn btn-sm btn-outline-danger" 
+                                data-bs-toggle="modal" 
+                                data-bs-target="#deleteModal"
+                                data-category-id="{{ stat.category.id }}"
+                                data-category-name="{{ stat.category.name }}"
+                                title="Delete category">
+                            <i class="ri-delete-line"></i> Delete
+                        </button>
+                        {% else %}
+                        <button type="button" class="btn btn-sm btn-outline-danger disabled" 
+                                title="Cannot delete - auditors assigned" disabled>
+                            <i class="ri-delete-line"></i>
+                        </button>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="alert alert-info">
+        <i class="ri-info-line"></i>
+        <strong>No categories found.</strong><br>
+        <a href="{% url 'audit_code_category_create' %}">Create the first category</a>
+    </div>
+    {% endif %}
+</div>
+ 
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">
+                    <i class="ri-alert-line"></i> Delete Category
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Are you sure you want to delete this category?</p>
+                <div class="alert alert-warning">
+                    <strong>Category:</strong> <span id="categoryName"></span><br>
+                    <strong>Action:</strong> This cannot be undone!
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    Cancel
+                </button>
+                <form method="post" id="deleteForm" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">
+                        <i class="ri-delete-line"></i> Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+ 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+<script>
+// Handle delete modal
+const deleteModal = document.getElementById('deleteModal');
+deleteModal.addEventListener('show.bs.modal', function(event) {
+    const button = event.relatedTarget;
+    const categoryId = button.getAttribute('data-category-id');
+    const categoryName = button.getAttribute('data-category-name');
+    
+    document.getElementById('categoryName').textContent = categoryName;
+    document.getElementById('deleteForm').action = `/auditor/code-categories/${categoryId}/delete/`;
+});
+</script>
+
+{% endblock content %}
+ 

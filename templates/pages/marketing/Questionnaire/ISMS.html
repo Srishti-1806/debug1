@@ -1,0 +1,924 @@
+<div class="container my-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+     <h4 class="mb-4">B072 (ISMS Questionnaire)</h4>
+
+    <!-- Filled By Text Display (hidden by default) -->
+    <!-- <div id="filled-by-wrapper">
+  <div id="filled-by-isms-content" style="display:none;">
+    <span class="fw-bold"><strong>Filled By:</strong></span>
+    <span id="filled-isms-by-value">lead_36</span>
+  </div>
+</div> -->
+  </div>
+  <h7 class="mb-4">DETAILS OF THE ORGANIZATION</h4>
+  <table class="table table-bordered" id="isms-table">
+    <thead class="thead-light">
+      <tr>
+        <th style="width: 30%">REQUIRED DETAILS</th>
+        <th style="width: 35%">MAIN SITE</th>
+        <th style="width: 35%">OTHER SITES</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Row 1 -->
+      <tr>
+        <td><strong>Number of servers</strong></td>
+        <td>
+          <select
+            class="form-control main-site-select js-site-select"
+            multiple
+            data-row="isms_row1" 
+            data-module="isms"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site 1">Site 1</option>
+            <option value="Site 2">Site 2</option>
+            <option value="Site 3">Site 3</option>
+          </select>
+          <div class="main-site-inputs-isms_row1 mt-2"></div>
+        </td>
+        <td>
+          <select
+            class="form-control other-site-select js-site-select"
+            multiple
+            data-row="isms_row1" 
+data-module="isms"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site A">Site A</option>
+            <option value="Site B">Site B</option>
+            <option value="Site C">Site C</option>
+          </select>
+          <div class="other-site-inputs-isms_row1 mt-2"></div>
+        </td>
+      </tr>
+ <tr>
+        <td><strong>Number of Effective Personal</strong></td>
+        <td>
+          <select
+            class="form-control main-site-select js-site-select"
+            multiple
+            data-row="isms_row11" 
+            data-module="isms"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site 1">Site 1</option>
+            <option value="Site 2">Site 2</option>
+            <option value="Site 3">Site 3</option>
+          </select>
+          <div class="main-site-inputs-isms_row11 mt-2"></div>
+        </td>
+        <td>
+          <select
+            class="form-control other-site-select js-site-select"
+            multiple
+            data-row="isms_row11" 
+data-module="isms"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site A">Site A</option>
+            <option value="Site B">Site B</option>
+            <option value="Site C">Site C</option>
+          </select>
+          <div class="other-site-inputs-isms_row11 mt-2"></div>
+        </td>
+      </tr>
+      <!-- Row 2 -->
+      <tr>
+        <td><strong>Number of workstations +PC + laptops</strong></td>
+        <td>
+          <select
+            class="form-control main-site-select js-site-select"
+            multiple
+            data-row="isms_row2"
+            data-module="isms"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site 1">Site 1</option>
+            <option value="Site 2">Site 2</option>
+            <option value="Site 3">Site 3</option>
+          </select>
+          <div class="main-site-inputs-isms_row2 mt-2"></div>
+        </td>
+        <td>
+          <select
+            class="form-control other-site-select js-site-select"
+            multiple
+            data-row="isms_row2"
+            data-module="isms"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site A">Site A</option>
+            <option value="Site B">Site B</option>
+            <option value="Site C">Site C</option>
+          </select>
+          <div class="other-site-inputs-isms_row2 mt-2"></div>
+        </td>
+      </tr>
+
+      <!-- Row 3 -->
+      <tr>
+        <td><strong>Number of application development, support and maintenance staff</strong></td>
+        <td>
+          <select
+            class="form-control main-site-select js-site-select"
+            multiple
+            data-row="isms_row3"
+            data-module="isms"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site 1">Site 1</option>
+            <option value="Site 2">Site 2</option>
+            <option value="Site 3">Site 3</option>
+          </select>
+          <div class="main-site-inputs-isms_row3 mt-2"></div>
+        </td>
+        <td>
+          <select
+            class="form-control other-site-select js-site-select"
+            multiple
+            data-row="isms_row3"
+            data-module="isms"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site A">Site A</option>
+            <option value="Site B">Site B</option>
+            <option value="Site C">Site C</option>
+          </select>
+          <div class="other-site-inputs-isms_row3 mt-2"></div>
+        </td>
+      </tr>
+<!-- Row 4 -->
+      <tr>
+        <td><strong>Number of Switches</strong></td>
+        <td>
+          <select
+            class="form-control main-site-select js-site-select"
+            multiple
+            data-row="row4"
+            data-module="isms"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site 1">Site 1</option>
+            <option value="Site 2">Site 2</option>
+            <option value="Site 3">Site 3</option>
+          </select>
+          <div class="main-site-inputs-row4 mt-2"></div>
+        </td>
+        <td>
+          <select
+            class="form-control other-site-select js-site-select"
+            multiple
+            data-row="row4"
+            data-module="isms"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site A">Site A</option>
+            <option value="Site B">Site B</option>
+            <option value="Site C">Site C</option>
+          </select>
+          <div class="other-site-inputs-row4 mt-2"></div>
+        </td>
+      </tr>
+<!-- Row 5 -->
+      <tr>
+        <td><strong>Number and Name of Firewalls</strong></td>
+        <td>
+          <select
+            class="form-control main-site-select js-site-select"
+            multiple
+            data-row="row5"
+            data-module="isms"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site 1">Site 1</option>
+            <option value="Site 2">Site 2</option>
+            <option value="Site 3">Site 3</option>
+          </select>
+          <div class="main-site-inputs-row5 mt-2"></div>
+        </td>
+        <td>
+          <select
+            class="form-control other-site-select js-site-select"
+            multiple
+            data-row="row5"
+            data-module="isms"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site A">Site A</option>
+            <option value="Site B">Site B</option>
+            <option value="Site C">Site C</option>
+          </select>
+          <div class="other-site-inputs-row5 mt-2"></div>
+        </td>
+      </tr>
+<!-- Row 6 -->
+      <tr>
+        <td><strong>Number of Routers</strong></td>
+        <td>
+          <select
+            class="form-control main-site-select js-site-select"
+            multiple
+            data-row="row6"
+            data-module="isms"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site 1">Site 1</option>
+            <option value="Site 2">Site 2</option>
+            <option value="Site 3">Site 3</option>
+          </select>
+          <div class="main-site-inputs-row6 mt-2"></div>
+        </td>
+        <td>
+          <select
+            class="form-control other-site-select js-site-select"
+            multiple
+            data-row="row6"
+            data-module="isms"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site A">Site A</option>
+            <option value="Site B">Site B</option>
+            <option value="Site C">Site C</option>
+          </select>
+          <div class="other-site-inputs-row6 mt-2"></div>
+        </td>
+      </tr>
+<!-- Row 7 -->
+      <tr>
+        <td><strong>Number of IDS/IPS</strong></td>
+        <td>
+          <select
+            class="form-control main-site-select js-site-select"
+            multiple
+            data-row="row7"
+            data-module="isms"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site 1">Site 1</option>
+            <option value="Site 2">Site 2</option>
+            <option value="Site 3">Site 3</option>
+          </select>
+          <div class="main-site-inputs-row7 mt-2"></div>
+        </td>
+        <td>
+          <select
+            class="form-control other-site-select js-site-select"
+            multiple
+            data-row="row7"
+            data-module="isms"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site A">Site A</option>
+            <option value="Site B">Site B</option>
+            <option value="Site C">Site C</option>
+          </select>
+          <div class="other-site-inputs-row7 mt-2"></div>
+        </td>
+      </tr>
+<!-- Row 8 -->
+      <tr>
+        <td><strong>Name and Number of Network & encryption technology</strong></td>
+        <td>
+          <select
+            class="form-control main-site-select js-site-select"
+            multiple
+            data-row="row8"
+            data-module="isms"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site 1">Site 1</option>
+            <option value="Site 2">Site 2</option>
+            <option value="Site 3">Site 3</option>
+          </select>
+          <div class="main-site-inputs-row8 mt-2"></div>
+        </td>
+        <td>
+          <select
+            class="form-control other-site-select js-site-select"
+            multiple
+            data-row="row8"
+            data-module="isms"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site A">Site A</option>
+            <option value="Site B">Site B</option>
+            <option value="Site C">Site C</option>
+          </select>
+          <div class="other-site-inputs-row8 mt-2"></div>
+        </td>
+      </tr>
+<!-- Row 9 -->    
+      <tr>
+        <td><strong>Is there any local, regional standard effecting</strong></td>
+        <td>
+          <select
+            class="form-control main-site-select js-site-select"
+            multiple
+            data-row="row9"
+            data-module="isms"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site 1">Site 1</option>
+            <option value="Site 2">Site 2</option>
+            <option value="Site 3">Site 3</option>
+          </select>
+          <div class="main-site-inputs-row9 mt-2"></div>
+        </td>
+        <td>
+          <select
+            class="form-control other-site-select js-site-select"
+            multiple
+            data-row="row9"
+            data-module="isms"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site A">Site A</option>
+            <option value="Site B">Site B</option>
+            <option value="Site C">Site C</option>
+          </select>
+          <div class="other-site-inputs-row9 mt-2"></div>
+        </td>
+      </tr>
+
+      <!-- Row 10 -->    
+      <tr>
+        <td><strong>Sector Specific Risk</strong></td>
+        <td>
+          <select
+            class="form-control main-site-select js-site-select"
+            multiple
+            data-row="row10"
+            data-module="isms"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site 1">Site 1</option>
+            <option value="Site 2">Site 2</option>
+            <option value="Site 3">Site 3</option>
+          </select>
+          <div class="main-site-inputs-row10 mt-2"></div>
+        </td>
+        <td>
+          <select
+            class="form-control other-site-select js-site-select"
+            multiple
+            data-row="row10"
+            data-module="isms"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site A">Site A</option>
+            <option value="Site B">Site B</option>
+            <option value="Site C">Site C</option>
+          </select>
+          <div class="other-site-inputs-row10 mt-2"></div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+
+
+<div class="container my-5">
+  <h4 class="mb-4">Business Activities and IT Management Risk Assessment</h4>
+  <table class="table table-bordered">
+    <thead class="thead-light">
+      <tr>
+        <th style="width: 35%">Business Activities and Functions</th>
+        <th style="width: 55%">Select from dropdown</th>
+        <th style="width: 10%">Risk Rating</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Business Rows -->
+      <tr>
+        <td>Type(s) of business and regulatory requirements</td>
+        <td>
+          <select class="form-control form-control-sm risk-select" data-target="business1">
+            <option value="">-- Select --</option>
+            <option value="1">Organization works in non-critical business sectors and non-regulated sectors [1]</option>
+            <option value="2">Organization has customers in critical business sectors [2]</option>
+            <option value="3">Organization works in critical business sectors [3]</option>
+          </select>
+        </td>
+        <td><input type="text" readonly class="form-control form-control-sm always-readonly" id="business1" /></td>
+      </tr>
+
+      <tr>
+        <td>Process and tasks</td>
+        <td>
+          <select class="form-control form-control-sm risk-select" data-target="business2">
+            <option value="">-- Select --</option>
+            <option value="1">Standard processes with repetitive tasks, few products or services [1]</option>
+            <option value="2">Standard but non-repetitive processes, high number of products or services [2]</option>
+            <option value="3">Complex processes, many products, multiple business units [3]</option>
+          </select>
+        </td>
+        <td><input type="text" readonly class="form-control form-control-sm always-readonly" id="business2" /></td>
+      </tr>
+
+      <tr>
+        <td>Level of establishment of the MS</td>
+        <td>
+          <select class="form-control form-control-sm risk-select" data-target="business3">
+            <option value="">-- Select --</option>
+            <option value="1">ISMS is well established or other MS in place [1]</option>
+            <option value="2">Some MS elements implemented [2]</option>
+            <option value="3">No MS in place, ISMS new and not established [3]</option>
+          </select>
+        </td>
+        <td><input type="text" readonly class="form-control form-control-sm always-readonly" id="business3" /></td>
+      </tr>
+
+      <!-- IT Header -->
+      <tr class="thead-light">
+        <th colspan="3" class="text-center">IT Management</th>
+      </tr>
+
+      <!-- IT Rows -->
+      <tr>
+        <td>IT infrastructure complexity</td>
+        <td>
+          <select class="form-control form-control-sm risk-select" data-target="it1">
+            <option value="">-- Select --</option>
+            <option value="1">Few or highly standardized IT platforms, servers, operating systems, databases, networks, etc. [1]</option>
+            <option value="2">Several different IT platforms, servers, operating systems, databases, networks [2]</option>
+            <option value="3">Many different IT platforms, servers, operating systems, databases, network [3]</option>
+          </select>
+        </td>
+        <td><input type="text" readonly class="form-control form-control-sm always-readonly" id="it1" /></td>
+      </tr>
+
+      <tr>
+        <td>Dependency on outsourcing and suppliers</td>
+        <td>
+          <select class="form-control form-control-sm risk-select" data-target="it2">
+            <option value="">-- Select --</option>
+            <option value="1">Little or no dependency on outsourcing/suppliers [1]</option>
+            <option value="2">Some dependency on outsourcing/suppliers [2]</option>
+            <option value="3">High dependency with large impact [3]</option>
+          </select>
+        </td>
+        <td><input type="text" readonly class="form-control form-control-sm always-readonly" id="it2" /></td>
+      </tr>
+
+      <tr>
+        <td>Information System development</td>
+        <td>
+          <select class="form-control form-control-sm risk-select" data-target="it3">
+            <option value="">-- Select --</option>
+            <option value="1">None or very limited in-house system development [1]</option>
+            <option value="2">Some in-house/outsourced system development [2]</option>
+            <option value="3">Extensive system development [3]</option>
+          </select>
+        </td>
+        <td><input type="text" readonly class="form-control form-control-sm always-readonly" id="it3" /></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="container my-5">
+  <div class="row">
+   <div class="col-md-6 mb-3">
+      <label for="excluded_control">Please mention the excluded controls of ISMS and/or PIMS (if any)</label>
+       <select class="form-control form-control-sm" id="excluded_control" name="excluded_control">
+            <option value="">-- Select --</option>
+            <option value="Yes">Yes</option>
+            <option value="No">No</option>
+          </select>
+    </div>
+    <div class="col-md-6 mb-3">
+      <label for="privacy_regulations">Please list the privacy regulations relevant to your scope of work.</label>
+      <input type="text" class="form-control" id="privacy_regulations" name="privacy_regulations">
+    </div>
+ </div>
+</div>
+
+<div class="container text-end my-4">
+  <button class="btn btn-danger" data-toggle="modal" data-target="#ismsAuditModal">
+ <i class="fas fa-lock mr-1"></i> Save ISMS
+</button>
+
+</div>
+<!-- ISMS Audit Notes Modal -->
+<div class="modal fade" id="ismsAuditModal" tabindex="-1" role="dialog" aria-labelledby="ismsAuditModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="ismsAuditModalLabel">ISMS Audit Notes</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <h6 class="mb-3"><strong>Note(s):</strong></h6>
+        <ol>
+          <li>Kindly provide access to internal audit reports and independent information security review reports during audit.</li>
+          <li>For BSCIC to accept your contract, your organization should have operated through at least one management review and one internal ISMS audit covering the scope of certification.</li>
+          <li>If the organization conducts all activities remotely, the certification document must indicate that no activities occur at a defined physical location.</li>
+          <li>Provide the list of office locations, cloud environments and data centers that store, process or transmit information covered under this certification</li>
+          <li>Provide a list of applications that are involved in storing, processing or transmitting information covered under this certification</li>
+          <li>Provide a list of assets, databases, data storage locations etc.</li>
+          <li>Provide a high-level network diagram for in-scope environment</li>
+          <li>Provide detailed network diagram(s) that cover the following:
+          <ul class="mb-0">
+            <li>All boundaries of the in-scope environment</li>
+            <li>Any network segmentation points which are used to reduce scope of the Audit</li>
+            <li>Boundaries between trusted and un-trusted networks</li>
+            <li>Wireless (if available) and wired networks</li>
+            <li>All other connection points applicable to the Audit</li>
+            <li>Ensure the diagram(s) includes enough detail to clearly understand how each communication point functions and is secured</li>
+          </ul></li>
+          <li>Provide data flow diagrams that explain storage, processing and transmission of converted information.</li>
+          <li>Provide a copy of SOA (Statement of Applicability) which shall include the applicable controls, justification and exclusion (If any)</li>
+        </ol>
+
+        <div class="form-check mt-3">
+          <input class="form-check-input" type="checkbox" id="ismsAckCheckbox">
+          <label class="form-check-label" for="ismsAckCheckbox">
+            I acknowledge and confirm the above ISMS requirements.
+          </label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-primary" disabled id="ismsConfirmBtn">Confirm</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const ismsCheckbox = document.getElementById("ismsAckCheckbox");
+    const ismsBtn = document.getElementById("ismsConfirmBtn");
+
+    if (ismsCheckbox && ismsBtn) {
+      ismsCheckbox.addEventListener("change", function () {
+        ismsBtn.disabled = !this.checked;
+      });
+    }
+
+    ismsBtn.addEventListener("click", function () {
+      const result = { questions: {}, answers: {} };
+      const modulePrefix = "isms";
+
+      // Loop through ISMS table rows
+      document.querySelectorAll("#isms-table tbody tr").forEach(row => {
+        const questionLabel = row.cells[0].innerText.trim();
+
+        result.questions[questionLabel] = { mainSites: [], otherSites: [] };
+        result.answers[questionLabel] = { mainSites: {}, otherSites: {} };
+
+        // Main site
+        const mainSelect = row.querySelector("select.main-site-select");
+        const rowId = mainSelect.dataset.row;
+        const mainInputDiv = row.querySelector("div.main-site-inputs-" + rowId);
+        const mainSelectedOptions = Array.from(mainSelect.selectedOptions).map(o => o.value);
+
+        result.questions[questionLabel].mainSites = mainSelectedOptions;
+        mainSelectedOptions.forEach(site => {
+          const dataSite = `${modulePrefix}_${site.replace(/\s+/g, '_')}`;
+          const input = mainInputDiv.querySelector(`input[data-site="${dataSite}"]`);
+          result.answers[questionLabel].mainSites[site] = input ? input.value : "";
+        });
+
+        // Other site
+        const otherSelect = row.querySelector("select.other-site-select");
+        const otherInputDiv = row.querySelector("div.other-site-inputs-" + otherSelect.dataset.row);
+        const otherSelectedOptions = Array.from(otherSelect.selectedOptions).map(o => o.value);
+
+        result.questions[questionLabel].otherSites = otherSelectedOptions;
+        otherSelectedOptions.forEach(site => {
+          const dataSite = `${modulePrefix}_${site.replace(/\s+/g, '_')}`;
+          const input = otherInputDiv.querySelector(`input[data-site="${dataSite}"]`);
+          result.answers[questionLabel].otherSites[site] = input ? input.value : "";
+        });
+      });
+
+      // Business & IT
+      result.questions.businessAndIT = {};
+      result.answers.businessAndIT = {};
+      document.querySelectorAll(".risk-select").forEach(select => {
+        const targetId = select.dataset.target;
+        const questionText = select.closest("tr").cells[0].innerText.trim();
+        result.questions.businessAndIT[targetId] = questionText;
+        result.answers.businessAndIT[targetId] = select.value || "";
+      });
+
+      // Other fields
+      result.questions.excluded_control = "Please mention the excluded controls of ISMS and/or PIMS (if any)";
+      result.answers.excluded_control = document.getElementById("excluded_control").value || "";
+
+      result.questions.privacy_regulations = "Please list the privacy regulations relevant to your scope of work.";
+      result.answers.privacy_regulations = document.getElementById("privacy_regulations").value || "";
+
+      // ✅ Submit the result to backend as ISMS
+      const ismsData = {
+        lead_id: document.getElementById("lead_id")?.value || null,
+        id:b001c_id || null,
+        ISMS: {
+          Questions: result.questions,
+          Answers: result.answers
+        }
+      };
+
+      const formData = new FormData();
+      formData.append("data", JSON.stringify(ismsData));
+
+      $.ajax({
+        url: url,
+        type: "POST",
+        data: formData,
+        processData: false,
+        contentType: false,
+        headers: headers,
+        success: function (response) {
+          console.log("✅ ISMS saved", response);
+          $('#ismsAuditModal').modal('hide');
+          alert("ISMS section locked and saved.");
+        },
+        error: function (xhr, status, error) {
+          console.error("❌ ISMS save failed", error);
+          alert("Failed to save ISMS data.");
+        }
+      });
+    });
+  });
+</script>
+
+
+<script>
+  $(document).ready(function () {
+    $('.risk-select').on('change', function () {
+      const value = $(this).val();
+      const target = $(this).data('target');
+      $('#' + target).val(value);
+    });
+  });
+</script>
+
+
+
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  // ------------------ MAIN SITE LOGIC ------------------
+  const headerRaw = document.getElementById("header-data");
+  if (!headerRaw) return console.warn("⚠️ header-data not found");
+
+  let headerData;
+  try {
+    headerData = JSON.parse(headerRaw.textContent);
+  } catch (e) {
+    console.error("❌ Failed to parse header-data JSON:", e);
+    return;
+  }
+
+  const questionsObj = headerData?.Questions || {};
+  const answersObj = headerData?.Answers || {};
+
+  let mainSiteLabels = [];
+
+  // Find key where any question includes "main site"
+  for (let key in answersObj) {
+    const questions = questionsObj[key];
+
+    const hasMainSiteLabel = Array.isArray(questions) &&
+      questions.some(q => String(q).toLowerCase().includes("main site"));
+
+    if (hasMainSiteLabel && Array.isArray(answersObj[key])) {
+      mainSiteLabels = answersObj[key];
+      break;
+    }
+  }
+
+  if (!mainSiteLabels.length) {
+    console.warn("⚠️ No site labels found with 'main site'");
+  }
+
+  const cleanedMainSites = mainSiteLabels.map(label => label.replace(/\*/g, "").trim());
+  const mainSiteOptionsHTML = cleanedMainSites.map(label => `<option value="${label}">${label}</option>`).join("");
+
+  document.querySelectorAll('.main-site-select').forEach(select => {
+    select.innerHTML = mainSiteOptionsHTML;
+    $(select).select2(); // ✅ initialize select2
+   
+  });
+
+  // ------------------ OTHER SITE LOGIC ------------------
+const appendixRaw = document.getElementById("appendix1-data");
+if (!appendixRaw) return console.warn("⚠️ appendix1-data not found");
+
+let appendixData;
+try {
+  appendixData = JSON.parse(appendixRaw.textContent);
+} catch (e) {
+  console.error("❌ Failed to parse appendix1-data JSON:", e);
+  return;
+}
+
+const appendixQuestions = appendixData?.Questions || {};
+const appendixAnswers = appendixData?.Answers || {};
+
+const groups = [];
+
+for (let key in appendixQuestions) {
+  const questionArray = appendixQuestions[key];
+  if (!Array.isArray(questionArray) || questionArray.length === 0) continue;
+
+  // Use the first question as the heading label (like "Site Name" or "Temporary Site Location")
+  let headingLabel = questionArray[0].trim();
+  if (headingLabel === "Site Name") {
+    headingLabel = "Multiple Site Location";
+  }
+  const rows = appendixAnswers[key];
+  if (!Array.isArray(rows)) continue;
+
+  // Extract first column of each row as options
+  const options = rows
+    .filter(row => Array.isArray(row) && row.length > 0)
+    .map(row => row[0].replace(/\*/g, "").trim());
+
+  if (options.length > 0) {
+    groups.push({ label: headingLabel, options });
+  }
+}
+// Build HTML with optgroups
+let groupedOptionsHTML = "";
+groups.forEach(group => {
+  groupedOptionsHTML += `<optgroup label="${group.label}">`;
+  groupedOptionsHTML += group.options.map(site => `<option value="${site}">${site}</option>`).join("");
+  groupedOptionsHTML += `</optgroup>`;
+});
+
+document.querySelectorAll(".other-site-select").forEach(select => {
+  
+  // 🔁 Destroy existing Select2 instance if any
+  if ($(select).hasClass("select2-hidden-accessible")) {
+    $(select).select2("destroy");
+  }
+
+  // 💥 Overwrite old options
+  select.innerHTML = groupedOptionsHTML;
+
+  // 🔁 Re-initialize with new data
+  $(select).select2({
+    placeholder: "Select site(s)",
+    width: 'resolve'
+  });
+
+});
+
+});
+</script>
+
+{% if b001_data.ISMS %}
+    {{ b001_data.ISMS|json_script:"isms-data" }}
+{% elif b001c_data.ISMS %}
+    {{ b001c_data.ISMS|json_script:"isms-data" }}
+{% else %}
+    <script id="isms-data" type="application/json">{}</script>
+{% endif %}
+
+<script>
+  const ismsData = JSON.parse(document.getElementById("isms-data")?.textContent || "{}");
+  const filledIsmsBy = ismsData.FilledBy;
+    if (filledIsmsBy && filledIsmsBy.name) {
+  const filledIsmsByWrapper = document.getElementById("filled-by-wrapper");
+  const filledIsmsByValue = document.getElementById("filled-isms-by-value");
+
+  if (filledIsmsByWrapper && filledIsmsByValue) {
+    filledIsmsByValue.textContent = `${filledIsmsBy.name} (${filledIsmsBy.type})`;
+
+    // ✅ Force visible by adding class
+    document.getElementById('filled-by-isms-content').style.display = 'inline-block';
+   
+  }
+}
+
+  function populateFormFromJSON(data, modulePrefix = "isms") {
+    // Loop through each question in the JSON
+    Object.keys(data.answers).forEach(questionLabel => {
+      const questionAnswer = data.answers[questionLabel];
+      const questionSites = data.questions[questionLabel] || {};
+
+      // Find the row that contains the question
+      const allRows = document.querySelectorAll("#isms-table tbody tr");
+      let matchedRow = null;
+      allRows.forEach(row => {
+        const label = row.cells[0].innerText.trim();
+        if (label === questionLabel) {
+          matchedRow = row;
+        }
+      });
+
+      if (!matchedRow) return;
+
+    // Set main site values
+const mainSelect = matchedRow.querySelector("select.main-site-select");
+const rowId = mainSelect?.dataset?.row;
+const mainInputDiv = matchedRow.querySelector("div.main-site-inputs-" + rowId);
+
+if (mainSelect && questionSites.mainSites) {
+  $(mainSelect).val(questionSites.mainSites).trigger("change");
+
+  // 🔥 Manually generate the inputs
+  renderSiteInputs(mainInputDiv, questionSites.mainSites, `${rowId}_main`, modulePrefix);
+
+  // ✅ Now safely populate values
+  questionSites.mainSites.forEach(site => {
+    const dataSite = `${modulePrefix}_${site.replace(/\s+/g, '_')}`;
+    const input = mainInputDiv.querySelector(`input[data-site="${dataSite}"]`);
+    if (input) input.value = questionAnswer.mainSites[site] || "";
+  });
+}
+
+
+      // Set other site values
+const otherSelect = matchedRow.querySelector("select.other-site-select");
+const otherRowId = otherSelect?.dataset?.row;
+const otherInputDiv = matchedRow.querySelector("div.other-site-inputs-" + otherRowId);
+
+if (otherSelect && questionSites.otherSites) {
+  $(otherSelect).val(questionSites.otherSites).trigger("change");
+
+  // 🔥 Manually generate inputs
+  renderSiteInputs(otherInputDiv, questionSites.otherSites, `${otherRowId}_other`, modulePrefix);
+
+  // ✅ Now populate values
+  questionSites.otherSites.forEach(site => {
+    const dataSite = `${modulePrefix}_${site.replace(/\s+/g, '_')}`;
+    const input = otherInputDiv.querySelector(`input[data-site="${dataSite}"]`);
+    if (input) input.value = questionAnswer.otherSites[site] || "";
+  });
+}
+
+    });
+
+    // Business & IT
+    if (data.answers.businessAndIT) {
+      Object.keys(data.answers.businessAndIT).forEach(key => {
+        const select = document.querySelector(`select.risk-select[data-target="${key}"]`);
+       if (select) {
+  const value = data.answers.businessAndIT[key];
+  select.value = value;
+
+  // Delay trigger to ensure DOM is ready
+  setTimeout(() => {
+    $(select).trigger('change');
+    // console.log(`✅ triggered change for ${key} with value ${value}`);
+  }, 50);
+}
+
+      });
+    }
+
+    // Text fields
+    document.getElementById("excluded_control").value = data.answers.excluded_control || "";
+    document.getElementById("privacy_regulations").value = data.answers.privacy_regulations || "";
+  }
+
+  document.addEventListener("DOMContentLoaded", function () {
+    // console.log("📄 Populating ISMS form from JSON data...",ismsData);
+    if (ismsData?.Questions && ismsData?.Answers) {
+      populateFormFromJSON({
+        questions: ismsData.Questions,
+        answers: ismsData.Answers
+      },
+      "isms");
+    } else {
+      console.warn("⚠️ No ENMS data to populate.");
+    }
+  });
+  // Example call
+  // populateFormFromJSON(loadedJsonData, "isms");
+</script>
+
+
+

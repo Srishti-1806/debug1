@@ -1,0 +1,290 @@
+{% load static %}
+<div class="b004-standard">
+	<div class="b004-document-header">
+		<div class="b004-brand-heading">
+			<img class="b004-brand-logo" src="{{ b004_logo_src|default:'/static/img/logo.jpg' }}" alt="BSCIC">
+			<div class="b004-company-name">BSCIC CERTIFICATIONS PRIVATE LIMITED</div>
+		</div>
+		<table class="b004-doc-meta-table">
+			<tr>
+				<td class="b004-form-title" colspan="4">B004 Version History</td>
+			</tr>
+			<tr>
+				<td class="b004-meta-label">Issue No.</td>
+				<td class="b004-meta-value">02</td>
+				<td class="b004-meta-label">Effective Date</td>
+				<td class="b004-meta-value">01.04.2025</td>
+			</tr>
+			<tr>
+				<td class="b004-meta-label">Revision No.</td>
+				<td class="b004-meta-value">03</td>
+				<td class="b004-meta-label">Page No.</td>
+				<td class="b004-meta-value"><span class="page-number">1</span></td>
+			</tr>
+		</table>
+	</div>
+
+	<div class="b004-title-strip">
+		<div class="b004-main-title">AUDIT PLAN</div>
+		<div class="b004-prepared-box">PREPARED ON: {{ form_instance.prepared_on|date:"d.m.Y"|default:"" }}</div>
+	</div>
+
+	<table class="b004-main-table">
+		<tr><th>CLIENT NAME</th><td colspan="3">{{ form_instance.company_name|default:form_instance.client_representative|default:"" }}</td></tr>
+		<tr><th>MAIN SITE ADDRESS</th><td colspan="3">{{ form_instance.address|default_if_none:""|linebreaksbr }}</td></tr>
+		{% if form_instance.multisite_address %}
+		<tr><th>MULTISITE ADDRESS</th><td colspan="3">{{ form_instance.multisite_address|default_if_none:""|linebreaksbr }}</td></tr>
+		{% endif %}
+		<tr>
+			<th>CLIENT PERMANENT NUMBER (CPN)</th><td>{{ form_instance.cpn|default:"" }}</td>
+			<th>AUDIT REPORT NUMBER (ARN)</th><td>{{ form_instance.arn|default:"" }}</td>
+		</tr>
+		<tr>
+			<th>OPERATING SHIFT(S)</th><td>{{ form_instance.operating_shifts|default:"" }}</td>
+			<th>MS STANDARDS</th><td>{{ form_instance.ms_standards|default:"" }}</td>
+		</tr>
+		<tr>
+			<th>OPENING MEETING DATE/ TIME</th><td>{{ form_instance.opening_meeting|date:"d/m/Y H:i"|default:"" }}</td>
+			<th>CLOSING MEETING DATE/TIME</th><td>{{ form_instance.closing_meeting|date:"d/m/Y H:i"|default:"" }}</td>
+		</tr>
+		<tr>
+			<th>CLIENT&rsquo;S REPRESENTATIVE</th><td>{{ form_instance.client_representative|default:"" }}</td>
+			<th>AUDIT PLAN MAN DAY</th><td>{{ form_instance.audit_plan_man_day|default:"" }}</td>
+		</tr>
+		<tr>
+			<th>AUDIT MODE (ONSITE/ REMOTE/ HYBRID)<br><span class="b004-note-inline">Note: In case of remote or hybrid audit, kindly mention the ICT tools used</span></th>
+			<td>{{ form_instance.audit_mode|default:"" }}{% if form_instance.ict_tools %}<br>{{ form_instance.ict_tools }}{% endif %}</td>
+			<th>AUDIT CYCLE<br>(Stage-1/ Stage-2/ SA/ REA/ SPA/ TA)<br><span class="b004-note-inline">Note: State reason, if the audit is SPA</span></th>
+			<td>{{ form_instance.audit_cycle|default:"" }}{% if form_instance.spa_reason %}<br>{{ form_instance.spa_reason|default_if_none:""|linebreaksbr }}{% endif %}</td>
+		</tr>
+		<tr><th>AUDIT SCOPE</th><td colspan="3">{{ form_instance.audit_scope|default_if_none:""|linebreaksbr }}</td></tr>
+	</table>
+
+	<div class="b004-section-heading">AUDIT TEAM</div>
+	<table class="b004-main-table">
+		<tr><th>Team Leader</th><td>{{ form_instance.team_leader|default:"" }}</td></tr>
+		<tr><th>Co-Auditor(s)</th><td>{{ form_instance.co_auditors|default_if_none:""|linebreaksbr }}</td></tr>
+		<tr><th>Technical Expert (if any) *</th><td>{{ form_instance.technical_expert|default:"" }}</td></tr>
+		<tr><th>Audit Observer (If any) *<br><span class="b004-note-inline">Also mention role of Observer</span></th><td>{{ form_instance.audit_observer|default_if_none:""|linebreaksbr }}</td></tr>
+	</table>
+
+	{% if objectives.criteria_regular or objectives.criteria_spa %}
+	<table class="b004-main-table b004-objective-table">
+		<tr><th colspan="2" class="b004-center">Audit Criteria</th></tr>
+		{% if objectives.criteria_regular %}
+		<tr>
+			<td class="b004-check"><span class="b004-checkbox">X</span></td>
+			<td><strong>For Stage 1, Stage 2, SA &amp; REA:</strong>
+				<ul>
+					<li>Relevant Standards Requirements</li>
+					<li>Applicable relevant legal &amp; other requirements.</li>
+					<li>Requirement of Organization&rsquo;s procedures &amp; documented information in line with the respective standards.</li>
+					<li>Other documents may be required for certification relevant to the function of the AIMS performed. (AIMS Specific)</li>
+					<li>Audit criteria may be expanded to include comparison of controls additional to ISO/IEC 42001:2023, Annex A. (AIMS Specific)</li>
+				</ul>
+			</td>
+		</tr>
+		{% endif %}
+		{% if objectives.criteria_spa %}
+		<tr>
+			<td class="b004-check"><span class="b004-checkbox">X</span></td>
+			<td><strong>For SPA Audit:</strong>
+				<ul>
+					<li>Verification of the amended documentation of the client's management system after the changes are made</li>
+					<li>Verification the effectiveness of implementation of corrective actions of Major NC by client organization along with objective evidence verification.</li>
+				</ul>
+			</td>
+		</tr>
+		{% endif %}
+	</table>
+	{% endif %}
+
+	{% if objectives.stage1 or objectives.stage2 or objectives.surveillance or objectives.recertification or objectives.spa %}
+	<table class="b004-main-table b004-objective-table">
+		<tr><th colspan="2" class="b004-center">Audit Objective</th></tr>
+		{% if objectives.stage1 %}
+		<tr>
+			<td class="b004-check"><span class="b004-checkbox">X</span></td>
+			<td><strong>For Stage 1 Audit:</strong>
+				<ul>
+					<li>Is to evaluate the effectiveness of the organization&rsquo;s implemented management system for the below criteria covering the following:</li>
+					<li>review the client&rsquo;s management system documented information</li>
+					<li>Assess the client's specific conditions and engage in discussions with the client's team to evaluate their readiness for stage 2</li>
+					<li>Review the client's status and comprehension of the standard's requirements, particularly in relation to identifying key performance indicators or significant aspects, processes, objectives, and the functioning of the management system</li>
+					<li>Gather essential information regarding the scope of the management system, including:
+						<ul>
+							<li>The client's site(s)</li>
+							<li>Processes and equipment utilized</li>
+							<li>Levels of controls established, especially for multisite clients</li>
+							<li>Applicable statutory and regulatory requirements</li>
+						</ul>
+					</li>
+					<li>Review the resource allocation for stage 2 and finalize the details of stage 2 with the client</li>
+					<li>Gain a thorough understanding of the client&rsquo;s management system and site operations in relation to the management system standard or other normative document to effectively plan for stage 2</li>
+					<li>Assess whether internal audits and management reviews are being planned and conducted and ensure that the level of management system implementation confirms the client's readiness for stage 2.</li>
+					<li>Additional objectives for food Safety MS Standard Audits
+						<ul>
+							<li>Assess FSMS readiness for Stage 2, including PRPs, hazard controls, legal compliance, and alignment with the food safety policy.</li>
+							<li>Evaluate FSMS implementation, validation, verification, and communication effectiveness.</li>
+							<li>Review documentation, site scope, processes, and resource allocation for Stage 2 planning.</li>
+							<li>Verify internal audits, management reviews, and overall system preparedness.</li>
+							<li>Identify additional information or actions needed before Stage 2.</li>
+						</ul>
+					</li>
+				</ul>
+			</td>
+		</tr>
+		{% endif %}
+		{% if objectives.stage2 %}
+		<tr>
+			<td class="b004-check"><span class="b004-checkbox">X</span></td>
+			<td><strong>For Stage II Audit:</strong>
+				<ul>
+					<li>Is to evaluate the implementation including the effectiveness of the organization&rsquo;s implemented management system for the below criteria covering the following:</li>
+					<li>Information and evidence about conformity to all requirements of the applicable management system standard or other normative documents</li>
+					<li>Performance monitoring, measuring, reporting and reviewing against key performance objectives and targets (consistent with the expectations in the applicable management system standard or other normative document)</li>
+					<li>Organization&rsquo;s management system ability and its performance regarding meeting of applicable statutory, regulatory and contractual requirements</li>
+					<li>operational control of the organization&rsquo;s processes</li>
+					<li>Internal auditing and management review</li>
+					<li>Management responsibility for the client&rsquo;s policies.</li>
+					<li>Additional objectives for food Safety MS Standard Audits
+						<ul>
+							<li>Confirm compliance with applicable food safety legislation.</li>
+							<li>Evaluate hazard analysis, control measures, and PRP implementation per regulatory and certification requirements.</li>
+							<li>Assess FSMS validation, verification, and continuous improvement effectiveness.</li>
+							<li>Ensure at least 50% of the audit focuses on operational food safety planning and PRP/control measure implementation.</li>
+						</ul>
+					</li>
+					<li>Verify that the client has identified the necessary controls based on a risk assessment and to evaluate whether the established information security objectives have been met (ISMS Specific)</li>
+					<li>Determining the effectiveness of the AI management system (AIMS Specific)</li>
+					<li>Ensuring that the client, based on the risk assessment, has identified the necessary controls (AIMS Specific)</li>
+				</ul>
+			</td>
+		</tr>
+		{% endif %}
+		{% if objectives.surveillance %}
+		<tr>
+			<td class="b004-check"><span class="b004-checkbox">X</span></td>
+			<td><strong>For Surveillance Audit:</strong>
+				<ul>
+					<li>Is to evaluate the effectiveness for maintenance of the organization&rsquo;s implemented management system for the below criteria covering the following:</li>
+					<li>Internal audits and management review</li>
+					<li>A review of actions taken on nonconformities identified during the previous audit</li>
+					<li>complaints handling</li>
+					<li>Effectiveness of the management system with regard to achieving the certified client&rsquo;s objectives and the intended results of the respective management system(s)</li>
+					<li>Progress of planned activities aimed at continual improvement;</li>
+					<li>Continuing operational control</li>
+					<li>Review of any changes</li>
+					<li>Use of marks and/or any other reference to certification</li>
+					<li>Additional objectives for food Safety MS Standard Audits
+						<ul>
+							<li>Confirm compliance with applicable food safety legislation.</li>
+							<li>Evaluate hazard analysis, control measures, and PRP implementation per regulatory and certification requirements.</li>
+							<li>Assess FSMS validation, verification, and continuous improvement effectiveness.</li>
+							<li>Ensure at least 50% of the audit focuses on operational food safety planning and PRP/control measure implementation.</li>
+						</ul>
+					</li>
+					<li>verify that the client has identified the necessary controls based on a risk assessment and to evaluate whether the established information security objectives have been met (ISMS Specific).</li>
+					<li>Determining the effectiveness of the AI management system (AIMS Specific)</li>
+					<li>Ensuring that the client, based on the risk assessment, has identified the necessary controls (AIMS Specific)</li>
+				</ul>
+			</td>
+		</tr>
+		{% endif %}
+		{% if objectives.recertification %}
+		<tr>
+			<td class="b004-check"><span class="b004-checkbox">X</span></td>
+			<td><strong>For Recertification:</strong>
+				<ul>
+					<li>Is to evaluate the effectiveness of the organization&rsquo;s implemented management system for the below criteria covering the following:</li>
+					<li>The effectiveness of the management system in its entirety in the light of internal and external changes and its continued relevance and applicability to the scope of certification</li>
+					<li>Demonstrated commitment to maintain the effectiveness and improvement of the management system in order to enhance overall performance</li>
+					<li>The effectiveness of the management system with regard to achieving the certified client&rsquo;s objectives and the intended results of the respective management system(s)</li>
+					<li>Use of marks and/or any other reference to certification</li>
+					<li>Confirming that the organization meets all applicable food safety legislation.</li>
+					<li>Additional objectives for food Safety MS Standard Audits
+						<ul>
+							<li>Confirm compliance with applicable food safety legislation.</li>
+							<li>Evaluate hazard analysis, control measures, and PRP implementation per regulatory and certification requirements.</li>
+							<li>Assess FSMS validation, verification, and continuous improvement effectiveness.</li>
+							<li>Ensure at least 50% of the audit focuses on operational food safety planning and PRP/control measure implementation.</li>
+						</ul>
+					</li>
+					<li>verify that the client has identified the necessary controls based on a risk assessment and to evaluate whether the established information security objectives have been met (ISMS Specific).</li>
+					<li>Determining the effectiveness of the AI management system (AIMS Specific)</li>
+					<li>Ensuring that the client, based on the risk assessment, has identified the necessary controls (AIMS Specific)</li>
+				</ul>
+			</td>
+		</tr>
+		{% endif %}
+		{% if objectives.spa %}
+		<tr>
+			<td class="b004-check"><span class="b004-checkbox">X</span></td>
+			<td><strong>For SPA</strong>
+				<ul>
+					<li>To assess the conformity of changes done by client organization</li>
+					<li>To assess and verify the effectiveness of the closure of Major NC raised during previous audit.</li>
+				</ul>
+			</td>
+		</tr>
+		{% endif %}
+		</table>
+	{% endif %}
+
+		{% if schedule_rows and schedule_rows|length %}
+		<table class="b004-main-table b004-schedule-table">
+		<colgroup>
+			<col style="width: 17%;">
+			<col style="width: 39%;">
+			<col style="width: 22%;">
+			<col style="width: 22%;">
+		</colgroup>
+		<thead>
+			<tr>
+				<th style="width: 17%;">Date</th>
+				<th style="width: 39%;">Client Function/ Processes</th>
+				<th style="width: 22%;">Allocated Auditor</th>
+				<th style="width: 22%;">Start &amp; End Time<br>(For each function) *</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for row in schedule_rows %}
+				<tr>
+					<td style="width: 17%;">{{ row.formatted_date|default:"" }}</td>
+					<td style="width: 39%;">
+						<span class="b004-process-text">{{ row.process|default_if_none:""|linebreaksbr }}</span>
+						{% if row.clause %}
+							<br><span class="b004-clause-text">{{ row.clause|linebreaksbr }}</span>
+						{% endif %}
+					</td>
+					<td style="width: 22%;">{{ row.auditor|default:"" }}</td>
+					<td style="width: 22%;">{{ row.time|default:"" }}</td>
+				</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+		{% endif %}
+
+	<table class="b004-main-table">
+		<tr><th>Client&rsquo;s applicable Legal and other requirements</th><td>{{ form_instance.legal_requirements|default_if_none:""|linebreaksbr }}</td></tr>
+	</table>
+
+	<div class="b004-notes-block">
+		<div class="b004-notes-heading">IMPORTANT NOTES</div>
+		<div class="b004-notes-list">
+			<div class="b004-note-row"><span class="b004-note-marker">1</span><p>{{ form_instance.lunch_arrangement_note|default:"Team would like to confirm to normal company&rsquo;s lunch arrangement. 30 minutes are expected time frame for the same." }}</p></div>
+			<div class="b004-note-row"><span class="b004-note-marker">2</span><p>Official language of the audit will be {{ form_instance.official_language|default:"English" }} unless required for local language with the operator.</p></div>
+			<div class="b004-note-row"><span class="b004-note-marker">3</span><p>{{ form_instance.multi_unit_note|default:"In case of more than one unit, please allocate the timing in such a way that it covers all units" }}</p></div>
+			<div class="b004-note-row"><span class="b004-note-marker">4</span><p>{{ form_instance.night_shift_note|default:"Night shift to be audited (if applicable) if night shift audit is not feasible then Review Night Shift Records" }}</p></div>
+			<div class="b004-note-row"><span class="b004-note-marker">5</span><p>{{ form_instance.attendance_note|default:"Mandatory attendance required of management legally responsible; personnel responsible for monitoring employees&rsquo; health and; the employees' representative(s)" }}</p></div>
+			<div class="b004-note-row"><span class="b004-note-marker">6</span><p>Objectives in the above sections have been given for all standards requirements including IAF IDs and MDs. For selected standards only relevant objective becomes applicable.</p></div>
+			<div class="b004-note-row"><span class="b004-note-marker">7</span><p>Objectives mentioned in the above section are to be read along with applicable Management System Standard.</p></div>
+			<div class="b004-note-row"><span class="b004-note-marker">8</span><p>For PIMS &amp; AIMS cases Auditor MUST specify if the client is acting as PII Controller, PII Processor, Both for PIMS &amp; AI Producer, AI Provider, AI User, AI with Multiple roles for AIMS.</p></div>
+			{% if form_instance.special_notes %}<div class="b004-note-row"><span class="b004-note-marker">+</span><p>{{ form_instance.special_notes|default_if_none:""|linebreaksbr }}</p></div>{% endif %}
+		</div>
+		<div class="b004-prepared-by">
+			<span class="b004-prepared-label">PREPARED BY</span>
+			<span>This Audit Plan is prepared by the Team Leader / Lead Auditor{% if form_instance.prepared_by or form_instance.team_leader %}: <strong>{{ form_instance.prepared_by|default:form_instance.team_leader }}</strong>{% endif %}</span>
+		</div>
+	</div>
+</div>

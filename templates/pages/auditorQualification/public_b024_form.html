@@ -1,0 +1,184 @@
+{% extends '../Common/Assets/base.html' %}
+{% load static %}
+{% block title %}B024 Form - Code Allocation Justification{% endblock %}
+{% block content %}
+<style>
+    .b024-header {
+        background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+        color: white;
+        padding: 3rem 0;
+        margin-bottom: 2rem;
+        border-radius: 0 0 1.5rem 1.5rem;
+    }
+    .b024-container {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 0 15px;
+    }
+    .surface-card {
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    .section-title {
+        color: #1e293b;
+        border-bottom: 2px solid #e2e8f0;
+        padding-bottom: 0.5rem;
+        margin-bottom: 1.5rem;
+        font-weight: 700;
+    }
+    .form-label {
+        font-weight: 600;
+        color: #475569;
+    }
+    .readonly-badge {
+        background: #f1f5f9;
+        color: #64748b;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+</style>
+
+<div class="b024-header">
+    <div class="b024-container">
+        <h1 class="display-5 fw-bold mb-2">B024 Form</h1>
+        <p class="lead mb-0">Code Allocation Justification & Weightage</p>
+    </div>
+</div>
+
+<div class="b024-container pb-5">
+    <div class="surface-card">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="h4 mb-0 text-primary">Applicant Details</h2>
+            {% if b024.status == 'FILLED' or b024.status == 'ACCEPTED' %}
+                <span class="readonly-badge"><i class="ri-lock-line me-1"></i> Read-Only (Submitted)</span>
+            {% endif %}
+        </div>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="text-muted small text-uppercase fw-bold">Name</label>
+                <div class="fs-5 fw-semibold">{{ application.full_name }}</div>
+            </div>
+            <div class="col-md-6">
+                <label class="text-muted small text-uppercase fw-bold">Scheme Type</label>
+                <div class="fs-5 fw-semibold">{{ b024.get_scheme_type_display }}</div>
+            </div>
+        </div>
+    </div>
+
+    {% if read_only_mode %}
+        <!-- Read-only view -->
+        <div class="surface-card">
+            <h2 class="section-title">Submitted Justifications</h2>
+            
+            <div class="mb-4">
+                <label class="form-label">Section 1: General Background & Experience</label>
+                <div class="p-3 bg-light rounded border">{{ b024.form_data.section_1|default:"N/A"|linebreaks }}</div>
+            </div>
+            
+            <div class="mb-4">
+                <label class="form-label">Section 2: Specific Sector Knowledge</label>
+                <div class="p-3 bg-light rounded border">{{ b024.form_data.section_2|default:"N/A"|linebreaks }}</div>
+            </div>
+            
+            <div class="mb-4">
+                <label class="form-label">Section 3: Auditing Principles & Techniques</label>
+                <div class="p-3 bg-light rounded border">{{ b024.form_data.section_3|default:"N/A"|linebreaks }}</div>
+            </div>
+
+            {% if b024.scheme_type == 'MDQMS' %}
+            <div class="mb-4">
+                <label class="form-label">Section 4: Medical Device Regulations</label>
+                <div class="p-3 bg-light rounded border">{{ b024.form_data.section_4|default:"N/A"|linebreaks }}</div>
+            </div>
+            
+            <div class="mb-4">
+                <label class="form-label">Section 5: MDQMS Specific Requirements</label>
+                <div class="p-3 bg-light rounded border">{{ b024.form_data.section_5|default:"N/A"|linebreaks }}</div>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if is_admin and b024_admin_rows %}
+        <div class="surface-card">
+            <h2 class="section-title">BSCIC Staff Assessment (Read-Only)</h2>
+            {% if b024.initial_date %}
+            <div class="mb-3"><strong>Initial Date:</strong> {{ b024.initial_date|date:"M d, Y" }}</div>
+            {% endif %}
+            {% for row in b024_admin_rows %}
+            {% if row.value %}
+            <div class="mb-4">
+                <label class="form-label">{{ row.label }}</label>
+                <div class="p-3 bg-light rounded border">{{ row.value|linebreaks }}</div>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+        {% endif %}
+    {% else %}
+        <form method="post">
+            {% csrf_token %}
+            <div class="surface-card">
+                <h2 class="section-title">Please provide your justifications</h2>
+                
+                <div class="mb-4">
+                    <label class="form-label">Section 1: General Background & Experience</label>
+                    <textarea name="section_1" class="form-control" rows="4" required placeholder="Describe your general background...">{{ b024.form_data.section_1|default_if_none:"" }}</textarea>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="form-label">Section 2: Specific Sector Knowledge</label>
+                    <textarea name="section_2" class="form-control" rows="4" required placeholder="Describe your specific sector knowledge...">{{ b024.form_data.section_2|default_if_none:"" }}</textarea>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="form-label">Section 3: Auditing Principles & Techniques</label>
+                    <textarea name="section_3" class="form-control" rows="4" required placeholder="Describe your understanding of auditing principles...">{{ b024.form_data.section_3|default_if_none:"" }}</textarea>
+                </div>
+
+                {% if b024.scheme_type == 'MDQMS' %}
+                <div class="mb-4">
+                    <label class="form-label">Section 4: Medical Device Regulations</label>
+                    <textarea name="section_4" class="form-control" rows="4" required placeholder="Detail your knowledge of medical device regulations...">{{ b024.form_data.section_4|default_if_none:"" }}</textarea>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="form-label">Section 5: MDQMS Specific Requirements</label>
+                    <textarea name="section_5" class="form-control" rows="4" required placeholder="Detail your experience with MDQMS specific requirements...">{{ b024.form_data.section_5|default_if_none:"" }}</textarea>
+                </div>
+                {% endif %}
+
+                {% if is_admin and b024_admin_rows %}
+                <hr class="my-4">
+                <h3 class="h5 text-primary mb-3">BSCIC Staff Assessment</h3>
+                <div class="mb-3">
+                    <label class="form-label">Initial Qualification Date</label>
+                    <input type="date" name="initial_date" class="form-control"
+                        value="{% if b024.initial_date %}{{ b024.initial_date|date:'Y-m-d' }}{% endif %}">
+                </div>
+                {% for row in b024_admin_rows %}
+                <div class="mb-4">
+                    <label class="form-label">{{ row.label }}</label>
+                    <textarea name="{{ row.name }}" class="form-control" rows="3">{{ row.value }}</textarea>
+                </div>
+                {% endfor %}
+                {% endif %}
+
+                <div class="d-grid mt-5">
+                    <button type="submit" class="btn btn-primary btn-lg">{% if is_admin %}Save Changes{% else %}Submit B024 Form{% endif %}</button>
+                </div>
+                
+                {% if is_admin %}
+                <div class="text-center mt-3">
+                    <a href="{% url 'step5_codes' application.pk %}" class="btn btn-link text-muted">Cancel</a>
+                </div>
+                {% endif %}
+            </div>
+        </form>
+    {% endif %}
+</div>
+{% endblock %}

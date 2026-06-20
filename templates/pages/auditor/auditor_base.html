@@ -1,0 +1,106 @@
+<!-- templates/pages/auditor/auditor_base.html -->
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <link rel="apple-touch-icon" sizes="76x76" href="{% static 'img/logo.jpg' %}">
+  <link rel="icon" type="image/png" href="{% static 'img/logo.jpg' %}">
+  <title>{% block title %}Auditor Dashboard{% endblock %} - BSCIC</title>
+  <!--     Fonts and icons     -->
+  <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700" rel="stylesheet" />
+  <!-- Nucleo Icons -->
+  <link href="{% static 'css/nucleo-icons.css' %}" rel="stylesheet" />
+  <link href="{% static 'css/nucleo-svg.css' %}" rel="stylesheet" />
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-Avb2QiuDEEvB4bZJYdft2mNjVShBftLdPG8FJ0V7irTLQ8Uo0qcPxh4Plq7G5tGm0rU+1SPhVotteLpBERwTkw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.min.css" rel="stylesheet" />
+  <!-- CSS Files -->
+  <link id="pagestyle" href="{% static 'css/soft-ui-dashboard.css' %}" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css" />
+  <style>
+    .navbar-vertical .navbar-nav .nav-link[data-bs-toggle="collapse"]:after {
+      font-family: "FontAwesome";
+    }
+    .navbar .nav-link {
+      color: rgb(44, 44, 44) !important;
+    }
+    .sidenav-header {
+      height: auto;
+    }
+    .navbar-vertical .navbar-nav .nav-link {
+      padding-right: 0.5rem;
+      font-weight: 500;
+    }
+    .navbar-vertical .navbar-brand > img,
+    .navbar-vertical .navbar-brand-img {
+      max-height: unset;
+    }
+    .navbar-brand-img {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .auditor-content {
+      min-width: 0;
+    }
+    .auditor-content > .container-fluid {
+      padding-left: 0 !important;
+      padding-right: 0 !important;
+      padding-top: 0 !important;
+    }
+    .auditor-content .card {
+      border: 0;
+      border-radius: 18px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, .08);
+    }
+    .auditor-content .row.my-4 {
+      margin-top: 20px !important;
+    }
+  </style>
+</head>
+
+<body class="g-sidenav-show bg-gray-100">
+  {% include "pages/Common/Assets/sidebar.html" %}
+  <main class="main-content position-relative border-radius-lg" style="height: 100vh;">
+    {% include "pages/Common/Assets/navigation.html" %}
+    <section class="auditor-content container-fluid py-4">
+      {% block content %}
+      {% endblock %}
+    </section>
+  </main>
+
+  <!--   Core JS Files   -->
+  <script src="{% static 'js/core/popper.min.js' %}"></script>
+  <script src="{% static 'js/core/bootstrap.min.js' %}"></script>
+  <script src="{% static 'js/plugins/perfect-scrollbar.min.js' %}"></script>
+  <script src="{% static 'js/plugins/smooth-scrollbar.min.js' %}"></script>
+  {% block scripts %}{% endblock scripts %}
+  <script>
+    function updateClock() {
+      const clock = document.getElementById('realDateTime');
+      if (!clock) return;
+
+      const now = new Date();
+      let hours = now.getHours();
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      const ampm = hours >= 12 ? 'PM' : 'AM';
+
+      hours = hours % 12;
+      hours = hours ? hours : 12;
+
+      clock.innerHTML =
+        now.getFullYear() + '-' +
+        String(now.getMonth() + 1).padStart(2, '0') + '-' +
+        String(now.getDate()).padStart(2, '0') + ' ' +
+        String(hours).padStart(2, '0') + ':' +
+        minutes + ':' + seconds + ' ' + ampm;
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+  </script>
+</body>
+</html>

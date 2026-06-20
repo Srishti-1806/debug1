@@ -1,0 +1,467 @@
+<div class="container my-5" id="ohsms-section">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+     <h4 class="mb-4">B060 (OHSMS Questionnaire)</h4>
+
+    <!-- Filled By Text Display (hidden by default) -->
+    <!-- <div id="filled-by-wrapper">
+  <div id="filled-by-ohsms-content" style="display:none;">
+    <span class="fw-bold"><strong>Filled By:</strong></span>
+    <span id="filled-ohsms-by-value">lead_36</span>
+  </div>
+</div> -->
+  </div>
+
+  <h7 class="mb-3">Risk Identification</h5>
+
+  <!-- Table 1: Hazardous Chemicals -->
+  <div class="table-responsive mb-4">
+    <label><strong>Store/handling of Hazardous Chemicals or materials</strong></label>
+    <table class="table table-bordered ohsms-table" id="ohsms-chemicals">
+      <thead class="thead-light">
+        <tr>
+          <th>Type of Hazardous Chemical</th>
+          <th>Purpose</th>
+          <th>Identified Risks</th>
+          <th>Site / Legislation / Regulation / Consent</th>
+          <th style="width: 80px;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><input type="text" class="form-control" name="chemicals_particulars[]" /></td>
+          <td><input type="text" class="form-control" name="chemicals_purpose[]" /></td>
+          <td><input type="text" class="form-control" name="chemicals_risks[]" /></td>
+          <td><input type="text" class="form-control" name="chemicals_site[]" /></td>
+          <td class="text-center align-middle">
+            <button type="button" class="btn btn-sm btn-success ohsms-add">+</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Table 2: Internal Activities -->
+  <div class="table-responsive mb-4">
+    <label><strong>Activities Performed (within your organization)</strong></label>
+    <table class="table table-bordered ohsms-table" id="ohsms-activities">
+      <thead class="thead-light">
+        <tr>
+          <th>Activities Performed</th>
+          <th>Purpose</th>
+          <th>Identified Risks</th>
+          <th>Site / Legislation / Regulation / Consent</th>
+          <th style="width: 80px;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><input type="text" class="form-control" name="activities_particulars[]" /></td>
+          <td><input type="text" class="form-control" name="activities_purpose[]" /></td>
+          <td><input type="text" class="form-control" name="activities_risks[]" /></td>
+          <td><input type="text" class="form-control" name="activities_site[]" /></td>
+          <td class="text-center align-middle">
+            <button type="button" class="btn btn-sm btn-success ohsms-add">+</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Table 3: Offsite Services -->
+  <div class="table-responsive">
+    <label><strong>Services Provided at Another Organization’s Premises</strong></label>
+    <table class="table table-bordered ohsms-table" id="ohsms-offsite">
+      <thead class="thead-light">
+        <tr>
+          <th>Services Provided</th>
+          <th>Identified Risks</th>
+          <th>Site / Legislation / Regulation / Consent</th>
+          <th style="width: 80px;">Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><input type="text" class="form-control" name="offsite_activities[]" /></td>
+          <td><input type="text" class="form-control" name="offsite_risks[]" /></td>
+          <td><input type="text" class="form-control" name="offsite_site[]" /></td>
+          <td class="text-center align-middle">
+            <button type="button" class="btn btn-sm btn-success ohsms-add">+</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="container my-5" id="ohsms-implementation-section">
+  <h5 class="mb-3">Implementation of OHSMS</h5>
+  <table class="table table-bordered">
+    <thead class="thead-light">
+      <tr>
+        <th style="width: 10%;">Phase</th>
+        <th style="width: 50%;">Description</th>
+        <th style="width: 40%;">Completed & Completion Date</th>
+      </tr>
+    </thead>
+    <tbody id="ohsms-implementation-body">
+      <tr>
+        <td>Step 1</td>
+        <td>Have you conducted an Initial Review exercise to identify the OH&S Hazards/risks of your activities?</td>
+        <td>
+          <select class="form-control form-control-sm  status-select">
+            <option value="">Select</option>
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+          </select>
+          <input type="date" class="form-control form-control-sm mt-1 d-none date-input" />
+        </td>
+      </tr>
+      <tr>
+        <td>Step 2</td>
+        <td>Have you established a way to determine which aspects have or can cause significant Risks?</td>
+        <td>
+          <select class="form-control form-control-sm  status-select">
+            <option value="">Select</option>
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+          </select>
+          <input type="date" class="form-control form-control-sm mt-1 d-none date-input" />
+        </td>
+      </tr>
+      <tr id="step-3-row">
+        <td>Step 3</td>
+        <td>Has an OH&S policy been documented and authorized?</td>
+        <td>
+          <select class="form-control form-control-sm  status-select" id="step-3-select">
+            <option value="">Select</option>
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+          </select>
+          <input type="date" class="form-control form-control-sm mt-1 d-none date-input" />
+        </td>
+      </tr>
+      <!-- Step 4 will be injected here -->
+    </tbody>
+  </table>
+</div>
+<div class="container text-end my-4">
+  <button class="btn btn-danger" id="lock-ohsms" name="lock-ohsms">
+    Save OHSMS
+  </button>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const body = document.getElementById('ohsms-implementation-body');
+  const step3Select = document.getElementById('step-3-select');
+
+  // Handle dropdowns for Steps 1–3
+  body.querySelectorAll('.status-select').forEach(select => {
+    select.addEventListener('change', function () {
+  const dateInput = this.nextElementSibling;
+  if (this.value === 'yes') {
+    dateInput.classList.remove('d-none');
+  } else {
+    dateInput.classList.add('d-none');
+    // ❌ Don't clear value — just hide it
+  }
+});
+
+  });
+
+  // Handle Step 4 conditional logic
+step3Select.addEventListener('change', function () {
+  const step4RowId = 'step-4-row';
+  const existingStep4 = document.getElementById(step4RowId);
+
+  if (this.value === 'yes') {
+    if (!existingStep4) {
+      const row = document.createElement('tr');
+      row.id = step4RowId;
+      row.innerHTML = `
+        <td>Step 4</td>
+        <td>(If YES to Step 3) How long has your OH&S been implemented?</td>
+        <td>
+          <input type="date" class="form-control form-control-sm" name="ohsms_implementation_date" />
+        </td>
+      `;
+      body.appendChild(row);
+    }
+  } else {
+    if (existingStep4) {
+      existingStep4.remove();
+    }
+  }
+});
+});
+</script>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  // Handle + button
+  document.querySelectorAll('.ohsms-table').forEach(function (table) {
+    table.addEventListener('click', function (e) {
+      if (e.target.classList.contains('ohsms-add')) {
+        const row = e.target.closest('tr');
+        const clone = row.cloneNode(true);
+
+        // Clear input values
+        clone.querySelectorAll('input').forEach(input => input.value = '');
+
+        // Replace + with ×
+        const actionTd = clone.querySelector('td:last-child');
+        actionTd.innerHTML = `
+          <button type="button" class="btn btn-sm btn-danger ohsms-remove">×</button>
+        `;
+
+        row.parentNode.appendChild(clone);
+      }
+
+      if (e.target.classList.contains('ohsms-remove')) {
+        const tbody = e.target.closest('tbody');
+        const row = e.target.closest('tr');
+        const rows = tbody.querySelectorAll('tr');
+        if (rows.length > 1) {
+          row.remove();
+        } else {
+          alert("⚠️ At least one row must remain.");
+        }
+      }
+    });
+  });
+});
+</script>
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  document.getElementById('lock-ohsms').addEventListener('click', function () {
+    const questions = {};
+    const answers = {};
+
+    const tableMap = {
+      "Store/handling of Hazardous Chemicals or materials": "ohsms-chemicals",
+      "Activities Performed (within your organization)": "ohsms-activities",
+      "Services Provided at Another Organization’s Premises": "ohsms-offsite"
+    };
+
+    // Handle the 3 table sections
+    Object.entries(tableMap).forEach(([sectionKey, tableId]) => {
+      const table = document.getElementById(tableId);
+      const headers = [];
+      const rows = [];
+
+      // Extract headers
+      table.querySelectorAll("thead th").forEach((th, i) => {
+        if (i < th.parentNode.children.length - 1) { // Skip Action column
+          headers.push(th.textContent.trim());
+        }
+      });
+
+      // Extract row answers
+      table.querySelectorAll("tbody tr").forEach(tr => {
+        const rowData = {};
+        tr.querySelectorAll("input").forEach((input, i) => {
+          const header = headers[i];
+          if (header) rowData[header] = input.value.trim();
+        });
+        rows.push(rowData);
+      });
+
+      questions[sectionKey] = headers;
+      answers[sectionKey] = rows;
+    });
+
+    // Handle Implementation Table
+    const implementationQuestions = {};
+    const implementationAnswers = {};
+    const implRows = document.querySelectorAll('#ohsms-implementation-body tr');
+
+    implRows.forEach((tr, index) => {
+      const stepNum = `Step${index + 1}`;
+      const descTd = tr.querySelectorAll("td")[1];
+      const description = descTd?.textContent.trim() || "";
+      const select = tr.querySelector('.status-select');
+      const dateInput = tr.querySelector('.date-input, input[type="date"]');
+
+      if (description) {
+        implementationQuestions[stepNum] = description;
+      }
+
+      if (select) {
+        const status = select.value;
+        const date = dateInput?.value || "";
+
+        implementationAnswers[stepNum] = {
+          status: status,
+          date: status === "yes" ? date : "" // ✅ only send date if "yes"
+        };
+      }
+    });
+
+    // Dynamically added Step 4
+    const step4Row = document.getElementById("step-4-row");
+    if (step4Row) {
+      const desc = step4Row.querySelectorAll("td")[1]?.textContent.trim() || "";
+      const date = step4Row.querySelector("input[type='date']")?.value || "";
+
+      implementationQuestions["Step4"] = desc;
+      implementationAnswers["Step4"] = {
+        status: "yes",
+        date: date || ""
+      };
+    }
+
+    // Prepare final payload
+    const ohsmsData = {
+      lead_id: document.getElementById("lead_id")?.value || null,
+      id:b001c_id || null,
+      OHSMS: {
+        Questions: {
+          ...questions,
+          Implementation: implementationQuestions
+        },
+        Answers: {
+          ...answers,
+          Implementation: implementationAnswers
+        }
+      }
+    };
+
+    // Submit data
+    const formData = new FormData();
+    formData.append("data", JSON.stringify(ohsmsData));
+
+    $.ajax({
+      url: url,
+      type: "POST",
+      data: formData,
+      processData: false,
+      contentType: false,
+      headers: headers,
+      success: function (response) {
+        console.log("✅ OHSMS saved", response);
+        alert("OHSMS section locked and saved.");
+      },
+      error: function (xhr, status, error) {
+        console.error("❌ OHSMS save failed", error);
+        alert("Failed to save OHSMS data.");
+      }
+    });
+  });
+});
+</script>
+
+
+
+{% if b001_data.OHSMS %}
+    {{ b001_data.OHSMS|json_script:"ohsms-data" }}
+{% elif b001c_data.OHSMS %}
+    {{ b001c_data.OHSMS|json_script:"ohsms-data" }}
+{% else %}
+    <script id="ohsms-data" type="application/json">{}</script>
+{% endif %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const ohsmsData = JSON.parse(document.getElementById("ohsms-data")?.textContent || "{}");
+  const filledohsmsBy = ohsmsData.FilledBy;
+    console.log("FilledBy data:", filledohsmsBy);
+    if (filledohsmsBy && filledohsmsBy.name) {
+  const filledohsmsByWrapper = document.getElementById("filled-by-wrapper");
+  const filledohsmsByValue = document.getElementById("filled-ohsms-by-value");
+
+  if (filledohsmsByWrapper && filledohsmsByValue) {
+    filledohsmsByValue.textContent = `${filledohsmsBy.name} (${filledohsmsBy.type})`;
+
+    // ✅ Force visible by adding class
+    document.getElementById('filled-by-ohsms-content').style.display = 'inline-block';
+   
+  }
+}
+
+  if (!ohsmsData.Questions || !ohsmsData.Answers) return;
+
+  const tableMap = {
+    "Store/handling of Hazardous Chemicals or materials": "ohsms-chemicals",
+    "Activities Performed (within your organization)": "ohsms-activities",
+    "Services Provided at Another Organization’s Premises": "ohsms-offsite"
+  };
+
+  // Populate table-based sections
+  Object.entries(ohsmsData.Answers).forEach(([sectionKey, rows]) => {
+    const tableId = tableMap[sectionKey];
+    const table = document.getElementById(tableId);
+    if (!table || !Array.isArray(rows) || !rows.length) return;
+
+    const headers = ohsmsData.Questions?.[sectionKey] || [];
+    const tbody = table.querySelector("tbody");
+
+    // Clear all but first row
+    tbody.querySelectorAll("tr:nth-child(n+2)").forEach(row => row.remove());
+
+    rows.forEach((rowData, index) => {
+      if (index > 0) {
+        const addBtn = tbody.querySelector(".ohsms-add");
+        if (addBtn) addBtn.click(); // Add a new row
+      }
+
+      const tr = tbody.querySelectorAll("tr")[index];
+      if (!tr) return;
+
+      tr.querySelectorAll("input").forEach((input, i) => {
+        const header = headers[i];
+        input.value = rowData[header] || "";
+      });
+    });
+  });
+
+  // Populate Implementation steps (Step1 to Step4)
+  const implAnswers = ohsmsData.Answers?.Implementation || {};
+  const implQuestions = ohsmsData.Questions?.Implementation || {};
+
+  const body = document.getElementById('ohsms-implementation-body');
+  const rows = body.querySelectorAll("tr");
+
+  rows.forEach((tr, index) => {
+    const stepNum = `Step${index + 1}`;
+    const select = tr.querySelector(".status-select");
+    const dateInput = tr.querySelector(".date-input, input[type='date']");
+    const descTd = tr.querySelectorAll("td")[1];
+
+    // Set description from Questions
+    if (descTd && implQuestions?.[stepNum]) {
+      descTd.textContent = implQuestions[stepNum];
+    }
+
+    // Set answer values
+    if (select && implAnswers?.[stepNum]) {
+      select.value = implAnswers[stepNum].status || "";
+      if (implAnswers[stepNum].status === "yes") {
+        dateInput.classList.remove("d-none");
+        dateInput.value = implAnswers[stepNum].date || "";
+      }
+    }
+  });
+
+  // Rebuild Step 4 if it was saved previously
+  if (implQuestions.Step4 || implAnswers.Step4) {
+    const existingStep4 = document.getElementById("step-4-row");
+    if (!existingStep4) {
+      const row = document.createElement("tr");
+      row.id = "step-4-row";
+      row.innerHTML = `
+        <td>Step 4</td>
+        <td>${implQuestions.Step4 || "(If YES to Step 3) How long has your OH&S been implemented?"}</td>
+        <td>
+          <input type="date" class="form-control form-control-sm" name="ohsms_implementation_date" value="${implAnswers.Step4?.date || ''}" />
+        </td>
+      `;
+      body.appendChild(row);
+    }
+  }
+});
+</script>
+
+

@@ -1,0 +1,601 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+{% block content %}
+
+<style>
+  .custom-selectyu {
+    display: none;
+    position: absolute;
+    width: 100%;
+    padding:15px;
+    max-height: 200px; /* Set a max height for scrolling */
+    background-color: #f9f9f9;
+    overflow-y: scroll;
+    box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+    z-index: 2; /* Make sure the dropdown appears above other content */
+  }
+  .custom-selectyu.show {
+    display: block;
+    z-index: 2; 
+    overflow-y: scroll;
+  }
+  .inp {
+    height: 40px;
+    width: 100%;
+    border: 1px solid #b2b2b2;
+    outline: none;
+    padding-left: 15px;
+    position: relative; /* Ensures the input is positioned correctly relative to parent */
+    z-index: 1; /* Ensures the input is above the background but below the options */
+  }
+
+
+  .tick-icon {
+    display: none; /* Initially hide the tick icon */
+  }
+  
+  .tick-icon.show {
+    display:block; /* Show the tick icon when the "show" class is present */
+    color:white;
+    font-size:15px;
+    padding-right:10px;
+  }
+
+  
+  .option {
+    cursor: pointer;
+    display:flex;
+    justify-content:space-between;
+    padding-left:10px;
+    padding-top:5px;
+    padding-bottom:5px;
+    margin-bottom:2px;
+  }
+  
+  .option.active {
+  color:white;
+    background-color: #006eff;
+    display:flex;
+    justify-content:space-between;
+    padding-left:10px;
+    padding-top:5px;
+    padding-bottom:5px;
+    margin-bottom:2px;
+  }
+  </style>
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="row">
+        <div class="col-xl-11 col-sm-10 col-8 mb-xl-0 mb-4">
+          {% comment %} <div class="card"> {% endcomment %}
+            {% comment %} <div class="card-body p-3"> {% endcomment %}
+              <div class="row">
+                <div class="col-md-1 col-3">
+                  <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
+                    <i class="ri-route-fill text-lg opacity-10" aria-hidden="true"></i>
+                  </div> 
+                </div>
+                <div class="col-md-11 col-9" style="display:flex; align-items:center;">
+                  <div class="numbers">
+                    <h5 class="font-weight-bolder mb-0">New Associate Details:</h5>
+                  </div>
+                </div>
+              </div>
+            {% comment %} </div> {% endcomment %}
+          {% comment %} </div> {% endcomment %}
+        </div>
+        <div class="col-xl-1 col-sm-2 col-4 mb-xl-0 mb-4">
+          <div id="loading"></div>
+        </div>
+      </div>
+      <div class="card mt-4" style="padding:30px;">
+            <form method="post" action="{% url 'addIP_save' %}" enctype="multipart/form-data" id="AddRA">
+                {% comment %} <div class="modal-body"> {% endcomment %}
+                    {% csrf_token %}
+                    <input type="hidden" class="form-control" name="enteredBy" value={{user.id}}>
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="recipient-name" class="col-form-label">Associate Type:</label>
+                                <select class="form-control" name="type" onchange="associateSelection(this.value)">
+                                  <option selected="yes" disabled="yes">---Please Choose an option---</option>
+                                  <option value="RA">RA</option>                                     
+                                  <option value="MSB">MSB</option>                                     
+                                  <option value="Satellite Office">Satellite Office</option>                                     
+                                  <option value="Corporate">Corporate</option>                                     
+                                </select>                            
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="recipient-name" class="col-form-label">Gender:</label>
+                                <select class="form-control" name="gender">
+                                  <option selected="yes" disabled="yes">---Please Choose an option---</option>
+                                  <option value="Male">Male</option>                                     
+                                  <option value="Female">Female</option>                                     
+                                  <option value="Do not wish to specify">Do not wish to specify</option>                                     
+                                </select>                            
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="recipient-name" class="col-form-label">Contact Person:</label>
+                                <input type="text" class="form-control" name="name" placeholder="Enter First Name">
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                              <label for="message-text" class="col-form-label">Contact Number:</label>
+                              <input type="text" class="form-control" name="phone" placeholder="Enter Contact Number" oninput="checkPhone(this.value)">
+                              <p id="msgPhone"style="color:red; display:none;">** This Contact Number is already Taken</p>
+                            </div>
+                        </div>
+                      </div>
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="recipient-name" class="col-form-label">E-Mail:</label>
+                                <input type="text" class="form-control" name="email" placeholder="Enter E-Mail:" oninput="checkMail(this.value)">
+                                <p id="msgMail"style="color:red; display:none;">** This E-Mail is already Taken</p>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="recipient-name" class="col-form-label">Company Name:</label>
+                                <input type="text" class="form-control" name="company" placeholder="Enter Company Name">
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                              <label for="message-text" class="col-form-label">Enquiry For:</label>
+                              <select name="module" class="form-control" onchange="moduleChng(this.value)">
+                                <option selected="yes" disabled="yes">---Please Choose an option---</option>
+                                <option value="Certification">Certification</option> 
+                                <option value="Training">Training</option> 
+                                <option value="Both">Both (Training & Certification)</option> 
+                                <option value="Others">Others</option> 
+                            </select>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                              <label for="message-text" class="col-form-label">Category:</label>
+                              <select name="category" class="form-control">
+                                <option selected="yes" disabled="yes">---Please Choose an option---</option>
+                                <option value="Category A">Category A</option> 
+                                <option value="Category B">Category B</option> 
+                            </select>
+                            </div>
+                        </div>
+                      </div>
+                      <div class="row" id="setRates" style="display:none;">
+                        <div class="col-sm-5">
+                          <div id="result"></div>
+                        </div>
+                        <div class="col-sm-2" style="display: flex; align-items: center; justify-content: center; margin-top: 30px;">
+                          <button type="button" class="btn bg-gradient-primary" style="margin-bottom:0;" onclick="setRates()">Set Rates</button>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                              <label for="message-text" class="col-form-label">Country:</label>
+                              <select name="country" class="form-control" id="country">
+                                <option selected="yes" disabled="yes">---Please Choose an option---</option>
+                                {% for code, name in countries %}
+                                <option value="{{ name }}" data-code="{{code}}">{{ name }}</option> 
+                                {% endfor %}
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-sm-3">
+                            <div class="form-group">
+                              <label for="message-text" class="col-form-label">State:</label>
+                              <select name="state" id="city"class="form-control">
+                                <option selected="yes" disabled="yes">---Please Choose an option---</option>
+                              </select>
+                            </div>
+                          </div>
+                          <div class="col-sm-3" id="currency">
+                            <div class="form-group">
+                              <label for="recipient-name" class="col-form-label">Currency:</label>
+                              <select class="form-control" name="currency">
+                                <option disabled="yes" selected="yes">--Select Currency--</option>
+                                {% for currency in currency %}
+                                <option value="{{ currency.name }}">{{ currency.name }}</option> 
+                                {% endfor %}
+                              </select>
+                            </div>
+                        </div>
+                        <div class="col-sm-3">
+                            <div class="form-group">
+                                <label for="recipient-name" class="col-form-label">Created By:</label>
+                                <select name="createdBy" class="form-control">
+                                    <option selected="yes" disabled="yes">---Please Choose an option---</option>
+                                    {% for team in team %}
+                                    <option value="{{ team.id }}">{{ team.first_name }}</option> 
+                                    {% endfor %}
+                                </select>                            
+                            </div>
+                        </div>
+                      </div>
+                    <div class="row">
+                      <div class="col-sm-3">
+                          <div class="form-group">
+                              <label for="recipient-name" class="col-form-label">Website:</label>
+                              <input type="text" class="form-control" name="websiteRA" placeholder="Enter Website">
+                          </div>
+                      </div>
+                      <div class="col-sm-3">
+                          <div class="form-group">
+                              <label for="recipient-name" class="col-form-label">Attachment:</label>
+                              <input type="file" class="form-control" name="document" multiple>
+                          </div>
+                      </div>
+                      <div class="col-sm-6">
+                          <div class="form-group">
+                              <label for="recipient-name" class="col-form-label">Address:</label>
+                              <input type="text" class="form-control" name="address" placeholder="Enter Address">
+                          </div>
+                      </div>
+                    </div>
+                    <div class="row" style="display: none;" id="corporateExtra">
+                      <div class="col-sm-4">
+                        <div class="form-group">
+                          <label for="recipient-name" class="col-form-label">GST Number:</label>
+                          <input type="text" class="form-control" name="gst" placeholder="Enter GST Number">
+                        </div>
+                      </div>
+                    </div>
+                    <div class="row">
+                      <div class="col-sm-7">
+                          <div id="tableResponse"></div>
+                      </div>
+                    </div>
+                    <input name="getDataCollected" type="hidden">
+                  <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" onclick="window.location.href='/getRA'">Close</button>
+                    <button type="button" class="btn bg-gradient-primary" onclick="collectData()">Add</button>
+                  </div>
+                {% comment %} </div> {% endcomment %}
+              </form>
+          {% comment %} </div> {% endcomment %}
+        {% comment %} </div> {% endcomment %}
+        
+      </div>
+    </div>
+  </div>
+  {% comment %} modal {% endcomment %}
+  <script>
+    function associateSelection(val)
+    {
+      if(val == "Corporate")
+      {
+        document.querySelector(`select[name=category]`).value = "Category A";
+        document.querySelector(`select[name=createdBy]`).value = "{{user.id}}";
+        document.querySelector(`#corporateExtra`).style.display = "block";
+        document.querySelector(`#currency`).style.display = "none";
+        document.querySelector(`#setRates`).style.display = "none";
+      }
+      else
+      {
+        document.querySelector(`select[name=category]`).selectedIndex = 0;
+        document.querySelector(`select[name=createdBy]`).selectedIndex = 0;
+        document.querySelector(`#corporateExtra`).style.display = "none";
+        document.querySelector(`#currency`).style.display = "block";
+      }
+    }
+  </script>
+  <script>
+    $(document).ready(function() {
+        $('#country').change(function() {
+            // var numeric = $(this).find(':selected').data('numeric');
+            var code = $(this).find(':selected').data('code');
+            if(code) {
+                $.ajax({
+                    url: '/get_cities/',
+                    type: 'GET',
+                    data: {'code': code},
+                    success: function(res) {
+                        $('#city').empty();
+                        // Iterate through each city received from the server and append as an option
+                        $('#city').append('<option selected="yes" disabled="yes">---Please Choose an option---</option>');
+                        $.each(res.cities, function(index, city) {
+                            $('#city').append('<option value="' + city + '">' + city + '</option>');
+                        });
+                        // Enable the city select box
+                        $('#city').prop('disabled', false);
+                        //$('#currency').val(res.currency);
+                    },
+                    error: function(jqXHR, textStatus, errorThrown) {
+                        console.log("Error:", textStatus, errorThrown);
+                    }
+                });
+            } else {
+                $('#city').html('<option selected="yes" disabled="yes">---Select a Country First---</option>');
+                $('#city').prop('disabled', true);
+            }
+        });
+    });
+  </script>
+  <script>
+    function checkPhone(res)
+    {
+      var csrf_token = $('[name="csrfmiddlewaretoken"]').val();
+      $.ajax({
+        url: '/checkPhone/',
+        method: 'POST',
+        headers: {"X-CSRFToken": csrf_token},
+        data: {'data': res},
+        success: function(response) {
+          let msg = document.getElementById("msgPhone");
+            if(response.success)
+            {
+              msg.style.display = 'block';
+            }
+            else
+            {
+              msg.style.display = 'none';
+            }
+        },
+        error: function(jqXHR, textStatus, errorThrown) {
+            console.log("Error:", textStatus, errorThrown);
+        }
+      });
+    }
+    function checkMail(res)
+    {
+      var csrf_token = $('[name="csrfmiddlewaretoken"]').val();
+      $.ajax({
+        url: '/checkMail/',
+        method: 'POST',
+        headers: {"X-CSRFToken": csrf_token},
+        data: {'data': res},
+        success: function(response) {
+          let msg = document.getElementById("msgMail");
+            if(response.success)
+            {
+              msg.style.display = 'block';
+            }
+            else
+            {
+              msg.style.display = 'none';
+            }
+        },
+        error: function(jqXHR, textStatus, errorThrown) {
+            console.log("Error:", textStatus, errorThrown);
+        }
+      });
+    }
+  </script>
+  <script>
+    var moduleResponse = '';
+    function moduleChng(response)
+    {
+      let associateType = document.querySelector(`select[name=type]`).value;
+      if (associateType != 'Corporate')
+      {
+        moduleResponse = response;
+        $('#loading').html(`<img src="{% static 'img/loading-gif.gif' %}"style="height:45px;">`);
+        var csrf_token = $('[name="csrfmiddlewaretoken"]').val();
+        $.ajax({
+          url: '/fetchStandard/',
+          type: 'POST',
+          headers: {"X-CSRFToken": csrf_token},
+          data: {'val': response, csrfmiddlewaretoken: csrf_token},
+          success: function(res) {
+            let result = `
+                <label for="recipient-name" class="col-form-label">Select Standards:</label>
+                <div class="abc">
+                    <div onclick="toggleCustomSelect('standard')">
+                        <input class="inp" placeholder="Select Options" id="optionSelect" readonly>
+                    </div>
+                    <div class="bck">
+                        <div class="custom-selectyu" id="standard-dropdown"> <!-- Added overflow-y: auto -->
+                            <div class="form-group">
+                                <input type="text" class="form-control" id="filterInput" placeholder="Type to filter..." oninput="handleSearch(this)">
+                            </div>
+                            <div class="options-container"> <!-- Added container for options -->
+            `;
+            res.data.forEach(function(lead) {
+                result += `
+                    <div class="option" data-value="${lead}" onclick="handleOptionClick(this)">
+                        <span>${lead}</span>
+                        <span class="ri-check-fill tick-icon"></span>
+                    </div>
+                `;
+            });
+            result += `
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            $("#result").html(result);
+            $('#setRates').show();
+            $('#loading').html(``);
+        },
+          error: function(jqXHR, textStatus, errorThrown) {
+              console.log("Error:", textStatus, errorThrown);
+          }
+        });
+      }
+    }
+  function setRates()
+  {
+    let StandardValues = [];
+    let standardOptions = document.querySelectorAll('#standard-dropdown .option.active');
+    standardOptions.forEach(option => {
+        const value = option.getAttribute('data-value');
+        StandardValues.push(value);
+    });
+    let moduleValue = moduleResponse;
+    // let moduleValue = document.querySelector("input[name=module]").value;
+    let result = `
+    <table class="table table-borderless">
+      <thead>
+          <tr>
+              <th>Standards</th>
+              ${moduleValue == 'Certification' || moduleValue == 'Both' ?`<th>Certification</th>`:''}
+              ${moduleValue == 'Training' || moduleValue == 'Both' ?`<th>Training</th>`:''}
+          </tr>
+      </thead>
+      <tbody>
+          ${StandardValues.map((record,index) => `
+              <tr>
+                  <td>${record}</td>
+                  ${moduleValue == 'Certification' || moduleValue == 'Both' ?
+                  `<td><input type="number" class="form-control" name="certi_${index}" placeholder="Enter Rates"></td>`:''}
+                  ${moduleValue == 'Training' || moduleValue == 'Both' ?
+                  `<td><input type="number" class="form-control" name="train_${index}" placeholder="Enter Rates"></td>`:''}
+              </tr>
+          `).join('')}
+      </tbody>
+    </table>
+    `;
+    $("#tableResponse").html(result);
+  }
+
+  function collectData()
+  {
+    let associateType = document.querySelector(`select[name=type]`).value;
+      if (associateType != 'Corporate')
+      {
+        let StandardValues = [];
+        let standardOptions = document.querySelectorAll('#standard-dropdown .option.active');
+        standardOptions.forEach(option => {
+            const value = option.getAttribute('data-value');
+            StandardValues.push(value);
+        });
+        let collectedResponse = moduleResponse;
+        let finalResult = [];
+        let empty = false;
+        if(collectedResponse == 'Training')
+        {
+          StandardValues.map((record,index) =>{
+            let Rate = document.querySelector(`input[name=train_${index}]`).value;
+            if(Rate != '')
+            {
+                let res = {
+                  "standard":record,
+                  "rate":Rate,
+                  "module":'Training'
+                };
+                finalResult.push(res);
+            }
+            else
+            {
+                empty = true;
+                // break;
+            }
+          })
+          console.log(finalResult);
+        }
+        else if(collectedResponse == 'Certification')
+        {
+          StandardValues.map((record,index) =>{
+            let Rate = document.querySelector(`input[name=certi_${index}]`).value;
+            if(Rate != '')
+            {
+                let res = {
+                  "standard":record,
+                  "rate":Rate,
+                  "module":'Certification'
+                };
+                finalResult.push(res);
+            }
+            else
+            {
+                empty = true;
+                // break;
+            }
+          })
+          console.log(finalResult);
+        }
+        else if(collectedResponse == 'Both')
+        {
+          StandardValues.map((record,index) =>{
+            let Rate_train = document.querySelector(`input[name=train_${index}]`).value;
+            let Rate_certi = document.querySelector(`input[name=certi_${index}]`).value;
+            if(Rate_train != '' || Rate_certi != '')
+            {
+                let res_train = {
+                  "standard":record,
+                  "rate":Rate_train,
+                  "module":'Training'
+                };
+                let res_certi = {
+                  "standard":record,
+                  "rate":Rate_certi,
+                  "module":'Certification'
+                };
+                finalResult.push(res_train);
+                finalResult.push(res_certi);
+            }
+            else
+            {
+                empty = true;
+                // break;
+            }
+          })
+          console.log(finalResult);
+        }
+        if(!empty)
+        {
+            document.querySelector("input[name=getDataCollected]").value = JSON.stringify(finalResult);
+            $("#AddRA").submit();
+        }
+        else
+        {
+            snackbar("Please fill all rates");
+        }
+      }
+      else{
+        $("#AddRA").submit();
+      }
+  }
+  </script>
+  <script>
+
+    function toggleCustomSelect(id) {
+      const customSelect = document.querySelector(`#${id}-dropdown`);
+      customSelect.classList.toggle('show');
+    }     
+
+    function handleSearch(filterInput){
+      const options = document.querySelectorAll('.option');
+      const filterValue = filterInput.value.toLowerCase();
+      options.forEach(option => {
+        const text = option.textContent.toLowerCase();
+        if (text.includes(filterValue)) {
+          option.style.display = 'flex';
+        } else {
+          option.style.display = 'none';
+        }
+      });
+    }
+
+    function handleOptionClick(option) {
+      option.classList.toggle('active');
+      const tickIcon = option.querySelector('.tick-icon');
+      if (option.classList.contains('active')) {
+        tickIcon.classList.add('show');
+      } else {
+        tickIcon.classList.remove('show');
+      }
+      document.querySelector("#optionSelect").value = document.querySelectorAll('#standard-dropdown .option.active').length + " Selected";
+    }
+
+    // Add event listener to close dropdown when clicking outside
+    document.addEventListener('click', function(event) {
+      const customSelect = document.querySelector('.custom-selectyu');
+      const clickInside = customSelect.contains(event.target) || event.target.closest('.inp');
+      
+      if (!clickInside && customSelect.classList.contains('show')) {
+          customSelect.classList.remove('show');
+       }
+    });
+  </script>
+  
+  {% endblock content %}  

@@ -1,0 +1,3956 @@
+
+{% load static %}
+{% block content %}
+<!-- Add before </body> -->
+<!-- Bootstrap CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/css/bootstrap.min.css">
+
+
+  <!-- Font Awesome CDN -->
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"
+      integrity="sha512-Avb2QiuDEEvB4bZJYdft2mNjVShBftLdPG8FJ0V7irTLQ8Uo0qcPxh4Plq7G5tGm0rU+1SPhVotteLpBERwTkw=="
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer" />
+
+  <!-- jQuery -->
+  <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+
+  <!-- Popper -->
+  <script src="https://cdn.jsdelivr.net/npm/popper.js@1.16.1/dist/umd/popper.min.js"></script>
+
+  <!-- Bootstrap Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+
+ 
+<link href="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/css/select2.min.css" rel="stylesheet" />
+
+<!-- ✅ Select2 JS -->
+<script src="https://cdn.jsdelivr.net/npm/select2@4.0.13/dist/js/select2.min.js"></script>
+
+<style>
+.processing-circle{
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  margin: auto;
+  border: 4px solid rgba(0,123,255,.2);
+  border-top-color:#0d6efd;
+  animation: rotate 1.1s infinite linear;
+}
+
+@keyframes rotate {
+  0% { transform: rotate(0deg);}
+  100% { transform: rotate(360deg);}
+}
+</style>
+<style>
+  .multisite-block {
+    margin-bottom: 30px;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow: 0 0 5px rgba(0,0,0,0.05);
+  }
+
+  .site-header th {
+    background-color: #dee2e6 !important;
+  }
+
+  .site-extra-fields td {
+    background-color: #f1f3f5;
+  }
+
+  .employee-header th {
+    background-color: #dee2e6;
+    font-weight: 500;
+  }
+
+  .addStackedRow[title],
+  .removeStackedRow[title],
+  .addTempSiteRow[title],
+  .removeTempSiteRow[title] {
+    cursor: pointer;
+  }
+
+  .multisite-block td,
+  .multisite-block th {
+    vertical-align: middle !important;
+  }
+
+  #appendixSection {
+    padding: 1rem !important;
+  }
+
+  #appendixSection .table-responsive {
+    overflow-x: visible;
+  }
+
+  #appendixSection #stackedTable {
+    table-layout: fixed;
+    width: 100%;
+    font-size: 0.75rem;
+  }
+
+  #appendixSection #stackedTable th,
+  #appendixSection #stackedTable td {
+    padding: 0.25rem;
+  }
+
+  #appendixSection #stackedTable .form-control {
+    min-width: 0;
+    height: 32px;
+    padding: 0.25rem 0.35rem;
+    font-size: 0.75rem;
+  }
+
+  #appendixSection #stackedTable .employee-header th {
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: anywhere;
+    line-height: 1.1;
+    font-size: 0.68rem;
+  }
+
+  #appendixSection #stackedTable .employee-row td {
+    min-width: 0 !important;
+    padding: 0.18rem;
+  }
+
+  #appendixSection #stackedTable .employee-row .form-control {
+    height: 28px;
+    padding: 0.12rem 0.2rem;
+    font-size: 0.68rem;
+  }
+
+  #appendixSection #stackedTable .multisite-manpower-col {
+    width: 8%;
+  }
+
+  #appendixSection #stackedTable .multisite-shift-cell {
+    width: 18%;
+  }
+
+  #appendixSection #stackedTable .multisite-employee-col {
+    width: 8.4%;
+  }
+
+  #appendixSection #stackedTable .multisite-employee-col-wide {
+    width: 8%;
+  }
+
+  #appendixSection #stackedTable .multisite-shift-select {
+    width: 100%;
+    min-width: 0;
+    padding-left: 0.2rem;
+    padding-right: 0.8rem;
+    font-size: 0.66rem;
+  }
+
+  #appendixSection #stackedTable .multisite-shift-cell .select2-container {
+    width: 100% !important;
+    min-width: 0;
+  }
+
+  #appendixSection #stackedTable .multisite-shift-cell .select2-selection--multiple {
+    min-height: 28px;
+    white-space: normal;
+  }
+
+  #appendixSection #stackedTable .multisite-shift-cell .select2-selection--multiple .select2-selection__rendered {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px;
+    padding: 0 0.2rem;
+  }
+
+  #appendixSection #stackedTable .multisite-shift-cell .select2-selection--multiple .select2-selection__choice {
+    max-width: 100%;
+    white-space: normal;
+    line-height: 1.1;
+  }
+
+  #appendixSection #temporarySiteSection .table-responsive {
+    overflow-x: visible;
+  }
+
+  #appendixSection #temporarySiteSection table {
+    table-layout: fixed;
+    width: 100%;
+    font-size: 0.78rem;
+  }
+
+  #appendixSection #temporarySiteSection th,
+  #appendixSection #temporarySiteSection td {
+    padding: 0.25rem;
+    vertical-align: middle;
+  }
+
+  #appendixSection #temporarySiteSection .form-control {
+    min-width: 0;
+    height: 32px;
+    padding: 0.25rem 0.35rem;
+    font-size: 0.78rem;
+  }
+
+  #appendixSection #temporarySiteSection input[type="date"] {
+    font-size: 0.72rem;
+    padding-right: 0.2rem;
+  }
+
+  #appendixSection #temporarySiteSection .temp-serial-col {
+    width: 5%;
+  }
+
+  #appendixSection #temporarySiteSection .temp-location-col {
+    width: 22%;
+  }
+
+  #appendixSection #temporarySiteSection .temp-employees-col {
+    width: 13%;
+  }
+
+  #appendixSection #temporarySiteSection .temp-activities-col {
+    width: 15%;
+  }
+
+  #appendixSection #temporarySiteSection .temp-date-col {
+    width: 14%;
+  }
+
+  #appendixSection #temporarySiteSection .temp-actions-col {
+    width: 9%;
+  }
+
+  #appendixSection #temporarySiteSection .addTempSiteRow,
+  #appendixSection #temporarySiteSection .removeTempSiteRow {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    line-height: 1;
+  }
+
+  @media (max-width: 1200px) {
+    #appendixSection #stackedTable {
+      font-size: 0.68rem;
+    }
+
+    #appendixSection #stackedTable th,
+    #appendixSection #stackedTable td {
+      padding: 0.16rem;
+    }
+
+    #appendixSection #stackedTable .form-control {
+      height: 26px;
+      padding: 0.1rem 0.14rem;
+      font-size: 0.62rem;
+    }
+
+    #appendixSection #stackedTable .multisite-shift-select {
+      font-size: 0.6rem;
+      padding-right: 0.7rem;
+    }
+  }
+</style>
+
+<style>
+  img.d-block {
+  border: 1px solid #ccc;
+  margin-top: 10px;
+  padding: 4px;
+  border-radius: 4px;
+}
+
+  .nav-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .nav-pills .nav-link {
+    white-space: nowrap;
+  }
+
+  .nav-pills::-webkit-scrollbar {
+    display: none; /* Hide scrollbar in Webkit browsers */
+  }
+</style>
+<style>
+    body.modal-open {
+  overflow: hidden;
+}
+
+#b001FormContainer.blur-background {
+  filter: blur(4px);
+  pointer-events: none;
+}
+.nav-item.dropdown .dropdown-menu {
+  text-align: center;
+  min-width: 200px;
+}
+.custom-selectyu {
+    display: none;
+    position: absolute;
+    width: 100%;
+    padding:15px;
+    max-height: 200px; /* Set a max height for scrolling */
+    background-color: #f9f9f9;
+    overflow-y: scroll;
+    box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+    z-index: 2; /* Make sure the dropdown appears above other content */
+  }
+  .custom-selectyu.show {
+    display: block;
+    z-index: 2; 
+    overflow-y: scroll;
+  }
+  .inp {
+    height: 40px;
+    width: 100%;
+    border: 1px solid #b2b2b2;
+    outline: none;
+    padding-left: 15px;
+    position: relative; /* Ensures the input is positioned correctly relative to parent */
+    z-index: 1; /* Ensures the input is above the background but below the options */
+  }
+
+
+  .tick-icon {
+    display: none; /* Initially hide the tick icon */
+  }
+  
+  .tick-icon.show {
+    display:block; /* Show the tick icon when the "show" class is present */
+    color:white;
+    font-size:15px;
+    padding-right:10px;
+  }
+
+  
+  .option {
+    cursor: pointer;
+    display:flex;
+    justify-content:space-between;
+    padding-left:10px;
+    padding-top:5px;
+    padding-bottom:5px;
+    margin-bottom:2px;
+  }
+  
+  .option.active {
+  color:white;
+    background-color: #006eff;
+    display:flex;
+    justify-content:space-between;
+    padding-left:10px;
+    padding-top:5px;
+    padding-bottom:5px;
+    margin-bottom:2px;
+  }
+</style>
+
+<style>
+  #consultantSection {
+  border-top: 2px solid #888888a8;
+  border-bottom: 2px solid #888888a8;
+  padding: 15px 0;
+  margin-top: 20px;
+}
+#company-profile-form{
+  border-top: 2px solid #888888a8;
+  border-bottom: 2px solid #888888a8;
+  padding: 15px 0;
+  margin-top: 20px;
+}
+#shift-section{
+  border-bottom: 2px solid #888888a8;
+  padding: 15px 0;
+  margin-top: 20px;
+}
+#shift-section .table-responsive {
+  overflow-x: visible;
+}
+#shift-section table {
+  table-layout: fixed;
+  width: 100%;
+  font-size: 0.78rem;
+}
+#shift-section th,
+#shift-section td {
+  padding: 0.25rem;
+  vertical-align: middle;
+}
+#shift-section .form-control {
+  min-width: 0;
+  height: 32px;
+  padding: 0.25rem 0.35rem;
+  font-size: 0.78rem;
+}
+#shift-section .shift-name-col {
+  width: 17%;
+}
+#shift-section .generated-shift-select {
+  width: 100%;
+  min-width: 0;
+  white-space: nowrap;
+  padding-right: 1.35rem;
+}
+#shift-section .shift-timing-col {
+  width: 22%;
+}
+#shift-section .shift-process-col {
+  width: 24%;
+}
+#shift-section .shift-employee-label-col {
+  width: 11%;
+}
+#shift-section .shift-staff-col {
+  width: 7.5%;
+}
+#shift-section .shift-staff-col-wide {
+  width: 9%;
+}
+@media (max-width: 992px) {
+  #shift-section table {
+    font-size: 0.68rem;
+  }
+  #shift-section .form-control {
+    height: 28px;
+    font-size: 0.68rem;
+    padding: 0.15rem 0.25rem;
+  }
+}
+    .address-group {
+      border: 1px solid #dee2e6;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      background-color: #f9f9f9;
+      position: relative;
+    }
+
+    .remove-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+    }
+
+    .address-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+  </style>
+<style>
+  .mysticky{
+  position: static;
+  top: auto;
+  background-color: rgb(255, 255, 255);
+  padding-top: 10px;
+  padding-bottom: 10px;
+  z-index: 109; /* Ensure it stays above other content */
+  border-bottom: 1px solid #ccc; /* Optional: Add a bottom border for better visibility */
+}
+  
+  #stackedTable {
+    width: 100%;
+    table-layout: fixed;
+  }
+
+  #stackedTable th,
+  #stackedTable td {
+    text-align: center;
+    vertical-align: middle;
+    padding: 6px;
+  }
+
+  #stackedTable input {
+    /* width: 100%; */
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  
+
+  /* .table-responsive {
+    overflow-x: hidden;
+  } */
+</style>
+
+<div class="container mt-5" id="b001FormContainer" style="display: none;">
+
+
+
+  <h2 class="text-center mb-4">B001 Form Company Profile</h2>
+
+  {% if error %}
+    <p class="text-danger text-center">{{ error }}</p>
+  {% else %}
+<div class="card mt-4" style="padding:30px; position: relative;"> 
+
+   <div class="d-flex justify-content-between align-items-center mb-3 mysticky">
+  <!-- Scrollable Nav Pills -->
+<div class="nav-wrapper">
+  <ul class="nav nav-pills flex-nowrap overflow-auto" id="b001Tab" role="tablist" style="white-space: nowrap;">
+  
+  <!-- Header Tab -->
+  <li class="nav-item">
+    <a class="nav-link active" id="header-tab" data-toggle="pill" data-tab-type="HEADER"
+       href="#header" role="tab" aria-controls="header" aria-selected="true">
+      Company Profile
+    </a>
+  </li>
+
+ <!-- Dynamic Questionnaire Tabs -->
+{% for standard in selected_standards_with_templates %}     
+    <li class="nav-item">
+        <a class="nav-link {% if forloop.first %}{% endif %}"
+           id="tab-{{ forloop.counter }}-tab"
+           data-toggle="pill"
+           href="#content-{{ forloop.counter }}"
+           role="tab"
+           aria-controls="content-{{ forloop.counter }}"
+           aria-selected="false">
+           
+           {% if standard.code == "MDQMS_MDR" %}
+               <!-- For MDQMS/MDR, display a combined label -->
+               MDQMS/MDR
+           {% else %}
+               {{ standard.code }}  <!-- Display the standard code (e.g., EnMS, FSMS) -->
+           {% endif %}
+        </a>
+    </li>
+{% endfor %}
+
+
+  {% if show_remote_audit_tab %}
+  <li class="nav-item">
+    <a class="nav-link" id="remote-audit-tab" data-toggle="pill" data-tab-type="ANNEX2"
+       href="#remote-audit" role="tab" aria-controls="remote-audit" aria-selected="false">
+      B092 Remote Audit
+    </a>
+  </li>
+  {% endif %}
+
+  <!-- Footer Tab -->
+  <li class="nav-item">
+    <a class="nav-link" id="footer-tab" data-toggle="pill" data-tab-type="FOOTER"
+       href="#footer" role="tab" aria-controls="footer" aria-selected="false">
+      Client Acknowledgement
+    </a>
+  </li>
+</ul>
+
+</div>
+
+
+  <!-- Download Button -->
+  <a href="{{ BASE_URL }}media/b001_doc/B001Form.docx" class="btn btn-outline-primary ml-3" download>
+    Download Form
+  </a>
+</div>
+
+
+
+    <!-- Tab Content -->
+   <div class="tab-content" id="b001TabContent">
+ <div class="tab-pane fade show active" id="header" role="tabpanel" aria-labelledby="header-tab">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">Company Profile</h4>
+
+    <!-- Filled By Text Display (hidden by default) -->
+   
+
+  </div>
+  <div id="company-profile-form">
+        <div class="row">
+          <div class="col-sm-6">
+            <div class="form-group">
+              <label for="company_name">Company Name*</label>
+
+              <input type="text" class="form-control" name="company_name" id="company_name" value="{{ lead.company_name }}">
+            </div>
+          </div>
+
+
+         
+           <div class="col-sm-6">
+  <div class="form-group">
+    <label for="operate">Do you operate Multi-Site or Temporary Site</label>
+    <select class="form-control" name="operate" id="operate">
+  <option value="" selected disabled>---Please Choose an option---</option>
+  <option value="Yes">Yes</option>
+  <option value="No">No</option>
+</select>
+  </div>
+</div>
+
+         
+        </div>
+        <div class="row mt-1">
+           <div class="col-sm-12">
+            <div class="form-group">
+              <label for="proposed_scope">Proposed Scope*</label>
+              <textarea class="form-control" name="proposed_scope" rows="2" id="proposed_scope" placeholder="Enter product type"></textarea>
+            </div>
+          </div>
+        </div>
+
+         <div class="row mt-1" id="location-row">
+  <div class="col-sm-4 col-sm-3-if-india">
+    <div class="form-group">
+      <label for="country" class="col-form-label">Country:</label>
+      <select name="country" class="form-control" id="country" onchange="updateCities(); handleCountryChange()">
+        <option selected disabled>---Please Choose an option---</option>
+        {% for code, name in countries %}
+          <option value="{{ name }}" data-numeric="{{numeric}}" data-code="{{code}}" {% if lead.country == name %} selected{% endif %}>{{ name }}</option> 
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+
+  <div class="col-sm-4 col-sm-3-if-india">
+    <div class="form-group">
+      <label for="city" class="col-form-label">State:</label>
+      <select name="state" id="city" class="form-control">
+        <option selected disabled>---Please Choose an option---</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="col-sm-4 col-sm-3-if-india">
+    <div class="form-group">
+      <label for="pincode" class="col-form-label">Pincode/ZipCode:</label>
+      <input type="number" class="form-control" name="pincode" id="pincode" value="{{ lead.pincode }}">
+    </div>
+  </div>
+
+  <div class="col-sm-3 d-none" id="district-block">
+    <div class="form-group">
+      <label for="district" class="col-form-label">District:</label>
+      <input type="text" class="form-control" name="district" id="district" value="{{ lead.district }}">
+    </div>
+  </div>
+</div>
+
+
+        <div class="address-header">
+    <h5 class="mb-0">Address's</h4>
+    <button type="button" class="btn btn-primary" id="addAddressBtn">
+      + Add Main Site
+    </button>
+  </div>
+
+  <div id="addressContainer">
+    <!-- First address field -->
+    <div class="address-group">
+      <button type="button" class="btn btn-danger btn-sm remove-btn d-none">Remove Main Site</button>
+      <div class="form-group mb-2">
+        <label for="address_1">Main Site 1*</label>
+        <input type="text" class="form-control" name="address[]"  id="address_1">
+      </div>
+    </div>
+  </div>
+         <div class="row mt-1">
+    <table class="table table-bordered mt-3" id="standardsTable">
+        <thead>
+            <tr>
+                <th>Standard</th>
+                <th>Accreditation</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for std in all_raw_selected_standards %}
+            <tr>
+                <td>
+                    <!-- Standard as plain text -->
+                    <p>{{ std }}</p>
+                </td>
+                <td>
+    <!-- Accreditation multi-select -->
+    <select name="accreditations_{{ forloop.counter }}[]" class="form-control accreditation_select2" multiple style="width:100%;" data-placeholder="Select accreditations">
+        <option></option>
+        <option value="EIAC" {% if lead.traintype == 'EIAC' %}selected{% endif %}>EIAC</option>
+        <option value="JAS-ANZ" {% if lead.traintype == 'JAS-ANZ' %}selected{% endif %}>JAS-ANZ</option>
+        <option value="NABCB" {% if lead.traintype == 'NABCB' %}selected{% endif %}>NABCB</option>
+        <option value="IAS" {% if lead.traintype == 'IAS' %}selected{% endif %}>IAS</option>
+        <option value="BSCIC" {% if lead.traintype == 'BSCIC' %}selected{% endif %}>BSCIC</option>
+    </select>
+</td>
+
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+        <div class="row mt-1">
+           <div class="col-sm-4">
+            <div class="form-group">
+              <label for="ref_no">Ref No</label>
+              <input type="text" class="form-control" name="ref_no" id="ref_no" placeholder="Auto generated" readonly>
+            </div>
+          </div>
+           <div class="col-sm-4">
+            <div class="form-group">
+              <label for="first_name">Contact Person First Name*</label>
+                    <input type="text" class="form-control" name="first_name" id="first_name" value="{{ lead.first_name }}">
+            </div>
+          </div>
+           <div class="col-sm-4">
+            <div class="form-group">
+              <label for="middle_name">Contact Person Middle Name</label>
+                    <input type="text" class="form-control" name="middle_name" id="middle_name" value="{{ lead.middle_name }}">
+            </div>
+          </div>
+          </div>
+          
+          <div class="row mt-1">
+            <div class="col-sm-4">
+            <div class="form-group">
+              <label for="last_name">Contact Person Last Name*</label>
+                    <input type="text" class="form-control" name="last_name" id="last_name" value="{{ lead.last_name }}">
+            </div>
+            </div>
+           <div class="col-sm-4 ">
+            <div class="form-group">
+              <label for="phone">Phone Number*</label>
+              <input type="text" class="form-control" name="phone" id="phone" value="{{ lead.phone }}">
+            </div>
+          </div>
+          <div class="col-sm-4">
+            <div class="form-group">
+              <label for="email">E-mail*</label>
+              <input type="email" class="form-control" name="email" id="email" value="{{ lead.email }}">
+            </div>
+          </div>
+
+          </div>
+          <div class="row mt-1">
+            <div class="col-sm-4">
+            <div class="form-group">
+            <label for="website">Website(If Any)</label>
+            <input type="text" class="form-control" name="website" id="website" >
+          </div>
+          </div>
+            <div class="col-sm-4">
+             <div class="form-group">
+              <label for="designation" class="col-form-label">Designation:</label>
+              <input type="text" class="form-control" name="designation" placeholder="Enter Designation" value="{{lead.designation}}">
+              </div>
+          </div>
+           <div class="col-sm-4 ">
+            <div class="form-group">
+              <label for="tax">GST/VAT/Other Tax Registration No.:</label>
+              <input type="text" class="form-control" name="tax" id="tax" >
+            </div>
+          </div>
+          </div>
+          <div class="row mt-1">
+            <div class="col-sm-4">
+            <div class="form-group">
+              <label for="alternate_contact_person">Alternate Contact Person:</label>
+              <input type="text" class="form-control" name="alternate_contact_person" id="alternate_contact_person" >
+            </div>
+          </div>
+            <div class="col-sm-4">
+            <div class="form-group">
+            <label for="alternate_mobile_number"> Alternate Mobile No.:</label>
+            <input type="text" class="form-control" name="alternate_mobile_number" id="alternate_mobile_number" >
+          </div>
+          </div>
+          <div class="col-sm-4">
+             <div class="form-group">
+              <label for="outsource_processes" class="col-form-label">Details of Outsource Processes:</label>
+              <input type="text" class="form-control" id="outsource_processes" name="outsource_processes" placeholder="Enter Details of Outsource Processes" > 
+              </div>
+          </div>
+          </div>
+          </div>
+<div id="shift-section">
+           <div class="row mt-1">
+                <div class="col-sm-6">
+            <div class="form-group">
+              <label for="shift_no">Total No. of Shifts</label>
+              <select name="shift_no" class="form-control" id="shift_no">
+                <option value="" selected  disabled>---Please Choose an option---</option>
+                  <option value="G">G</option>
+                  <option value="G+1">G+1</option>
+                  <option value="G+2">G+2</option>
+                  <option value="G+3">G+3</option>
+              </select>
+            </div>
+          </div>
+          </div>
+           <div class="row mt-1">
+              <div class="col-12">
+                  <div id="shiftTableContainer"></div>
+              </div>
+          </div>
+          <div class="row mt-1">
+              <div class="col-12">
+                  <div id="shiftTimingTableContainer"></div> <!-- NEW table goes here -->
+              </div>
+          </div>
+          <div class="row mt-1">
+             <div class="col-sm-4">
+             <div class="form-group">
+              <label for="no_of_personnel" class="col-form-label">Total No. of Personnel:</label>
+              <input type="text" class="form-control" name="no_of_personnel" id="no_of_personnel" placeholder="Enter Total No. of Personnel" > 
+              </div>
+          </div>
+            <div class="col-sm-4">
+              <div class="form-group">
+                <label for="personnel_permanent" class="col-form-label">No. of Personnel Permanent (Full Time):</label>
+                <input type="text" class="form-control" name="personnel_permanent" id="personnel_permanent" placeholder="Enter No. of Permanent Personnel">
+              </div>
+            </div>
+            <div class="col-sm-4">
+              <div class="form-group">
+                <label for="personnel_contract" class="col-form-label">No. of Personnel Contract based (Full Time):</label>
+                <input type="text" class="form-control" name="personnel_contract" id="personnel_contract" placeholder="Enter No. of Contract Personnel">
+              </div>
+            </div>
+           
+          </div>
+
+            <div class="row mt-1">
+               <div class="col-sm-4">
+                  <div class="form-group">
+                    <label for="personnel_part_time" class="col-form-label">No. of Personnel (Part Time) with working hours details:</label>
+                    <input type="text" class="form-control" name="personnel_part_time" id="personnel_part_time" placeholder="Enter Part-Time Personnel & Hours">
+                  </div>
+                </div>
+              <div class="col-sm-4">
+                <div class="form-group">
+                  <label for="personnel_offsite" class="col-form-label">No. of Personnel working offsite (e.g., drivers, service operators):</label>
+                  <input type="text" class="form-control" name="personnel_offsite" id="personnel_offsite" placeholder="Enter Offsite Personnel Details">
+                </div>
+              </div>
+            </div>
+
+          </div>
+        <div id="shift-section">
+          <div class="row mt-1">
+            <div class="col-sm-4">
+             <div class="form-group">
+              <label for="business_no" class="col-form-label">Business/ Factory/ Manufacturing / Company Registration / Industrial License No.:</label>
+              <input type="text" class="form-control" id="business_no" name="business_no" placeholder="Enter Business_no" > 
+              </div>
+          </div>
+          <div class="col-sm-4">
+             <div class="form-group">
+              <label for="detail_other_product" class="col-form-label">Please Detail any other products/ services for which the Registration is not being sought:</label>
+              <input type="text" class="form-control" id="detail_other_product" name="detail_other_product" placeholder="Enter Please Detail any other products" > 
+              </div>
+          </div>
+             <div class="col-sm-4">
+             <div class="form-group">
+              <label for="trading_activities" class="col-form-label">If trading activities, then provide your warehouse details & size:</label>
+              <input type="text" class="form-control" name="trading_activities" id="trading_activities" placeholder="Enter trading_activities" > 
+              </div>
+          </div>
+            
+         
+         
+          </div>
+          <div class="row mt-1">
+             <div class="col-sm-4">
+             <div class="form-group">
+              <label for="identify_key_function" class="col-form-label">Please identify key Processes/ Functions &Operations:</label>
+              <input type="text" class="form-control" name="identify_key_function" id="identify_key_function" placeholder="Enter Please identify key Processes" > 
+              </div>
+          </div>
+          <div class="col-sm-4">
+             <div class="form-group">
+              <label for="identify_key_technical" class="col-form-label">Please identify Key Technical Resources and Equipment:</label>
+              <input type="text" class="form-control" name="identify_key_technical" id="identify_key_technical" placeholder="Enter Please identify Key Technical Resources" > 
+              </div>
+          </div>
+             <div class="col-sm-4">
+             <div class="form-group">
+              <label for="identify_key_Interested" class="col-form-label">Please identify Key Interested Parties & Relationships:</label>
+              <input type="text" class="form-control" id="identify_key_Interested" name="identify_key_Interested" placeholder="Enter Please identify Key Interested Parties" > 
+              </div>
+          </div>
+          
+          
+        
+          </div>
+          </div>
+
+<div class="row mt-1">
+  <div class="col-sm-4">
+      <div class="form-group">
+        <label for="using_consultant">*Are you using a consultant?</label>
+        <select class="form-control" name="using_consultant" id="using_consultant">
+          <option value="" selected disabled>---Please Choose---</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+    </div>
+    <div class="col-sm-4" id="audit_mode" style="display:none;">
+  <input type="hidden" id="audit_mode_value" value="{{ lead.auditMode }}">
+</div>
+  </div>
+
+
+          <div id="consultantSection" style="display:none;">
+                <h5 class="mb-0">Consultancy</h4>
+
+             <div class="row mt-1">
+    
+
+    <div class="col-sm-3">
+      <div class="form-group">
+        <label for="consultancy_name">Consultancy Name</label>
+        <input type="text" class="form-control" name="consultancy_name" id="consultancy_name" placeholder="Enter Consultancy Name">
+      </div>
+    </div>
+    <div class="col-sm-3">
+      <div class="form-group">
+        <label for="consultant_name">Consultant Name</label>
+        <input type="text" class="form-control" name="consultant_name" id="consultant_name" placeholder="Enter Consultant Name">
+      </div>
+    </div>
+
+   
+     <div class="col-sm-3">
+      <div class="form-group">
+        <label for="consultant_mobile">Mobile No.</label>
+        <input type="text" class="form-control" name="consultant_mobile" id="consultant_mobile" placeholder="Enter Mobile Number">
+      </div>
+    </div>
+    <div class="col-sm-3">
+      <div class="form-group">
+        <label for="consultant_email">Email/Website</label>
+        <input type="text" class="form-control" name="consultant_email" id="consultant_email" placeholder="Enter Email or Website">
+      </div>
+    </div>
+  </div>
+
+  
+
+</div>
+<div class="row mt-1">
+   
+
+    <div class="col-sm-4">
+      <div class="form-group">
+        <label for="statutory_details">*Statutory/ Regulatory Requirement Details</label>
+        <input type="text" class="form-control" name="statutory_details" id="statutory_details" placeholder="Enter statutory requirements">
+      </div>
+    </div>
+ <div class="col-sm-4">
+      <div class="form-group">
+        <label for="language_communication">Language used for communication</label>
+        <input type="text" class="form-control" name="language_communication" id="language_communication" placeholder="e.g. English">
+      </div>
+    </div>
+
+    <div class="col-sm-4">
+      <div class="form-group">
+        <label for="language_ms_docs">Language of MS documents</label>
+        <input type="text" class="form-control" name="language_ms_docs" id="language_ms_docs" placeholder="e.g. English">
+      </div>
+    </div>
+    
+  </div>
+<div class="row mt-1">
+    <div class="col-sm-4">
+      <div class="form-group">
+        <label for="assessment_details">Please provide details of Audit & Registration already held</label>
+        <input type="text" class="form-control" name="assessment_details" id="assessment_details" placeholder="Enter details">
+      </div>
+    </div>
+     <div class="col-sm-4">
+      <div class="form-group">
+        <label for="registration_suspended">Has your Registration been suspended/withdrawn by any other CB?</label>
+        <select class="form-control" name="registration_suspended" id="registration_suspended">
+          <option value="" selected disabled>---Please Choose---</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="form-group">
+        <label for="ms_doc_status">*Management System Documentation status & effective date</label>
+        <input type="text" class="form-control" name="ms_doc_status" id="ms_doc_status" placeholder="Enter status & effective date">
+      </div>
+    </div>
+    <div class="col-sm-12 d-none" id="registration_suspended_remarks_group">
+      <div class="form-group">
+        <label for="registration_suspended_remarks">Registration suspension/withdrawal remarks</label>
+        <textarea class="form-control" name="registration_suspended_remarks" id="registration_suspended_remarks" rows="2" placeholder="Enter remarks"></textarea>
+      </div>
+    </div>
+  </div>
+
+  
+
+  <div class="row mt-1">
+    <div class="col-sm-4">
+      <div class="form-group">
+        <label for="exclusion_requirements">*Non applicable (Exclusion) requirements (If any)</label>
+        <input type="text" class="form-control" name="exclusion_requirements" id="exclusion_requirements" placeholder="Enter exclusions">
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="form-group">
+        <label for="audit_timing">Appropriate timing for audit considering seasonal, shift & other factors</label>
+        <input type="month" class="form-control" name="audit_timing" id="audit_timing" placeholder="Enter suggested timing">
+      </div>
+    </div>
+<div class="col-sm-4">
+      <div class="form-group">
+        <label for="confidential_info">Any confidential or sensitive info org is unable to share copy</label>
+        <input type="text" class="form-control" name="confidential_info" id="confidential_info" placeholder="Declare if any">
+      </div>
+    </div>
+  </div>
+
+  <div class="row mt-1">
+     <div class="col-4">
+      <div class="form-group">
+        <label for="additional_info">Any other information you would like to share with us</label>
+        <input type="text" class="form-control" name="additional_info" id="additional_info" placeholder="Enter any other information">
+      </div>
+    </div>
+    <div class="col-sm-8">
+      <div class="form-group">
+        <label for="unauthorized_zone">Please confirm that the address of your organization does not fall within any unauthorized zones
+           (e.g., residential areas, school premises, etc.) as per regulations:</label>
+        <select class="form-control" name="unauthorized_zone" id="unauthorized_zone">
+          <option value="" selected disabled>---Please Choose---</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+        </select>
+      </div>
+    </div>
+  </div>
+  <div class="row mt-1 d-none" id="unauthorized_zone_remarks_group">
+    <div class="col-sm-12">
+      <div class="form-group">
+        <label for="unauthorized_zone_remarks">Unauthorized zone remarks</label>
+        <textarea class="form-control" name="unauthorized_zone_remarks" id="unauthorized_zone_remarks" rows="2" placeholder="Enter remarks"></textarea>
+      </div>
+    </div>
+  </div>
+
+
+  <div id="annex1Container" style="display:none;">
+  <h5 class="mt-4">Annex-1 to B001 (For Integration)</h5>
+  <div class="table-responsive">
+    <table class="table table-bordered align-middle" id="annex1Table">
+      <thead class="thead-light">
+        <tr>
+          <th style="width:85%">Integrated management system points</th>
+          <th style="width:15%">Self-Rating (1-15)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Integrated Documentation Set, Including Work Instructions (1-15)</td>
+          <td><input type="number" class="form-control form-control-sm w-100 mx-auto" min="1" max="15"></td>
+        </tr>
+        <tr>
+          <td>Management Reviews that consider overall business strategy (1-10)</td>
+          <td><input type="number" class="form-control form-control-sm w-100 mx-auto" min="1" max="10"></td>
+        </tr>
+        <tr>
+          <td>Integrated Approach to Internal Audits (1-10)</td>
+          <td><input type="number" class="form-control form-control-sm w-100 mx-auto" min="1" max="10"></td>
+        </tr>
+        <tr>
+          <td>Integrated Approach to Policy and Objectives (1-15)</td>
+          <td><input type="number" class="form-control form-control-sm w-100 mx-auto" min="1" max="15"></td>
+        </tr>
+        <tr>
+          <td>Integrated Approach to Systems Processes (1-10)</td>
+          <td><input type="number" class="form-control form-control-sm w-100 mx-auto" min="1" max="10"></td>
+        </tr>
+        <tr>
+          <td>Integrated approach to improvement mechanisms (1-15)</td>
+          <td><input type="number" class="form-control form-control-sm w-100 mx-auto" min="1" max="15"></td>
+        </tr>
+        <tr>
+          <td>Planning with business wide risk management (1-10)</td>
+          <td><input type="number" class="form-control form-control-sm w-100 mx-auto" min="1" max="10"></td>
+        </tr>
+        <tr>
+          <td>Integrated management support & responsibilities (1-15)</td>
+          <td><input type="number" class="form-control form-control-sm w-100 mx-auto" min="1" max="15"></td>
+        </tr>
+        <tr>
+          <td class="text-right"><strong>Total (out of 100):</strong></td>
+          <td><input type="text" id="totalScore" class="form-control form-control-sm w-100 mx-auto" readonly></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+  <div id="appendixSection" class="card mt-4 p-4" style="display: none;">
+  <h5 class="mb-3">APPENDIX-1 to B001 (For Multisite(s)/ Temporary Site(s) details)</h5>
+  <div class="row">
+    <div class="col-sm-4">
+      <div class="form-group">
+        <label for="multisite_not_applicable">Mark if Multisite(s) are not applicable</label>
+        <select class="form-control" name="multisite_not_applicable" id="multisite_not_applicable">
+  <option value="">---Please Choose---</option>
+  <option value="Yes">Yes</option>
+  <option value="No">No</option>
+</select>
+      </div>
+    </div>
+    </div>
+<div id="multisiteSection">
+
+  <div class="row">
+ <div class="col-sm-6">
+      <div class="form-group">
+        <label>*Degree of centralization of process/activities</label>
+        <input type="text" class="form-control" name="degree_centralization" placeholder="Enter details">
+      </div>
+    </div>
+    <div class="col-sm-6">
+      <div class="form-group">
+        <label>*Central Function</label>
+        <input type="text" class="form-control" name="central_function" placeholder="Enter details">
+      </div>
+    </div>
+    
+  </div>
+
+
+  <div class="row mt-1">
+    <div class="col-sm-6">
+      <div class="form-group">
+        <label>*Interfaces between different sites</label>
+        <input type="text" class="form-control" name="interfaces_sites" placeholder="Enter details">
+      </div>
+    </div>
+
+    <div class="col-sm-6">
+      <div class="form-group">
+        <label>*Processes/activities allocated at each site</label>
+        <input type="text" class="form-control" name="processes_allocated" placeholder="Enter details">
+      </div>
+    </div>
+  </div>
+<p class="mt-1 mb-2"><strong>Please mention processes/activities and employee details allocated at each site:</strong></p>
+
+  <!-- Table -->
+<div class="table-responsive">
+  <table class="table table-bordered" id="stackedTable">
+    <tbody id="stackedTableBody">
+
+    </tbody>
+  </table>
+</div>
+</div>
+
+<!-- Temporary Sites -->
+<div class="row">
+  <div class="col-sm-4">
+    <div class="form-group">
+   <h5>For Temporary Site(s):</h5>
+    <label for="temp_site_not_applicable">Mark if Temporary Site(s) are not applicable</label>
+   <select class="form-control" name="temp_site_not_applicable" id="temp_site_not_applicable">
+  <option value="">---Please Choose---</option>
+  <option value="Yes">Yes</option>
+  <option value="No">No</option>
+</select>
+  </div>
+  </div>
+  </div>
+ <div id="temporarySiteSection">
+<div class="table-responsive mt-4">
+
+  <table class="table table-bordered mt-1">
+    <thead class="thead-light">
+      <tr>
+        <th class="temp-serial-col">S. No.</th>
+        <th class="temp-location-col">Temporary Site Location</th>
+        <th class="temp-employees-col">Employees</th>
+        <th class="temp-activities-col">Activities</th>
+        <th class="temp-date-col">Opening Date</th>
+        <th class="temp-date-col">Closing Date</th>
+        <th class="temp-actions-col">Add/Delete</th>
+      </tr>
+    </thead>
+    <tbody id="tempSiteTableBody">
+     
+    </tbody>
+  </table>
+</div>
+</div>
+</div>
+
+{% comment %} Remote audit questionnaire moved to its own B092 tab. {% endcomment %}
+{% comment %}
+<div id="annex2Container" style="display:none;">
+  <h5 class="mt-4">Annex-2 to B001 (For Remote Audit)</h5>
+  <p><strong>Remote Audit Questionnaire</strong></p>
+
+  <div class="row">
+    <div class="col-sm-4">
+      <div class="form-group">
+        <label for="ict_platform">Use of ICT - E-Platform (Teams, Zoom etc.)</label>
+        <input type="text" class="form-control" name="ict_platform" id="ict_platform" placeholder="Pls Enter ICT name">
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="form-group">
+        <label>Speed Test Screenshot</label>
+        <input type="file" class="form-control" name="speed_test">
+      </div>
+    </div>
+    <div class="col-sm-4">
+  <div class="form-group">
+    <label for="personnel_limitations">Does Any limitations in personnel availability?</label>
+    <select class="form-control" name="personnel_limitations" id="personnel_limitations">
+      <option selected disabled>---Please Choose an option---</option>
+      <option value="Yes">Yes</option>
+      <option value="No">No</option>
+    </select>
+  </div>
+</div>
+   
+  </div>
+
+  <div class="row mt-1">
+     <div class="col-sm-3">
+  <div class="form-group">
+    <label for="doc_access">Does E-Platform allows documentation access?</label>
+    <select class="form-control" name="doc_access" id="doc_access">
+      <option selected disabled>---Please Choose an option---</option>
+      <option value="Yes">Yes</option>
+      <option value="No">No</option>
+    </select>
+  </div>
+</div>
+    <div class="col-sm-3">
+      <div class="form-group">
+        <label for="audio_video">E-Platform allows good audio/video (site tour, interviews)</label>
+        <input type="text" class="form-control" name="audio_video" id="audio_video">
+      </div>
+    </div>
+   <div class="col-sm-6">
+  <div class="form-group">
+    <label for="personnel_availability"> Does Availability of Top Management, and all relevant member from teams for all screen video enabling sharing?</label>
+    <select class="form-control" name="personnel_availability" id="personnel_availability">
+      <option selected disabled>---Please Choose an option---</option>
+      <option value="Yes">Yes</option>
+      <option value="No">No</option>
+    </select>
+  </div>
+</div>
+    
+
+  </div>
+
+  
+
+</div>
+{% endcomment %}
+ <div class="text-center mt-4">
+  <button type="button" id="submitB001Header" class="btn btn-primary submit-b001-form" >
+     Save/Next
+  </button>
+</div>
+      </div>
+      
+
+<!-- Dynamic Tab Contents -->
+{% for standard in selected_standards_with_templates %}
+    <div class="tab-pane fade"
+         id="content-{{ forloop.counter }}"
+         role="tabpanel"
+         aria-labelledby="tab-{{ forloop.counter }}-tab">
+        <div class="mt-1">
+            {% if standard.code == "MDQMS/MDR" %}
+                <!-- Include combined MDQMS/MDR template -->
+                {% include combined_template %}
+            {% else %}
+                <!-- Include the individual standard templates -->
+                {% include "pages/marketing/Questionnaire/"|add:standard.code|stringformat:"s"|add:".html" %}
+            {% endif %}
+        </div>
+    </div>
+{% endfor %}
+
+
+{% if show_remote_audit_tab %}
+    <div class="tab-pane fade" id="remote-audit" role="tabpanel" aria-labelledby="remote-audit-tab">
+        {% include "pages/marketing/Questionnaire/B092_REMOTE_AUDIT.html" %}
+    </div>
+{% endif %}
+
+
+
+      <!-- Footer Tab -->
+       <div class="tab-pane fade" id="footer" role="tabpanel" aria-labelledby="footer-tab">
+          <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">Client Acknowledgement</h4>
+
+    <!-- Filled By Text Display (hidden by default) -->
+   
+
+  </div>
+  <div class="row mt-4">
+    <div class="col-sm-6">
+      <div class="form-group">
+        <label>Client Signature*</label>
+        <input type="file" class="form-control" name="signature_file" accept="image/*">
+      </div>
+    </div>
+    <div class="col-sm-6">
+      <div class="form-group">
+        <label>Date*</label>
+        <input type="date" class="form-control" name="signed_date" id="signed_date" readonly>
+      </div>
+    </div>
+  </div>
+
+  <!-- ✅ Acknowledgment section -->
+  <div class="form-check text-center mt-4">
+    <input type="checkbox" class="form-check-input" id="acknowledgment">
+    <label class="form-check-label" for="acknowledgment">
+      I acknowledge that I have reviewed and confirmed all the information provided in this B001 form including all questionnaires.
+    </label>
+  </div>
+
+  <!-- Submit Button -->
+  <div class="text-center mt-4">
+    <button type="button" id="submitB001Form" class="btn btn-primary" disabled>
+      Submit Form
+    </button>
+  </div>
+</div>
+      <!-- Hidden field to pass lead_id -->
+<input type="hidden" id="lead_id" name="lead_id" value="{{ lead.id }}" readonly>
+<input type="hidden" id="enteredBy" name="entered_by_id" value="{{ lead.id }}" readonly>
+
+    </div>
+</div>
+
+
+  {% endif %}
+</div>
+ <!-- Password Modal -->
+<div class="modal fade" id="passwordModal" tabindex="-1" role="dialog" aria-labelledby="passwordModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="passwordModalLabel">Enter Access Password</h5>
+      </div>
+      <div class="modal-body">
+        <input type="password" id="formAccessPassword" class="form-control" placeholder="Enter your password">
+        <small id="errorText" class="text-danger d-none mt-1">Incorrect password. Please try again.</small>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" onclick="validatePassword()">Submit</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+   <!-- Global Thank You Modal -->
+<div class="modal fade" id="thankYouProcessingModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content shadow-lg rounded-4">
+
+      <div class="modal-body text-center py-4 px-3">
+
+        <!-- 🔵 PROCESSING -->
+        <div id="thankProcessing">
+          <div class="processing-circle mb-3"></div>
+          <h6 class="fw-semibold">Please wait...</h6>
+          <p class="text-muted small mb-0">We are processing your request.</p>
+        </div>
+
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Thank You Modal -->
+<div class="modal fade" id="thankYouModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content shadow-lg rounded-4">
+      
+      <div class="modal-body text-center py-4 px-3">
+        <!-- Success Icon -->
+        <div class="mb-3">
+          <i class="bi bi-check-circle-fill text-success" style="font-size: 48px;"></i>
+        </div>
+
+        <h5 class="fw-semibold mb-2">Thank You</h5>
+        <p class="text-muted small mb-4">
+          Your B001Form has been submitted successfully.
+        </p>
+
+        <button type="button" class="btn btn-primary px-4" id="thankYouContinue">
+          Continue
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Existing -->
+{{ b001_data.header|json_script:"header-data" }}
+
+<!-- NEW: for Appendix1 (Multi-site, Temporary) -->
+{{ b001_data.header_appendix1|json_script:"appendix1-data" }}
+
+<!-- NEW: for Annex1 (table section) -->
+{{ b001_data.header_annex1|json_script:"annex1-data" }}
+
+<!-- NEW: for Annex2 (input fields) -->
+{{ b001_data.header_annex2|json_script:"annex2-data" }}
+{{ b001_data.footer|json_script:"footer-data" }}
+{{ all_raw_selected_standards|json_script:"raw-standards" }}
+
+
+<script id="header-data" type="application/json">{"some": "data"}</script>
+<script id="appendix1-data" type="application/json">{"some": "data"}</script>
+<script id="annex1-data" type="application/json">{"some": "data"}</script>
+<script id="annex2-data" type="application/json">{"some": "data"}</script>
+
+
+<script>
+  const BASE_URL = "{{ BASE_URL }}";
+  console.log("Base URL:", BASE_URL);
+</script>
+
+<script>
+  const IS_PANEL = {{ is_panel|yesno:"true,false" }};
+  const url = IS_PANEL
+  ? `${BASE_URL}update_b001_form_save/`
+  : `${BASE_URL}api/update_b001_form/`;
+
+const headers = IS_PANEL
+  ? {} // no auth header for panel
+  : {
+      Authorization: "Bearer 746accd7-e928-4c51-939d-97f15ba2ac12",
+    };
+</script>
+
+<script>
+  $(document).ready(function () {
+    // Initialize Select2 on the dropdowns
+    $(".js-example-responsive").select2({
+      width: 'resolve' // Ensures the width resolves properly within the container
+    });
+    $(".accreditation_select2").select2({
+      width: 'resolve', // Ensures the width resolves properly within the container
+      placeholder:"Select Accreditation"
+    });
+    $('#enms_site').select2({
+        placeholder: "Select Multi-Site / Temporary Site",
+        width: '100%',
+        closeOnSelect: false
+    });
+     $(".sterilization").select2({
+        placeholder: "Select Options",
+        width: 'resolve'
+    });
+  
+ $(".shift-select").select2({
+        placeholder: "Select Shift",
+        width: 'resolve'
+    });
+    $(".performed-activities-select").select2({
+        placeholder: "Select Activities",
+        width: 'resolve'
+    });
+    $(".organization").select2({
+        placeholder: "Select options",
+        width: 'resolve'
+    });
+});
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  // Set today's date automatically
+  const today = new Date().toISOString().split("T")[0];
+  const dateInput = document.getElementById("signed_date");
+  if (dateInput) dateInput.value = today;
+
+  const signatureInput = document.querySelector('input[name="signature_file"]');
+  const acknowledgmentCheckbox = document.getElementById("acknowledgment");
+  const submitButton = document.getElementById("submitB001Form");
+
+  // Enable submit only if file is uploaded AND acknowledgment is checked (if file exists)
+  const updateSubmitState = () => {
+    if (signatureInput?.files.length > 0) {
+      submitButton.disabled = !acknowledgmentCheckbox.checked;
+    } else {
+      submitButton.disabled = false; // no file, checkbox optional
+    }
+  };
+
+  // Event: signature file change
+  signatureInput?.addEventListener("change", () => {
+    // If file selected, check acknowledgment automatically
+    if (signatureInput.files.length > 0) acknowledgmentCheckbox.checked = true;
+    updateSubmitState();
+  });
+
+  // Event: acknowledgment checkbox change
+  acknowledgmentCheckbox?.addEventListener("change", () => {
+    updateSubmitState();
+  });
+
+  // Initial state
+  updateSubmitState();
+
+  // Submit button click
+  submitButton.addEventListener("click", function () {
+    const footerLabels = [];
+    const footerAnswers = [];
+
+    const fileInput = signatureInput;
+    let signatureFile = fileInput?.files[0];
+    if (signatureFile) {
+  signatureFile = fileInput?.files[0];
+  // agar naya file select hua hai, to ye chalega
+} else if (window.existingSignaturePath) {
+  // No new file, but existing signature exists → keep it
+  const labelElem = document.querySelector(`label[for="signature_file"]`);
+  const label = labelElem ? labelElem.innerText.trim() : "Signature";
+  signatureFile = window.existingSignaturePath; // preserve
+}
+    
+    const dateValue = dateInput?.value || "";
+if (signatureFile instanceof File) {
+  footerAnswers.push(signatureFile.name);
+} 
+// Agar existing signature path hai (DB se aaya) to usko lo
+else if (window.existingSignaturePath) {
+  footerAnswers.push(window.existingSignaturePath); 
+} 
+// Nahi to blank
+else {
+  footerAnswers.push("");
+}
+    // Questions & Answers
+    footerLabels.push("Client Signature*");
+    // footerAnswers.push(signatureFile?.name || "");
+
+    footerLabels.push("Date*");
+    footerAnswers.push(dateValue);
+
+    footerLabels.push("Acknowledgment");
+    footerAnswers.push(acknowledgmentCheckbox?.checked ? "Yes" : "No");
+
+    const footerData = {
+      lead_id: document.getElementById("lead_id")?.value || null,
+      entered_by_id: document.getElementById("enteredBy")?.value || null,
+      Footer: {
+        Questions: footerLabels,
+        Answers: footerAnswers,
+        status: "3" // optional
+      }
+    };
+
+    const formData = new FormData();
+    formData.append("data", JSON.stringify(footerData));
+    if (signatureFile) formData.append("signature_file", signatureFile);
+
+    $.ajax({
+      url: `${BASE_URL}api/update_b001_form/`,
+      type: "POST",
+      data: formData,
+      processData: false,
+      contentType: false,
+      headers: { "Authorization": "Bearer 746accd7-e928-4c51-939d-97f15ba2ac12" },
+      success: function (response) {
+            
+        // Show Thank You modal
+        const thankYouModal = new bootstrap.Modal(
+          document.getElementById("thankYouModal")
+        );
+        thankYouModal.show();
+            
+        // Redirect AFTER user clicks continue
+        document.getElementById("thankYouContinue").onclick = function () {
+          thankYouModal.hide();
+          location.reload();
+        };
+      },
+      error: function (xhr, status, error) {
+        console.error("❌ Footer submit failed", error);
+        alert("Submission failed.");
+      }
+    });
+  });
+
+  // --- Populate stored footer data ---
+  const footerDataEl = document.getElementById("footer-data");
+ if (footerDataEl) {
+    console.log("hlo");
+    const footerDataJson = JSON.parse(footerDataEl.textContent || "{}");
+    console.log("footer data", footerDataJson);
+    const questions = footerDataJson?.Questions || [];
+    const answers = footerDataJson?.Answers || [];
+
+    const fileInput = document.querySelector('input[name="signature_file"]'); // ✅ define here
+    const acknowledgmentCheckbox = document.getElementById("acknowledgment");
+    const dateInput = document.getElementById("signed_date");
+
+    questions.forEach((question, index) => {
+      const answer = answers[index];
+
+      if (question.toLowerCase().includes("date") && dateInput) {
+          dateInput.value = answer;
+      }
+
+      if (question.toLowerCase().includes("signature") && answer) {
+          const container = fileInput?.closest(".form-group");
+          if (container) {
+              const imgPreview = document.createElement("img");
+              imgPreview.src = `${BASE_URL}media/${answer}`;
+              imgPreview.alt = "Signature Preview";
+              imgPreview.style.maxWidth = "200px";
+              imgPreview.classList.add("mt-1", "d-block");
+              container.appendChild(imgPreview);
+          }
+           window.existingSignaturePath =answer;
+
+      }
+
+      if (question.toLowerCase().includes("acknowledgment") && acknowledgmentCheckbox) {
+          acknowledgmentCheckbox.checked = answer === "Yes";
+          updateSubmitState(); // ensure submit button reflects stored state
+      }
+    });
+}
+});
+</script>
+
+
+<script>
+  var formstatus = {{ b001_status| default:0 }};
+  const b001c_id="";
+</script>
+
+
+<!-- read only -->
+<script>
+function setFormReadOnly() {
+  const allElements = document.querySelectorAll("input, select, textarea, button");
+  allElements.forEach(el => {
+    if (el.closest('#passwordModal')) return;
+
+    if (el.type === "file" || el.type === "checkbox" || el.tagName === "BUTTON" || el.classList.contains("btn")) {
+      el.disabled = true;
+    } else if (el.tagName === "SELECT") {
+      el.disabled = true;
+    } else {
+      el.readOnly = true;
+    }
+  });
+
+  // Disable custom action buttons
+  document.querySelectorAll(".addStackedRow, .removeStackedRow, .addTempSiteRow, .removeTempSiteRow, #addAddressBtn, .remove-btn")
+    .forEach(btn => {
+      if (btn.closest('#passwordModal')) return;
+      btn.disabled = true;
+      btn.classList.add("disabled");
+      btn.style.pointerEvents = "none";
+    });
+
+  // 🛑 Disable custom standard dropdown interaction
+  const dropdownContainer = document.getElementById("standard-dropdown");
+  if (dropdownContainer) {
+    dropdownContainer.classList.add("readonly");
+    dropdownContainer.querySelectorAll('.option').forEach(opt => {
+      opt.style.pointerEvents = 'none';
+      opt.classList.add('disabled-option');  // Optional: visually gray out
+    });
+
+    // Prevent clicking on the input to toggle dropdown
+    const inputTrigger = document.querySelector("#optionSelect");
+    if (inputTrigger) {
+      inputTrigger.parentElement.onclick = null; // remove toggle function
+    }
+  }
+
+  // 🔒 Lock "Others" input field if shown
+  const othersField = document.getElementById("others");
+  if (othersField) {
+    othersField.readOnly = true;
+  }
+}
+</script>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  if (formstatus === 1) {
+    setFormReadOnly();
+  }
+});
+</script>
+
+
+<script>
+  const headerData = JSON.parse(document.getElementById("header-data").textContent);
+const appendix1Data = JSON.parse(document.getElementById("appendix1-data").textContent);
+const annex1Data = JSON.parse(document.getElementById("annex1-data").textContent);
+const annex2Data = JSON.parse(document.getElementById("annex2-data").textContent);
+
+
+
+</script>
+
+
+<!-- Country and state -->
+<script>
+  function updateCities() {
+    var numeric = $('#country').find(':selected').data('numeric');
+    var code = $('#country').find(':selected').data('code');
+    if (code) {
+      $.ajax({
+        url: '/get_cities/',
+        type: 'GET',
+        data: { 'code': code },
+        success: function(res) {
+          $('#city').empty();
+          // Iterate through each city received from the server and append as an option
+          $('#city').append('<option selected="yes" disabled="yes">---Please Choose an option---</option>');
+          $.each(res.cities, function(index, city) {
+            $('#city').append(`<option value="${city}" ${city == '{{lead.state}}' ? 'selected' : ''}>${city}</option>`);
+          });
+          // Enable the city select box
+           if (formstatus !== 1) {   // ✅ Only enable if form is not readonly
+        $('#city').prop('disabled', false);
+      }
+          //$('#currency').val(res.currency);
+        },
+        error: function(jqXHR, textStatus, errorThrown) {
+        }
+      });
+    } else {
+      $('#city').html('<option selected="yes" disabled="yes">---Select a Country First---</option>');
+      $('#city').prop('disabled', true);
+    }
+  }
+
+  updateCities();
+  if (formstatus === 1) {
+    setFormReadOnly();  // disable newly added inputs
+  }
+
+  setTimeout(function() {
+    const inputElem = document.querySelector("input[name=getDataCollected]");
+    if (!inputElem) {
+      console.warn("Input element with name 'getDataCollected' not found.");
+      return; // Exit safely if element is missing
+    }
+  }, 2000);
+</script>
+
+<!-- district field -->
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  handleCountryChange(); // Call function on page load
+});
+</script>
+<script>
+function handleCountryChange() {
+  const country = document.getElementById('country').value.trim().toLowerCase();
+  const isIndia = country === 'india';
+  const districtBlock = document.getElementById('district-block');
+  const row = document.getElementById('location-row');
+
+  // Show/hide district block
+  districtBlock.classList.toggle('d-none', !isIndia);
+
+  // Adjust all col-sm-* to col-sm-3 if India selected
+  const columns = row.querySelectorAll('.col-sm-4, .col-sm-3-if-india');
+  columns.forEach(col => {
+    if (isIndia) {
+      col.classList.remove('col-sm-4');
+      col.classList.add('col-sm-3');
+    } else {
+      col.classList.remove('col-sm-3');
+      col.classList.add('col-sm-4');
+    }
+  });
+}
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const conditionalRemarksFields = [
+    {
+      selectId: "registration_suspended",
+      groupId: "registration_suspended_remarks_group",
+      inputId: "registration_suspended_remarks"
+    },
+    {
+      selectId: "unauthorized_zone",
+      groupId: "unauthorized_zone_remarks_group",
+      inputId: "unauthorized_zone_remarks"
+    }
+  ];
+
+  conditionalRemarksFields.forEach(({ selectId, groupId, inputId }) => {
+    const select = document.getElementById(selectId);
+    const group = document.getElementById(groupId);
+    const input = document.getElementById(inputId);
+
+    if (!select || !group || !input) return;
+
+    function toggleRemarks(clearWhenHidden = false) {
+      const showRemarks = select.value === "Yes";
+      group.classList.toggle("d-none", !showRemarks);
+
+      if (!showRemarks && clearWhenHidden) {
+        input.value = "";
+      }
+    }
+
+    select.addEventListener("change", function () {
+      toggleRemarks(true);
+    });
+    toggleRemarks(false);
+  });
+});
+</script>
+
+
+<!-- input field data populate -->
+<script>
+ document.addEventListener("DOMContentLoaded", function () {
+        let headerData;
+        try {
+            const headerDataElem = document.getElementById("header-data");
+            if (!headerDataElem) {
+                console.error("Element with id 'header-data' not found");
+                return;
+            }
+            headerData = JSON.parse(headerDataElem.textContent);
+        } catch (e) {
+            console.error("Invalid JSON in header-data:", e);
+            return;
+        }
+
+        // const filledHeaderBy = headerData.FilledBy;
+        // if (filledHeaderBy && filledHeaderBy.name) {
+        //     const filledByHeaderValue = document.getElementById("filled-header-by-value");
+        //     if (filledByHeaderValue) {
+        //         filledByHeaderValue.textContent = `${filledHeaderBy.name} (${filledHeaderBy.type})`;
+        //         document.getElementById('filled-header-by-content').style.display = 'inline-block';
+        //     }
+        // }
+        
+        const questions = headerData.Questions || {};
+        const answers = headerData.Answers || {};
+
+        // Handle #operate select early
+        const operateKey = Object.keys(questions).find(k => questions[k] === "Do you operate Multi-Site or Temporary Site");
+        const operateSelect = document.getElementById("operate");
+        if (operateKey && answers[operateKey]) {
+            const operateVal = answers[operateKey];
+            if (operateSelect) {
+                operateSelect.value = operateVal;
+                operateSelect.dispatchEvent(new Event("change"));
+            }
+        }
+        if (operateSelect) {
+            const currentVal = operateSelect.value;
+            if (!currentVal) {
+                if (typeof $ === "function") {
+                    $('#operate').val('No').change();
+                } else {
+                    operateSelect.value = 'No';
+                    operateSelect.dispatchEvent(new Event("change"));
+                }
+            }
+        }
+
+ // --- New logic for populating the Standards table (updated) ---
+const standardsTableKey = Object.keys(questions).find(k => {
+    const q = questions[k];
+    return Array.isArray(q) && q.includes("Standard") && q.includes("Accreditation");
+});
+
+if (standardsTableKey && answers[standardsTableKey] && answers[standardsTableKey].length > 0) {
+    const standardsTableBody = document.querySelector('#standardsTable tbody');
+    if (standardsTableBody) {
+        // Clear existing rows
+        standardsTableBody.innerHTML = '';
+    }
+
+    const tableData = answers[standardsTableKey];
+
+    tableData.forEach((rowData, index) => {
+        const rowNumber = index + 1;
+        const standardValue = rowData.Standard || '';
+        const accreditations = rowData.Accreditation || [];
+
+        // Build the new row dynamically (Standard as <p>)
+        const newRow = `
+            <tr>
+                <td>
+                    <p>${standardValue}</p>
+                </td>
+                <td>
+                    <select name="accreditations_${rowNumber}[]" class="form-control select2" multiple style="width:100%;" data-placeholder="Select accreditations">
+                        <option value="EIAC" ${accreditations.includes('EIAC') ? 'selected' : ''}>EIAC</option>
+                        <option value="JAS-ANZ" ${accreditations.includes('JAS-ANZ') ? 'selected' : ''}>JAS-ANZ</option>
+                        <option value="NABCB" ${accreditations.includes('NABCB') ? 'selected' : ''}>NABCB</option>
+                        <option value="IAS" ${accreditations.includes('IAS') ? 'selected' : ''}>IAS</option>
+                        <option value="BSCIC" ${accreditations.includes('BSCIC') ? 'selected' : ''}>BSCIC</option>
+                    </select>
+                </td>
+            </tr>
+        `;
+
+        // Append row
+        $('#standardsTable tbody').append(newRow);
+
+        // Initialize select2 for the new row
+        const newAccreditationSelect = $(`#standardsTable tbody tr:last-child .select2`);
+        newAccreditationSelect.select2();
+        newAccreditationSelect.val(accreditations).trigger('change');
+    });
+}
+// --- End of updated populate logic ---
+
+        // Loop through all questions and fill in answers
+        Object.keys(questions).forEach(key => {
+            const question = questions[key];
+            const answer = answers[key];
+            if (!question || answer == null) return;
+            if (typeof question === "string") {
+                const label = Array.from(document.querySelectorAll("label")).find(l =>
+                    l.textContent.replace(/\s+/g, ' ').trim().replace(/:$/, '').toLowerCase() ===
+                    question.replace(/\s+/g, ' ').trim().replace(/:$/, '').toLowerCase()
+                );
+                if (label) {
+                    const inputId = label.getAttribute("for");
+                    if (!inputId) {
+                        return;
+                    }
+                    const input = document.getElementById(inputId);
+                    if (!input) {
+                        return;
+                    }
+                    const value = Array.isArray(answer) ? answer.join(", ") : answer;
+                    if (input.id === "shift_no") {
+                        setTimeout(() => {
+                            input.dispatchEvent(new Event("change"));
+                        }, 10);
+                    }
+                    if (input.tagName === "SELECT") {
+                        const optionExists = Array.from(input.options).some(opt => opt.value === value);
+                        if (optionExists) {
+                            input.value = value;
+                            input.dispatchEvent(new Event("change"));
+                        }
+                    } else {
+                        input.value = value;
+                    }
+                }
+            }
+        });
+    });
+    </script>
+
+<!-- consultacy section -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+  const consultantSelect = document.getElementById("using_consultant");
+  const consultantSection = document.getElementById("consultantSection");
+
+  if (!consultantSelect || !consultantSection) {
+    console.warn("Consultant select or section missing");
+    return;
+  }
+
+  // Toggle function
+  function toggleConsultantSection() {
+    if (consultantSelect.value === "No") {
+      consultantSection.style.display = "none";
+    } else if (consultantSelect.value === "Yes") {
+      consultantSection.style.display = "block";
+    } else {
+      consultantSection.style.display = "none";
+    }
+  }
+
+  // Bind change event
+  consultantSelect.addEventListener("change", () => {
+    toggleConsultantSection();
+  });
+
+  // Read header data
+  let headerData = {};
+  try {
+    const rawData = document.getElementById("header-data")?.textContent;
+    if (rawData) {
+      headerData = JSON.parse(rawData);
+    } else {
+    }
+  } catch (e) {
+    console.error("Invalid JSON in header-data", e);
+  }
+
+  const questions = headerData.Questions || {};
+  const answers = headerData.Answers || {};
+
+
+  // Find matching question key (check type before calling trim)
+  const consultantKey = Object.keys(questions).find(k => {
+    const val = questions[k];
+    return typeof val === "string" && val.trim().toLowerCase() === "*are you using a consultant?".toLowerCase();
+  });
+
+
+  // Default to Yes if no answer found
+  let valueFromBackend = "";
+  if (consultantKey) {
+    if (["Yes", "No"].includes(answers[consultantKey])) {
+      valueFromBackend = answers[consultantKey];
+    }
+  } else {
+  }
+
+  // Set dropdown value
+  consultantSelect.value = valueFromBackend;
+
+  // Explicitly toggle visibility right after setting value
+  toggleConsultantSection();
+
+  // Dispatch change event in case any other listeners exist
+  consultantSelect.dispatchEvent(new Event("change"));
+});
+</script>
+
+
+<script>
+  let globalSiteCounter = 0;
+
+  $(document).ready(function () {
+    const rawDataEl = document.getElementById("appendix1-data");
+    let hasData = rawDataEl && rawDataEl.textContent.trim() !== "{}";
+    let answers = {};
+    let questions = {};
+
+    if (hasData) {
+      const raw = JSON.parse(rawDataEl.textContent);
+      answers = raw.Answers || {};
+      questions = raw.Questions || {};
+    }
+
+    let headerAnswersForAppendix = {};
+    let headerQuestionsForAppendix = {};
+    try {
+      const headerRaw = JSON.parse(document.getElementById("header-data")?.textContent || "{}");
+      headerAnswersForAppendix = headerRaw.Answers || {};
+      headerQuestionsForAppendix = headerRaw.Questions || {};
+    } catch (e) {
+      console.error("Invalid JSON in header-data for Appendix-1", e);
+    }
+
+    function normalizeAppendixLabel(value) {
+      return String(value || '').replace(/\s+/g, ' ').trim().replace(/:$/, '').toLowerCase();
+    }
+
+    function getSavedHeaderAnswer(label) {
+      const normalizedLabel = normalizeAppendixLabel(label);
+      const key = Object.keys(headerQuestionsForAppendix).find(k =>
+        typeof headerQuestionsForAppendix[k] === "string" &&
+        normalizeAppendixLabel(headerQuestionsForAppendix[k]) === normalizedLabel
+      );
+      return key ? headerAnswersForAppendix[key] : "";
+    }
+
+    const savedOperateValue = getSavedHeaderAnswer("Do you operate Multi-Site or Temporary Site");
+    if (["Yes", "No"].includes(savedOperateValue)) {
+      $('#operate').val(savedOperateValue);
+    }
+
+    const fieldMap = {
+      "*Central Function": "central_function",
+      "*Degree of centralization of process/activities": "degree_centralization",
+      "*Interfaces between different sites": "interfaces_sites",
+      "*Processes/activities allocated at each site": "processes_allocated"
+    };
+
+    $('#operate').change(function () {
+      const val = $(this).val();
+      if (val === "Yes") {
+        if (!["Yes", "No"].includes($('#multisite_not_applicable').val())) {
+          $('#multisite_not_applicable').val("Yes");
+        }
+        if (!["Yes", "No"].includes($('#temp_site_not_applicable').val())) {
+          $('#temp_site_not_applicable').val("Yes");
+        }
+      }
+      adjustVisibility();
+    });
+
+    $('#multisite_not_applicable, #temp_site_not_applicable').change(adjustVisibility);
+
+    function adjustVisibility() {
+      const operate = $('#operate').val();
+      const multisite = $('#multisite_not_applicable').val();
+      const tempSite = $('#temp_site_not_applicable').val();
+
+      if (operate === "Yes") {
+        $('#appendixSection').slideDown();
+        $('#multisiteSection').toggle(multisite === "Yes");
+        $('#temporarySiteSection').toggle(tempSite === "Yes");
+
+        $('#temp_site_not_applicable option[value="No"]').prop('disabled', multisite === "No");
+        $('#multisite_not_applicable option[value="No"]').prop('disabled', tempSite === "No");
+
+        if (tempSite === "Yes" && $('#tempSiteTableBody tr').length === 0) addTempSiteRow();
+        if (multisite === "Yes" && $('#stackedTableBody').children('.multisite-block').length === 0) addSiteRow();
+
+      } else {
+        $('#appendixSection, #multisiteSection, #temporarySiteSection').slideUp();
+      }
+    }
+
+    const operateVal = $('#operate').val() || savedOperateValue;
+    if (operateVal === "Yes" && hasData) {
+      $('#operate').val("Yes");
+      $('#appendixSection').show();
+
+      const multisiteKey = Object.keys(questions).find(k => typeof questions[k] === "string" && questions[k].includes("Multisite"));
+      const tempSiteKey1 = Object.keys(questions).find(k => typeof questions[k] === "string" && questions[k].includes("Temporary Site"));
+
+      if (multisiteKey) {
+        const val = answers[multisiteKey];
+        $('#multisite_not_applicable').val(["Yes", "No"].includes(val) ? val : "Yes").change();
+      }
+      if (tempSiteKey1) {
+        const val = answers[tempSiteKey1];
+        $('#temp_site_not_applicable').val(["Yes", "No"].includes(val) ? val : "Yes").change();
+      }
+
+      for (const [key, label] of Object.entries(questions)) {
+        if (typeof label === "string") {
+          const inputName = fieldMap[label];
+          if (inputName && answers[key]) {
+            $(`input[name="${inputName}"]`).val(answers[key]);
+          }
+        }
+      }
+
+      // Multi-site + Employee Data - combined
+      const fullSiteKey = Object.keys(questions).find(k =>
+        Array.isArray(questions[k]) && questions[k].includes("Site Name") && questions[k].includes("Trainees")
+      );
+
+      const siteData = answers[fullSiteKey] || [];
+      const headers = questions[fullSiteKey] || [];
+
+      const siteHeaderMap = {
+        site_name: "Site Name",
+        site_address: "Site Address",
+        activity: "Activity/Processes",
+      };
+
+      const manpowerFields = [
+        "manpower", "shifts", "emp_mgmt", "emp_production", "emp_design",
+        "emp_unskilled", "emp_drivers", "emp_temporaries", "emp_contractual", "emp_casuals", "emp_trainees"
+      ];
+
+      const headerIndexMap = {};
+      headers.forEach((h, idx) => headerIndexMap[h] = idx);
+
+      $('#stackedTableBody').empty();
+      globalSiteCounter = 0; // Reset counter before populating from data
+
+      for (const row of siteData) {
+        const site = [
+          row[headerIndexMap[siteHeaderMap.site_name]] || '',
+          row[headerIndexMap[siteHeaderMap.site_address]] || '',
+          row[headerIndexMap[siteHeaderMap.activity]] || ''
+        ];
+
+        const headerNameMap = {
+          manpower: "Manpower",
+          shifts: "Shifts",
+          emp_mgmt: "Mgmt/Admin/HR",
+          emp_production: "Production",
+          emp_design: "Design",
+          emp_unskilled: "Unskilled",
+          emp_drivers: "Drivers",
+          emp_temporaries: "Temporaries",
+          emp_contractual: "Contractual",
+          emp_casuals: "Casual",
+          emp_trainees: "Trainees"
+        };
+
+        const extra = {
+          scope_certification: row[headerIndexMap["*Scope of Certification / Sub-scope"]] || '',
+          single_mgmt_system: row[headerIndexMap["*Single management system deployed across organization"]] || '',
+          legal_arrangements: row[headerIndexMap["*Legal & contractual arrangements for each site"]] || ''
+        };
+
+        const emp = manpowerFields.map(field => {
+          const label = headerNameMap[field];
+          return label && headerIndexMap[label] !== undefined ? row[headerIndexMap[label]] : '';
+        });
+
+        addSiteRow(site, emp, extra);
+      }
+      if (siteData.length > 0) $('#multisiteSection').slideDown();
+
+      // Temporary Sites
+      const tempSiteKey = Object.keys(questions).find(k => Array.isArray(questions[k]) && questions[k].includes("Temporary Site Location"));
+      const tempSites = answers[tempSiteKey] || [];
+      const tempHeaders = questions[tempSiteKey] || [];
+      $('#tempSiteTableBody').empty();
+      tempSites.forEach(rowArray => {
+        const rowObj = {};
+        tempHeaders.forEach((header, idx) => {
+          rowObj[header] = rowArray[idx] || '';
+        });
+        addTempSiteRow(rowObj);
+      });
+      if (tempSites.length > 0) $('#temporarySiteSection').slideDown();
+
+    } else if (!hasData) {
+      $('#operate').val('');
+      $('#appendixSection, #multisiteSection, #temporarySiteSection').hide();
+    }
+
+    // Row builders
+
+    function getSiteBlockTitle(blockNumber) {
+      return blockNumber === 1 ? 'Main site' : `Multisite ${blockNumber - 1}`;
+    }
+
+    function getDefaultMultisiteShiftLabels() {
+      return [
+        "General Shift (G)",
+        "Morning Shift (A)",
+        "Day Shift (B)",
+        "Night Shift (C)"
+      ];
+    }
+
+    function getSelectShiftValues(select) {
+      if (!select) return [];
+
+      if (select.multiple) {
+        return Array.from(select.selectedOptions)
+          .map(option => option.value.trim())
+          .filter(Boolean);
+      }
+
+      const value = select.value.trim();
+      return value ? [value] : [];
+    }
+
+    function getMultisiteShiftLabels() {
+      const visibleShiftLabels = Array.from(document.querySelectorAll('#shiftTableContainer select.generated-shift-select'))
+        .flatMap(select => getSelectShiftValues(select))
+        .filter(Boolean);
+
+      if (visibleShiftLabels.length > 0) {
+        return [...new Set(visibleShiftLabels)];
+      }
+
+      const selectedShiftCount = document.getElementById('shift_no')?.value;
+      const defaultShiftLabels = getDefaultMultisiteShiftLabels();
+      const shiftMap = {
+        "G": defaultShiftLabels.slice(0, 1),
+        "G+1": defaultShiftLabels.slice(0, 2),
+        "G+2": defaultShiftLabels.slice(0, 3),
+        "G+3": defaultShiftLabels.slice(0, 4)
+      };
+
+      return shiftMap[selectedShiftCount] || defaultShiftLabels;
+    }
+
+    function normalizeMultisiteShiftValue(value) {
+      const rawValue = String(value || '').trim();
+      const aliases = {
+        "g": "General Shift (G)",
+        "g+1": "Morning Shift (A)",
+        "g+2": "Day Shift (B)",
+        "g+3": "Night Shift (C)"
+      };
+
+      return aliases[rawValue.toLowerCase()] || rawValue;
+    }
+
+    function normalizeMultisiteShiftValues(value) {
+      const values = Array.isArray(value)
+        ? value.flatMap(shift => String(shift || '').split(','))
+        : String(value || '').split(',');
+      return values
+        .map(shift => normalizeMultisiteShiftValue(shift))
+        .filter(Boolean);
+    }
+
+    function setMultisiteShiftSelectValue(select, values) {
+      if (!select) return;
+
+      const normalizedValues = normalizeMultisiteShiftValues(values);
+      const optionValues = Array.from(select.options).map(option => option.value);
+      const validValues = normalizedValues.filter(value => optionValues.includes(value));
+
+      if (select.multiple) {
+        Array.from(select.options).forEach(option => {
+          option.selected = validValues.includes(option.value);
+        });
+      } else {
+        select.value = validValues[0] || '';
+      }
+    }
+
+    function renderMultisiteShiftOptions(selectedValue, labels = getMultisiteShiftLabels()) {
+      const selectedShifts = normalizeMultisiteShiftValues(selectedValue);
+      const options = labels.map(shift => (
+        `<option value="${shift}" ${selectedShifts.includes(shift) ? "selected" : ""}>${shift}</option>`
+      ));
+
+      if (labels.length <= 1) {
+        return [
+          `<option value="" ${selectedShifts.length ? "" : "selected"}>Select Shift</option>`,
+          ...options
+        ].join("");
+      }
+
+      return options.join("");
+    }
+
+    function initializeMultisiteShiftSelects(context = document) {
+      if (typeof $ !== "function" || !$.fn.select2) return;
+
+      const $scope = $(context);
+      const $selects = $scope.is('select.multisite-shift-select')
+        ? $scope
+        : $scope.find('select.multisite-shift-select');
+
+      $selects.each(function () {
+        const $select = $(this);
+        if ($select.data('select2')) {
+          $select.select2('destroy');
+        }
+
+        $select.select2({
+          width: '100%',
+          placeholder: this.multiple ? 'Select Shift(s)' : 'Select Shift',
+          closeOnSelect: !this.multiple
+        });
+      });
+    }
+
+    function syncMultisiteShiftDropdowns() {
+      const labels = getMultisiteShiftLabels();
+      const shouldUseMultiSelect = labels.length > 1;
+
+      document.querySelectorAll('#stackedTableBody select[name="shifts[]"]').forEach(select => {
+        const selectedValues = getSelectShiftValues(select);
+        if (typeof $ === "function" && $.fn.select2 && $(select).data('select2')) {
+          $(select).select2('destroy');
+        }
+
+        select.multiple = shouldUseMultiSelect;
+        select.setAttribute('data-placeholder', shouldUseMultiSelect ? 'Select Shift(s)' : 'Select Shift');
+        select.innerHTML = renderMultisiteShiftOptions(selectedValues, labels);
+        setMultisiteShiftSelectValue(select, selectedValues);
+      });
+
+      initializeMultisiteShiftSelects(document.getElementById('stackedTableBody'));
+    }
+
+    function getPrimaryMainSiteAddress() {
+      return document.querySelector('#addressContainer .address-group:first-child input[name="address[]"]')?.value.trim() || '';
+    }
+
+    function syncMainSiteAddressToMultisite(options = {}) {
+      const mainSiteAddressInput = document.querySelector('#stackedTableBody .multisite-block:first-child input[name="site_address[]"]');
+      if (!mainSiteAddressInput) return;
+
+      const mainSiteAddress = getPrimaryMainSiteAddress();
+      if (!mainSiteAddress && options.clearWhenEmpty !== true) return;
+
+      mainSiteAddressInput.value = mainSiteAddress;
+    }
+
+    window.syncMainSiteAddressToMultisite = syncMainSiteAddressToMultisite;
+
+    $('#shift_no').on('change', function () {
+      setTimeout(syncMultisiteShiftDropdowns, 0);
+    });
+    $(document).on('change', '.generated-shift-select', function () {
+      setTimeout(syncMultisiteShiftDropdowns, 0);
+    });
+
+    function renumberSites() {
+      // Reset counter and update numbering for all multisite blocks
+      globalSiteCounter = 0;
+      $('#stackedTableBody').children('.multisite-block').each(function () {
+        globalSiteCounter++;
+        $(this).find('> tr:first-child > td').text(getSiteBlockTitle(globalSiteCounter));
+      });
+    }
+
+   function addSiteRow(site = [], emp = [], extra = {}) {
+  globalSiteCounter++;
+
+  const manpowerFields = [
+    "manpower", "shifts", "emp_mgmt", "emp_production", "emp_design",
+    "emp_unskilled", "emp_drivers", "emp_temporaries", "emp_contractual", "emp_casuals", "emp_trainees"
+  ];
+
+  const empInputs = manpowerFields.map((name, i) => {
+    const rawValue = emp[i] || '';
+    const value = Array.isArray(rawValue) ? rawValue.join(', ') : String(rawValue).trim();
+    if (name === "shifts") {
+      const labels = getMultisiteShiftLabels();
+      const multipleAttr = labels.length > 1 ? ' multiple' : '';
+      const placeholder = labels.length > 1 ? 'Select Shift(s)' : 'Select Shift';
+      return `<td class="multisite-shift-cell"><select name="${name}[]" class="form-control multisite-shift-select"${multipleAttr} data-placeholder="${placeholder}">${renderMultisiteShiftOptions(value, labels)}</select></td>`;
+    }
+
+    const compactCellClass = name === "manpower"
+      ? "multisite-manpower-col"
+      : ["emp_mgmt", "emp_production", "emp_temporaries", "emp_contractual"].includes(name)
+        ? "multisite-employee-col-wide"
+        : "multisite-employee-col";
+
+    return `<td class="${compactCellClass}"><input type="text" name="${name}[]" class="form-control" value="${value}"></td>`;
+  }).join('');
+
+  const block = $(`
+    <tbody class="multisite-block" style="margin-bottom: 30px; border: 1px solid #ccc; border-radius: 6px; background-color: #f8f9fa;">
+      <tr>
+        <td colspan="11" style="background-color: #343a40; color: white; font-weight: bold; padding: 10px;">
+          ${getSiteBlockTitle(globalSiteCounter)}
+        </td>
+      </tr>
+
+      <tr class="site-header" style="background-color: #dee2e6;">
+        <th colspan="3">Site Name</th>
+        <th colspan="3">Site Address</th>
+        <th colspan="3">Activity / Processes</th>
+        <th colspan="2">Add / Delete</th>
+      </tr>
+
+      <tr class="site-row">
+        <td colspan="3"><input type="text" name="site_name[]" class="form-control" value="${site[0] || ''}"></td>
+        <td colspan="3"><input type="text" name="site_address[]" class="form-control" value="${site[1] || ''}"></td>
+        <td colspan="3"><input type="text" name="activity_processes[]" class="form-control" value="${site[2] || ''}"></td>
+        <td colspan="2">
+          <button type="button" class="btn btn-success btn-sm addStackedRow" title="Add new site"><i class="fas fa-plus"></i></button>
+          <button type="button" class="btn btn-danger btn-sm removeStackedRow" title="Remove this site"><i class="fas fa-times"></i></button>
+        </td>
+      </tr>
+
+      <!-- Checkbox for using proposed scope -->
+      <tr>
+        <td colspan="11" style="background-color: #e2e3e5;">
+          <div class="form-check">
+            <input class="form-check-input use-proposed-scope-checkbox" type="checkbox" id="useProposedScope_${globalSiteCounter}">
+            <label class="form-check-label" for="useProposedScope_${globalSiteCounter}">
+              Use Proposed Scope
+            </label>
+          </div>
+        </td>
+      </tr>
+
+      <!-- Extra Fields -->
+      <tr class="site-extra-fields">
+        <td colspan="11" style="background-color: #e9ecef;">
+          <div class="form-group">
+            <label><strong>*Scope of Certification / Sub-scope</strong></label>
+            <textarea name="scope_certification[]" class="form-control scope-certification-textarea" rows="2" placeholder="Enter scope">${extra.scope_certification || ''}</textarea>
+          </div>
+          <div class="form-group mt-2">
+            <label><strong>*Single management system deployed across organization</strong></label>
+            <input type="text" name="single_mgmt_system[]" class="form-control" placeholder="Enter details" value="${extra.single_mgmt_system || ''}">
+          </div>
+          <div class="form-group mt-2">
+            <label><strong>*Legal & contractual arrangements for each site</strong></label>
+            <input type="text" name="legal_arrangements[]" class="form-control" placeholder="Enter details" value="${extra.legal_arrangements || ''}">
+          </div>
+        </td>
+      </tr>
+
+      <tr class="site-header" style="background-color: #dee2e6;">
+        <th colspan="11">Manpower Details</th>
+      </tr>
+      <tr class="employee-header">
+        <th class="multisite-manpower-col">Manpower</th><th class="multisite-shift-cell">Shifts</th><th class="multisite-employee-col-wide">Mgmt/Admin/HR</th><th class="multisite-employee-col-wide">Production</th><th class="multisite-employee-col">Design</th>
+        <th class="multisite-employee-col">Unskilled</th><th class="multisite-employee-col">Drivers</th><th class="multisite-employee-col-wide">Temporaries</th><th class="multisite-employee-col-wide">Contractual</th><th class="multisite-employee-col">Casual</th><th class="multisite-employee-col">Trainees</th>
+      </tr>
+      <tr class="employee-row">${empInputs}</tr>
+    </tbody>
+  `);
+
+  $('#stackedTableBody').append(block);
+  updateRemoveButtonsVisibility();
+  initializeMultisiteShiftSelects(block);
+  syncMainSiteAddressToMultisite();
+
+  // Attach checkbox event for this block
+  const checkbox = block.find('.use-proposed-scope-checkbox');
+  const textarea = block.find('.scope-certification-textarea');
+  checkbox.change(function() {
+    if ($(this).is(':checked')) {
+      const proposedScope = $('#proposed_scope').val();
+      textarea.val(proposedScope);
+      textarea.prop('readonly', true);
+    } else {
+      textarea.prop('readonly', false);
+    }
+  });
+}
+
+    function addTempSiteRow(data = {}) {
+      const count = $('#tempSiteTableBody tr').length + 1;
+      const row = `
+        <tr>
+          <td class="text-center serial temp-serial-col">${count}</td>
+          <td class="temp-location-col"><input type="text" name="temp_site_location[]" class="form-control" value="${data["Temporary Site Location"] || ''}"></td>
+          <td class="temp-employees-col"><input type="text" name="temp_total_employees[]" class="form-control" value="${data["Total Employees"] || ''}"></td>
+          <td class="temp-activities-col"><input type="text" name="temp_activities[]" class="form-control" value="${data["Activities"] || ''}"></td>
+          <td class="temp-date-col"><input type="date" name="temp_open_date[]" class="form-control" value="${data["Opening Date"] || ''}"></td>
+          <td class="temp-date-col"><input type="date" name="temp_close_date[]" class="form-control" value="${data["Expected Closing Date"] || ''}"></td>
+          <td class="temp-actions-col">
+            <div class="d-flex justify-content-center">
+            <button type="button" title="Add new site" class="btn btn-success btn-sm addTempSiteRow">+</button>
+            <button type="button" title="Remove this site" class="btn btn-danger btn-sm removeTempSiteRow ml-2">×</button>
+            </div>
+          </td>
+        </tr>`;
+      $('#tempSiteTableBody').append(row);
+      updateSerialNumbers();
+      updateTempSiteButtons();
+    }
+
+    // UI behavior
+    function updateRemoveButtonsVisibility() {
+      const blockCount = $('#stackedTableBody').children('.multisite-block').length;
+      $('.removeStackedRow').prop('disabled', blockCount <= 1);
+    }
+
+    function updateTempSiteButtons() {
+      const rows = $('#tempSiteTableBody tr');
+      $('.removeTempSiteRow').toggle(rows.length > 1);
+    }
+
+    function updateSerialNumbers() {
+      $('#tempSiteTableBody tr').each((i, el) => {
+        $(el).find('.serial').text(i + 1);
+      });
+    }
+
+    // Event bindings
+    $(document).on('click', '.addStackedRow', () => addSiteRow());
+
+    $(document).on('click', '.removeStackedRow', function () {
+      const block = $(this).closest('tbody.multisite-block');
+      const blockCount = $('#stackedTableBody').children('.multisite-block').length;
+
+      if (blockCount <= 1) {
+        alert("At least one site block is required.");
+        return;
+      }
+
+      block.remove();
+      renumberSites();
+      updateRemoveButtonsVisibility();
+    });
+
+    $(document).on('click', '.addTempSiteRow', () => addTempSiteRow());
+
+    $(document).on('click', '.removeTempSiteRow', function () {
+      if ($('#tempSiteTableBody tr').length <= 1) {
+        alert("At least one temporary site row is required.");
+        return;
+      }
+      $(this).closest('tr').remove();
+      updateSerialNumbers();
+      updateTempSiteButtons();
+    });
+
+    function updateRemoveButtons() {
+      const groups = $('#subscope-wrapper .subscope-group');
+      if (groups.length === 1) {
+        groups.find('.remove-subscope').remove();
+      } else {
+        groups.each(function (index, el) {
+          if ($(el).find('.remove-subscope').length === 0) {
+            $(el).find('.input-group-append').append(`
+              <button class="btn btn-danger btn-sm remove-subscope" type="button" title="Remove">
+                <i class="fas fa-minus"></i>
+              </button>
+            `);
+          }
+        });
+      }
+    }
+
+    function updateSubscopeButtons() {
+      const groups = $('#subscope-wrapper .subscope-group');
+      groups.find('.add-subscope').remove();
+      groups.find('.remove-subscope').show();
+
+      if (groups.length === 1) {
+        groups.find('.remove-subscope').hide();
+      }
+
+      const lastGroup = groups.last();
+      if (lastGroup.length > 0) {
+        lastGroup.find('.input-group-append').append(`
+          <button class="btn btn-primary btn-sm add-subscope" type="button" title="Add Sub-scope">
+            <i class="fas fa-plus"></i>
+          </button>
+        `);
+      }
+    }
+
+    // Call initial button update on page load
+    updateRemoveButtonsVisibility();
+    updateTempSiteButtons();
+    updateRemoveButtons();
+    updateSubscopeButtons();
+
+  });
+</script>
+
+
+
+
+
+<!-- Annex1 data populate -->
+<script>
+  $(document).ready(function () {
+    // Parse annex-1 data from JSON script tag
+    const annex1Raw = JSON.parse(document.getElementById("annex1-data").textContent);
+    console.log("Annex 1 Raw Data:", annex1Raw);
+    // Extract answers object
+    const answers = annex1Raw?.Answers || {};
+    const firstKey = Object.keys(answers)[0]; // Dynamically get key like "Key63"
+    const annexData = answers[firstKey] || [];
+    console.log("Annex 1 Answers Data:", annexData);
+
+
+    // Loop through each table row
+$('#annex1Table tbody tr').each(function () {
+    const row = $(this);
+
+    let pointText = $.trim(row.find('td:first').text()).toLowerCase();
+
+    // Normalize text (remove extra spaces, parentheses content)
+    pointText = pointText.replace(/\s+/g, ' ').replace(/\(.*?\)/g, '').trim();
+
+    const match = annexData.find(entry => {
+
+        // Correct key here 👇
+    let entryPoint = entry["Integrated management system points"] || entry["Integrated Management System Points"] || entry["Integrated management system Points"];
+
+        if (!entryPoint) return false;
+
+        entryPoint = entryPoint
+            .toLowerCase()
+            .replace(/\s+/g, ' ')
+            .replace(/\(.*?\)/g, '')
+            .trim();
+
+        return entryPoint === pointText;
+    });
+
+    console.log(`Matching for row label "${pointText}":`, match);
+
+    if (match) {
+        const input = row.find('input[type="number"], input[type="text"]');
+        input.val(match["Self-Rating (1-15)"]);
+        console.log(
+            `Populated row "${pointText}" with value:`,
+            match["Self-Rating (1-15)"]
+        );
+    } else {
+        console.warn("No match found for row label:", pointText);
+    }
+});
+
+    // Recalculate total if needed
+    $('#annex1Table input[type="number"]').trigger('input');
+  });
+</script>
+
+
+<!-- shift table and timming table data populate -->
+<script>
+  $(document).ready(function () {
+    const SHIFT_OPTIONS = [
+      'General Shift (G)',
+      'Morning Shift (A)',
+      'Day Shift (B)',
+      'Night Shift (C)'
+    ];
+
+    function updateTotalPersonnelFromShifts() {
+      const totalPersonnelInput = document.getElementById('no_of_personnel');
+      if (!totalPersonnelInput) return;
+
+      let total = 0;
+      let hasPersonnelValue = false;
+
+      document.querySelectorAll('#shiftTableContainer input[name^="staff_"]').forEach(input => {
+        const rawValue = input.value.trim();
+        if (!rawValue) return;
+
+        const value = parseFloat(rawValue.replace(/,/g, ''));
+        if (Number.isFinite(value)) {
+          total += value;
+          hasPersonnelValue = true;
+        }
+      });
+
+      totalPersonnelInput.value = hasPersonnelValue ? String(total) : '';
+    }
+
+    $(document).on('input change', '#shiftTableContainer input[name^="staff_"]', updateTotalPersonnelFromShifts);
+
+    $('#shift_no').on('change', function () {
+      const selectedValue = $(this).val();
+      let rows = [];
+
+      if (selectedValue === 'G') {
+        rows = ['General Shift (G)'];
+      } else if (selectedValue === 'G+1') {
+        rows = ['General Shift (G)', 'Morning Shift (A)'];
+      } else if (selectedValue === 'G+2') {
+        rows = ['General Shift (G)', 'Morning Shift (A)', 'Day Shift (B)'];
+      } else if (selectedValue === 'G+3') {
+        rows = ['General Shift (G)', 'Morning Shift (A)', 'Day Shift (B)', 'Night Shift (C)'];
+      }
+
+      renderShiftTable(rows);
+      renderShiftTimingTable(rows);
+      populateShiftDataFromHeader();
+      updateTotalPersonnelFromShifts();
+      if (formstatus === 1) {
+    setFormReadOnly();  // disable newly added inputs
+      }
+    });
+
+    function renderShiftDropdown(name, selectedShift, index) {
+      const options = SHIFT_OPTIONS.map(shift => {
+        const selected = shift === selectedShift ? 'selected' : '';
+        return `<option value="${shift}" ${selected}>${shift}</option>`;
+      }).join('');
+
+      return `
+        <select name="${name}_${index}" class="form-control generated-shift-select" data-shift-index="${index}">
+          ${options}
+        </select>
+      `;
+    }
+
+    function getTimingHint(shift) {
+      const timingHints = {
+        "General Shift (G)": "09:00 AM to 05:00 PM",
+        "Morning Shift (A)": "06:00 AM to 02:00 PM",
+        "Day Shift (B)": "02:00 PM to 10:00 PM",
+        "Night Shift (C)": "10:00 PM to 06:00 AM"
+      };
+      return timingHints[shift] || '';
+    }
+
+    function syncGeneratedShift(sourceSelect) {
+      const index = sourceSelect.dataset.shiftIndex;
+      const selectedShift = sourceSelect.value;
+
+      document.querySelectorAll(`.generated-shift-select[data-shift-index="${index}"]`).forEach(select => {
+        if (select !== sourceSelect) select.value = selectedShift;
+      });
+
+      const timingInput = document.querySelector(`[name="timing_${index}"]`);
+      if (timingInput) timingInput.placeholder = getTimingHint(selectedShift);
+    }
+
+    $(document).on('change', '.generated-shift-select', function () {
+      syncGeneratedShift(this);
+    });
+
+    function renderShiftTable(shifts) {
+      if (!shifts.length) {
+        $('#shiftTableContainer').html('');
+        return;
+      }
+
+      let table = `
+  <div class="table-responsive">
+    <table class="table table-bordered mt-1 table-sm">
+      <thead class="thead-light text-center">
+        <tr>
+          <th class="shift-employee-label-col">Employee Details</th>
+          <th class="shift-name-col">Shift</th>
+          <th class="shift-staff-col-wide">Mgmt/Admin</th>
+          <th class="shift-staff-col-wide">Production/QA</th>
+          <th class="shift-staff-col">Design</th>
+          <th class="shift-staff-col">Unskilled</th>
+          <th class="shift-staff-col">Driver(s)</th>
+          <th class="shift-staff-col">Temps</th>
+          <th class="shift-staff-col-wide">Contractual</th>
+          <th class="shift-staff-col">Casuals</th>
+          <th class="shift-staff-col">Trainees</th>
+        </tr>
+      </thead>
+      <tbody>
+`;
+
+      shifts.forEach((shift, index) => {
+        table += `<tr>`;
+        if (index === 0) {
+          table += `<td rowspan="${shifts.length}" class="align-middle text-center shift-employee-label-col">Employee Details</td>`;
+        }
+
+        table += `
+          <td class="shift-name-col">${renderShiftDropdown('staff_shift', shift, index)}</td>
+          <td class="shift-staff-col-wide"><input type="text" name="staff_${index}_management" class="form-control"></td>
+          <td class="shift-staff-col-wide"><input type="text" name="staff_${index}_production" class="form-control"></td>
+          <td class="shift-staff-col"><input type="text" name="staff_${index}_design" class="form-control"></td>
+          <td class="shift-staff-col"><input type="text" name="staff_${index}_unskilled" class="form-control"></td>
+          <td class="shift-staff-col"><input type="text" name="staff_${index}_drivers" class="form-control"></td>
+          <td class="shift-staff-col"><input type="text" name="staff_${index}_temporaries" class="form-control"></td>
+          <td class="shift-staff-col-wide"><input type="text" name="staff_${index}_contractual" class="form-control"></td>
+          <td class="shift-staff-col"><input type="text" name="staff_${index}_casuals" class="form-control"></td>
+          <td class="shift-staff-col"><input type="text" name="staff_${index}_trainees" class="form-control"></td>
+        </tr>`;
+      });
+
+      table += `</tbody></table></div>`;
+      $('#shiftTableContainer').html(table);
+    }
+
+    function renderShiftTimingTable(shifts) {
+      if (!shifts.length) {
+        $('#shiftTimingTableContainer').html('');
+        return;
+      }
+
+      let table = `
+        <div class="table-responsive">
+          <table class="table table-bordered mt-1">
+            <thead class="thead-light">
+              <tr>
+                <th>S. No.</th>
+                <th class="shift-name-col">Shifts</th>
+                <th class="shift-timing-col">Timings</th>
+                <th class="shift-process-col">Processes / Activities</th>
+              </tr>
+            </thead>
+            <tbody>
+      `;
+
+      shifts.forEach((shift, index) => {
+        table += `
+          <tr>
+            <td>${index + 1}</td>
+            <td class="shift-name-col">${renderShiftDropdown('timing_shift', shift, index)}</td>
+            <td class="shift-timing-col"><input type="text" class="form-control" name="timing_${index}" placeholder="${getTimingHint(shift)}"></td>
+            <td class="shift-process-col"><input type="text" class="form-control" name="process_${index}"></td>
+          </tr>
+        `;
+      });
+
+      table += `</tbody></table></div>`;
+      $('#shiftTimingTableContainer').html(table);
+    }
+
+    function populateShiftDataFromHeader() {
+  const headerRaw = JSON.parse(document.getElementById("header-data").textContent);
+  const answers = headerRaw?.Answers || {};
+  const questions = headerRaw?.Questions || {};
+
+  let timingKey = null;
+  let employeeKey = null;
+
+  Object.keys(questions).forEach(key => {
+    const header = questions[key];
+
+    // ✅ Check for timing header
+    if (
+      Array.isArray(header) &&
+      header.includes("Shifts") &&
+      header.includes("Timings") &&
+      header.includes("Processes/Activities")
+    ) {
+      timingKey = key;
+    }
+  });
+
+  Object.keys(answers).forEach(key => {
+    const arr = answers[key];
+
+    // ✅ Check for employee data as object rows
+    if (Array.isArray(arr) && arr.length > 0 && typeof arr[0] === "object") {
+      const first = arr[0];
+      if ("Shift" in first && "Casuals" in first && "Trainees" in first) {
+        employeeKey = key;
+      }
+    }
+  });
+
+  const shiftTimings = timingKey ? answers[timingKey] : [];
+  const shiftEmployees = employeeKey ? answers[employeeKey] : [];
+
+  // ✅ Populate timing data (using headers from Questions)
+  if (Array.isArray(questions[timingKey]) && Array.isArray(shiftTimings)) {
+    const [shiftLabel, timeLabel, activityLabel] = questions[timingKey];
+
+    shiftTimings.forEach((row, index) => {
+      const shift = row[0];
+      const time = row[1];
+      const activity = row[2];
+
+      $(`select[name="timing_shift_${index}"]`).val(shift).trigger('change');
+      $(`input[name="timing_${index}"]`).val(time);
+      $(`input[name="process_${index}"]`).val(activity);
+    });
+  }
+
+  // ✅ Populate staffing data
+  shiftEmployees.forEach((item, index) => {
+    const shift = item["Shift"];
+    const driverValue = item["Driver(s)"] ?? item["Driver(S)"] ?? item["DRIVER(S)"] ?? item["Drivers"] ?? item["Driver"] ?? "";
+    $(`select[name="staff_shift_${index}"]`).val(shift).trigger('change');
+    $(`input[name="staff_${index}_management"]`).val(item["Mgmt/Admin"]);
+    $(`input[name="staff_${index}_production"]`).val(item["Production/QA"]);
+    $(`input[name="staff_${index}_design"]`).val(item["Design"]);
+    $(`input[name="staff_${index}_unskilled"]`).val(item["Unskilled"]);
+    $(`input[name="staff_${index}_drivers"]`).val(driverValue);
+    $(`input[name="staff_${index}_temporaries"]`).val(item["Temps"]);
+    $(`input[name="staff_${index}_contractual"]`).val(item["Contractual"]);
+    $(`input[name="staff_${index}_casuals"]`).val(item["Casuals"]);
+    $(`input[name="staff_${index}_trainees"]`).val(item["Trainees"]);
+  });
+  updateTotalPersonnelFromShifts();
+}
+
+  });
+</script>
+
+<!-- annex2 data populate -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  let annexData;
+  try {
+    annexData = JSON.parse(document.getElementById("annex2-data").textContent);
+  } catch (e) {
+    console.error("Invalid JSON in annex2-data:", e);
+    return;
+  }
+
+  const questions = annexData.Questions || {};
+  const answers = annexData.Answers || {};
+  const baseUrl = `${BASE_URL}media/`;
+
+  Object.keys(questions).forEach(key => {
+    const question = questions[key];
+    const answer = answers[key];
+
+    if (!question || answer == null) return;
+
+    const label = Array.from(document.querySelectorAll("label")).find(l =>
+      l.textContent.replace(/\s+/g, ' ').trim().replace(/:$/, '').toLowerCase() ===
+      question.replace(/\s+/g, ' ').trim().replace(/:$/, '').toLowerCase()
+    );
+
+    const value = Array.isArray(answer) ? answer.join(", ") : answer;
+
+    if (label) {
+      const inputId = label.getAttribute("for");
+      const input = inputId ? document.getElementById(inputId) : null;
+
+      if (input) {
+        if (input.tagName === "SELECT") {
+          const match = Array.from(input.options).some(opt => opt.value === value);
+          if (match) {
+            input.value = value;
+            input.dispatchEvent(new Event("change"));
+          }
+        } else if (input.type === "file") {
+          const ext = value.split('.').pop().toLowerCase();
+          let preview;
+
+          if (["jpg", "jpeg", "png", "gif", "bmp", "webp"].includes(ext)) {
+            preview = document.createElement("img");
+            preview.src = baseUrl + value;
+            preview.alt = "Screenshot preview";
+            preview.style = "margin-top: 10px; max-width: 100%; height: auto; display: block;";
+          } else {
+            preview = document.createElement("a");
+            preview.href = baseUrl + value;
+            preview.textContent = "View uploaded file";
+            preview.target = "_blank";
+            preview.style = "display: block; margin-top: 10px;";
+          }
+
+          input.setAttribute("data-prev-file", value); // ✅ Save file name if not changed
+          input.insertAdjacentElement("afterend", preview);
+        } else {
+          input.value = value;
+        }
+      }
+    }
+
+    // ✅ Special case: speed test screenshot input without label/for
+    if (question.toLowerCase().includes("speed test")) {
+  const fileInput = document.querySelector('input[type="file"][name="speed_test"]');
+  if (fileInput && value && !fileInput.getAttribute("data-prev-file")) {  // check value is not empty
+    const ext = value.split('.').pop().toLowerCase();
+    let preview;
+
+    if (["jpg", "jpeg", "png", "gif", "bmp", "webp"].includes(ext)) {
+      preview = document.createElement("img");
+      preview.src = baseUrl + value;
+      preview.alt = "Screenshot preview";
+      preview.style = "margin-top: 10px; max-width: 100%; height: auto; display: block;";
+    } else {
+      preview = document.createElement("a");
+      preview.href = baseUrl + value;
+      preview.textContent = "View uploaded file";
+      preview.target = "_blank";
+      preview.style = "display: block; margin-top: 10px;";
+    }
+
+    fileInput.setAttribute("data-prev-file", value); // ✅ Save previous filename
+    fileInput.insertAdjacentElement("afterend", preview);
+  }
+}
+
+  });
+});
+</script>
+
+
+
+<!-- adress data populate -->
+<script>
+  const addressContainer = document.getElementById('addressContainer');
+  const addAddressBtn = document.getElementById('addAddressBtn');
+
+  function updateAddressLabels() {
+    const groups = addressContainer.querySelectorAll('.address-group');
+    groups.forEach((group, index) => {
+      const label = group.querySelector('label');
+      label.textContent = `Main Site ${index + 1} *`;
+    });
+  }
+
+  addAddressBtn.addEventListener('click', () => {
+    const newGroup = document.createElement('div');
+    newGroup.className = 'address-group';
+
+    newGroup.innerHTML = `
+      <button type="button" class="btn btn-danger btn-sm remove-btn">Remove</button>
+      <div class="form-group mb-2">
+        <label>Main Site *</label>
+        <input type="text" class="form-control" name="address[]">
+      </div>
+    `;
+
+    // Append and update labels
+    addressContainer.appendChild(newGroup);
+    updateAddressLabels();
+
+    // Add remove functionality
+    const removeBtn = newGroup.querySelector('.remove-btn');
+    removeBtn.addEventListener('click', () => {
+      newGroup.remove();
+      updateAddressLabels();
+    });
+  });
+
+  // Initialize label count on load
+  updateAddressLabels();
+  document.addEventListener('input', event => {
+    if (event.target.matches?.('#addressContainer .address-group:first-child input[name="address[]"]')) {
+      window.syncMainSiteAddressToMultisite?.({ clearWhenEmpty: true });
+    }
+  });
+  document.addEventListener('change', event => {
+    if (event.target.matches?.('#addressContainer .address-group:first-child input[name="address[]"]')) {
+      window.syncMainSiteAddressToMultisite?.({ clearWhenEmpty: true });
+    }
+  });
+  if (formstatus === 1) {
+    setFormReadOnly();  // disable newly added inputs
+  }
+</script>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const rawElement = document.getElementById("header-data");
+  if (!rawElement) {
+    console.error("❌ 'header-data' element not found.");
+    return;
+  }
+
+  let addressDataRaw;
+  try {
+    addressDataRaw = JSON.parse(rawElement.textContent);
+  } catch (e) {
+    console.error("❌ Failed to parse JSON in 'header-data':", e);
+    return;
+  }
+
+  const addressAnswers = addressDataRaw?.Answers || {};
+  const questionsObj = addressDataRaw?.Questions || {};
+
+  let addressList = [];
+
+  for (let key in addressAnswers) {
+    if (Array.isArray(addressAnswers[key])) {
+      const questions = questionsObj[key];
+
+      const hasAddressLabel = Array.isArray(questions) &&
+        questions.some(q => {
+  const label = String(q).toLowerCase();
+  return label.includes("address") || label.includes("main site");
+})
+
+      if (hasAddressLabel) {
+        addressList = addressAnswers[key];
+        break;
+      }
+    }
+  }
+
+  if (!Array.isArray(addressList) || addressList.length === 0) {
+    console.warn("⚠️ No address data found.");
+    return;
+  }
+
+
+  const addressContainer = document.getElementById('addressContainer');
+  const addAddressBtn = document.getElementById('addAddressBtn');
+
+  if (!addressContainer) {
+    console.error("❌ 'addressContainer' not found in DOM.");
+    return;
+  }
+
+  // Remove all but first
+  addressContainer.querySelectorAll('.address-group:not(:first-child)').forEach(el => el.remove());
+
+  // First address
+  const firstInput = addressContainer.querySelector('.address-group input[name="address[]"]');
+  if (firstInput) {
+    firstInput.value = addressList[0] || '';
+    window.syncMainSiteAddressToMultisite?.({ clearWhenEmpty: true });
+  } else {
+    console.warn("⚠️ First address input not found.");
+  }
+
+  // Remaining addresses
+  for (let i = 1; i < addressList.length; i++) {
+
+    const newGroup = document.createElement('div');
+    newGroup.className = 'address-group';
+    newGroup.innerHTML = `
+      <button type="button" class="btn btn-danger btn-sm remove-btn">Remove Site</button>
+      <div class="form-group mb-2">
+        <label>Main Site *</label>
+        <input type="text" class="form-control" name="address[]" value="${addressList[i]}">
+      </div>
+    `;
+    addressContainer.appendChild(newGroup);
+
+    // Remove logic
+    const removeBtn = newGroup.querySelector('.remove-btn');
+    removeBtn.addEventListener('click', () => {
+      newGroup.remove();
+      updateAddressLabels();
+    });
+  }
+
+  updateAddressLabels();
+
+  function updateAddressLabels() {
+    const groups = addressContainer.querySelectorAll('.address-group');
+    groups.forEach((group, idx) => {
+      const label = group.querySelector('label');
+      if (label) label.textContent = `Main Site ${idx + 1}`;
+    });
+  }
+});
+</script>
+
+
+
+
+
+
+
+<!-- annex2 section -->
+<script>
+function toggleAnnex2(value) {
+  const annex2Container = document.getElementById("annex2Container");
+  if (!annex2Container) return;
+
+  const auditMode = String(value || "").toLowerCase();
+  const shouldShow = auditMode.includes("remote") || auditMode.includes("hybrid");
+  annex2Container.style.display = shouldShow ? "block" : "none";
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+  const auditModeInput = document.getElementById("audit_mode_value");
+  if (auditModeInput) {
+    toggleAnnex2(auditModeInput.value);
+  }
+});
+</script>
+
+
+
+
+<!-- annex1 visibility -->
+<script>
+function updateAnnexVisibility() {
+  // Annex tab bas tabhi dikhe jab standards length > 0
+  const rawStandards = JSON.parse(document.getElementById("raw-standards").textContent || "[]");
+  var standardLength = rawStandards.length;
+  const showAnnex = standardLength > 1;
+
+  const annexContainer = document.getElementById("annex1Container");
+  if (annexContainer) {
+    annexContainer.style.display = showAnnex ? "block" : "none";
+  }
+}
+
+// Page load pe hi call kare
+document.addEventListener("DOMContentLoaded", function () {
+  updateAnnexVisibility();
+});
+</script>
+
+<!-- annex1 table calculation -->
+<script>
+$(document).ready(function(){
+  function calculateTotal(){
+    let sum = 0;
+    $('#annex1Table input[type="number"]').each(function(){
+      const val = parseInt($(this).val()) || 0;
+      sum += val;
+    });
+    $('#totalScore').val(sum);
+  }
+
+$(document).on('input', '#annex1Table input[type="number"]', function() {
+  let min = parseInt($(this).attr("min")) || 1;
+  let max = parseInt($(this).attr("max")) || 15;
+  let value = parseInt($(this).val().replace(/\D/g, ''));
+
+  if (isNaN(value) || value === 0) {
+    value = '';
+  } else if (value < min) {
+    value = min;
+  } else if (value > max) {
+    value = max;
+  }
+
+  $(this).val(value);
+  calculateTotal();
+});
+  const activeOptions = document.querySelectorAll('#standard-dropdown .option.active');
+  const selectedOpt = [...activeOptions].map(el => el.getAttribute('data-value'));
+  updateAnnexVisibility(selectedOpt);
+
+  $(document).on('click', '.option', function(){
+    const activeOptions = document.querySelectorAll('#standard-dropdown .option.active');
+    const selectedOpt = [...activeOptions].map(el => el.getAttribute('data-value'));
+    updateAnnexVisibility(selectedOpt);
+  });
+});
+</script>
+
+
+
+<!-- password modal  -->
+<script>
+  const expectedPassword = "{{ password|default:'' }}";
+  console.log("Expected Password:", expectedPassword); // Debugging line to check the password
+
+// Show modal on page load
+window.addEventListener('load', function () {
+  $('#passwordModal').modal('show');
+});
+
+function validatePassword() {
+  const input = $("#formAccessPassword").val().trim();
+  if (input === "{{ password|default:'' }}") {
+    $('#passwordModal').modal('hide');
+    $("#b001FormContainer").show();
+  } else {
+    $("#errorText").removeClass("d-none");
+  }
+}
+// Validate password
+
+</script>
+
+
+
+<script>
+  // ===== REQUIRED FIELDS CHECK (disabled for now) =====
+// function checkRequiredFields() {
+//     let allFilled = true;
+
+//     document.querySelectorAll('input[required], select[required], textarea[required]').forEach(input => {
+//         if (!input.disabled && input.offsetParent !== null) { // skip disabled / hidden
+//             if (input.tagName === "SELECT") {
+//                 if (!input.multiple && !input.value) {
+//                     allFilled = false;
+//                     input.classList.add('border-danger');
+//                 } else {
+//                     input.classList.remove('border-danger');
+//                 }
+//             } else {
+//                 if (input.value.trim() === "") {
+//                     allFilled = false;
+//                     input.classList.add('border-danger');
+//                 } else {
+//                     input.classList.remove('border-danger');
+//                 }
+//             }
+//         }
+//     });
+
+//     document.getElementById("submitB001Header").disabled = !allFilled;
+// }
+
+// // Run on load
+// document.addEventListener("DOMContentLoaded", checkRequiredFields);
+
+// // Run on any change
+// document.querySelectorAll('input[required], select[required], textarea[required]').forEach(input => {
+//     input.addEventListener('input', checkRequiredFields);
+//     input.addEventListener('change', checkRequiredFields);
+// });
+
+
+// ===== BUILD JSON =====
+function buildQuestionsAnswersJSON() {
+    if (typeof updateB001RefNo === "function") {
+        updateB001RefNo();
+    }
+
+    const b001_data = {
+        header: { Questions: {}, Answers: {} },
+        appendix1: { Questions: {}, Answers: {} },
+        annex1: { Questions: {}, Answers: {} },
+        annex2: { Questions: {}, Answers: {} }
+    };
+    let files = {};
+    let counter = 1;
+
+    function processFormGroups(container, target) {
+        container.querySelectorAll('.form-group').forEach(group => {
+            const conditionalRemarksMap = {
+                registration_suspended_remarks_group: 'registration_suspended',
+                unauthorized_zone_remarks_group: 'unauthorized_zone'
+            };
+            const hiddenRemarks = Object.entries(conditionalRemarksMap).some(([groupId, selectId]) =>
+                group.closest(`#${groupId}`) && document.getElementById(selectId)?.value !== "Yes"
+            );
+            if (hiddenRemarks) return;
+
+            const label = group.querySelector('label');
+            const input = group.querySelector('input, select, textarea');
+            if (label && input) {
+                const questionText = label.innerText.trim();
+                let answerValue = "";
+                if (input.tagName === "SELECT") {
+                    if (input.multiple) {
+                        const selected = Array.from(input.selectedOptions).map(opt => opt.value);
+                        answerValue = selected;
+                    } else {
+                        answerValue = input.value.trim();
+                    }
+                } else if (input.type === "file") {
+                    const file = input.files[0];
+                    if (file) {
+                        answerValue = file.name;
+                        files[`Key${counter}`] = file;
+                    } else {
+                        const prevFile = input.getAttribute("data-prev-file");
+                        answerValue = prevFile || "";
+                    }
+                } else {
+                    answerValue = input.value.trim();
+                }
+                target.Questions[`Key${counter}`] = questionText;
+                target.Answers[`Key${counter}`] = answerValue;
+                counter++;
+            }
+        });
+    }
+
+    function getControlTextValue(input) {
+        if (!input) return "";
+        if (input.tagName === "SELECT" && input.multiple) {
+            return Array.from(input.selectedOptions)
+                .map(opt => opt.value.trim())
+                .filter(Boolean)
+                .join(", ");
+        }
+        return input.value?.trim() || "";
+    }
+
+    const standardsTable = document.querySelector('.table-bordered.mt-3');
+if (standardsTable) {
+    const headers = ["Standard", "Accreditation"];
+    const rows = [];
+
+    standardsTable.querySelectorAll('tbody tr').forEach(row => {
+        const rowData = {};
+
+        const standardCell = row.querySelector('p'); // Standard is now a <p>
+        const accreditationSelect = row.querySelector('select[name^="accreditations"]');
+
+        rowData["Standard"] = standardCell ? standardCell.innerText.trim() : '';
+        rowData["Accreditation"] = accreditationSelect 
+            ? Array.from(accreditationSelect.selectedOptions).map(opt => opt.value) 
+            : [];
+
+        rows.push(rowData);
+    });
+
+    if (rows.length > 0) {
+        b001_data.header.Questions[`Key${counter}`] = headers;
+        b001_data.header.Answers[`Key${counter}`] = rows;
+        counter++;
+    }
+}
+
+    const addressGroups = document.querySelectorAll('#header #addressContainer .address-group');
+    if (addressGroups.length > 0) {
+        const addressLabels = [];
+        const addressValues = [];
+        addressGroups.forEach(group => {
+            const label = group.querySelector('label');
+            const input = group.querySelector('input');
+            if (label && input) {
+                addressLabels.push(label.innerText.trim());
+                addressValues.push(input.value.trim());
+            }
+        });
+        if (addressLabels.length > 0) {
+            b001_data.header.Questions[`Key${counter}`] = addressLabels;
+            b001_data.header.Answers[`Key${counter}`] = addressValues;
+            counter++;
+        }
+    }
+
+    document.querySelectorAll('#header .form-group').forEach(group => {
+        if (
+            group.closest('#consultantSection') ||
+            group.closest('#appendixSection') ||
+            group.closest('#annex2Container') ||
+            group.querySelector('#optionSelect') ||
+            group.querySelector('input[name="others"]') ||
+            group.closest('#addressContainer') ||
+            group.closest('.table-bordered.mt-3')
+        ) return;
+        processFormGroups({ querySelectorAll: () => [group] }, b001_data.header);
+    });
+
+    const consultantSection = document.getElementById("consultantSection");
+    if (consultantSection && consultantSection.style.display !== "none") {
+        processFormGroups(consultantSection, b001_data.header);
+    }
+
+    const shiftTimingContainer = document.getElementById("shiftTimingTableContainer");
+    if (shiftTimingContainer && shiftTimingContainer.innerHTML.trim() !== "") {
+        const headers = ["Shifts", "Timings", "Processes/Activities"];
+        const rows = [];
+        shiftTimingContainer.querySelectorAll("table tbody tr").forEach(row => {
+            const shiftText = getControlTextValue(row.querySelector("select.generated-shift-select"))
+                || row.querySelector("td:nth-child(2)")?.innerText.trim()
+                || "";
+            const inputs = row.querySelectorAll("input");
+            const timing = inputs[0]?.value.trim() || "";
+            const process = inputs[1]?.value.trim() || "";
+            rows.push([shiftText, timing, process]);
+        });
+        if (rows.length > 0) {
+            b001_data.header.Questions[`Key${counter}`] = headers;
+            b001_data.header.Answers[`Key${counter}`] = rows;
+            counter++;
+        }
+    }
+
+    const shiftTableContainer = document.getElementById("shiftTableContainer");
+    if (shiftTableContainer && shiftTableContainer.innerHTML.trim() !== "") {
+        const shiftEmpHeaders = [
+            "Shift", "Mgmt/Admin", "Production/QA", "Design", "Unskilled",
+            "Driver(s)", "Temps", "Contractual", "Casuals", "Trainees"
+        ];
+        const shiftEmpRows = [];
+        shiftTableContainer.querySelectorAll("table tbody tr").forEach(row => {
+            const cells = Array.from(row.querySelectorAll("td"));
+            let shiftLabel = getControlTextValue(row.querySelector("select.generated-shift-select"));
+            if (!shiftLabel || /^\d+$/.test(shiftLabel)) {
+                shiftLabel = cells[1]?.innerText.trim() || "";
+            }
+            if (!shiftLabel || /^\d+$/.test(shiftLabel)) {
+                const possible = cells.find(cell => isNaN(cell.innerText.trim()));
+                if (possible) shiftLabel = possible.innerText.trim();
+            }
+            const rowData = { "Shift": shiftLabel };
+            row.querySelectorAll('input').forEach((input, i) => {
+                const header = shiftEmpHeaders[i + 1] || `Column ${i + 1}`;
+                rowData[header] = input.value.trim();
+            });
+            shiftEmpRows.push(rowData);
+        });
+        if (shiftEmpRows.length > 0) {
+            b001_data.header.Questions[`Key${counter}`] = shiftEmpHeaders;
+            b001_data.header.Answers[`Key${counter}`] = shiftEmpRows;
+            counter++;
+        }
+    }
+
+    // =============== APPENDIX1 SECTION ===============
+    const appendixSection = document.getElementById("appendixSection");
+    if (appendixSection && appendixSection.style.display !== "none") {
+        const multisiteDropdown = document.getElementById("multisite_not_applicable");
+        if (multisiteDropdown) {
+            const label = multisiteDropdown.closest('.form-group')?.querySelector('label')?.innerText.trim();
+            const value = multisiteDropdown.value.trim();
+            if (label && value) {
+                b001_data.appendix1.Questions[`Key${counter}`] = label;
+                b001_data.appendix1.Answers[`Key${counter}`] = value;
+                counter++;
+            }
+        }
+
+        const tempSiteDropdown = document.getElementById("temp_site_not_applicable");
+        if (tempSiteDropdown) {
+            const label = tempSiteDropdown.closest('.form-group')?.querySelector('label')?.innerText.trim();
+            const value = tempSiteDropdown.value.trim();
+            if (label && value) {
+                b001_data.appendix1.Questions[`Key${counter}`] = label;
+                b001_data.appendix1.Answers[`Key${counter}`] = value;
+                counter++;
+            }
+        }
+
+        const multisiteValue = multisiteDropdown?.value.trim();
+        const tempSiteValue = tempSiteDropdown?.value.trim();
+
+        if (multisiteValue === "Yes") {
+            // New logic to process the additional multisite fields
+            const multisiteSection = document.getElementById("multisiteSection");
+            if (multisiteSection) {
+                processFormGroups(multisiteSection, b001_data.appendix1);
+            }
+
+            const combinedHeaders = [
+                "Site Name", "Site Address", "Activity/Processes",
+                "*Scope of Certification / Sub-scope",
+                "*Single management system deployed across organization",
+                "*Legal & contractual arrangements for each site",
+                "Manpower", "Shifts",
+                "Mgmt/Admin/HR", "Production", "Design", "Unskilled",
+                "Drivers", "Temporaries", "Contractual", "Casual", "Trainees"
+            ];
+            const combinedData = [];
+
+            // ✅ Iterate over each multisite-block (the parent tbody)
+            const multisiteBlocks = document.querySelectorAll('#stackedTableBody .multisite-block');
+            console.log("Found multisite blocks:", multisiteBlocks.length); // Debugging
+            
+            multisiteBlocks.forEach(block => {
+                const siteRow = block.querySelector('.site-row');
+                const extraFieldsRow = block.querySelector('.site-extra-fields');
+                const employeeRow = block.querySelector('.employee-row');
+
+                // Extract data from the site row
+                const siteInputs = siteRow ? Array.from(siteRow.querySelectorAll("input")) : [];
+                const siteData = siteInputs.map(input => input.value.trim());
+
+                // Extract data from the extra fields row
+                const extraData = ["", "", ""];
+                if (extraFieldsRow) {
+                    const textarea = extraFieldsRow.querySelector('textarea[name="scope_certification[]"]');
+                    const singleMgmt = extraFieldsRow.querySelector('input[name="single_mgmt_system[]"]');
+                    const legal = extraFieldsRow.querySelector('input[name="legal_arrangements[]"]');
+                    extraData[0] = textarea?.value.trim() || "";
+                    extraData[1] = singleMgmt?.value.trim() || "";
+                    extraData[2] = legal?.value.trim() || "";
+                }
+
+                // Extract data from the employee row
+                const empInputs = employeeRow ? Array.from(employeeRow.querySelectorAll("input, select")) : [];
+                const empData = empInputs.map(input => getControlTextValue(input));
+
+                // Combine all the data into a single row array
+                const combinedRow = [
+                    ...siteData,
+                    ...extraData,
+                    ...empData
+                ];
+                combinedData.push(combinedRow);
+            });
+            
+            if (combinedData.length > 0) {
+                b001_data.appendix1.Questions[`Key${counter}`] = combinedHeaders;
+                b001_data.appendix1.Answers[`Key${counter}`] = combinedData;
+                counter++;
+            }
+        }
+
+        const scopeInputs = Array.from(appendixSection.querySelectorAll('textarea[name="scope_certification[]"]'));
+        const scopeValues = scopeInputs.map(input => input.value.trim()).filter(val => val !== "");
+
+        if (tempSiteValue === "Yes") {
+            const tempSiteSection = document.getElementById("temporarySiteSection");
+            if (tempSiteSection && tempSiteSection.style.display !== "none") {
+                const rawHeaders = Array.from(tempSiteSection.querySelectorAll("thead th")).map(th => th.innerText.trim());
+                const headers = rawHeaders.filter((h, i) =>
+                    h && h.toLowerCase() !== "s. no." && h.toLowerCase() !== "s.no" && i < rawHeaders.length - 1
+                );
+                const keepIndexes = rawHeaders
+                    .map((h, i) => (h && h.toLowerCase() !== "s. no." && h.toLowerCase() !== "s.no" && i < rawHeaders.length - 1) ? i : -1)
+                    .filter(i => i !== -1);
+                const rows = [];
+                tempSiteSection.querySelectorAll("tbody tr").forEach(row => {
+                    const cells = Array.from(row.querySelectorAll('td'));
+                    const rowData = keepIndexes.map(i => {
+                        const cell = cells[i];
+                        if (!cell) return "";
+                        const input = cell.querySelector("input");
+                        return input ? input.value.trim() : cell.innerText.trim();
+                    });
+                    rows.push(rowData);
+                });
+                if (rows.length > 0) {
+                    b001_data.appendix1.Questions[`Key${counter}`] = headers;
+                    b001_data.appendix1.Answers[`Key${counter}`] = rows;
+                    counter++;
+                }
+            }
+        }
+    }
+
+    // ANNEX1 Table
+    const annex1TableContainer = document.getElementById("annex1Container");
+    if (annex1TableContainer && annex1TableContainer.innerHTML.trim() !== "") {
+        const headers = Array.from(annex1TableContainer.querySelectorAll("thead th")).map(th => th.innerText.trim());
+        const rows = [];
+        annex1TableContainer.querySelectorAll("tbody tr").forEach(row => {
+            const rowData = {};
+            const cells = row.querySelectorAll("td");
+            cells.forEach((cell, i) => {
+                const input = cell.querySelector("input");
+                const key = headers[i] || `Column ${i + 1}`;
+                rowData[key] = input ? input.value.trim() : cell.innerText.trim();
+            });
+            rows.push(rowData);
+        });
+        if (rows.length > 0) {
+            b001_data.annex1.Questions[`Key${counter}`] = headers;
+            b001_data.annex1.Answers[`Key${counter}`] = rows;
+            counter++;
+        }
+    }
+console.log("Annex1 Data:", b001_data.annex1);
+    // ANNEX2
+    const annex2Container = document.getElementById("annex2Container");
+    if (annex2Container && annex2Container.style.display !== "none") {
+        processFormGroups(annex2Container, b001_data.annex2);
+    }
+
+    // Final Output
+    return {
+        data: b001_data,
+        files
+    };
+}
+
+function openProcessingModal() {
+    const modal = new bootstrap.Modal(document.getElementById("thankYouProcessingModal"));
+    modal.show();
+
+    document.getElementById("thankProcessing").style.display = "block";
+}
+function closeProcessingModal() {
+     const modal = new bootstrap.Modal(document.getElementById("thankYouProcessingModal"));
+     modal.hide();
+
+}
+
+function generateB001RefNo(companyName) {
+    const initials = (companyName.match(/[A-Za-z0-9]+/g) || [])
+        .map(word => word.charAt(0).toUpperCase())
+        .join('');
+
+    return initials ? `BSCIC/${initials}/001` : '';
+}
+
+function updateB001RefNo() {
+    const companyInput = document.getElementById("company_name");
+    const refNoInput = document.getElementById("ref_no");
+    if (!companyInput || !refNoInput) return;
+
+    refNoInput.value = generateB001RefNo(companyInput.value);
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    const companyInput = document.getElementById("company_name");
+    if (!companyInput) return;
+
+    updateB001RefNo();
+    companyInput.addEventListener("input", updateB001RefNo);
+});
+
+const MULTISITE_PERSONNEL_INPUT_SELECTOR = '#stackedTableBody input[name="manpower[]"], #stackedTableBody input[name^="emp_"]';
+const MULTISITE_CATEGORY_FIELD_NAMES = [
+    "emp_mgmt[]", "emp_production[]", "emp_design[]", "emp_unskilled[]",
+    "emp_drivers[]", "emp_temporaries[]", "emp_contractual[]", "emp_casuals[]", "emp_trainees[]"
+];
+
+function parseB001NumericValue(value) {
+    const parsed = parseFloat(String(value || "").replace(/,/g, ""));
+    return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function isMultisitePersonnelValidationEnabled() {
+    const operateValue = document.getElementById("operate")?.value;
+    const multisiteValue = document.getElementById("multisite_not_applicable")?.value;
+    return operateValue === "Yes" && multisiteValue === "Yes";
+}
+
+function getMultisiteBlockCategoryTotal(block) {
+    return MULTISITE_CATEGORY_FIELD_NAMES.reduce((total, name) => {
+        return total + parseB001NumericValue(block.querySelector(`input[name="${name}"]`)?.value);
+    }, 0);
+}
+
+function getMultisitePersonnelTotal() {
+    let total = 0;
+
+    document.querySelectorAll("#stackedTableBody .multisite-block").forEach(block => {
+        const manpowerInput = block.querySelector('input[name="manpower[]"]');
+        const manpowerTotal = parseB001NumericValue(manpowerInput?.value);
+        const categoryTotal = getMultisiteBlockCategoryTotal(block);
+
+        total += manpowerInput?.value.trim() ? Math.max(manpowerTotal, categoryTotal) : categoryTotal;
+    });
+
+    return total;
+}
+
+function showMultisitePersonnelTotalAlert(multisitePersonnel, totalPersonnel, customMessage) {
+    const message = customMessage || `Multisite employee total (${multisitePersonnel}) cannot be greater than Total No. of Personnel (${totalPersonnel}).`;
+    let modalEl = document.getElementById("multisitePersonnelLimitModal");
+
+    if (!modalEl) {
+        modalEl = document.createElement("div");
+        modalEl.className = "modal fade";
+        modalEl.id = "multisitePersonnelLimitModal";
+        modalEl.tabIndex = -1;
+        modalEl.setAttribute("role", "dialog");
+        modalEl.setAttribute("aria-hidden", "true");
+        modalEl.innerHTML = `
+            <div class="modal-dialog modal-dialog-centered" role="document">
+                <div class="modal-content shadow-lg border-0">
+                    <div class="modal-header bg-warning text-dark">
+                        <h5 class="modal-title">Personnel limit exceeded</h5>
+                        <button type="button" class="close" aria-label="Close" data-multisite-limit-close>
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="mb-0" id="multisitePersonnelLimitMessage"></p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-primary" data-multisite-limit-close>OK</button>
+                    </div>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modalEl);
+        modalEl.querySelectorAll("[data-multisite-limit-close]").forEach(button => {
+            button.addEventListener("click", function () {
+                if (window.bootstrap?.Modal?.getInstance) {
+                    window.bootstrap.Modal.getInstance(modalEl)?.hide();
+                } else if (window.$?.fn?.modal) {
+                    $(modalEl).modal("hide");
+                } else {
+                    modalEl.style.display = "none";
+                }
+            });
+        });
+    }
+
+    modalEl.querySelector("#multisitePersonnelLimitMessage").textContent = message;
+
+    if (window.bootstrap?.Modal?.getOrCreateInstance) {
+        window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+    } else if (window.$?.fn?.modal) {
+        $(modalEl).modal("show");
+    } else {
+        modalEl.style.display = "block";
+    }
+}
+
+function validateMultisiteSiteManpowerLimit(options = {}) {
+    if (!isMultisitePersonnelValidationEnabled()) return true;
+
+    const blocks = options.block
+        ? [options.block]
+        : Array.from(document.querySelectorAll("#stackedTableBody .multisite-block"));
+
+    for (const block of blocks) {
+        const manpowerInput = block.querySelector('input[name="manpower[]"]');
+        if (!manpowerInput?.value.trim()) continue;
+
+        const manpowerTotal = parseB001NumericValue(manpowerInput.value);
+        const categoryTotal = getMultisiteBlockCategoryTotal(block);
+
+        if (categoryTotal > manpowerTotal) {
+            if (options.alertUser !== false) {
+                showMultisitePersonnelTotalAlert(
+                    categoryTotal,
+                    manpowerTotal,
+                    `This site's employee details total (${categoryTotal}) cannot be greater than Manpower (${manpowerTotal}).`
+                );
+            }
+            if (options.revertInput) {
+                options.revertInput.value = options.revertInput.dataset.lastValidValue || "";
+                options.revertInput.focus();
+            } else {
+                manpowerInput.focus();
+            }
+            return false;
+        }
+    }
+
+    return true;
+}
+
+function validateMultisitePersonnelTotal(options = {}) {
+    if (!isMultisitePersonnelValidationEnabled()) return true;
+
+    const totalPersonnelInput = document.getElementById("no_of_personnel");
+    const totalPersonnel = parseB001NumericValue(totalPersonnelInput?.value);
+    const multisitePersonnel = getMultisitePersonnelTotal();
+
+    if (multisitePersonnel > totalPersonnel) {
+        if (options.alertUser !== false) {
+            showMultisitePersonnelTotalAlert(multisitePersonnel, totalPersonnel);
+        }
+        if (options.revertInput) {
+            options.revertInput.value = options.revertInput.dataset.lastValidValue || "";
+            options.revertInput.focus();
+        } else {
+            totalPersonnelInput?.focus();
+        }
+        return false;
+    }
+
+    return true;
+}
+
+document.addEventListener("focusin", function (event) {
+    if (event.target.matches?.(MULTISITE_PERSONNEL_INPUT_SELECTOR)) {
+        event.target.dataset.lastValidValue = event.target.value;
+    }
+});
+
+document.addEventListener("input", function (event) {
+    if (!event.target.matches?.(MULTISITE_PERSONNEL_INPUT_SELECTOR)) return;
+
+    const block = event.target.closest("#stackedTableBody .multisite-block");
+    if (
+        validateMultisiteSiteManpowerLimit({ revertInput: event.target, block }) &&
+        validateMultisitePersonnelTotal({ revertInput: event.target })
+    ) {
+        event.target.dataset.lastValidValue = event.target.value;
+    }
+});
+
+document.addEventListener("change", function (event) {
+    if (event.target.matches?.("#no_of_personnel, #operate, #multisite_not_applicable")) {
+        if (validateMultisiteSiteManpowerLimit()) {
+            validateMultisitePersonnelTotal();
+        }
+    }
+});
+
+
+// ===== EVENT ON BUTTON CLICK =====
+async function submitB001Form() {
+    if (!validateMultisiteSiteManpowerLimit()) return;
+    if (!validateMultisitePersonnelTotal()) return;
+    const { data, files } = buildQuestionsAnswersJSON();
+
+    const leadId = document.getElementById("lead_id").value;
+    if (!leadId) {
+        alert("Lead ID not found!");
+        return;
+    }
+
+    // Build FormData
+    const formData = new FormData();
+    formData.append("data", JSON.stringify({
+        ...data,
+        lead_id: leadId,
+    }));
+
+    // Append each file
+    for (const [key, file] of Object.entries(files)) {
+        formData.append(key, file);
+    }
+    // openProcessingModal();
+    try {
+        const response = await fetch(url, {
+            method: "POST",
+            headers:headers,
+            body: formData
+        });
+
+       const result = await response.json();
+
+if(result.success){
+        alert("Form submitted successfully!");
+}
+else {
+            alert("Failed: " + result.message);
+        }
+    } catch (error) {
+        console.error("Error submitting form:", error);
+        alert("An error occurred while submitting.");
+    }
+}
+
+document.querySelectorAll(".submit-b001-form").forEach(button => {
+    button.addEventListener("click", submitB001Form);
+});
+
+
+</script>
+
+ {% endblock content %}

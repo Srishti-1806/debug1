@@ -1,0 +1,359 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+
+{% block content %}
+<!-- Include Select2 CSS -->
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+
+<style>
+    .select2-container--default .select2-selection--multiple {
+        border: 1px solid #d2d6da !important;
+        border-radius: 0.5rem !important;
+        min-height: 40px;
+    }
+    .select2-container--default.select2-container--focus .select2-selection--multiple {
+        border-color: #35d1f5 !important;
+    }
+    .cluster-card {
+        border-left: 5px solid #2152ff !important;
+        border-radius: 15px;
+        transition: all 0.3s ease;
+    }
+    .nace2-input-group .input-group-text {
+        background-color: #f8f9fa;
+        font-weight: bold;
+        min-width: 85px;
+        justify-content: center;
+        font-size: 0.75rem;
+        color: #2152ff;
+    }
+    .nace2-val { font-size: 0.85rem !important; }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="row mb-4">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb bg-transparent mb-0 pb-0 pt-1 px-0">
+                    <li class="breadcrumb-item text-sm"><a class="opacity-5 text-dark" href="/codeMatrixView/">Dashboard</a></li>
+                    <li class="breadcrumb-item text-sm text-dark active">Manage E&O Matrix</li>
+                </ol>
+                <h6 class="font-weight-bolder mb-0" id="page-title">Business Cluster Configuration</h6>
+            </nav>
+            <div class="d-flex gap-2">
+                <button type="button" id="saveBC" class="btn btn-sm btn-dark mb-0 shadow-sm px-4">
+                    <i class="ri-save-line me-1"></i> Save Matrix
+                </button>
+                <a href="/codeMatrixView/" class="btn btn-sm btn-white border mb-0 shadow-sm">Cancel</a>
+            </div>
+        </div>
+    </div>
+
+    <div id="root"></div>
+
+    <div class="text-center mt-4">
+        <button id="addCluster" class="btn btn-outline-primary btn-round px-5">
+            <i class="ri-add-circle-line me-1"></i> Add New Business Cluster
+        </button>
+    </div>
+</div>
+
+<!-- Template -->
+<template id="tpl-cluster">
+  <div class="card shadow-sm border-0 mb-4 cluster cluster-card">
+    <div class="card-header pb-2 d-flex justify-content-between align-items-center bg-transparent border-0">
+        <div class="d-flex align-items-center">
+            <span class="badge bg-primary me-2">BC CLUSTER</span>
+            <h6 class="mb-0 text-sm font-weight-bold">Cluster Definition</h6>
+        </div>
+        <button class="btn btn-link text-danger remove mb-0" type="button"><i class="ri-delete-bin-line"></i></button>
+    </div>
+    
+    <div class="card-body pt-0">
+        <div class="row mb-3">
+            <div class="col-md-5">
+                <label class="text-xxs font-weight-bold opacity-7">IAF SECTOR</label>
+                <select class="form-control select2-iaf" multiple name="iafCode">
+                    {% for i in iaf %}
+                        <option value="{{ i.iafCode }}">{{ i.iafCode }} - {{ i.iafDesc }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-7">
+                <label class="text-xxs font-weight-bold opacity-7">NACE CODES & SECTORS</label>
+                <select class="form-control select2-nace mb-2" multiple name="naceCode"></select>
+                <div class="nace2-sectors-container"></div>
+            </div>
+        </div>
+
+        <div class="row mb-3">
+            <div class="col-md-3">
+                <label class="text-xxs font-weight-bold opacity-7">BC CODE ID (Internal)</label>
+                <input type="text" class="form-control" name="code" placeholder="e.g., BC-01">
+            </div>
+            <div class="col-md-4">
+                <label class="text-xxs font-weight-bold opacity-7">AREAS (Heading)</label>
+                <input type="text" class="form-control" name="desc" placeholder="Heading">
+            </div>
+            <div class="col-md-5">
+                <label class="text-xxs font-weight-bold opacity-7 text-info">KNOWLEDGE & SKILLS</label>
+                <textarea class="form-control" name="knowledgeSkills" rows="1"></textarea>
+            </div>
+        </div>
+
+        <hr class="horizontal dark my-3 opacity-1">
+
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <label class="text-xxs font-weight-bold text-info">EMS COMPLEXITY</label>
+                <select class="form-control" name="ems">
+                    <option value="">-Select-</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="text-xxs font-weight-bold text-warning">OHSMS COMPLEXITY</label>
+                <select class="form-control" name="ohsms">
+                    <option value="">-Select-</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                </select>
+            </div>
+            <div class="col-md-4">
+                <label class="text-xxs font-weight-bold text-success">BC COMPLEXITY</label>
+                <select class="form-control" name="bcCode">
+                    <option value="">-Select-</option>
+                    <option value="High">High</option>
+                    <option value="Medium">Medium</option>
+                    <option value="Low">Low</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6">
+                <label class="text-xxs font-weight-bold opacity-7">COMMON ENV ASPECTS</label>
+                <textarea class="form-control" name="commonEnvAspects" rows="2"></textarea>
+            </div>
+            <div class="col-md-6">
+                <label class="text-xxs font-weight-bold opacity-7">COMMON OHS HAZARDS</label>
+                <textarea class="form-control" name="commonOhsHazards" rows="2"></textarea>
+            </div>
+        </div>
+    </div>
+  </div>
+</template>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<script>
+(() => {
+    const root = document.getElementById("root");
+    const tpl = (id) => document.getElementById(id).content.firstElementChild.cloneNode(true);
+    let naceMasterMap = {}; // Session cache for default descriptions
+
+    const getUrlParameter = (name) => {
+        const results = new RegExp('[\\?&]' + name + '=([^&#]*)').exec(window.location.search);
+        return results ? decodeURIComponent(results[1]) : null;
+    };
+    const editEntryId = getUrlParameter('edit_id');
+
+    /**
+     * Updates text inputs for sectors.
+     * Priorities: 1. Saved DB description, 2. Master DB description, 3. Empty
+     */
+    function updateNace2Inputs(clusterNode, selectedNaces) {
+        const container = clusterNode.querySelector('.nace2-sectors-container');
+        const currentInputs = container.querySelectorAll('.nace2-input-group');
+        
+        // Parse the saved data we stored on the node during hydration
+        let savedSectors = {};
+        try {
+            savedSectors = clusterNode.dataset.savedSectors ? JSON.parse(clusterNode.dataset.savedSectors) : {};
+        } catch(e) { console.error("Parse Error", e); }
+        
+        // 1. Cleanup
+        currentInputs.forEach(div => {
+            if (!selectedNaces.includes(div.dataset.code)) div.remove();
+        });
+
+        // 2. Add/Hydrate
+        selectedNaces.forEach(code => {
+            if (!container.querySelector(`[data-code="${code}"]`)) {
+                const div = document.createElement('div');
+                div.className = 'nace2-input-group mb-2';
+                div.dataset.code = code;
+
+                // Value Logic
+                const val = savedSectors[code] || naceMasterMap[code] || "";
+
+                div.innerHTML = `
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text">${code}</span>
+                        <input type="text" class="form-control nace2-val" value="${val}" placeholder="Sector description...">
+                    </div>`;
+                container.appendChild(div);
+            }
+        });
+    }
+
+    /**
+     * Fetches NACE codes for IAF selection.
+     * Returns a Promise so addClusterNode can wait for it.
+     */
+    function handleIafChange(iafSelect) {
+        return new Promise(async (resolve) => {
+            const cluster = iafSelect.closest('.cluster');
+            const iafValues = $(iafSelect).val();
+            const naceSelect = $(cluster).find('.select2-nace');
+
+            if (!iafValues || iafValues.length === 0) {
+                naceSelect.empty().trigger('change');
+                resolve();
+                return;
+            }
+
+            try {
+                const response = await fetch(`/get_nace_data/?iafCode=${iafValues.join(',')}`);
+                const result = await response.json();
+                
+                const currentNaceValues = naceSelect.val() || [];
+                naceSelect.empty();
+
+                if (result.success && result.data) {
+                    result.data.forEach(item => {
+                        naceMasterMap[item.code] = item.desc;
+                        const opt = new Option(`${item.code} - ${item.desc}`, item.code, false, currentNaceValues.includes(item.code));
+                        naceSelect.append(opt);
+                    });
+                }
+                naceSelect.trigger('change');
+                resolve();
+            } catch (err) {
+                console.error("Fetch error", err);
+                resolve();
+            }
+        });
+    }
+
+    function initSelect2(container) {
+        $(container).find('.select2-iaf').select2({ placeholder: "IAF Sectors", allowClear: true })
+            .on('change', function() { handleIafChange(this); });
+
+        $(container).find('.select2-nace').select2({ placeholder: "NACE Codes", allowClear: true })
+            .on('change', function() { updateNace2Inputs(container, $(this).val()); });
+    }
+
+    async function addClusterNode(data = null) {
+        const node = tpl("tpl-cluster");
+        if (data && data.id) node.dataset.id = data.id;
+        
+        root.appendChild(node);
+        initSelect2(node);
+
+        if (data) {
+            // CRITICAL: Store saved sector map in dataset BEFORE triggering changes
+            node.dataset.savedSectors = JSON.stringify(data.nace2Sectors || {});
+
+            node.querySelector('[name="code"]').value = data.code || "";
+            node.querySelector('[name="desc"]').value = data.desc || data.description || "";
+            node.querySelector('[name="knowledgeSkills"]').value = data.knowledgeSkills || "";
+            node.querySelector('[name="ems"]').value = data.ems || "";
+            node.querySelector('[name="ohsms"]').value = data.ohsms || "";
+            node.querySelector('[name="bcCode"]').value = data.bcComplexity || data.bcCode || "";
+            node.querySelector('[name="commonEnvAspects"]').value = data.commonEnvAspects || "";
+            node.querySelector('[name="commonOhsHazards"]').value = data.commonOhsHazards || "";
+
+            // Sequence: IAF -> Wait for Options -> NACE
+            if (data.iafCode && data.iafCode.length > 0) {
+                $(node).find('.select2-iaf').val(data.iafCode).trigger('change');
+                
+                // Wait for the async handleIafChange to populate options
+                await handleIafChange(node.querySelector('.select2-iaf'));
+
+                if (data.naceCode && data.naceCode.length > 0) {
+                    $(node).find('.select2-nace').val(data.naceCode).trigger('change');
+                }
+            }
+        }
+    }
+
+    // --- Actions ---
+    document.getElementById("addCluster").addEventListener("click", () => addClusterNode());
+
+    root.addEventListener("click", (e) => {
+        if (e.target.closest(".remove")) {
+            if (editEntryId) {
+                Swal.fire("Note", "To delete this entry permanently, use the overview page.", "info");
+                return;
+            }
+            e.target.closest(".cluster").remove();
+        }
+    });
+
+    document.getElementById("saveBC").addEventListener("click", async () => {
+        const clusters = [...root.querySelectorAll(".cluster")];
+        const dataPayload = clusters.map(c => {
+            const sectorMap = {};
+            c.querySelectorAll('.nace2-input-group').forEach(div => {
+                sectorMap[div.dataset.code] = div.querySelector('.nace2-val').value;
+            });
+
+            return {
+                id: c.dataset.id || null,
+                iafCode: $(c).find('[name="iafCode"]').val(),
+                naceCode: $(c).find('[name="naceCode"]').val(),
+                nace2Sectors: sectorMap,
+                code: c.querySelector('[name="code"]').value.trim(),
+                desc: c.querySelector('[name="desc"]').value.trim(),
+                ems: c.querySelector('[name="ems"]').value,
+                ohsms: c.querySelector('[name="ohsms"]').value,
+                bcCode: c.querySelector('[name="bcCode"]').value,
+                commonOhsHazards: c.querySelector('[name="commonOhsHazards"]').value,
+                commonEnvAspects: c.querySelector('[name="commonEnvAspects"]').value,
+                knowledgeSkills: c.querySelector('[name="knowledgeSkills"]').value
+            }
+        });
+
+        if (dataPayload.some(d => !d.code)) {
+            Swal.fire("Error", "Internal Code ID is required.", "error");
+            return;
+        }
+
+        try {
+            const res = await fetch("/save_bcCode/", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-CSRFToken": "{{ csrf_token }}" },
+                body: JSON.stringify({ data: dataPayload })
+            });
+            const result = await res.json();
+            if (result.success) {
+                Swal.fire("Success", "Matrix saved!", "success").then(() => {
+                    window.location.href = "/codeMatrixView/";
+                });
+            } else {
+                Swal.fire("Error", result.message, "error");
+            }
+        } catch (err) { Swal.fire("Error", "Server error.", "error"); }
+    });
+
+    // --- Init ---
+    if (editEntryId) {
+        document.getElementById('page-title').textContent = "Edit Business Cluster";
+        document.getElementById('addCluster').style.display = 'none';
+        
+        fetch(`/get_single_bccode_entry/?id=${editEntryId}`)
+            .then(res => res.json())
+            .then(res => { if (res.success) addClusterNode(res.data); });
+    } else {
+        addClusterNode();
+    }
+})();
+</script>
+{% endblock content %}

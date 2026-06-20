@@ -1,0 +1,220 @@
+{% load static %}
+<style>
+  #navbarBlur {
+    min-height: 56px;
+    padding: 0.38rem 0.7rem !important;
+    border: 1px solid rgba(230, 236, 246, 0.78);
+    border-radius: 14px !important;
+    background: rgba(255, 255, 255, 0.96) !important;
+    box-shadow: 0 8px 18px rgba(31, 45, 61, 0.07) !important;
+  }
+
+  #navbarBlur .container-fluid,
+  #navbarBlur #navbar {
+    min-height: 40px;
+  }
+
+  .topbar-greeting {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .topbar-greeting-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(145deg, #e9edff, #f5f8ff);
+    color: #4f6df5;
+    box-shadow: inset 0 -5px 12px rgba(79, 109, 245, 0.08);
+  }
+
+  .topbar-greeting-icon i {
+    font-size: 1.12rem;
+    line-height: 1;
+  }
+
+  .topbar-greeting-title {
+    display: block;
+    color: #1f2937;
+    font-size: 0.92rem;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  .topbar-greeting-time {
+    display: block;
+    margin-top: 0.14rem;
+    color: #747d98;
+    font-size: 0.74rem;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+
+  .topbar-actions {
+    gap: 0.45rem;
+    align-items: center;
+  }
+
+  .topbar-actions::before {
+    content: "";
+    width: 1px;
+    height: 28px;
+    margin-right: 0.45rem;
+    background: #e6ebf2;
+  }
+
+  .topbar-actions .nav-item {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  .topbar-action {
+    width: 36px;
+    height: 36px;
+    padding: 0 !important;
+    border: 0;
+    border-radius: 50%;
+    background: #f6f8fc;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset 0 -5px 12px rgba(31, 45, 61, 0.04);
+    transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+  }
+
+  .topbar-action i {
+    margin: 0 !important;
+    font-size: 1.08rem;
+    line-height: 1;
+  }
+
+  .topbar-action.profile-action {
+    background: #f1f6ff;
+  }
+
+  .topbar-action.profile-action i {
+    color: #1686ff;
+  }
+
+  .topbar-action.theme-action {
+    background: #f7f8fc;
+  }
+
+  .topbar-action.theme-action i {
+    color: #253246;
+  }
+
+  .topbar-action.logout-action {
+    background: #fbfbfd;
+  }
+
+  .topbar-action.logout-action i {
+    color: #ff3030;
+  }
+
+  .topbar-action:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 7px 16px rgba(31, 45, 61, 0.09);
+  }
+
+  body.dark-page #navbarBlur {
+    border-color: rgba(92, 115, 154, 0.42) !important;
+    background: rgba(64, 75, 105, 0.92) !important;
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.18) !important;
+  }
+
+  body.dark-page .topbar-greeting-title,
+  body.dark-page .topbar-greeting-time {
+    color: #fff !important;
+  }
+
+  body.dark-page .topbar-greeting-icon,
+  body.dark-page .topbar-action {
+    background: rgba(40, 49, 73, 0.9);
+    box-shadow: inset 0 -5px 12px rgba(0, 0, 0, 0.14);
+  }
+
+  body.dark-page .topbar-action.theme-action i {
+    color: #ffd166;
+  }
+
+  body.dark-page .topbar-actions::before {
+    background: rgba(215, 225, 239, 0.2);
+  }
+</style>
+<!-- Navbar -->
+<nav class="navbar navbar-main navbar-expand-lg px-0 mx-4 shadow-none border-radius-xl position-sticky blur shadow-blur mt-3 left-auto top-1 z-index-sticky" id="navbarBlur" navbar-scroll="true">
+  <div class="container-fluid py-0 px-2 app-layout-container">
+    <div class="collapse navbar-collapse mt-sm-0 mt-1 me-md-0 me-sm-4" id="navbar">
+      <ul class="navbar-nav" style="flex-grow: 8">
+        <!-- <li class="nav-item d-flex align-items-center">
+          <a class="nav-link navbar-brand text-body font-weight-bold px-0">
+            <img src="{% static 'img/smile.png' %}" class="navbar-brand-img" style="height:50px;" alt="main_logo">
+          </a>
+        </li> -->
+        <li class="nav-item d-flex align-items-center">
+          <div class="topbar-greeting">
+            <span class="topbar-greeting-icon">
+              <i class="ri-user-line"></i>
+            </span>
+            <div>
+              <span class="topbar-greeting-title">Hello {{user.first_name}}</span>
+              <span class="topbar-greeting-time" id="realDateTime"></span>
+            </div>
+          </div>
+        </li>
+      </ul>
+      <ul class="navbar-nav topbar-actions justify-content-end" >
+        <li class="nav-item d-xl-none ps-2 pe-2  d-flex align-items-center">
+          <a href="javascript:;" class="nav-link text-body p-0" id="iconNavbarSidenav">
+          <div class="sidenav-toggler-inner">
+          <i class="sidenav-toggler-line"></i>
+          <i class="sidenav-toggler-line"></i>
+          <i class="sidenav-toggler-line"></i>
+          </div>
+          </a>
+        </li>
+        <li class="nav-item ps-2 pe-2 d-flex align-items-center" title="Toggle light/dark mode">
+          <button type="button" class="nav-link topbar-action theme-action" id="theme-switch" aria-label="Toggle light/dark mode" aria-pressed="false">
+            <i class="ri-moon-line" id="theme-indicator"></i>
+          </button>
+        </li>
+        <li class="nav-item ps-2 pe-2 d-flex align-items-center" title="Profile">
+          {% if '3' in user.user_type %}
+            {% url 'operationProfile' as operationProfile %}
+            <a href="{{ operationProfile }}" class="nav-link topbar-action profile-action" aria-label="Profile">
+              <i class="ri-user-line"></i>
+            </a>
+          {% elif '2' in user.user_type %}
+            {% url 'marketProfile' as marketProfile %}
+            <a href="{{ marketProfile }}" class="nav-link topbar-action profile-action" aria-label="Profile">
+              <i class="ri-user-line"></i>
+            </a>
+          {% elif '5' in user.user_type %}
+            {% url 'qualifyProfile' as qualifyProfile %}
+            <a href="{{ qualifyProfile }}" class="nav-link topbar-action profile-action" aria-label="Profile">
+              <i class="ri-user-line"></i>
+            </a>
+          {% elif '1' in user.user_type %}
+            {% url 'profile' as profile %}
+            <a href="{{ profile }}" class="nav-link topbar-action profile-action" aria-label="Profile">
+              <i class="ri-user-line"></i>
+            </a>
+          {% endif %}
+        </li>
+
+        <li class="nav-item ps-2 pe-2 d-flex align-items-center" title="Logout">
+          <a href="{% url 'logout_page' %}" class="nav-link topbar-action logout-action" aria-label="Logout">
+          <i class="ri-shut-down-line"></i>
+            <!-- <span class="d-sm-inline d-none me-3">Profile</span> -->
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+<!-- End Navbar -->

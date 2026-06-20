@@ -1,0 +1,147 @@
+﻿{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+
+{% block title %}B012 Form - View & Acknowledge{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/b012.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="acknowledgement-container b012-ack-page">
+    {% if error %}
+        <div class="alert alert-danger text-center">{{ error }}</div>
+    {% else %}
+        <div class="acknowledgement-header">
+            <h1>B012 Pre-Contract Acknowledgement</h1>
+            <p>Please review the saved B012 document and confirm acknowledgement when complete.</p>
+        </div>
+
+        <div class="form-info row">
+            <div class="col-md-6">
+                <p><label>Lead Name:</label> {{ lead_name }}</p>
+                <p><label>Document Type:</label> B012 Pre-Contract PDF</p>
+            </div>
+            <div class="col-md-6">
+                <p><label>Access:</label> Read-only preview</p>
+                <p><label>Preview Source:</label> Uploaded B012 file</p>
+            </div>
+        </div>
+
+        <div class="b012-content">
+            <iframe id="pdfFrame" class="b012-ack-pdf-frame" width="100%" height="700"></iframe>
+        </div>
+
+        <div class="acknowledgement-form">
+            <h3>OK Acknowledgement</h3>
+            <div class="form-group form-check">
+                <input class="form-check-input" type="checkbox" id="acknowledge">
+                <label class="form-check-label" for="acknowledge">
+                    I have reviewed the B012 document and accept the content as presented.
+                </label>
+            </div>
+            <button type="button" class="btn-acknowledge" onclick="submitAcknowledgement()">
+                Submit Acknowledgement
+            </button>
+        </div>
+    {% endif %}
+</div>
+
+<div class="modal fade" id="thankYouModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-sm">
+    <div class="modal-content shadow-lg rounded-4">
+      <div class="modal-body text-center py-4 px-3">
+        <div id="thankProcessing">
+          <div class="processing-circle mb-3"></div>
+          <h6 class="fw-semibold">Please wait...</h6>
+          <p class="text-muted small mb-0">We are processing your acknowledgement.</p>
+        </div>
+        <div id="thankSuccess" class="b012-hidden-initial">
+          <i class="bi bi-check-circle-fill text-success b012-ack-status-icon"></i>
+          <h5 class="fw-semibold mt-2">Thank You</h5>
+          <p class="text-muted small">Your acknowledgement has been recorded.</p>
+          <button type="button" class="btn btn-primary px-4" data-dismiss="modal">Continue</button>
+        </div>
+        <div id="thankError" class="b012-hidden-initial">
+          <i class="bi bi-x-circle-fill text-danger b012-ack-status-icon"></i>
+          <h5 class="fw-semibold mt-2 text-danger">Submission Failed</h5>
+          <p class="text-muted small" id="errorMsg">Something went wrong. Please try again.</p>
+          <button type="button" class="btn btn-danger px-4" data-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="passwordModal" tabindex="-1" role="dialog" aria-labelledby="passwordModalLabel" aria-hidden="true" data-backdrop="static" data-keyboard="false">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="passwordModalLabel">Enter Access Password</h5>
+      </div>
+      <div class="modal-body">
+        <input type="password" id="formAccessPassword" class="form-control" placeholder="Enter your password">
+        <small id="errorText" class="text-danger d-none mt-1">Incorrect password. Please try again.</small>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" onclick="validatePassword()">Submit</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function openProcessingModal() {
+  $("#thankYouModal").modal("show");
+  document.getElementById("thankProcessing").style.display = "block";
+  document.getElementById("thankSuccess").style.display = "none";
+  document.getElementById("thankError").style.display = "none";
+}
+function showSuccessModal() {
+  document.getElementById("thankProcessing").style.display = "none";
+  document.getElementById("thankSuccess").style.display = "block";
+}
+function showErrorModal(message = "Something went wrong. Please try again.") {
+  document.getElementById("thankProcessing").style.display = "none";
+  document.getElementById("thankError").style.display = "block";
+  document.getElementById("errorMsg").innerText = message;
+}
+const expectedPassword = "{{ password|default:'' }}";
+window.addEventListener('load', function () {
+  $('#passwordModal').modal('show');
+});
+function validatePassword() {
+  const input = $("#formAccessPassword").val().trim();
+  if (input === expectedPassword) {
+    $('#passwordModal').modal('hide');
+    $("#b012Container").show();
+  } else {
+    $("#errorText").removeClass("d-none");
+  }
+}
+const BASE_URL = "{{ BASE_URL }}";
+const PDF_URL = "{{ pdf_url }}";
+if (PDF_URL) {
+  const FINAL_URL = BASE_URL + PDF_URL + "#toolbar=0&navpanes=0&scrollbar=0";
+  document.getElementById("pdfFrame").src = FINAL_URL;
+}
+function submitAcknowledgement() {
+  if (!document.getElementById("acknowledge").checked) {
+    alert("Please check the acknowledgement.");
+    return;
+  }
+  const payload = { lead_id: "{{ lead_id }}", acknowledge: 1 };
+  openProcessingModal();
+  $.ajax({
+    url: "/api/update_b012_form_save/",
+    method: "POST",
+    headers: { "Authorization": "Bearer 746accd7-e928-4c51-939d-97f15ba2ac12" },
+    data: { data: JSON.stringify(payload) },
+    success: function () { showSuccessModal(); },
+    error: function (err) { showErrorModal("❌ Error saving acknowledgement."); console.error(err); }
+  });
+}
+</script>
+{% endblock content %}

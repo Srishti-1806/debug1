@@ -1,0 +1,3 @@
+{% load static %}
+{# Display name for B012 auditor pickers — includes AQ operational status (e.g. Trainee) #}
+{{ auditor.first_name }}{% if auditor.last_name %} {{ auditor.last_name }}{% endif %}{% if auditor.aq_operational_status %} ({{ auditor.aq_operational_status }}){% endif %}

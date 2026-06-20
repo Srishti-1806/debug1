@@ -1,0 +1,1288 @@
+{% extends "pages/auditor/auditor_base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block breadcrumb %}Dashboard{% endblock %}
+{% block page_title %}Auditor Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid">
+      <style>
+        .auditor-content .table thead th {
+          border-bottom: 1px solid #edf0f4;
+          color: #9aa7bb !important;
+          font-size: .7rem;
+        }
+        .auditor-content .table tbody td {
+          border-top: 1px solid #edf0f4;
+        }
+        .auditor-b004-actions { display: flex; gap: .4rem; flex-wrap: wrap; justify-content: center; }
+        .auditor-b004-actions .btn { margin-bottom: 0; padding: .35rem .55rem; font-size: .72rem; }
+        .auditor-ack-badge {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          min-width: 104px;
+          padding: .28rem .62rem;
+          border-radius: 999px;
+          font-size: .75rem;
+          font-weight: 800;
+          line-height: 1.1;
+        }
+        .auditor-ack-badge.is-pending {
+          background: #fff7e6;
+          color: #9a5b00;
+          border: 1px solid #ffd591;
+        }
+        .auditor-ack-badge.is-acknowledged {
+          background: #eaf8ef;
+          color: #16703b;
+          border: 1px solid #a8e0ba;
+        }
+        .auditor-ack-meta {
+          margin-top: .28rem;
+          color: #667085;
+          font-size: .72rem;
+          line-height: 1.2;
+        }
+        .auditor-summary-card {
+          --summary-accent: #2563eb;
+          --summary-icon-bg: #eef4ff;
+          --summary-card-bg: #fbfdff;
+          --summary-border: #dfe9fb;
+          height: 100%;
+          min-height: 118px;
+          border: 1px solid #edf1f7;
+          border-radius: 18px;
+          background: linear-gradient(135deg, #fff 25%, var(--summary-card-bg) 100%);
+          box-shadow: 0 8px 24px rgba(15, 23, 42, .05);
+          overflow: hidden;
+        }
+        .auditor-summary-card.is-completed {
+          --summary-accent: #16a05d;
+          --summary-icon-bg: #eaf8f0;
+          --summary-card-bg: #f7fcf9;
+          --summary-border: #d9efe2;
+        }
+        .auditor-summary-card.is-pending {
+          --summary-accent: #ff6b00;
+          --summary-icon-bg: #fff5e8;
+          --summary-card-bg: #fffbf6;
+          --summary-border: #f9e6cb;
+        }
+        .auditor-summary-card.is-issues {
+          --summary-accent: #ff5a60;
+          --summary-icon-bg: #fff0f1;
+          --summary-card-bg: #fff9f9;
+          --summary-border: #f7dfe1;
+        }
+        .auditor-summary-card .card-body {
+          display: grid;
+          grid-template-columns: 52px minmax(0, 1fr);
+          grid-template-rows: auto 1fr;
+          align-items: flex-start;
+          column-gap: 18px;
+          row-gap: 13px;
+          padding: 17px 16px 15px;
+        }
+        .auditor-summary-icon {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          flex: 0 0 52px;
+          width: 52px;
+          height: 52px;
+          border: 1px solid var(--summary-border);
+          border-radius: 12px;
+          background: var(--summary-icon-bg);
+          color: var(--summary-accent);
+        }
+        .auditor-summary-icon svg {
+          width: 24px;
+          height: 24px;
+          fill: none;
+          stroke: currentColor;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+          stroke-width: 1.8;
+        }
+        .auditor-summary-content {
+          min-width: 0;
+        }
+        .auditor-summary-title {
+          margin: 1px 0 2px;
+          color: #1f2a44;
+          font-size: .78rem;
+          font-weight: 700;
+          line-height: 1.3;
+        }
+        .auditor-summary-value {
+          margin: 0;
+          color: #17213a;
+          font-size: 1.35rem;
+          font-weight: 800;
+          line-height: 1.15;
+        }
+        .auditor-summary-status {
+          margin-left: 4px;
+          color: var(--summary-accent);
+          font-size: .75rem;
+          font-weight: 800;
+          white-space: nowrap;
+        }
+        .auditor-summary-helper {
+          grid-column: 1 / -1;
+          margin: 0;
+          color: #53627a;
+          font-size: .7rem;
+          line-height: 1.25;
+        }
+        @media (max-width: 575.98px) {
+          .auditor-summary-card .card-body { column-gap: 14px; }
+        }
+        .auditor-workspace {
+          border: 1px solid #e8edf5;
+          border-radius: 14px;
+          box-shadow: 0 8px 28px rgba(15, 23, 42, .045);
+          overflow: hidden;
+        }
+        .auditor-workspace-header {
+          display: flex;
+          align-items: flex-start;
+          justify-content: space-between;
+          gap: 20px;
+          padding: 21px 22px 16px;
+        }
+        .auditor-workspace-title {
+          margin: 0 0 2px;
+          color: #17213a;
+          font-size: 1.05rem;
+          font-weight: 800;
+        }
+        .auditor-workspace-description {
+          margin: 0;
+          color: #53627a;
+          font-size: .76rem;
+        }
+        .auditor-create-plan {
+          display: inline-flex;
+          align-items: center;
+          gap: 7px;
+          margin: 0;
+          padding: 10px 14px;
+          border: 0;
+          border-radius: 7px;
+          background: #075ee8;
+          box-shadow: 0 5px 12px rgba(7, 94, 232, .22);
+          color: #fff;
+          font-size: .74rem;
+          font-weight: 700;
+          text-transform: none;
+        }
+        .auditor-create-plan:hover { color: #fff; background: #0754ce; }
+        .auditor-create-plan svg,
+        .auditor-toolbar-control svg,
+        .auditor-table-date svg {
+          width: 14px;
+          height: 14px;
+          fill: none;
+          stroke: currentColor;
+          stroke-linecap: round;
+          stroke-linejoin: round;
+          stroke-width: 1.8;
+        }
+        .auditor-workspace-toolbar {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          padding: 0 20px 13px;
+        }
+        .auditor-toolbar-control {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          min-height: 38px;
+          border: 1px solid #e2e8f0;
+          border-radius: 6px;
+          background: #fff;
+          color: #5b6b83;
+          font-size: .72rem;
+        }
+        .auditor-search {
+          width: 225px;
+          padding: 0 12px;
+        }
+        .auditor-search input {
+          width: 100%;
+          padding: 0;
+          border: 0;
+          outline: 0;
+          background: transparent;
+          color: #26334d;
+          font-size: .72rem;
+        }
+        .auditor-search input::placeholder { color: #8290a5; }
+        .auditor-toolbar-select {
+          position: relative;
+          min-width: 132px;
+          padding: 0;
+        }
+        .auditor-dropdown-toggle {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          width: 100%;
+          min-height: 36px;
+          padding: 0 32px 0 12px;
+          border: 0;
+          outline: 0;
+          background: transparent;
+          color: #34425b;
+          cursor: pointer;
+          font-size: .72rem;
+          font-weight: 600;
+          text-align: left;
+          white-space: nowrap;
+        }
+        .auditor-toolbar-select::after {
+          position: absolute;
+          right: 10px;
+          width: 6px;
+          height: 6px;
+          border-right: 1px solid currentColor;
+          border-bottom: 1px solid currentColor;
+          content: "";
+          color: #53627a;
+          pointer-events: none;
+          transform: rotate(45deg) translateY(-2px);
+          transition: transform .18s ease;
+        }
+        .auditor-toolbar-select.is-open::after {
+          transform: rotate(225deg) translate(-2px, -1px);
+        }
+        .auditor-dropdown-menu {
+          position: absolute;
+          z-index: 1080;
+          top: calc(100% + 6px);
+          left: 0;
+          display: none;
+          width: max-content;
+          min-width: 100%;
+          max-height: 220px;
+          margin: 0;
+          padding: 5px;
+          overflow-y: auto;
+          border: 1px solid #e2e8f0;
+          border-radius: 8px;
+          background: #fff;
+          box-shadow: 0 12px 28px rgba(15, 23, 42, .14);
+          list-style: none;
+        }
+        .auditor-toolbar-select.is-open .auditor-dropdown-menu {
+          display: block;
+        }
+        .auditor-dropdown-option {
+          display: block;
+          width: 100%;
+          padding: 8px 10px;
+          border: 0;
+          border-radius: 5px;
+          background: transparent;
+          color: #45546c;
+          cursor: pointer;
+          font-size: .7rem;
+          font-weight: 500;
+          text-align: left;
+          white-space: nowrap;
+        }
+        .auditor-dropdown-option:hover,
+        .auditor-dropdown-option:focus {
+          outline: 0;
+          background: #f1f5fb;
+          color: #075ee8;
+        }
+        .auditor-dropdown-option.is-selected {
+          background: #eaf2ff;
+          color: #075ee8;
+          font-weight: 700;
+        }
+        .auditor-export {
+          margin-left: auto;
+          padding: 0 14px;
+          cursor: pointer;
+          font-weight: 600;
+        }
+        .auditor-table-wrap {
+          margin: 0 20px;
+          border: 1px solid #e7ecf3;
+          border-radius: 9px 9px 0 0;
+          overflow-x: auto;
+        }
+        .auditor-plan-table {
+          min-width: 850px;
+        }
+        .auditor-plan-table thead th {
+          padding: 12px 14px !important;
+          border-bottom: 1px solid #e7ecf3 !important;
+          background: #fbfcfe;
+          color: #7c8ba2 !important;
+          font-size: .63rem !important;
+          font-weight: 800;
+        }
+        .auditor-plan-table tbody td {
+          padding: 13px 14px;
+          border-color: #edf1f6 !important;
+          color: #26334d;
+          font-size: .72rem;
+          vertical-align: middle;
+        }
+        .auditor-client-name,
+        .auditor-standard {
+          margin: 0 0 1px;
+          color: #23324c;
+          font-size: .75rem;
+          font-weight: 700;
+          line-height: 1.25;
+        }
+        .auditor-client-code,
+        .auditor-cycle,
+        .auditor-table-time {
+          margin: 0;
+          color: #708098;
+          font-size: .67rem;
+          line-height: 1.25;
+        }
+        .auditor-table-date {
+          display: flex;
+          align-items: flex-start;
+          justify-content: center;
+          gap: 6px;
+          color: #52627a;
+        }
+        .auditor-table-date svg { width: 12px; height: 12px; margin-top: 1px; }
+        .auditor-table-day {
+          display: block;
+          color: #52627a;
+          font-size: .69rem;
+          font-weight: 600;
+          line-height: 1.2;
+        }
+        .auditor-workspace .auditor-ack-badge {
+          min-width: 72px;
+          padding: 4px 11px;
+          border-width: 1px;
+          border-radius: 4px;
+          font-size: .64rem;
+          font-weight: 700;
+        }
+        .auditor-workspace .auditor-ack-badge.is-pending {
+          background: #fff7e8;
+          border-color: #ffd28a;
+          color: #c27600;
+        }
+        .auditor-workspace .auditor-ack-badge.is-acknowledged {
+          background: #eaf8ee;
+          border-color: #bfe8cb;
+          color: #168344;
+        }
+        .auditor-workspace .auditor-ack-meta {
+          margin-top: 2px;
+          font-size: .62rem;
+        }
+        .auditor-b004-actions {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+          flex-wrap: nowrap;
+        }
+        .auditor-b004-actions .btn {
+          min-height: 30px;
+          margin: 0;
+          padding: 5px 12px;
+          border-radius: 4px;
+          box-shadow: none;
+          font-size: .64rem;
+          font-weight: 600;
+          text-transform: none;
+          white-space: nowrap;
+        }
+        .auditor-b004-actions .auditor-edit-action {
+          border-color: #075ee8;
+          background: #075ee8;
+          color: #fff;
+        }
+        .auditor-more-action {
+          width: 30px;
+          min-width: 30px !important;
+          padding: 0 !important;
+          border: 0;
+          background: transparent;
+          color: #53627a;
+          font-size: 1.1rem !important;
+        }
+        .auditor-workspace-footer {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 16px;
+          margin: 0 20px 16px;
+          padding: 11px 12px;
+          border: 1px solid #e7ecf3;
+          border-top: 0;
+          border-radius: 0 0 9px 9px;
+          color: #64748b;
+          font-size: .65rem;
+        }
+        .auditor-pagination {
+          display: flex;
+          align-items: center;
+          gap: 7px;
+        }
+        .auditor-page-button {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          min-width: 26px;
+          height: 26px;
+          padding: 0 6px;
+          border: 0;
+          border-radius: 5px;
+          background: transparent;
+          color: #687890;
+          font-size: .65rem;
+        }
+        .auditor-page-button.is-active {
+          background: #075ee8;
+          color: #fff;
+          box-shadow: 0 3px 8px rgba(7, 94, 232, .2);
+        }
+        .auditor-page-button:disabled { opacity: .35; }
+        .auditor-page-size {
+          display: flex;
+          align-items: center;
+          gap: 6px;
+        }
+        .auditor-page-size select {
+          height: 29px;
+          padding: 0 22px 0 8px;
+          border: 1px solid #e2e8f0;
+          border-radius: 5px;
+          background: #fff;
+          color: #47566e;
+          font-size: .65rem;
+        }
+        @media (max-width: 767.98px) {
+          .auditor-workspace-header,
+          .auditor-workspace-footer { align-items: stretch; flex-direction: column; }
+          .auditor-workspace-toolbar { flex-wrap: wrap; }
+          .auditor-search { width: 100%; }
+          .auditor-export { margin-left: 0; }
+        }
+        #auditorB004MailModal .modal-body { max-height: 68vh; overflow-y: auto; }
+        #auditorB004MailBody { min-height: 150px; }
+        .auditor-dashboard-shell {
+          padding: 0 12px 10px;
+        }
+        .auditor-metrics-row {
+          display: grid;
+          grid-template-columns: repeat(5, minmax(0, 1fr));
+          gap: 14px;
+          margin-bottom: 14px;
+        }
+        .auditor-summary-card {
+          min-height: 128px;
+          border-radius: 14px;
+          background: #fff;
+          box-shadow: 0 10px 24px rgba(15, 23, 42, .06);
+        }
+        .auditor-summary-card .card-body {
+          grid-template-columns: 42px minmax(0, 1fr);
+          row-gap: 12px;
+          column-gap: 12px;
+          padding: 18px 16px 15px;
+        }
+        .auditor-summary-icon {
+          width: 42px;
+          height: 42px;
+          min-width: 42px;
+          border-radius: 11px;
+        }
+        .auditor-summary-title {
+          color: #1f2a44;
+          font-size: .74rem;
+          font-weight: 800;
+        }
+        .auditor-summary-value {
+          margin-top: 5px;
+          font-size: 1.32rem;
+        }
+        .auditor-summary-link {
+          grid-column: 1 / -1;
+          color: #0969e8;
+          font-size: .68rem;
+          font-weight: 800;
+        }
+        .auditor-summary-card.is-reports {
+          --summary-accent: #8b5cf6;
+          --summary-icon-bg: #f4edff;
+          --summary-card-bg: #fff;
+          --summary-border: #eadcff;
+        }
+        .auditor-overview-grid {
+          display: grid;
+          grid-template-columns: minmax(300px, .68fr) minmax(420px, 1fr);
+          gap: 14px;
+          margin-bottom: 14px;
+        }
+        .auditor-panel {
+          border: 1px solid #edf1f7;
+          border-radius: 14px;
+          background: #fff;
+          box-shadow: 0 10px 24px rgba(15, 23, 42, .055);
+        }
+        .auditor-panel-header {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+          padding: 17px 18px 10px;
+        }
+        .auditor-panel-title {
+          margin: 0;
+          color: #17213a;
+          font-size: .9rem;
+          font-weight: 800;
+        }
+        .auditor-period-select {
+          min-height: 32px;
+          padding: 0 28px 0 12px;
+          border: 1px solid #e2e8f0;
+          border-radius: 7px;
+          background: #fff;
+          color: #34425b;
+          font-size: .68rem;
+          font-weight: 700;
+        }
+        .auditor-overview-body {
+          display: grid;
+          grid-template-columns: 180px minmax(0, 1fr);
+          align-items: center;
+          gap: 22px;
+          padding: 6px 18px 22px;
+        }
+        .auditor-donut {
+          position: relative;
+          width: 154px;
+          aspect-ratio: 1;
+          margin: 0 auto;
+          border-radius: 50%;
+          background: conic-gradient(#0d6efd 0 25%, #20c77b 25% 50%, #ff7a1a 50% 62.5%, #7b5dd6 62.5% 87.5%, #ff4859 87.5% 100%);
+        }
+        .auditor-donut::after {
+          position: absolute;
+          inset: 42px;
+          border-radius: 50%;
+          background: #fff;
+          content: "";
+        }
+        .auditor-donut-center {
+          position: absolute;
+          inset: 0;
+          z-index: 1;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          color: #17213a;
+          font-weight: 900;
+        }
+        .auditor-donut-center strong {
+          font-size: 1.65rem;
+          line-height: 1;
+        }
+        .auditor-donut-center span {
+          margin-top: 4px;
+          color: #62728a;
+          font-size: .72rem;
+          font-weight: 800;
+        }
+        .auditor-legend {
+          margin: 0;
+          padding: 0;
+          list-style: none;
+        }
+        .auditor-legend li {
+          display: grid;
+          grid-template-columns: 12px minmax(0, 1fr) auto;
+          align-items: center;
+          gap: 9px;
+          padding: 8px 0;
+          border-bottom: 1px solid #edf1f7;
+          color: #53627a;
+          font-size: .7rem;
+          font-weight: 600;
+        }
+        .auditor-legend li:last-child {
+          border-bottom: 0;
+        }
+        .auditor-legend-dot {
+          width: 10px;
+          height: 10px;
+          border-radius: 50%;
+        }
+        .auditor-legend-value {
+          color: #17213a;
+          font-weight: 900;
+        }
+        .auditor-report-table-wrap {
+          margin: 0 16px 18px;
+          border: 1px solid #e7ecf3;
+          border-radius: 9px;
+          overflow-x: auto;
+        }
+        .auditor-report-table {
+          min-width: 680px;
+        }
+        .auditor-report-table thead th,
+        .auditor-plan-table thead th {
+          background: #fbfcfe;
+        }
+        .auditor-report-table tbody td {
+          padding: 14px 13px;
+          border-color: #edf1f6 !important;
+          color: #26334d;
+          font-size: .7rem;
+          vertical-align: middle;
+        }
+        .auditor-report-name {
+          margin: 0;
+          color: #23324c;
+          font-size: .72rem;
+          font-weight: 800;
+          line-height: 1.2;
+        }
+        .auditor-report-code {
+          margin: 2px 0 0;
+          color: #708098;
+          font-size: .66rem;
+        }
+        .auditor-generated-badge {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          padding: 5px 10px;
+          border: 1px solid #dfc6ff;
+          border-radius: 6px;
+          background: #f2e7ff;
+          color: #7c3bc9;
+          font-size: .62rem;
+          font-weight: 800;
+        }
+        @media (max-width: 1199.98px) {
+          .auditor-metrics-row {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+          }
+          .auditor-overview-grid {
+            grid-template-columns: 1fr;
+          }
+        }
+        @media (max-width: 767.98px) {
+          .auditor-dashboard-shell {
+            padding: 0;
+          }
+          .auditor-metrics-row,
+          .auditor-overview-body {
+            grid-template-columns: 1fr;
+          }
+        }
+      </style>
+      
+      <div class="auditor-dashboard-shell">
+        <!-- ========== Summary Cards ========== -->
+        <div class="auditor-metrics-row auditor-summary">
+          <div class="card auditor-summary-card">
+            <div class="card-body">
+              <div class="auditor-summary-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 3v3M17 3v3M4 9h16"></path>
+                  <rect x="4" y="5" width="16" height="16" rx="2"></rect>
+                </svg>
+              </div>
+              <div class="auditor-summary-content">
+                <p class="auditor-summary-title">Upcoming Audits</p>
+                <p class="auditor-summary-value">{{ b004_total_count|default:0 }}</p>
+              </div>
+              <a class="auditor-summary-link" href="{% url 'b004_list' %}">View all <span aria-hidden="true">-&gt;</span></a>
+            </div>
+          </div>
+          <div class="card auditor-summary-card is-completed">
+            <div class="card-body">
+              <div class="auditor-summary-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M9 3h6M18 5h1a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h1"></path>
+                  <path d="m8 13 3 3 6-7"></path>
+                </svg>
+              </div>
+              <div class="auditor-summary-content">
+                <p class="auditor-summary-title">Completed Audits</p>
+                <p class="auditor-summary-value">{{ b004_acknowledged_count|default:0 }}</p>
+              </div>
+              <a class="auditor-summary-link" href="{% url 'b004_list' %}">View all <span aria-hidden="true">-&gt;</span></a>
+            </div>
+          </div>
+          <div class="card auditor-summary-card is-pending">
+            <div class="card-body">
+              <div class="auditor-summary-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path>
+                  <path d="M14 3v6h6M8 13h7M8 17h5"></path>
+                </svg>
+              </div>
+              <div class="auditor-summary-content">
+                <p class="auditor-summary-title">Pending Reports</p>
+                <p class="auditor-summary-value">{{ b004_pending_ack_count|default:0 }}</p>
+              </div>
+              <a class="auditor-summary-link" href="{% url 'b004_list' %}">View all <span aria-hidden="true">-&gt;</span></a>
+            </div>
+          </div>
+          <div class="card auditor-summary-card is-reports">
+            <div class="card-body">
+              <div class="auditor-summary-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 3h7l5 5v13H7z"></path>
+                  <path d="M14 3v5h5M10 13h6M10 17h5"></path>
+                </svg>
+              </div>
+              <div class="auditor-summary-content">
+                <p class="auditor-summary-title">Audit Reports</p>
+                <p class="auditor-summary-value">{{ b030_report_count|default:0 }}</p>
+              </div>
+              <a class="auditor-summary-link" href="{% url 'b030_report' %}">View all <span aria-hidden="true">-&gt;</span></a>
+            </div>
+          </div>
+          <div class="card auditor-summary-card is-issues">
+            <div class="card-body">
+              <div class="auditor-summary-icon">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M10.3 4.2 2.7 18a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"></path>
+                  <path d="M12 9v4M12 17h.01"></path>
+                </svg>
+              </div>
+              <div class="auditor-summary-content">
+                <p class="auditor-summary-title">Open Issues</p>
+                <p class="auditor-summary-value">{{ open_issue_count|default:0 }}</p>
+              </div>
+              <a class="auditor-summary-link" href="{% url 'b004_list' %}">View all <span aria-hidden="true">-&gt;</span></a>
+            </div>
+          </div>
+        </div>
+
+        <div class="auditor-overview-grid">
+          <div class="auditor-panel">
+            <div class="auditor-panel-header">
+              <h6 class="auditor-panel-title">Audit Overview</h6>
+              <select class="auditor-period-select" aria-label="Audit overview period">
+                <option>This Month</option>
+                <option>This Quarter</option>
+                <option>This Year</option>
+              </select>
+            </div>
+            <div class="auditor-overview-body">
+              <div class="auditor-donut" aria-label="Audit overview chart">
+                <div class="auditor-donut-center">
+                  <strong>{{ audit_overview_total|default:0 }}</strong>
+                  <span>Total</span>
+                </div>
+              </div>
+              <ul class="auditor-legend">
+                <li><span class="auditor-legend-dot" style="background:#0d6efd;"></span><span>Upcoming Audits</span><span class="auditor-legend-value">{{ b004_total_count|default:0 }}</span></li>
+                <li><span class="auditor-legend-dot" style="background:#20c77b;"></span><span>Completed Audits</span><span class="auditor-legend-value">{{ b004_acknowledged_count|default:0 }}</span></li>
+                <li><span class="auditor-legend-dot" style="background:#ff7a1a;"></span><span>Pending Reports</span><span class="auditor-legend-value">{{ b004_pending_ack_count|default:0 }}</span></li>
+                <li><span class="auditor-legend-dot" style="background:#7b5dd6;"></span><span>Audit Reports</span><span class="auditor-legend-value">{{ b030_report_count|default:0 }}</span></li>
+                <li><span class="auditor-legend-dot" style="background:#ff4859;"></span><span>Open Issues</span><span class="auditor-legend-value">{{ open_issue_count|default:0 }}</span></li>
+              </ul>
+            </div>
+          </div>
+          <div class="auditor-panel">
+            <div class="auditor-panel-header">
+              <h6 class="auditor-panel-title">Recent Audit Reports</h6>
+              <a class="auditor-summary-link" href="{% url 'b030_report' %}">View all <span aria-hidden="true">-&gt;</span></a>
+            </div>
+            <div class="auditor-report-table-wrap">
+              <table class="table align-items-center mb-0 auditor-report-table">
+                <thead>
+                  <tr>
+                    <th>Report Name</th>
+                    <th>Client</th>
+                    <th>Standard / Cycle</th>
+                    <th>Date &amp; Time</th>
+                    <th>Status</th>
+                    <th class="text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for report in b030_reports %}
+                  <tr>
+                    <td>
+                      <p class="auditor-report-name">B030 Audit Report</p>
+                      <p class="auditor-report-code">{{ report.arn|default:report.cpn|default:"-" }}</p>
+                    </td>
+                    <td>
+                      <p class="auditor-client-name">{{ report.company_name|default:"-" }}</p>
+                      <p class="auditor-client-code">{{ report.b004_plan.cpn|default:report.b004_plan.arn|default:"-" }}</p>
+                    </td>
+                    <td>
+                      <p class="auditor-standard">{{ report.management_standards|join:", "|default:report.b004_plan.ms_standards|default:"-" }}</p>
+                      <p class="auditor-cycle">{{ report.b004_plan.audit_cycle|default:"Stage-1" }}</p>
+                    </td>
+                    <td>
+                      <div class="auditor-table-date">
+                        <i class="ri-calendar-line" aria-hidden="true"></i>
+                        <span>
+                          <span class="auditor-table-day">{{ report.created_at|date:"d-m-Y"|default:"-" }}</span>
+                          <span class="auditor-table-time">{{ report.created_at|date:"H:i"|default:"-" }}</span>
+                        </span>
+                      </div>
+                    </td>
+                    <td><span class="auditor-generated-badge">Generated</span></td>
+                    <td class="text-center">
+                      <a href="{% url 'b030_view' report.pk %}" class="btn btn-outline-primary mb-0 py-1 px-2 text-xs">View</a>
+                    </td>
+                  </tr>
+                  {% empty %}
+                  <tr>
+                    <td colspan="6" class="text-center text-secondary text-sm py-4">No B030 audit reports found.</td>
+                  </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      <!-- ========== B004 Workspace ========== -->
+      <div class="row my-4">
+        <div class="col-lg-12 col-md-12 mb-md-0 mb-4">
+          <div class="card auditor-workspace">
+            <div class="auditor-workspace-header">
+              <div>
+                <h6 class="auditor-workspace-title">My B004 Audit Plans</h6>
+                <p class="auditor-workspace-description">Generate AI plan, edit, send email, and track client acknowledgement.</p>
+              </div>
+              <a href="{% url 'b004_add' %}" class="btn auditor-create-plan">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m12 3 1.2 3.8L17 8l-3.8 1.2L12 13l-1.2-3.8L7 8l3.8-1.2zM18 14l.7 2.3L21 17l-2.3.7L18 20l-.7-2.3L15 17l2.3-.7z"></path>
+                </svg>
+                Create AI Plan
+              </a>
+            </div>
+            <div class="auditor-workspace-toolbar">
+              <label class="auditor-toolbar-control auditor-search" for="auditorPlanSearch">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="11" cy="11" r="6"></circle>
+                  <path d="m16 16 4 4"></path>
+                </svg>
+                <input id="auditorPlanSearch" type="search" placeholder="Search client, standard...">
+              </label>
+              <div class="auditor-toolbar-control auditor-toolbar-select" data-auditor-dropdown>
+                <button type="button" class="auditor-dropdown-toggle" aria-expanded="false" aria-haspopup="listbox">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M7 3v3M17 3v3M4 9h16"></path>
+                    <rect x="4" y="5" width="16" height="16" rx="2"></rect>
+                  </svg>
+                  <span data-dropdown-label>All Dates</span>
+                </button>
+                <ul class="auditor-dropdown-menu" role="listbox" aria-label="Filter by date">
+                  <li><button type="button" class="auditor-dropdown-option is-selected" data-dropdown-value="">All Dates</button></li>
+                  {% for plan in b004_plans %}
+                    {% if plan.opening_meeting %}
+                    <li><button type="button" class="auditor-dropdown-option" data-dropdown-value="{{ plan.opening_meeting|date:'Y-m-d' }}">{{ plan.opening_meeting|date:"d-m-Y" }}</button></li>
+                    {% endif %}
+                  {% endfor %}
+                </ul>
+              </div>
+              <div class="auditor-toolbar-control auditor-toolbar-select" data-auditor-dropdown>
+                <button type="button" class="auditor-dropdown-toggle" aria-expanded="false" aria-haspopup="listbox">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M5 6h14M8 12h8M10 18h4"></path>
+                  </svg>
+                  <span data-dropdown-label>All Status</span>
+                </button>
+                <ul class="auditor-dropdown-menu" role="listbox" aria-label="Filter by acknowledgement status">
+                  <li><button type="button" class="auditor-dropdown-option is-selected" data-dropdown-value="">All Status</button></li>
+                  <li><button type="button" class="auditor-dropdown-option" data-dropdown-value="pending">Pending</button></li>
+                  <li><button type="button" class="auditor-dropdown-option" data-dropdown-value="acknowledged">Acknowledged</button></li>
+                </ul>
+              </div>
+              <button type="button" class="auditor-toolbar-control auditor-export" id="auditorPlanExport">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 3v12M8 11l4 4 4-4M5 20h14"></path>
+                </svg>
+                Export
+              </button>
+            </div>
+            <div class="auditor-table-wrap">
+              <table class="table align-items-center mb-0 auditor-plan-table" id="auditorPlanTable">
+                <thead>
+                  <tr>
+                    <th>Client Name</th>
+                    <th>Standard / Cycle</th>
+                    <th class="text-center">Date &amp; Time</th>
+                    <th class="text-center">Acknowledgement</th>
+                    <th class="text-center">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for plan in b004_plans %}
+                  <tr data-plan-row data-search="{{ plan.company_name|default:'' }} {{ plan.arn|default:plan.cpn|default:'' }} {{ plan.ms_standards|default:'' }} {{ plan.audit_cycle|default:'' }}" data-status="{{ plan.acknowledgement_status }}" data-date="{{ plan.opening_meeting|date:'Y-m-d' }}">
+                    <td>
+                      <p class="auditor-client-name">{{ plan.company_name|default:"-" }}</p>
+                      <p class="auditor-client-code">{{ plan.arn|default:plan.cpn|default:"-" }}</p>
+                    </td>
+                    <td>
+                      <p class="auditor-standard">{{ plan.ms_standards|default:"-" }}</p>
+                      <p class="auditor-cycle">{{ plan.audit_cycle|default:"-" }}</p>
+                    </td>
+                    <td class="text-center">
+                      <div class="auditor-table-date">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                          <path d="M7 3v3M17 3v3M4 9h16"></path>
+                          <rect x="4" y="5" width="16" height="16" rx="2"></rect>
+                        </svg>
+                        <span>
+                          <span class="auditor-table-day">{{ plan.opening_meeting|date:"d-m-Y"|default:"-" }}</span>
+                          <span class="auditor-table-time">{{ plan.opening_meeting|date:"H:i"|default:"-" }}</span>
+                        </span>
+                      </div>
+                    </td>
+                    <td class="text-center">
+                      {% if plan.acknowledgement_status == "acknowledged" %}
+                        <span class="auditor-ack-badge is-acknowledged">Acknowledged</span>
+                        {% if plan.acknowledgement_at %}
+                          <div class="auditor-ack-meta">{{ plan.acknowledgement_at|date:"d-m-Y H:i" }}</div>
+                        {% endif %}
+                      {% else %}
+                        <span class="auditor-ack-badge is-pending">Pending</span>
+                      {% endif %}
+                    </td>
+                    <td class="text-center">
+                      <div class="auditor-b004-actions">
+                        <a href="{% url 'b004_view' plan.pk %}" class="btn btn-outline-primary">View</a>
+                        {% if plan.acknowledgement_status != "acknowledged" %}
+                        <a href="{% url 'b004_edit' plan.pk %}" class="btn auditor-edit-action">Edit / AI</a>
+                        <button type="button" class="btn btn-outline-dark" data-auditor-mail-preview data-preview-url="{% url 'b004_mail_preview' plan.pk %}">Send Email</button>
+                        {% endif %}
+                        <button type="button" class="btn auditor-more-action" aria-label="More actions">&#8942;</button>
+                      </div>
+                    </td>
+                  </tr>
+                  {% empty %}
+                  <tr data-empty-row>
+                    <td colspan="5" class="text-center text-secondary text-sm py-4">No assigned B004 audit plans found.</td>
+                  </tr>
+                  {% endfor %}
+                  <tr data-filter-empty hidden>
+                    <td colspan="5" class="text-center text-secondary text-sm py-4">No audit plans match the selected filters.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="auditor-workspace-footer">
+              <span id="auditorPlanRange">Showing 0 entries</span>
+              <div class="auditor-pagination" id="auditorPlanPagination" aria-label="Audit plan pagination"></div>
+              <label class="auditor-page-size" for="auditorPlanPageSize">
+                Rows per page:
+                <select id="auditorPlanPageSize">
+                  <option value="5">5</option>
+                  <option value="10" selected>10</option>
+                  <option value="25">25</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+      </div>
+
+      <div class="modal fade" id="auditorB004MailModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+          <div class="modal-content">
+            <form id="auditorB004MailForm" method="post">
+              {% csrf_token %}
+              <input type="hidden" name="next" value="{% url 'auditor_dashboard' %}">
+              <div class="modal-header">
+                <h5 class="modal-title">Send B004 Audit Plan</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+              </div>
+              <div class="modal-body">
+                <div class="alert alert-info d-none" id="auditorB004MailStatus"></div>
+                <div class="row g-3">
+                  <div class="col-md-8">
+                    <label class="form-label">To</label>
+                    <input type="email" class="form-control" id="auditorB004MailTo" name="to_email" required>
+                  </div>
+                  <div class="col-md-4">
+                    <label class="form-label">CC</label>
+                    <input type="text" class="form-control" id="auditorB004MailCc" name="cc_email">
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label">Subject</label>
+                    <input type="text" class="form-control" id="auditorB004MailSubject" name="subject">
+                  </div>
+                  <div class="col-12">
+                    <label class="form-label">Message</label>
+                    <textarea class="form-control" id="auditorB004MailBody" name="body_html"></textarea>
+                  </div>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="submit" class="btn bg-gradient-primary" id="auditorB004MailSend">Send Email</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== Footer ========== -->
+      <footer class="footer pt-3  ">
+        <div class="container-fluid">
+          <div class="row align-items-center justify-content-lg-between">
+            <div class="col-lg-6 mb-lg-0 mb-4">
+              <div class="copyright text-center text-sm text-muted text-lg-start">
+                © <script> document.write(new Date().getFullYear()) </script>,
+                made by BSCIC Internal Team.
+              </div>
+            </div>
+          </div>
+        </div>
+      </footer>
+</div>
+
+<script>
+  (function () {
+    const planRows = Array.from(document.querySelectorAll('[data-plan-row]'));
+    const planSearch = document.getElementById('auditorPlanSearch');
+    const planDropdowns = Array.from(document.querySelectorAll('[data-auditor-dropdown]'));
+    const planDateDropdown = planDropdowns[0];
+    const planExport = document.getElementById('auditorPlanExport');
+    const planPageSize = document.getElementById('auditorPlanPageSize');
+    const planPagination = document.getElementById('auditorPlanPagination');
+    const planRange = document.getElementById('auditorPlanRange');
+    const serverEmptyRow = document.querySelector('[data-empty-row]');
+    const filterEmptyRow = document.querySelector('[data-filter-empty]');
+    let currentPlanPage = 1;
+    let selectedPlanDate = '';
+    let selectedPlanStatus = '';
+
+    const seenPlanDates = new Set();
+    Array.from(planDateDropdown.querySelectorAll('[data-dropdown-value]')).slice(1).forEach((option) => {
+      if (seenPlanDates.has(option.dataset.dropdownValue)) {
+        option.closest('li').remove();
+      } else {
+        seenPlanDates.add(option.dataset.dropdownValue);
+      }
+    });
+
+    function filteredPlanRows() {
+      const query = (planSearch.value || '').trim().toLowerCase();
+
+      return planRows.filter((row) => {
+        const matchesSearch = !query || (row.dataset.search || '').toLowerCase().includes(query);
+        const matchesDate = !selectedPlanDate || row.dataset.date === selectedPlanDate;
+        const matchesStatus = !selectedPlanStatus || row.dataset.status === selectedPlanStatus;
+        return matchesSearch && matchesDate && matchesStatus;
+      });
+    }
+
+    function renderPlanTable() {
+      const matchingRows = filteredPlanRows();
+      const pageSize = Number(planPageSize.value) || 10;
+      const pageCount = Math.max(1, Math.ceil(matchingRows.length / pageSize));
+      currentPlanPage = Math.min(currentPlanPage, pageCount);
+      const start = (currentPlanPage - 1) * pageSize;
+      const end = Math.min(start + pageSize, matchingRows.length);
+
+      planRows.forEach((row) => { row.hidden = true; });
+      matchingRows.slice(start, end).forEach((row) => { row.hidden = false; });
+      if (serverEmptyRow) serverEmptyRow.hidden = planRows.length !== 0;
+      if (filterEmptyRow) filterEmptyRow.hidden = planRows.length === 0 || matchingRows.length !== 0;
+
+      planRange.textContent = matchingRows.length
+        ? `Showing ${start + 1} to ${end} of ${matchingRows.length} entries`
+        : 'Showing 0 entries';
+
+      planPagination.replaceChildren();
+      const previous = document.createElement('button');
+      previous.type = 'button';
+      previous.className = 'auditor-page-button';
+      previous.textContent = '\u2039';
+      previous.disabled = currentPlanPage === 1;
+      previous.setAttribute('aria-label', 'Previous page');
+      previous.addEventListener('click', () => {
+        currentPlanPage -= 1;
+        renderPlanTable();
+      });
+      planPagination.appendChild(previous);
+
+      for (let page = 1; page <= pageCount; page += 1) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = `auditor-page-button${page === currentPlanPage ? ' is-active' : ''}`;
+        button.textContent = page;
+        button.setAttribute('aria-label', `Page ${page}`);
+        button.addEventListener('click', () => {
+          currentPlanPage = page;
+          renderPlanTable();
+        });
+        planPagination.appendChild(button);
+      }
+
+      const next = document.createElement('button');
+      next.type = 'button';
+      next.className = 'auditor-page-button';
+      next.textContent = '\u203a';
+      next.disabled = currentPlanPage === pageCount;
+      next.setAttribute('aria-label', 'Next page');
+      next.addEventListener('click', () => {
+        currentPlanPage += 1;
+        renderPlanTable();
+      });
+      planPagination.appendChild(next);
+    }
+
+    function closePlanDropdowns(except) {
+      planDropdowns.forEach((dropdown) => {
+        if (dropdown !== except) {
+          dropdown.classList.remove('is-open');
+          dropdown.querySelector('.auditor-dropdown-toggle').setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
+    planDropdowns.forEach((dropdown, dropdownIndex) => {
+      const toggle = dropdown.querySelector('.auditor-dropdown-toggle');
+      const label = dropdown.querySelector('[data-dropdown-label]');
+      const options = Array.from(dropdown.querySelectorAll('[data-dropdown-value]'));
+
+      toggle.addEventListener('click', () => {
+        const shouldOpen = !dropdown.classList.contains('is-open');
+        closePlanDropdowns(dropdown);
+        dropdown.classList.toggle('is-open', shouldOpen);
+        toggle.setAttribute('aria-expanded', String(shouldOpen));
+      });
+
+      options.forEach((option) => {
+        option.addEventListener('click', () => {
+          options.forEach((item) => item.classList.remove('is-selected'));
+          option.classList.add('is-selected');
+          label.textContent = option.textContent.trim();
+          if (dropdownIndex === 0) {
+            selectedPlanDate = option.dataset.dropdownValue;
+          } else {
+            selectedPlanStatus = option.dataset.dropdownValue;
+          }
+          dropdown.classList.remove('is-open');
+          toggle.setAttribute('aria-expanded', 'false');
+          currentPlanPage = 1;
+          renderPlanTable();
+        });
+      });
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!event.target.closest('[data-auditor-dropdown]')) closePlanDropdowns();
+    });
+
+    [planSearch, planPageSize].forEach((control) => {
+      control.addEventListener(control === planSearch ? 'input' : 'change', () => {
+        currentPlanPage = 1;
+        renderPlanTable();
+      });
+    });
+
+    planExport.addEventListener('click', () => {
+      const headers = ['Client Name', 'Standard / Cycle', 'Date & Time', 'Acknowledgement'];
+      const values = filteredPlanRows().map((row) => (
+        Array.from(row.cells).slice(0, 4).map((cell) => cell.innerText.trim().replace(/\s*\n\s*/g, ' '))
+      ));
+      const escapeCsv = (value) => `"${String(value).replace(/"/g, '""')}"`;
+      const csv = [headers, ...values].map((row) => row.map(escapeCsv).join(',')).join('\r\n');
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'b004-audit-plans.csv';
+      link.click();
+      URL.revokeObjectURL(url);
+    });
+
+    renderPlanTable();
+
+    const modalEl = document.getElementById('auditorB004MailModal');
+    const form = document.getElementById('auditorB004MailForm');
+    const status = document.getElementById('auditorB004MailStatus');
+    const toInput = document.getElementById('auditorB004MailTo');
+    const ccInput = document.getElementById('auditorB004MailCc');
+    const subjectInput = document.getElementById('auditorB004MailSubject');
+    const bodyInput = document.getElementById('auditorB004MailBody');
+    const sendButton = document.getElementById('auditorB004MailSend');
+
+    function showStatus(message, isError) {
+      status.textContent = message;
+      status.className = isError ? 'alert alert-danger' : 'alert alert-info';
+      status.classList.remove('d-none');
+    }
+
+    function openModal() {
+      const modal = window.bootstrap && window.bootstrap.Modal
+        ? window.bootstrap.Modal.getOrCreateInstance(modalEl)
+        : null;
+      if (modal) modal.show();
+    }
+
+    document.querySelectorAll('[data-auditor-mail-preview]').forEach((button) => {
+      button.addEventListener('click', async () => {
+        showStatus('Loading mail preview...', false);
+        try {
+          const response = await fetch(button.dataset.previewUrl, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+          const payload = await response.json();
+          if (!response.ok || !payload.success) {
+            throw new Error(payload.message || 'Unable to load B004 mail preview.');
+          }
+          form.action = payload.send_url || '';
+          toInput.value = payload.recipient_email || '';
+          ccInput.value = '';
+          subjectInput.value = payload.subject || '';
+          bodyInput.value = payload.body_text || '';
+          sendButton.disabled = !toInput.value.trim();
+          showStatus(payload.recipient_email ? 'Preview loaded. Add CC if needed, then send.' : 'No client email found for this B004 record.', !payload.recipient_email);
+          openModal();
+        } catch (error) {
+          showStatus(error.message || 'Unable to load B004 mail preview.', true);
+          openModal();
+        }
+      });
+    });
+
+    if (toInput) {
+      toInput.addEventListener('input', () => {
+        sendButton.disabled = !toInput.value.trim();
+      });
+    }
+
+    if (form) {
+      form.addEventListener('submit', (event) => {
+        if (!toInput.value.trim()) {
+          event.preventDefault();
+          showStatus('Please enter a recipient email before sending.', true);
+          return;
+        }
+        sendButton.disabled = true;
+        sendButton.textContent = 'Sending...';
+      });
+    }
+  })();
+</script>
+
+{% endblock %}

@@ -1,0 +1,1243 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+{% block content %}
+<style>
+      .tableFixHead {
+    overflow: auto;
+  }
+  
+  .tableFixHead table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+  
+  .tableFixHead th,
+  .tableFixHead td {
+    padding: 8px 16px;
+  }
+  
+  
+  td:first-child, th:first-child {
+    position:sticky;
+    left:0;
+    z-index:1;
+    background-color:white;
+  }
+  td:nth-child(2),th:nth-child(2)  { 
+  position:sticky;
+    left:64px;
+    z-index:1;
+    background-color:white;
+    }
+  .tableFixHead th {
+    position: sticky;
+    top: 0;
+    background: #eee;
+    z-index:2
+  }
+  th:first-child , th:nth-child(2) {
+    z-index:3
+    }
+    table {
+    width: 100%;         /* Set the table width */
+  }
+  table td {
+    width: 200px; /* Set column width */
+    word-wrap: break-word; /* Break long content into new lines */
+   
+    white-space: normal !important;
+  }
+  @media screen and (max-height: 450px) {
+    .filterSidenav {padding-top: 15px;}
+    .filterSidenav a {font-size: 18px;}
+  }
+</style>
+<style>
+  a.disabled
+  {
+    pointer-events: none;
+    cursor: not-allowed;
+  }
+  .filterBtn
+  {
+    font-size:16px;
+    border:none;
+    color:white;
+  }
+  .filterSidenav {
+    height: 100%;
+    width: 0;
+    position: fixed;
+    z-index: 1111;
+    top: 0;
+    right: 0;
+    background-color: white;
+    overflow-x: hidden;
+    transition: 0.5s;
+    box-shadow: 0 20px 27px 0 rgba(0, 0, 0, 0.05);
+  }
+  
+  .head {
+     /* padding: 8px 8px 8px 15px;  */
+    text-decoration: none;
+    font-size: 25px;
+    color: black;
+    display: block;
+    transition: 0.3s;
+  }
+  
+  .filterSidenav a:hover {
+    color: #f1f1f1;
+  }
+  
+  .filterSidenav .closebtn {
+    position: absolute;
+    top: 0;
+    right: 25px;
+    font-size: 36px;
+    margin-left: 50px;
+    background:transparent;
+    border:none;
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+  }
+  .horizontal-line
+  {
+    border:1px solid grey;
+    margin:0px;
+  }
+  .main-content
+  {
+    padding:10px;
+  }
+  .btn-active
+  {
+    border:2px solid green !important;
+    color:green;
+    font-weight:600;
+    margin-top:1rem;
+  }
+  .btn-passive
+  {
+    border:2px solid red !important;
+    color:red;
+    font-weight:600;
+    margin-top:1rem;
+  }
+</style>
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="row">
+        <div class="col-xl-12 col-sm-12 mb-xl-0 mb-4">
+              <div class="row">
+                <div class="col-1">
+                  <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
+                    <i class="ri-pass-valid-line text-lg opacity-10" aria-hidden="true"></i>
+                  </div>
+                </div>
+                <div class="col-11" style="display:flex; align-items:center;">
+                  <div class="numbers">
+                    <h5 class="font-weight-bolder mb-0">Assigned Lead</h5>
+                  </div>
+                </div>
+              </div>
+            {% comment %} </div> {% endcomment %}
+          {% comment %} </div> {% endcomment %}
+        </div>
+      </div>
+      <div class="card mt-4">
+        {% comment %} <div class="card mb-4" style="border:none; background:none; box-shadow:none;"> {% endcomment %}
+          {% comment %} <div class="card-header pb-0">
+            <h6>Authors table</h6>
+          </div> {% endcomment %}
+          <div class="card-body">
+          {% if messages %}
+          <div class="form-group">
+          <div class="col-12">
+              {% for message in messages %}
+              {% if message.tags == "error" %}
+                  <div class="alert alert-danger alert-dismissible fade show" role="alert" style="color:white; font-weight:600;">
+                  {{ message }}
+                  </div>
+              {% elif message.tags == "success" %}
+                  <div class="alert alert-success alert-dismissible fade show" role="alert" style="color:white; font-weight:600;">
+                  {{ message }}
+                  </div>
+              {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+          <div class="position-fixed bottom-0 end-0 p-3">
+            <div id="toast" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+              <div class="d-flex">
+                <div id="toast-body" class="toast-body"></div>
+                {% comment %} <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button> {% endcomment %}
+              </div>
+            </div>
+          </div>
+          <div class="table-responsive p-0">
+            {% comment %} table {% endcomment %}
+            <div id="toolbar">
+              <button class=" btn filterBtn bg-gradient-primary"onclick="openNav()"><i class="ri-filter-3-line"></i> Filters</button>
+            </div>
+            <table
+              id="table"
+              data-toolbar="#toolbar"
+              data-search="true"
+              data-show-refresh="true"
+              data-show-toggle="true"
+              {% comment %} data-show-fullscreen="true" {% endcomment %}
+              data-show-columns="true"
+              data-show-columns-toggle-all="true"
+              data-detail-view="false"
+              data-show-export="true"
+              data-click-to-select="true"
+              data-detail-formatter="detailFormatter"
+              data-minimum-count-columns="2"
+              data-show-pagination-switch="true"
+              data-pagination="true"
+              data-id-field="id"
+              data-page-list="[10, 25, 50, 100, all]"
+              {% comment %} data-show-footer="true" {% endcomment %}
+              data-side-pagination="server"
+              data-url="{% url 'letAssignLead'  %}"
+              data-response-handler="responseHandler"
+              data-pagination-v-align="top"
+              >
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% comment %} modal {% endcomment %}
+  <div class="modal fade" id="viewChat" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="exampleModalLabel">View all Comments: </h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <div class="modal-body">
+            {% csrf_token %}
+            <div id="allCmnt"></div>
+        </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+          </div>
+        </div>
+    </div>
+  </div>
+  <div class="modal fade" id="payment" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog " role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="exampleModalLabel">Update Payment: </h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <form method="post" action="{% url 'updatePayment' %}" enctype="multipart/form-data">
+        <div class="modal-body">
+            {% csrf_token %}
+            <p style="color:red; display:none;" id="amountMsg"></p>
+            <div class="row">
+              <div class="col-sm-6">
+                <div class="form-group">
+                  <label for="recipient-name" class="col-form-label">Currency:</label>
+                  <select class="form-control" name="currency">
+                    <option disabled="yes" selected="yes">--Select Currency--</option>
+                    {% for currency in currency %}
+                      <option value="{{currency.name}}">{{currency.name}}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="form-group">
+                  <label for="recipient-name" class="col-form-label">Total Amount:</label>
+                  <input type="text" class="form-control" name="total" id="total" oninput="amount(this.value,'total')"placeholder="Enter Total Amount" oninput="userCheck(this.value)">
+                  <input type="hidden" class="form-control" name="edit_id" placeholder="Enter Username">
+                  <p id="ajax_msg" style="font-weight:600"></p>
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-6">
+                <div class="form-group">
+                  <label for="message-text" class="col-form-label">Date of Payment:</label>
+                  <input type="date" class="form-control" name="date">
+                  <input type="hidden" class="form-control" name="index">
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="form-group">
+                  <label for="message-text" class="col-form-label">Paid Amount:</label>
+                  <input type="text" class="form-control" name="paid" id="paid" oninput="amount(this.value,'paid')" placeholder="Enter Paid Amount">
+                </div>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-8">
+                <div class="form-group">
+                  <label for="message-text" class="col-form-label">Screenshot:</label>
+                  <input type="file" class="form-control" name="screenshot" >
+                </div>
+              </div>
+              <div class="col-sm-2">
+                <div class="form-group">
+                  <div onclick="formReset()"><i class="ri-loop-left-line"></i></div>
+                </div>
+              </div>
+            </div>
+            {% comment %} <div class="form-group">
+              <label for="message-text" class="col-form-label">UnPaid Amount:</label>
+              <input type="text" class="form-control" name="unpaid" id="unpaid" placeholder="Enter Unpaid Amount">
+            </div> {% endcomment %}
+            <div class="row">
+              <div class="col-sm-12">
+                <div id="paidRecord"></div>
+              </div>
+            </div> 
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            <button type="submit" name="paymentSubmit"class="btn bg-gradient-primary">Update</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+  {% comment %} lost reason  {% endcomment %}
+  <div class="modal fade" id="lost" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="exampleModalLabel">Update Reason for Lead Lost: </h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+    <form>
+      <div class="modal-body">
+        {% csrf_token %}
+        <div class="form-group">
+          <label for="message-text" class="col-form-label">Reason:</label>
+          <select class="form-control family" name="lost_reason">
+            <option selected="yes" disabled="yes">--Select--</option>
+            <option value="High Fess">High Fess</option>
+            <option value="Batch not available">Batch not available</option>
+            <option value="Timings not suitable">Timings not suitable</option>
+            <option value="Wants Certificate without attending">Wants Certificate without attending</option>
+            <option value="Standard Not Available">Standard Not Available</option>
+            <option value="Trainer Not Available">Trainer Not Available</option>
+            <option value="Any other option">Any other option</option>
+          </select>
+          <input type="hidden" class="form-control" name="lost_id">
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            <button type="button" class="btn bg-gradient-primary" onclick="lostFun()">Update</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+  {% comment %} lost reason  {% endcomment %}
+
+  {% comment %} FILTERS {% endcomment %}
+  <div id="mySidenav" class=" filterSidenav">
+    <div class=" container">
+        <a href="javascript:void(0)"><p class="head"><i class="ri-filter-3-line"></i> Filters</p></a>
+        <button class="closebtn" onclick="closeNav()">&times;</button>
+      <hr class="horizontal-line">
+      <div class="row">
+        <div class="col-sm-12">
+          <label class="col-form-label">Standard:</label>
+          <div class="head">
+            <select class="form-control family" onchange="changeStatusButton(this.value,'standard')">
+              <option selected="yes" disabled="yes">--Select any Standard--</option>
+              {% for standard in standard %}
+              <option value="{{standard.standardName}}">{{standard.standardName}}</option>
+              {% endfor%}
+            </select>
+            </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-sm-12">
+          <label class="col-form-label">Country:</label>
+          <div class="head">
+            <select class="form-control family" onchange="changeStatusButton(this.value,'country')">
+              <option selected="yes" disabled="yes">--Select any Country--</option>
+              {% for numeric, name in countries %}
+              <option value="{{name}}">{{name}}</option>
+              {% endfor%}
+            </select>
+            </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-sm-4">
+          <button class="btn btn-active" onclick="changeStatusButton('1','status')">Paid</button>
+        </div>
+        <div class="col-sm-4">
+          <button class="btn btn-passive" onclick="changeStatusButton('0','status')">Un Paid</button>
+        </div>
+      <div>
+      <div class="row">
+        <div class="col-sm-10">
+          <label class="col-form-label">Status:</label>
+          <select class="form-control family" onchange="changeStatusButton(this.value,'workingStatus')">
+            <option selected="yes" disabled="yes">--Select--</option>
+            <option value="1">Assigned</option>
+            <option value="2">Won</option>
+            <option value="3">Postpone</option>
+            <option value="4">Lost</option>
+          </select>
+        </div>
+      <div>
+      <div class="row">
+        <div class="col-sm-6">
+          <label class="col-form-label">Start Date:</label>
+          <input type="date"class="form-control family" onchange="changeStatusButton(this.value,'start','date')">
+        </div>
+        <div class="col-sm-6">
+          <label class="col-form-label">End Date:</label>
+          <input type="date"class="form-control family" onchange="changeStatusButton(this.value,'end','date')">
+        </div>
+      <div>
+    </div>
+  </div>
+    {% comment %} FILTERS {% endcomment %}
+    <script>
+      function openNav() {
+        document.getElementById("mySidenav").style.width = "315px";
+      }
+      
+      function closeNav() {
+        document.getElementById("mySidenav").style.width = "0";
+      }
+      </script>
+  <script>
+    function amount(res,field) {
+      let paid,total;
+      if(field=="paid")
+      {
+        paid = parseFloat(res);
+        total = parseFloat($("#total").val());
+      }
+      else{
+        total = parseFloat(res);
+        paid = parseFloat(($("#paid").val() != '')?$("#paid").val():0);
+      }
+  
+      if (paid > total) {
+          $("#amountMsg").css("display", "block");
+          $("#amountMsg").html("Total amount can't be greater than the paid amount");
+      } else {
+          $("#amountMsg").css("display", "none");
+          let unpaid = total - paid;
+          $("#unpaid").val(unpaid.toFixed(2)); // Set the unpaid amount and round to 2 decimal places
+      }
+  }
+  
+    function userCheck(value)
+    {
+      var msg = $("#ajax_msg");
+      if(value.length < 5)
+      {
+        msg.html("Minimum length : 5");
+        msg.css({'color':'red'});
+      }
+      else{
+          var csrf_token = $('[name="csrfmiddlewaretoken"]').val();
+          $.ajax({
+            url: "/usernameCheck/",
+            method:"POST",
+            headers: {"X-CSRFToken": csrf_token},
+            data:{data:value , csrfmiddlewaretoken: csrf_token},
+            success: function(res){
+              if(!res.success){
+                msg.html(res.message);
+                msg.css({'color':'red'});
+              }
+              else{
+                msg.html('');
+              }
+          }});
+      }
+    }
+
+    function team(value)
+    {
+      if(value == "manageMember")
+      {
+        $("#team").show();
+        $("#team_edit").show();
+      }
+      else{
+        $("#team").hide();
+        $("#team_edit").hide();
+      }
+    }
+  </script>
+  <script>
+    
+    var $table = $('#table')
+    var $remove = $('#remove')
+    var selections = []
+
+    // filters search
+    var currentStatus = ''; // Initialize with an empty string
+    var queryObject = {};
+    function changeStatusButton(newStatus,queryName,def=null) 
+    {
+      currentStatus = newStatus;
+      if (def == "date") {
+        if (queryName == "end" && queryObject["start"]) {
+            queryObject[queryName] = currentStatus;
+            queryObject["start"] = queryObject["start"];
+        } else if (queryName == "start" && !queryObject["end"]) {
+            queryObject["end"] = new Date().toISOString().split('T')[0];
+            queryObject[queryName] = currentStatus;
+        } else {
+            queryObject[queryName] = currentStatus;
+        }
+    } else {
+        queryObject[queryName] = currentStatus;
+    }
+        $('#table').bootstrapTable('refresh', {
+            query: queryObject
+        });
+    }
+    function getIdSelections() {
+      return $.map($table.bootstrapTable('getSelections'), function (row) {
+        return row.id
+      })
+    }
+  
+    function responseHandler(res) {
+      $.each(res.rows, function (i, row) {
+        row.state = $.inArray(row.id, selections) !== -1
+      })
+      return res
+    }
+  
+    function detailFormatter(index, row) {
+      var html = []
+      $.each(row, function (key, value) {
+        html.push('<p><b>' + key + ':</b> ' + value + '</p>')
+      })
+      return html.join('')
+    }
+    function paymentUpdate(id,market_form)
+    {
+      $('#loading').html(`<img src="{% static 'img/loading-gif.gif' %}"style="height:45px;">`);
+      var csrf_token = $('[name="csrfmiddlewaretoken"]').val();
+      $.ajax({
+        url: '/paymentDetail/?id='+id, 
+        headers: {"X-CSRFToken": csrf_token},
+        success: function (response) {
+          $('#loading').html(``);
+          if (response.success) {
+            $.each(response.data, function(key, value) {
+              // Find the input field with the corresponding name and set its value
+              $('[name="' + key + '"]').val(value);
+            });
+            if(market_form == 'MSB' || market_form == 'RA'|| market_form == 'Satellite Office')
+            {
+              $('[name=date]').prop('disabled', true);
+              $('[name=paid]').prop('disabled', true);
+              $('[name=paymentSubmit]').prop('disabled', true);
+              $('[name=paymentSubmit]').css('cursor', 'not-allowed');
+            }
+            else
+            {
+              $('[name=date]').prop('disabled', false);
+              $('[name=paid]').prop('disabled', false);
+              $('[name=paymentSubmit]').prop('disabled', false);
+              $('[name=paymentSubmit]').css('cursor', 'allowed');
+            }
+            $('#paidRecord').html('');
+            console.log(response.data.record);
+            if(Object.keys(response.data.record).length !== 0)
+            {
+              let record = `<label for="message-text" class="col-form-label">Payment Record:</label>
+              <table class="table table-bordered">
+                <thead>
+                  <tr>
+                    <th scope="col">Payment Date</th>
+                    <th scope="col">Amount</th>
+                    <th scope="col">Screenshot</th>
+                    <th>Edit</th>
+                  </tr>
+                </thead>
+                <tbody>
+              `;
+              $.each(response.data.record, function(index,item) {
+                // Find the input field with the corresponding name and set its value
+                record += ` <tr>
+                              <td scope="col">${item['date']}</td>
+                              <td scope="col">${item['amount']}</td>
+                              <td scope="col"><a href="media/${item['screenshot']}" target="_blank" class="${(item['screenshot'] == '')?`disabled`:``}">View</a></td>
+                              <td><a onclick="editPayment('${item['date']}',${item['amount']},${index})" ><i class="ri-edit-2-line"></i></a></td>
+                            </tr>` ;
+              });
+              record += `</tbody></table>`
+              $('#paidRecord').html(record);
+            }
+            $("#payment").modal("show");
+            //snackbar("Status Updated Successfully");
+            console.log(response.data);
+          }
+        },
+        error: function () {
+          console.log('Failed to delete row. Please try again later.');
+        }
+      });
+    }
+    function lostFun() {
+      $('#loading').html(`<img src="{% static 'img/loading-gif.gif' %}"style="height:45px;">`);
+      $("#lost").modal("hide");
+      let lost_reason = $('[name="lost_reason"]').val();
+      let lost_id = $('[name="lost_id"]').val();
+      var csrf_token = $('[name="csrfmiddlewaretoken"]').val();
+      $.ajax({
+          url: '/lost_lead/',  
+          method: 'POST',
+          data: {
+              "id": lost_id,
+              "reason": lost_reason
+          },
+          headers: {"X-CSRFToken": csrf_token},
+          success: function (response) {
+              $('#loading').html(``);
+              if (response.success) {
+                  snackbar("Successfully Updated");
+              } else {
+                  snackbar('Failed to Update.');
+              }
+          },
+          error: function () {
+              $('#loading').html(``);
+              snackbar('Missing details');
+          }
+      });
+  }
+  function editPayment(date,amount,index)
+  {
+    $('[name="index"]').val(index);
+    $('[name="paid"]').val(amount);
+    $('[name="date"]').val(date);
+  }
+  function formReset(){
+    $('[name="index"]').val('');
+    $('[name="paid"]').val('');
+    $('[name="date"]').val('');
+  }
+    function StatusChange(value,id) {
+      if (value == 4)
+      {
+        $('[name="lost_id"]').val(id);
+        $("#lost").modal("show");
+      }
+      else
+      {
+        $('#loading').html(`<img src="{% static 'img/loading-gif.gif' %}"style="height:45px;">`);
+        var csrf_token = $('[name="csrfmiddlewaretoken"]').val();
+        $.ajax({
+          url: '/leadStatus/',
+          headers: {"X-CSRFToken": csrf_token},
+          method:"POST",
+          data:{
+            "id":id,
+            "val":value
+          },
+          success: function (response) {
+            $('#loading').html(``);
+            if (response.res == "accept" || response.res == "reject") {
+              snackbar("Status Updated Successfully");
+              console.log(response.data);
+            }
+            else if(response.res =="paid")
+            {
+              $.each(response.data, function(key, value) {
+                $('[name="' + key + '"]').val(value);
+              });
+              $("#total").val(response.data.total);
+              $("#paid").val(response.data.paid);
+              $("#unpaid").val(response.data.unpaid);
+              $("#payment").modal("show");
+            }
+          },
+          error: function () {
+            console.log('Failed to delete row. Please try again later.');
+          }
+        });
+      }
+    }
+    function PaymentFormatter(value, row, index) {
+      if(row.total !== '' && row.total !== null)
+      {
+          return [
+          `<div><b>Total Amount: </b>${row.currency} ${row.total}</div>
+          <div><b>Paid Amount: </b>${row.paid !== null ? row.currency + row.paid : '-'}</div>
+          <div><b>Un Paid Amount: <span style="color:red;">${row.unpaid !== null ? row.currency + row.unpaid : '-'}</span></b></div><br>
+          <div><button class="payment-btn shadow" onclick="paymentUpdate('${row.id}','${row.market_form}')"><i class="ri-file-edit-line"></i></button></div>`
+          ].join('')
+        }
+        else{
+          return [
+              `<div><b>Null </b></div>
+              <div><button class="payment-btn shadow" onclick="paymentUpdate('${row.id}','${row.market_form}')"><i class="ri-file-edit-line"></i></button></div>`,
+          ].join('')
+        }
+    }
+    function DetailsFormatter(value, row, index) {
+      return [
+        '<div><b>Name: </b>'+row.first_name + ' '+ (row.last_name?row.last_name:'')+'</div>',
+        '<div><b>Contact: </b>'+row.phone+'</div>',
+        '<div><b>E-Mail: </b>'+row.email+'</div>'
+        // '<div><b>Country: </b>'+row.country+'</div>',
+        // '<div><b>Company Name: </b>'+row.company_name+'</div>',
+        // '<div><b>Designation: </b>'+row.designation+'</div>',
+        // '<div><b>Enquiry: </b>'+row.enquiry+'</div>',
+      ].join('')
+    }
+    function StatusFormatter(value, row, index) {
+        let selectedText = "--Status--";
+        let options = [
+            { value: "2", text: "Won" },
+            { value: "3", text: "Postpone" },
+            { value: "4", text: "Lost" }
+        ];
+
+        // Direct market ke liye "Assigned" bhi available hoga
+        if (row.market_form == "Direct") {
+            options.unshift({ value: "1", text: "Assigned" });
+        }
+      
+        let selectOptions = ['<option selected disabled>--Status--</option>'];
+      
+        options.forEach(option => {
+            let isSelected = row.status == option.value ? " selected" : "";
+            selectOptions.push(`<option value="${option.value}"${isSelected}>${option.text}</option>`);
+        
+            // Get selected option text
+            if (row.status == option.value) {
+                selectedText = option.text;
+            }
+        });
+      console.log(selectedText);
+        return {
+            display: `<select class="form-control" onchange="StatusChange(this.value, ${row.id})">${selectOptions.join('')}</select>`,
+            export: selectedText
+        };
+    }
+  
+    window.operatestatus = {
+      'click .like': function (e, value, row, index) {
+        var id= row.id;
+        var csrf_token = $('[name="csrfmiddlewaretoken"]').val();
+        $.ajax({
+          url: '/edit_manage_team/?id=' + id,  // Replace '/deleteRow/' with your actual delete endpoint
+          headers: {"X-CSRFToken": csrf_token},
+          success: function (response) {
+            if (response.success) {
+              $.each(response.data, function(key, value) {
+                $('[name="' + key + '"]').val(value);
+            });
+            if(response.data['edit_type'] == "manageTL")
+            {
+              $("#team_edit").hide();
+            }
+            else if(response.data['edit_type'] == "manageMember")
+            {
+              $("#team_edit").show();
+
+            }
+              $("#edit").modal("show");
+            } else {
+              console.log('Failed to delete row.');
+            }
+          },
+          error: function () {
+            console.log('Failed to delete row. Please try again later.');
+          }
+        });
+      },
+      'click .remove': function (e, value, row, index) {
+        var id= row.id;
+        var csrf_token = $('[name="csrfmiddlewaretoken"]').val();
+        var ans = confirm("Do you really want to delete?");
+        if (ans == true){
+          console.log("hi");
+            $.ajax({
+              //url: '/delete_team/' + id,  // Replace '/deleteRow/' with your actual delete endpoint
+              url: '/delete_manage_team/?id=' + id,  // Replace '/deleteRow/' with your actual delete endpoint
+              type: 'DELETE',
+              headers: {"X-CSRFToken": csrf_token},
+              success: function (response) {
+                // Assuming response.success is true if the deletion is successful
+                if (response.success) {
+                    $table.bootstrapTable('remove', {
+                        field: 'id',
+                        values: [id]
+                    });
+                } else {
+                  console.log('Failed to delete row.');
+                }
+              },
+              error: function () {
+                console.log('Failed to delete row. Please try again later.');
+              }
+            });
+        }
+      }
+    }
+    function operateFormatter(value, row, index) {
+      var userType = "{{ request.session.user_type }}";
+      if (userType === 'Team') {
+        return [
+            '<a class="like" href="javascript:void(0)" title="Edit">',
+            '<i class="ri-edit-line"></i>',
+            '</a>  '
+        ].join('');
+    } else {
+        return [
+            '<a class="like" href="javascript:void(0)" title="Edit">',
+            '<i class="ri-edit-line"></i>',
+            '</a>  ',
+            '<a class="remove" href="javascript:void(0)" title="Remove">',
+            '<i class="ri-delete-bin-5-line" style="color:red;"></i>',
+            '</a>'
+        ].join('');
+    }
+    }
+  
+    window.operateEvents = {
+      'click .like': function (e, value, row, index) {
+        window.location.href = "/edit_lead/?id="+row.id;
+      },
+      'click .remove': function (e, value, row, index) {
+        var id= row.id;
+        var csrf_token = $('[name="csrfmiddlewaretoken"]').val();
+        var ans = confirm("Do you really want to delete?");
+        if (ans == true){
+          console.log("hi");
+            $.ajax({
+              //url: '/delete_team/' + id,  // Replace '/deleteRow/' with your actual delete endpoint
+              url: '/delete_lead/?id=' + id,  // Replace '/deleteRow/' with your actual delete endpoint
+              type: 'DELETE',
+              headers: {"X-CSRFToken": csrf_token},
+              success: function (response) {
+                // Assuming response.success is true if the deletion is successful
+                if (response.success) {
+                    $table.bootstrapTable('remove', {
+                        field: 'id',
+                        values: [id]
+                    });
+                } else {
+                  console.log('Failed to delete row.');
+                }
+              },
+              error: function () {
+                console.log('Failed to delete row. Please try again later.');
+              }
+            });
+        } 
+      }
+    }
+    function enterFormatter(value, row, index) {
+        return [
+        `<div><b>Generate: </b>${row.enteredBy}</div>
+        <div><b>Assign: </b>${row.assignedTo}</div>
+        ${(row.reassignedTo)?`<div><b>ReAssign: </b>${row.reassignedTo}</div><br>`:`<br>`}
+        <div>Reassign To: <button class="reassign payment-btn shadow"><i class="ri-compass-discover-line"></i></button></div>
+        <select class="reassignSelect form-control family" id="select_${row.id}" style="display:none;">
+            <option>--Reassign--</option>
+            ${row.teamList.map(member => `<option value="${member.id}">${member.username}</option>`).join('')}
+        </select>`
+      ].join('')
+    }
+  
+    window.enterEvents = {
+      'click .reassign': function (e, value, row, index) {
+        $(`#select_${row.id}`).css("display","block")
+      },
+      'change .reassignSelect': function (e, value, row, index) {
+        $('#loading').html(`<img src="{% static 'img/loading-gif.gif' %}"style="height:45px;">`);
+        var id= row.id;
+        var val= e.target.value;
+        var csrf_token = $('[name="csrfmiddlewaretoken"]').val();
+        
+            $.ajax({
+              //url: '/delete_team/' + id,  // Replace '/deleteRow/' with your actual delete endpoint
+              url: '/reassign_lead/',  // Replace '/deleteRow/' with your actual delete endpoint
+              type: 'POST',
+              data:{
+                id:id,
+                val:val
+              },
+              headers: {"X-CSRFToken": csrf_token},
+              success: function (response) {
+                $('#loading').html(``);
+
+                // Assuming response.success is true if the deletion is successful
+                snackbar(response.msg);
+              },
+              error: function () {
+                console.log('Failed to delete row. Please try again later.');
+              }
+            });
+      }
+    }
+    function cmntFormatter(value, row, index) {
+        return [
+        `<div>${row.comment}</div><br>
+        <div>
+            <button class="addChat payment-btn shadow mr-2" title="Add Comment">
+                <i class="ri-chat-new-line"></i>
+            </button>
+            <button class="viewChat payment-btn shadow mr-2" title="View Comment">
+                <i class="ri-message-3-line"></i>
+            </button>
+        </div><br><br>
+        <form id="chat_${row.id}" style="display:none;">
+            <textarea class="form-control family"id="review_${row.id}" ></textarea><br>
+            <button class="submit-btn payment-btn shadow" title="Add"><i class="ri-add-line"></i></button>
+        </form>`
+      ].join('')
+    }
+  
+    window.cmntEvents = {
+      'click .addChat': function (e, value, row, index) {
+        $(`#chat_${row.id}`).toggle()
+    },
+    'click .submit-btn': function (e, value, row, index) {
+        e.preventDefault(); 
+        var id= row.id;
+        var val= $(`#review_${row.id}`).val();
+        var csrf_token = $('[name="csrfmiddlewaretoken"]').val();
+        
+        $.ajax({
+            //url: '/delete_team/' + id,  // Replace '/deleteRow/' with your actual delete endpoint
+            url: '/add_review/',  // Replace '/deleteRow/' with your actual delete endpoint
+            type: 'POST',
+            data:{
+                id:id,
+                val:val
+            },
+            headers: {"X-CSRFToken": csrf_token},
+            success: function (response) {
+                // Assuming response.success is true if the deletion is successful
+                snackbar(response.msg);
+                $(`#review_${row.id}`).val('')
+                $(`#chat_${row.id}`).css("display","none")
+              },
+              error: function () {
+                console.log('Failed to delete row. Please try again later.');
+              }
+            });
+    },
+    'click .viewChat': function (e, value, row, index) {
+        var id= row.id;
+        var csrf_token = $('[name="csrfmiddlewaretoken"]').val();
+        
+        $.ajax({
+            url: '/view_review/?id='+id, 
+            type: 'POST',
+            headers: {"X-CSRFToken": csrf_token},
+            success: function (response) {
+                console.log(response);
+                if(response.success)
+                {
+                    let dataArray = response.data;
+                    let data = ''; 
+                    
+                    dataArray.forEach(item => {
+                        Object.entries(item).forEach(([key, value]) => {
+                            let [date, time] = key.split(' '); 
+                            data += `
+                            <div>${date}</div>
+                            <textarea class="form-control family" readonly>${value}</textarea>
+                            <div style="float:right;">${time}</div>
+                            `;
+                        });
+                    });
+                    $(`#allCmnt`).html(data);
+                    $(`#viewChat`).modal('show')
+                }
+                else{
+                    snackbar("No Review added yet")
+                }
+              },
+              error: function () {
+                console.log('Failed to delete row. Please try again later.');
+              }
+            });
+    }
+
+    }
+  
+    function totalTextFormatter(data) {
+      return 'Total'
+    }
+  
+    function totalNameFormatter(data) {
+      return data.length
+    }
+  
+    function totalPriceFormatter(data) {
+      var field = this.field
+      return '$' + data.map(function (row) {
+        return +row[field].substring(1)
+      }).reduce(function (sum, i) {
+        return sum + i
+      }, 0)
+    }
+  
+    function initTable() {
+      $table.bootstrapTable('destroy').bootstrapTable({
+        locale: $('#locale').val(),
+        columns: 
+          [{
+            title: 'S No.',
+            field: 'sno',
+            align: 'center',
+            valign: 'middle',
+          }, {
+            title: 'Customer Details',
+            field: 'name',
+            valign: 'middle',
+            clickToSelect: false,
+            formatter: DetailsFormatter
+          },
+          {
+            title: 'Gender',
+            field: 'gender',
+            valign: 'middle',
+          },
+          {
+            title: 'Country',
+            field: 'country',
+            valign: 'middle',
+          },
+          {
+            title: 'Company Name',
+            field: 'company_name',
+            valign: 'middle',
+          },
+          {
+            title: 'Designation',
+            field: 'designation',
+            valign: 'middle',
+          },
+          {
+            title: 'Enquiry',
+            field: 'enquiry',
+            valign: 'middle',
+          },
+          {
+            title: 'Standard',
+            field: 'standard',
+            valign: 'middle',
+          },
+          {
+            title: 'From Where',
+            field: 'reference',
+            align: 'center',
+            valign: 'middle',
+          }, 
+          {
+            title: 'Comment',
+            field: 'comment',
+            align: 'center',
+            valign: 'middle',
+            events: window.cmntEvents,
+            formatter: cmntFormatter
+          },
+          {
+              title: 'Status of Customer',
+              field: 'status',
+              align: 'center',
+              valign: 'middle',
+              clickToSelect: false,
+              forceHide: true, // Exclude this column from export
+              events: window.operateStatus,
+              formatter: function(value, row, index) {
+                  let formatted = StatusFormatter(value, row, index);
+                  row.status_text = formatted.export; // Assign selected status text to hidden export field
+                  return formatted.display; // Show dropdown in table
+              }
+          },
+          {
+              title: 'Status of Customer',
+              field: 'status_text',
+              visible: false, // Hide this column in the table view
+              forceExport: true, // Include this column in the export
+              formatter: function(value, row, index) {
+                  return value; // Return the status text for export
+              }
+          },
+          {
+            title: 'Total Amount',
+            field: 'enquiry',
+            align: 'center',
+            valign: 'middle',
+            formatter: function(value, row, index)
+            {
+                return [
+                `<div>${row.total !== null ? row.currency +' '+ row.total : '-'}</div>`
+                ].join('')
+            }
+          }, 
+          {
+            title: 'Paid Amount',
+            field: 'enquiry',
+            align: 'center',
+            valign: 'middle',
+            formatter: function(value, row, index)
+            {
+                return [
+                `<div>${row.paid !== null ? row.currency +' '+ row.paid : '-'}</div>`
+                ].join('')
+            }
+          }, 
+          {
+            title: 'Un Paid Amount',
+            field: 'enquiry',
+            align: 'center',
+            valign: 'middle',
+            formatter: function(value, row, index) {
+                    return [
+                    `<div><span style="color:red;">${row.unpaid !== null ? row.currency +' '+ row.unpaid : '-'}</span></div>
+                    <div><button class="payment-btn shadow" onclick="paymentUpdate('${row.id}','${row.market_form}')"><i class="ri-file-edit-line"></i></button></div>`
+                    ].join('')
+                }
+            // formatter: PaymentFormatter
+          }, 
+          {
+            title: 'Generated By',
+            field: 'enteredBy',
+            align: 'center',
+            valign: 'middle'
+          }, 
+          {
+            title: 'Team Assign',
+            field: 'assignedTo',
+            align: 'center',
+            valign: 'middle'
+          }, 
+          {
+            title: 'Leader Assign',
+            field: 'assignedToleader',
+            align: 'center',
+            valign: 'middle'
+          },
+           {
+            title: 'Insert Date',
+            field: 'created_at',
+            align: 'center',
+            valign: 'middle',
+            sortable: true
+          }, {
+            title: 'Market Form',
+            field: 'market_form',
+            align: 'center',
+            valign: 'middle',
+            formatter: function(value, row, index)
+            {
+              if(row.market_form == "Direct")
+              {
+                  return [
+                  '<div>'+row.market_form+'</div>'
+                  ].join('')            
+                }
+                else
+                {
+                  return [
+                  '<div>'+row.market_form+'</div>',
+                  '<div>'+row.ip_name+'</div>'
+              ].join('')            
+              }
+            }
+          },
+          {
+            title: 'Last Modify',
+            field: 'lastModifyUser',
+            align: 'center',
+            valign: 'middle',
+            formatter: function(value, row, index)
+            {
+                if(row.lastModifyUser != null)
+                {
+                    return [
+                      '<div><b>By: </b>'+row.lastModifyUser+'</div>',
+                      '<div><b>Date: </b>'+row.lastModifyDate+'</div>'
+                    ].join('') 
+                }
+                else
+                {
+                    return [
+                      '<div><b>--</b></div>'
+                    ].join('') 
+                }
+            }
+          }, 
+          {
+            field: 'operate',
+            title: 'Action',
+            align: 'center',
+            clickToSelect: false,
+            events: window.operateEvents,
+            formatter: operateFormatter
+          }],
+          showExport: true,
+          exportTypes: ['excel', 'csv']
+      })
+      $table.on('check.bs.table uncheck.bs.table ' +
+        'check-all.bs.table uncheck-all.bs.table',
+      function () {
+        $remove.prop('disabled', !$table.bootstrapTable('getSelections').length)
+  
+        // save your data, here just save the current page
+        selections = getIdSelections()
+        // push or splice the selections if you want to save all data selections
+      })
+      $table.on('all.bs.table', function (e, name, args) {
+        //console.log(name, args)
+      })
+      $remove.click(function () {
+        var ids = getIdSelections()
+        $table.bootstrapTable('remove', {
+          field: 'id',
+          values: ids
+        })
+        $remove.prop('disabled', true)
+      })
+    }
+  
+      initTable()
+  
+      $table.css('height', '65%');
+    
+      $(document).ready(function() {
+        var $table = $('#table');
+        
+        var columnWidths = ['2%', '2%', '20%', '20%', '20%', '20%', '10%'];
+      
+        $table.find('thead th').each(function(index) {
+          $(this).css('width', columnWidths[index]);
+        });
+      });  
+  </script>
+  {% endblock content %}

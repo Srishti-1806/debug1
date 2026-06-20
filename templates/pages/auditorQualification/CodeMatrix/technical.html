@@ -1,0 +1,305 @@
+
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+  :root {
+      --bg: #0b0f19;
+      --panel: #111827;
+      --panel-2: #0f172a;
+      --text: #e5e7eb;
+      --muted: #94a3b8;
+      --accent: #22d3ee;
+      --line: #1f2937;
+      --chip: #1e293b;
+      --danger: #ef4444;
+      --ok: #10b981;
+    }
+  .btn {
+    margin: 0 5px;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600; font-size: 13px;
+  }
+  .btn-add {
+    padding: 6px 10px; font-size: 12px;
+  }
+  .btn-remove {
+
+    box-shadow: 0 4px 7px -1px rgba(0, 0, 0, 0.11), 0 2px 4px -1px rgba(0, 0, 0, 0.07);
+    background: white;
+
+    background: #ef44441a;
+    border-color: #ef4444;
+    color: red;
+  }
+  .input-width {
+    width: 30%;
+    display: inline-block;
+  }
+  .label-width {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+    display: block;
+    margin-right: 10px;
+}
+  .input-width-code {
+    width: 10%;
+    display: inline-block;
+    margin-left: 10px;
+  }
+  input[type="text"], textarea,select {
+    border: 1px solid var(--line) !important;
+    border-radius: 8px !important;
+    font-size: 13px !important;
+    color: black !important;
+  }
+  input[type=checkbox] {
+    margin-left: 7px;
+  }
+  .category-block, .subcategory-block, .subsubcategory-block {
+    border: 1px solid var(--line);
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 5px;
+    position: relative;
+  }
+  .subcategory-block { margin-left: 30px; }
+  .subsubcategory-block { margin-left: 60px; }
+  .badge {
+    position:absolute; top: -10px; left: 12px; background: var(--accent); color:#0a0f1a; font-weight:800; padding:4px 10px; border-radius: 999px; font-size: 11px; letter-spacing:.2px; 
+  }
+  .badge-category { background: #22d3ee; }
+  .badge-subcategory { background: #22d3ee; }
+  .badge-subsubcategory { background: #22d3ee; }
+  .dropdown-toggle{
+  box-shadow: none;
+  border: 1px solid #1f2937 !important;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.bootstrap-select:not(.input-group-btn), .bootstrap-select[class*=col-] {
+  display: block;
+  /* width: 100% !important; */
+  }
+  button { background: var(--panel); border: 1px solid var(--line); color: var(--text);
+  padding: 6px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+button[data-id="standard"] {
+  color: black;
+}
+@media (max-width: 575px) {
+  .category-block, .subcategory-block, .subsubcategory-block {
+    flex-direction: column;
+  }
+  .input-width {
+      width: 100%;
+  }
+  .input-width-code {
+      width: 100%;
+      margin-left: 0;
+  }
+}
+</style>
+
+<div class="row" style="margin-bottom: 50px;margin-top: 80px;">
+  <div class="col-sm-6">
+    <label class="col-form-label">Standard:</label>
+    <select class="selectpicker dropup" multiple data-live-search="true" 
+            data-dropup-auto="false" title="--Select Standard" 
+            name="standard" id="standard">
+      {% for standard in standards %}
+        <option value="{{ standard.standardName }}">{{ standard.standardName }}</option>
+      {% endfor %}
+    </select>
+
+  </div>
+</div>
+
+<div id="categories"></div>
+<button class="btn" id="addTAMainBtn">+ Main TA</button>
+
+<div style="text-align:right;">
+  <a href="/viewTechnical/" class="btn">Cancel</a>
+  <button class="btn btn-primary" id="saveTechnical">Save Changes</button>
+</div>
+
+
+<script data-dynamic="true">
+// --- PASS DJANGO CONTEXT TO JAVASCRIPT SAFELY ---
+// Using the |default:'null' filter prevents syntax errors if the context variables are missing.
+const EDIT_DATA = "{{ edit_data_json|default:'null'|safe }}";
+const EDIT_STANDARD = "{{ edit_standard|default:'null'|safe }}";
+const ORIGINAL_MAIN_TA_NAME = "{{ edit_main_ta_name|default:'null'|safe }}";
+const IS_EDIT_MODE = !!EDIT_DATA;
+
+(() => {
+  const $ = (tag, props = {}, ...children) => {
+    const el = document.createElement(tag);
+    Object.entries(props).forEach(([k, v]) =>
+      k in el ? (el[k] = v) : el.setAttribute(k, v)
+    );
+    children.forEach(c => el.appendChild(c instanceof Node ? c : document.createTextNode(c)));
+    return el;
+  };
+
+  const categoriesContainer = document.getElementById("categories");
+
+  function addTA(data = null) {
+    const subContainer = $("div");
+    const categoryInput = $("input", { type: "text", className: "form-control input-width", placeholder: "Enter Main TA", value: data?.category || "" });
+    
+    const categoryDiv = $("div", { className: "category-block" },
+      $("span", { className: "badge badge-category" }, "Main TA"),
+      $("label", { className: "label-width" }, "Main TA"),
+      categoryInput,
+      $("button", { className: "btn", onclick: () => addSubcategory(categoryDiv) }, "+ TA"),
+      // In edit mode, we don't allow removing the main container
+      IS_EDIT_MODE ? $("span") : $("button", { className: "btn btn-remove", onclick: () => categoryDiv.remove() }, "Remove"),
+      subContainer
+    );
+    categoriesContainer.appendChild(categoryDiv);
+
+    if (data?.subcategories) {
+        data.subcategories.forEach(subData => addSubcategory(categoryDiv, subData));
+    }
+  }
+
+  function addSubcategory(categoryDiv, data = null) {
+    const subsubContainer = $("div");
+    const nameInput = $("input", { type: "text", className: "form-control input-width", placeholder: "Enter TA", value: data?.name || "" });
+    const codeInput = $("input", { type: "text", className: "form-control input-width-code", placeholder: "Code", value: data?.code || "" });
+    const nabcb = $("input", { type: "checkbox", id: `nabcb_${Date.now()}`, value: "NABCB", checked: data?.accre?.includes("NABCB") });
+    const jasnz = $("input", { type: "checkbox", id: `jasnz_${Date.now()}`, value: "JAS-NZ", checked: data?.accre?.includes("JAS-NZ") });
+    const addSubSubBtn = $("button", { className: "btn" }, "+ Sub TA");
+
+    const subDiv = $("div", { className: "subcategory-block" },
+      $("span", { className: "badge badge-subcategory" }, "TA"),
+      $("label", { className: "label-width" }, "TA"),
+      nameInput, codeInput,
+      nabcb, $("label", { htmlFor: nabcb.id }, " NABCB "),
+      jasnz, $("label", { htmlFor: jasnz.id }, " JAS-NZ "),
+      addSubSubBtn,
+      $("button", { className: "btn btn-remove", onclick: () => subDiv.remove() }, "Remove"),
+      subsubContainer
+    );
+
+    addSubSubBtn.onclick = () => addSubSubcategory(subDiv, codeInput, nabcb, jasnz);
+    categoryDiv.querySelector("div").appendChild(subDiv);
+    
+    if (data?.subsubcategories) {
+        data.subsubcategories.forEach(ssData => addSubSubcategory(subDiv, codeInput, nabcb, jasnz, ssData));
+    }
+
+    const hasSubSubs = data?.subsubcategories?.length > 0;
+    addSubSubBtn.disabled = codeInput.value.trim() !== "" || hasSubSubs;
+    codeInput.disabled = hasSubSubs;
+    nabcb.disabled = hasSubSubs;
+    jasnz.disabled = hasSubSubs;
+    codeInput.addEventListener("input", () => { addSubSubBtn.disabled = codeInput.value.trim() !== ""; });
+  }
+
+  function addSubSubcategory(subDiv, codeInput, nabcb, jasnz, data = null) {
+    if (codeInput.value.trim() !== "" && !IS_EDIT_MODE) {
+      alert("❌ Cannot add Sub-TAs when a TA code is filled!");
+      return;
+    }
+    codeInput.disabled = nabcb.disabled = jasnz.disabled = true;
+
+    const subName = $("input", { type: "text", className: "form-control input-width", placeholder: "Enter Sub TA", value: data?.name || "" });
+    const subCode = $("input", { type: "text", className: "form-control input-width-code", placeholder: "Code", value: data?.code || "" });
+    const subNabcb = $("input", { type: "checkbox", id: `nabcb_sub_${Date.now()}`, value: "NABCB", checked: data?.accre?.includes("NABCB") });
+    const subJasnz = $("input", { type: "checkbox", id: `jasnz_sub_${Date.now()}`, value: "JAS-NZ", checked: data?.accre?.includes("JAS-NZ") });
+    
+    const subsubDiv = $("div", { className: "subsubcategory-block" },
+      $("span", { className: "badge badge-subsubcategory" }, "Sub TA"),
+      $("label", { className: "label-width" }, "Sub TA"),
+      subName, subCode,
+      subNabcb, $("label", { htmlFor: subNabcb.id }, " n "),
+      subJasnz, $("label", { htmlFor: subJasnz.id }, " JAS-NZ "),
+      $("button", { className: "btn btn-remove", onclick: () => {
+          subsubDiv.remove();
+          if (!subDiv.querySelector(".subsubcategory-block")) {
+            codeInput.disabled = nabcb.disabled = jasnz.disabled = false;
+          }
+        }}, "Remove")
+    );
+    subDiv.querySelector("div").appendChild(subsubDiv);
+  }
+
+  document.getElementById("saveTechnical").addEventListener("click", () => {
+    const data = [...categoriesContainer.querySelectorAll(".category-block")].map(cat => ({
+      category: cat.querySelector("input")?.value.trim() || "",
+      subcategories: [...cat.querySelectorAll(".subcategory-block")].map(sub => {
+        const inputs = sub.querySelectorAll("input");
+        return {
+          name: inputs[0]?.value.trim() || "",
+          code: inputs[1]?.value.trim() || "",
+          accre: [
+              inputs[2]?.checked ? inputs[2].value : undefined,
+              inputs[3]?.checked ? inputs[3].value : undefined
+          ].filter(Boolean),
+          subsubcategories: [...sub.querySelectorAll(".subsubcategory-block")].map(subsub => {
+            const subInputs = subsub.querySelectorAll("input");
+            return {
+              name: subInputs[0]?.value.trim() || "",
+              code: subInputs[1]?.value.trim() || "",
+              accre: [
+                  subInputs[2]?.checked ? subInputs[2].value : undefined,
+                  subInputs[3]?.checked ? subInputs[3].value : undefined
+                ].filter(Boolean),
+            };
+          })
+        };
+      })
+    }));
+
+    const selectedStandards = [...document.getElementById("standard").selectedOptions].map(opt => opt.value);
+    if(selectedStandards.length === 0) {
+        return snackbar("Please select at least one standard.", "error");
+    }
+    if(!data[0] || !data[0].category) {
+        return snackbar("Main TA name cannot be empty.", "error");
+    }
+
+    fetch("/save_technical/", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "X-CSRFToken": "{{ csrf_token }}" },
+      body: JSON.stringify({ 
+          standards: selectedStandards, 
+          technicalData: data,
+          original_main_ta_name: ORIGINAL_MAIN_TA_NAME
+      })
+    })    
+    .then(res => res.json())
+    .then(res => {
+      if (res.success) {
+        snackbar(res.message);
+        setTimeout(() => window.location.href = '/viewTechnical/', 1000);
+      } else {
+        snackbar(res.message || "Error saving technical data.", "error");
+      }
+    });
+  });
+
+  // --- INITIALIZATION ---
+  if (IS_EDIT_MODE) {
+      document.getElementById('addTAMainBtn').style.display = 'none';
+      document.title = `Edit Technical Area: ${ORIGINAL_MAIN_TA_NAME}`;
+      addTA(EDIT_DATA); 
+      if (EDIT_STANDARD) {
+          $('#standard').selectpicker('val', EDIT_STANDARD);
+      }
+  } else {
+      addTA();
+      document.getElementById('addTAMainBtn').addEventListener('click', addTA);
+  }
+})();
+</script>
+{% endblock content %}

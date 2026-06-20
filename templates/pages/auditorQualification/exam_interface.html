@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Auditor Examination - BSCIC</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/3.5.0/remixicon.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .exam-header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px 10px 0 0;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .exam-container {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        .timer {
+            font-size: 32px;
+            font-weight: bold;
+            color: #f56565;
+            text-align: center;
+            min-width: 120px;
+        }
+        
+        .timer.warning {
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .exam-info {
+            background: #f7fafc;
+            padding: 15px 20px;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .exam-info-item {
+            text-align: center;
+        }
+        
+        .exam-info-label {
+            font-size: 12px;
+            color: #718096;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        
+        .exam-info-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2d3748;
+        }
+        
+        .question-number {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 35px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        .question-card {
+            background: white;
+            border-left: 4px solid #667eea;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            page-break-inside: avoid;
+        }
+        
+        .question-text {
+            font-size: 16px;
+            font-weight: 500;
+            color: #2d3748;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+        
+        .option-item {
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .option-item:hover {
+            border-color: #667eea;
+            background: #f7fafc;
+        }
+        
+        .option-item input[type="radio"]:checked + label {
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .option-item input[type="radio"]:checked {
+            border-color: #667eea;
+        }
+        
+        .option-label {
+            margin: 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            font-size: 15px;
+        }
+        
+        .option-label i {
+            margin-right: 10px;
+        }
+        
+        .essay-answer {
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 15px;
+        }
+        
+        .essay-answer textarea {
+            min-height: 150px;
+            border: none;
+            resize: vertical;
+        }
+        
+        .essay-answer textarea:focus {
+            outline: none;
+            box-shadow: inset 0 0 0 2px #667eea;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 30px;
+            padding: 20px;
+            border-top: 2px solid #e2e8f0;
+        }
+        
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 12px 40px;
+            font-weight: 600;
+            border-radius: 6px;
+        }
+        
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .alert-warning {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            color: #92400e;
+        }
+        
+        .progress-indicator {
+            background: #e2e8f0;
+            height: 4px;
+            margin-bottom: 20px;
+            border-radius: 2px;
+        }
+        
+        .progress-bar-custom {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+    <div class="exam-container">
+        <!-- Header -->
+        <div class="exam-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="mb-0">
+                        <i class="ri-file-check-line"></i> Auditor Examination
+                    </h4>
+                </div>
+                {% if exam_session and exam_session.status in 'SCHEDULED,IN_PROGRESS' %}
+                <div class="timer" id="timer">
+                    --:--
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Body -->
+        <div class="p-4">
+            
+            <!-- Messages -->
+            {% if messages %}
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                <i class="ri-check-circle-line"></i> {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            </div>
+            {% endfor %}
+            {% endif %}
+            
+            {% if exam_session and exam_session.status in 'SCHEDULED,IN_PROGRESS' %}
+                
+                <!-- Exam Info -->
+                <div class="exam-info">
+                    <div class="exam-info-item">
+                        <div class="exam-info-label">Total Questions</div>
+                        <div class="exam-info-value">{{ questions|length }}</div>
+                    </div>
+                    <div class="exam-info-item">
+                        <div class="exam-info-label">Total Marks</div>
+                        <div class="exam-info-value">{{ exam_session.total_marks }}</div>
+                    </div>
+                    <div class="exam-info-item">
+                        <div class="exam-info-label">Passing Marks</div>
+                        <div class="exam-info-value">{{ exam_session.passing_marks }}</div>
+                    </div>
+                    <div class="exam-info-item">
+                        <div class="exam-info-label">Duration</div>
+                        <div class="exam-info-value">{{ exam_session.duration_minutes }} min</div>
+                    </div>
+                </div>
+                
+                <!-- Progress Bar -->
+                <div class="progress-indicator mt-4">
+                    <div class="progress-bar-custom" id="progressBar" style="width: 0%"></div>
+                </div>
+                
+                <!-- Exam Form -->
+                <form method="post" id="examForm">
+                    {% csrf_token %}
+                    
+                    {% for question in questions %}
+                    <div class="question-card">
+                        <h6 class="mb-3">
+                            <span class="question-number">{{ forloop.counter }}</span>
+                            Question {{ forloop.counter }} of {{ questions|length }}
+                        </h6>
+                        
+                        <div class="question-text">
+                            {{ question.question_text }}
+                            <span style="color: #f56565; font-weight: bold;">
+                                ({{ question.marks }} mark{{ question.marks|pluralize }})
+                            </span>
+                        </div>
+                        
+                        {% if question.question_type == 'MCQ' %}
+                            <!-- Multiple Choice Options -->
+                            <div>
+                                {% if question.option_a %}
+                                <div class="option-item">
+                                    <input class="form-check-input" type="radio" 
+                                           name="answer_{{ question.id }}" value="A" 
+                                           id="opt_a_{{ question.id }}" required>
+                                    <label class="option-label" for="opt_a_{{ question.id }}">
+                                        <i class="ri-checkbox-blank-circle-line"></i>
+                                        <strong>A)</strong> {{ question.option_a }}
+                                    </label>
+                                </div>
+                                {% endif %}
+                                
+                                {% if question.option_b %}
+                                <div class="option-item">
+                                    <input class="form-check-input" type="radio" 
+                                           name="answer_{{ question.id }}" value="B" 
+                                           id="opt_b_{{ question.id }}" required>
+                                    <label class="option-label" for="opt_b_{{ question.id }}">
+                                        <i class="ri-checkbox-blank-circle-line"></i>
+                                        <strong>B)</strong> {{ question.option_b }}
+                                    </label>
+                                </div>
+                                {% endif %}
+                                
+                                {% if question.option_c %}
+                                <div class="option-item">
+                                    <input class="form-check-input" type="radio" 
+                                           name="answer_{{ question.id }}" value="C" 
+                                           id="opt_c_{{ question.id }}" required>
+                                    <label class="option-label" for="opt_c_{{ question.id }}">
+                                        <i class="ri-checkbox-blank-circle-line"></i>
+                                        <strong>C)</strong> {{ question.option_c }}
+                                    </label>
+                                </div>
+                                {% endif %}
+                                
+                                {% if question.option_d %}
+                                <div class="option-item">
+                                    <input class="form-check-input" type="radio" 
+                                           name="answer_{{ question.id }}" value="D" 
+                                           id="opt_d_{{ question.id }}" required>
+                                    <label class="option-label" for="opt_d_{{ question.id }}">
+                                        <i class="ri-checkbox-blank-circle-line"></i>
+                                        <strong>D)</strong> {{ question.option_d }}
+                                    </label>
+                                </div>
+                                {% endif %}
+                            </div>
+                        
+                        {% elif question.question_type == 'ESSAY' %}
+                            <!-- Essay Answer -->
+                            <div class="essay-answer">
+                                <textarea class="form-control" name="answer_{{ question.id }}" 
+                                         placeholder="Write your detailed answer here..." required></textarea>
+                            </div>
+                        
+                        {% elif question.question_type == 'TRUE_FALSE' %}
+                            <!-- True/False Options -->
+                            <div>
+                                <div class="option-item">
+                                    <input class="form-check-input" type="radio" 
+                                           name="answer_{{ question.id }}" value="True" 
+                                           id="true_{{ question.id }}" required>
+                                    <label class="option-label" for="true_{{ question.id }}">
+                                        <i class="ri-check-circle-line text-success"></i>
+                                        <strong>True</strong>
+                                    </label>
+                                </div>
+                                <div class="option-item">
+                                    <input class="form-check-input" type="radio" 
+                                           name="answer_{{ question.id }}" value="False" 
+                                           id="false_{{ question.id }}" required>
+                                    <label class="option-label" for="false_{{ question.id }}">
+                                        <i class="ri-close-circle-line text-danger"></i>
+                                        <strong>False</strong>
+                                    </label>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                    
+                    <!-- Submit Button -->
+                    <div class="button-group">
+                        <button type="submit" class="btn btn-primary btn-submit btn-lg">
+                            <i class="ri-send-line"></i> Submit Exam
+                        </button>
+                    </div>
+                </form>
+                
+            {% else %}
+                <!-- Invalid/Expired Exam -->
+                <div class="alert alert-warning">
+                    <i class="ri-alert-line"></i> 
+                    <strong>Exam Not Available</strong><br>
+                    {% if not exam_session %}
+                        This exam link is invalid or has expired. Please contact the administrator.
+                    {% else %}
+                        This exam has already been {{ exam_session.get_status_display|lower }}. You cannot retake it.
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        {% if exam_session and exam_session.status == 'IN_PROGRESS' %}
+        
+        // Timer Countdown
+        const durationMinutes = {{ exam_session.duration_minutes }};
+        let timeRemaining = durationMinutes * 60;
+        const timerElement = document.getElementById('timer');
+        
+        function updateTimer() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            timerElement.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Add warning when time is running out
+            if (timeRemaining <= 300) { // 5 minutes
+                timerElement.classList.add('warning');
+            }
+            
+            if (timeRemaining <= 0) {
+                timerElement.textContent = '00:00';
+                alert('Time is up! Your exam will be submitted automatically.');
+                document.getElementById('examForm').submit();
+            }
+            
+            timeRemaining--;
+        }
+        
+        // Update immediately and then every second
+        updateTimer();
+        setInterval(updateTimer, 1000);
+        
+        // Prevent accidental navigation away
+        window.addEventListener('beforeunload', function(e) {
+            if (timeRemaining > 0) {
+                e.preventDefault();
+                e.returnValue = '';
+            }
+        });
+        
+        // Update progress bar
+        function updateProgress() {
+            const total = document.querySelectorAll('.question-card').length;
+            let answered = 0;
+            
+            document.querySelectorAll('input[type="radio"]:checked, textarea').forEach(field => {
+                if (field.value.trim() !== '') {
+                    answered++;
+                }
+            });
+            
+            const percentage = (answered / total) * 100;
+            document.getElementById('progressBar').style.width = percentage + '%';
+        }
+        
+        document.querySelectorAll('input[type="radio"], textarea').forEach(field => {
+            field.addEventListener('change', updateProgress);
+            field.addEventListener('keyup', updateProgress);
+        });
+        
+        {% endif %}
+    </script>
+</body>
+</html>

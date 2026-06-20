@@ -1,0 +1,85 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+{% block title %}{{ page_title|default:"B021 AOC/NC" }}{% endblock %}
+{% block content %}
+<style>
+    @page { size: A4; margin: 0.25in; }
+    .b021-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .b021-toolbar-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; flex-wrap: wrap; }
+    .b021-standard-wrap { background: #e5e7eb; padding: 18px; overflow-x: auto; }
+    .b021-standard {
+        box-sizing: border-box;
+        width: 8.27in;
+        min-height: 11.69in;
+        margin: 0 auto;
+        background: #fff;
+        padding: 0.18in 0.18in 0.24in;
+        box-shadow: 0 8px 26px rgba(15, 23, 42, .16);
+        color: #000;
+        font-family: Arial, Helvetica, sans-serif;
+        font-size: 9px;
+    }
+    .b021-standard table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .b021-standard td, .b021-standard th { border: 1px solid #000; padding: 2px 6px; vertical-align: top; line-height: 1.15; }
+    .b021-standard td { overflow-wrap: anywhere; word-break: break-word; }
+    .b021-document-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .b021-brand-heading { display: flex; align-items: center; gap: 10px; flex: 1 1 auto; min-width: 0; }
+    .b021-brand-logo { width: 48px; height: auto; flex: 0 0 auto; }
+    .b021-company-name { font-size: 14px; font-weight: 900; line-height: 1.1; white-space: nowrap; }
+    .b021-doc-meta-table { width: 238px !important; flex: 0 0 238px; font-size: 7.5px; }
+    .b021-doc-meta-table td { text-align: center; vertical-align: middle; padding: 2px 4px; }
+    .b021-main-title { margin: 8px 0; padding: 5px 8px; background: #1f517d; color: #fff; text-align: center; font-size: 11px; font-weight: 800; letter-spacing: 1px; }
+    .b021-main-table { margin-bottom: 8px; }
+    .b021-main-table .label,
+    .b021-section-row td,
+    .b021-subtable .label { background: #b7c7e2; font-weight: 700; }
+    .b021-section-row td { font-size: 10px; }
+    .b021-small-note { display: block; margin-top: 6px; font-size: 8px; line-height: 1.2; }
+    .b021-checkbox { display: inline-flex; align-items: center; justify-content: center; width: 12px; height: 12px; border: 1px solid #000; text-align: center; font-size: 9px; font-weight: 700; margin-left: 4px; flex: 0 0 12px; }
+    .b021-cell-tall { height: 96px; }
+    .b021-cell-mid { height: 62px; }
+    .b021-cell-small { height: 38px; }
+    .b021-auditee-value { font-size: 12px; }
+    .b021-note { margin-top: 4px; font-size: 9px; }
+    .b021-compact-row td { height: 24px; }
+    .b021-label-top { vertical-align: top; white-space: nowrap; }
+    .b021-value-cell { white-space: normal; }
+    .b021-check-group { display: flex; align-items: center; gap: 14px; flex-wrap: nowrap; white-space: nowrap; font-size: 9px; }
+    .b021-check-item { display: inline-flex; align-items: center; gap: 4px; font-weight: 400; }
+    .b021-cycle-group {
+        display: grid;
+        grid-template-columns: repeat(3, max-content);
+        gap: 6px 12px;
+        align-items: center;
+        justify-content: start;
+        font-size: 9px;
+    }
+    .b021-cycle-item { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+    .b021-keep-together { page-break-inside: avoid; break-inside: avoid; }
+    @media print {
+        .b021-standard, .b021-standard * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; color-adjust: exact !important; }
+        .b021-main-title { box-shadow: inset 0 0 0 9999px #1f517d !important; color: #fff !important; }
+        .b021-main-table .label, .b021-section-row td, .b021-subtable .label { box-shadow: inset 0 0 0 9999px #b7c7e2 !important; }
+        body * { visibility: hidden; }
+        .b021-standard-wrap, .b021-standard-wrap * { visibility: visible; }
+        .b021-toolbar { display: none !important; }
+        .b021-standard-wrap { position: static; width: 100%; padding: 0; background: #fff; overflow: visible; }
+        .b021-standard { width: 100%; min-height: auto; margin: 0; padding: 0; box-shadow: none; }
+    }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="b021-toolbar">
+        <h5 class="font-weight-bolder mb-0">{{ page_title|default:"B021 AOC/NC" }}</h5>
+        <div class="b021-toolbar-actions">
+            <button type="button" class="btn btn-outline-primary" onclick="window.print()">Print</button>
+            <a href="{% url 'b021_list' %}" class="btn btn-outline-secondary">Back</a>
+            <a href="{% url 'b021_edit' record.pk %}" class="btn bg-gradient-primary">Edit</a>
+        </div>
+    </div>
+
+    <div class="b021-standard-wrap">
+        {% include "pages/marketing/B021/includes/b021_standard_document.html" %}
+    </div>
+</div>
+{% endblock content %}

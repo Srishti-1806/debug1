@@ -1,0 +1,55 @@
+{% extends '../../Common/Assets/public_base.html' %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+        <h1 class="h3 mb-0">{{ page_title }}</h1>
+        <button type="button" class="btn btn-primary" onclick="window.print()">
+            Print / Save as PDF
+        </button>
+    </div>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <h2 class="h4 text-center mb-4">Medical &amp; Accidental Self-Declaration</h2>
+            <p class="text-muted">Attach a signed copy with your Step 1 application if medical insurance is not provided.</p>
+
+            <p>I, ________________________________________________ (full name), hereby declare that:</p>
+            <ol>
+                <li>I am physically and mentally fit to perform audit / assessment activities for BSCIC.</li>
+                <li>I do not have any medical condition that would prevent safe travel, site access, or field work.</li>
+                <li>I have disclosed below any relevant medical conditions or past accidents / injuries.</li>
+                <li>I will inform BSCIC immediately if my health status changes after submission.</li>
+            </ol>
+
+            <div class="mb-4">
+                <p class="fw-semibold mb-2">Medical conditions (if any):</p>
+                <div style="min-height: 80px; border: 1px solid #dee2e6; border-radius: 4px;"></div>
+            </div>
+
+            <div class="mb-4">
+                <p class="fw-semibold mb-2">Past accidents / injuries (if any):</p>
+                <div style="min-height: 80px; border: 1px solid #dee2e6; border-radius: 4px;"></div>
+            </div>
+
+            <div class="row mt-5">
+                <div class="col-md-6">
+                    <p class="mb-5">Applicant Signature: ________________________________</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="mb-0">Date: ________________________________</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    @media print {
+        .no-print { display: none !important; }
+        .card { border: none !important; box-shadow: none !important; }
+    }
+</style>
+{% endblock %}

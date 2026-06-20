@@ -1,0 +1,972 @@
+{% extends '../Common/Assets/base.html' %}
+{% block title %}{{ page_title|default:"B004 Audit Plans" }}{% endblock %}
+{% block content %}
+<style>
+	#mailPreviewModal .modal-dialog {
+		max-width: 920px;
+		height: calc(100vh - 1rem);
+		max-height: calc(100vh - 1rem);
+		margin-top: .5rem;
+		margin-bottom: .5rem;
+	}
+	#mailPreviewModal .modal-content {
+		height: 100%;
+		max-height: 100%;
+		display: flex;
+		flex-direction: column;
+	}
+	#mailPreviewForm {
+		display: flex;
+		flex: 1 1 auto;
+		flex-direction: column;
+		min-height: 0;
+		overflow: hidden;
+	}
+	#mailPreviewModal .modal-content {
+		overflow: hidden;
+		border: 1px solid #e1e9f5;
+		border-radius: 14px;
+		box-shadow: 0 24px 60px rgba(17, 49, 102, .18);
+	}
+	#mailPreviewModal .modal-header {
+		align-items: flex-start;
+		padding: 1.15rem 1.25rem .7rem;
+		border: 0;
+	}
+	.b004-mail-title-wrap { display: flex; align-items: center; gap: .75rem; }
+	.b004-mail-title-icon { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 50%; background: #eaf3ff; color: #075ee8; font-size: 1.25rem; box-shadow: 0 6px 14px rgba(7, 94, 232, .12); }
+	.b004-mail-title { margin: 0 0 .18rem; color: #193766; font-size: 1rem; font-weight: 800; }
+	.b004-mail-subtitle { margin: 0; color: #71819c; font-size: .68rem; }
+	#mailPreviewModal .btn-close { margin: .25rem 0 0 auto; }
+	#mailPreviewModal .modal-body {
+		overflow-y: auto;
+		flex: 1 1 auto;
+		min-height: 0;
+		padding: .55rem 1.25rem 1.35rem;
+		overscroll-behavior: contain;
+	}
+	#mailPreviewModal .modal-footer {
+		position: relative;
+		z-index: 3;
+		flex: 0 0 auto;
+		gap: .6rem;
+		padding: .9rem 1.25rem;
+		border-top: 1px solid #e8eef6;
+		background: #fbfdff;
+	}
+	#mailPreviewStatus {
+		position: relative;
+		min-height: 76px;
+		margin-bottom: 1rem !important;
+		padding: 1rem 1.1rem 1rem 4rem;
+		border: 1px solid #cbdcff;
+		border-radius: 9px;
+		background: linear-gradient(100deg, #f2f7ff, #eaf2ff);
+		color: #2a4f8d;
+		font-size: .72rem;
+		line-height: 1.5;
+		box-shadow: none;
+	}
+	#mailPreviewStatus::before { position: absolute; top: 50%; left: 1.2rem; display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 50%; background: #326df2; box-shadow: 0 5px 12px rgba(50, 109, 242, .25); color: #fff; content: "i"; font-size: .85rem; font-weight: 800; transform: translateY(-50%); }
+	#mailPreviewStatus.is-loading::before { content: "\21BB"; }
+	.b004-mail-status-title { display: block; margin-bottom: .12rem; color: #244d95; font-size: .72rem; font-weight: 800; }
+	.b004-mail-status-detail { display: block; color: #667a9b; font-size: .66rem; }
+	#mailPreviewStatus.alert-danger { border-color: #ffd2d2; background: #fff5f5; color: #a33a3a; }
+	#mailPreviewStatus.alert-danger::before { background: #e5484d; content: "!"; }
+	#mailPreviewStatus.alert-danger .b004-mail-status-title { color: #a33a3a; }
+	#mailPreviewStatus.alert-danger .b004-mail-status-detail { color: #a85b5b; }
+	#mailPreviewStatus.alert-success { border-color: #bfe8cf; background: linear-gradient(100deg, #f1fbf5, #e8f9ef); }
+	#mailPreviewStatus.alert-success::before { background: #28b66f; content: "\2713"; }
+	#mailPreviewStatus.alert-success .b004-mail-status-title { color: #197346; }
+	#mailPreviewStatus.alert-success .b004-mail-status-detail { color: #538069; }
+	.b004-page-message { position: static !important; display: flex; align-items: center; gap: .65rem; width: 100%; margin: 0 0 .85rem; padding: .7rem .85rem; border: 1px solid #e1e9f4; border-radius: 8px; background: #fff !important; background-image: none !important; color: #51627d; font-size: .72rem; }
+	.b004-page-message-icon { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 26px; height: 26px; border-radius: 50%; background: #edf4ff; color: #075ee8; font-size: .85rem; }
+	.b004-page-message.alert-success { border-color: #ccebd8; background: #f4fcf7 !important; color: #197346; }
+	.b004-page-message.alert-success .b004-page-message-icon { background: #28b66f; color: #fff; }
+	.b004-page-message.alert-danger { border-color: #ffd6d6; background: #fff7f7 !important; color: #a33a3a; }
+	.b004-page-message.alert-danger .b004-page-message-icon { background: #e5484d; color: #fff; }
+	.b004-mail-grid { margin-bottom: .75rem; }
+	.b004-mail-field-label { display: flex; align-items: center; gap: .35rem; margin-bottom: .35rem; color: #2c426c; font-size: .68rem; font-weight: 800; }
+	.b004-mail-field-label i { color: #075ee8; font-size: .82rem; }
+	.b004-mail-field-label.is-cc i { color: #7657e8; }
+	.b004-mail-field-label.is-subject i { color: #22ad72; }
+	.b004-mail-input-wrap { position: relative; }
+	.b004-mail-input-wrap.is-recipient::before { position: absolute; z-index: 1; top: 50%; left: .65rem; display: inline-flex; align-items: center; justify-content: center; width: 21px; height: 21px; border-radius: 50%; background: #2388e8; color: #fff; content: "A"; font-size: .62rem; font-weight: 800; transform: translateY(-50%); }
+	.b004-mail-input-wrap.is-recipient .form-control { padding-left: 2.35rem; }
+	#mailPreviewModal .form-control { min-height: 38px; border-color: #dce6f3; border-radius: 6px; background: #fff; color: #344b72; font-size: .72rem; box-shadow: none; }
+	#mailPreviewModal .form-control:focus { border-color: #75a8ff; box-shadow: 0 0 0 3px rgba(7, 94, 232, .08); }
+	#mailPreviewMessageBox {
+		overflow: hidden;
+		padding: 0 !important;
+		border: 1px solid #e0e8f3 !important;
+		border-radius: 9px !important;
+		background: #fff !important;
+	}
+	.b004-mail-message-label { display: flex; align-items: center; gap: .35rem; margin-bottom: .4rem; color: #2c426c; font-size: .68rem; font-weight: 800; }
+	.b004-mail-message-label i { color: #7657e8; font-size: .82rem; }
+	.b004-mail-editor-toolbar { display: flex; align-items: center; gap: .25rem; min-height: 40px; padding: .35rem .55rem; border-bottom: 1px solid #e5ecf5; background: #f8faff; }
+	.b004-mail-tool { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 28px; margin: 0; padding: 0 .45rem; border: 0; border-radius: 5px; background: transparent; color: #53647d; font-size: .72rem; font-weight: 700; }
+	.b004-mail-tool:hover { background: #eaf2ff; color: #075ee8; }
+	.b004-mail-tool.is-active { background: #e4efff; color: #075ee8; }
+	.b004-mail-style-select { min-width: 108px; height: 29px; padding: 0 1.7rem 0 .5rem; border: 1px solid #e1e9f4; border-radius: 5px; background-color: #fff; color: #53647d; font-size: .68rem; outline: 0; }
+	.b004-mail-style-select:focus { border-color: #75a8ff; box-shadow: 0 0 0 2px rgba(7, 94, 232, .08); }
+	#mailBodyEditor {
+		overflow-y: visible;
+		min-height: 190px;
+		max-height: none;
+		padding: .85rem 1rem;
+		outline: 0;
+		background: #fff;
+		color: #344b72;
+		font-size: .72rem;
+		line-height: 1.65;
+	}
+	#mailBodyEditor:focus { box-shadow: inset 0 0 0 2px rgba(7, 94, 232, .08); }
+	#mailBodyEditor p { margin: 0 0 .75rem; }
+	#mailBodyEditor ul, #mailBodyEditor ol { margin: 0 0 .75rem; padding-left: 1.3rem; }
+	#mailBodyEditor h2, #mailBodyEditor h3 { margin: 0 0 .7rem; color: #203b68; }
+	.b004-mail-summary { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(4, 1fr); gap: .55rem; min-height: 64px; padding: .65rem; border-top: 1px solid #e5ecf5; background: #fbfdff; }
+	.b004-mail-summary-card { display: flex; align-items: center; gap: .55rem; min-width: 0; padding: .55rem .6rem; border: 1px solid #e8eef6; border-radius: 8px; background: #fff; }
+	.b004-mail-summary-icon { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 29px; height: 29px; border-radius: 50%; background: #eaf3ff; color: #075ee8; font-size: .85rem; }
+	.b004-mail-summary-card.is-client .b004-mail-summary-icon { background: #e9f9f1; color: #20a86b; }
+	.b004-mail-summary-card.is-document .b004-mail-summary-icon { background: #fff3e6; color: #f08a24; }
+	.b004-mail-summary-card.is-delivery .b004-mail-summary-icon { background: #f2edff; color: #7657e8; }
+	.b004-mail-summary-copy { min-width: 0; }
+	.b004-mail-summary-label { margin-bottom: .12rem; color: #4168ad; font-size: .58rem; font-weight: 800; }
+	.b004-mail-summary-value { overflow: hidden; color: #687995; font-size: .61rem; text-overflow: ellipsis; white-space: nowrap; }
+	.b004-mail-cancel, .b004-mail-send { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 38px; margin: 0 !important; padding: .5rem .95rem; border-radius: 6px; font-size: .68rem; font-weight: 800; text-transform: uppercase; }
+	.b004-mail-cancel { border-color: #d9e3ef; background: #fff; color: #71819b; }
+	.b004-mail-send { min-width: 125px; border: 0; background: linear-gradient(135deg, #1686f4, #3454f5); box-shadow: 0 6px 14px rgba(38, 101, 242, .22); color: #fff; }
+	.b004-mail-send:hover { color: #fff; transform: translateY(-1px); }
+	@media (max-width: 767.98px) {
+		.b004-mail-summary { grid-template-columns: repeat(2, 1fr); }
+		#mailPreviewModal .modal-footer { flex-wrap: nowrap; }
+		.b004-mail-cancel, .b004-mail-send { flex: 1; }
+	}
+	@media (max-width: 479.98px) {
+		.b004-mail-summary { grid-template-columns: 1fr; }
+	}
+	.b004-list-card {
+		border: 1px solid #e6edf7;
+		border-radius: 12px;
+		box-shadow: 0 8px 28px rgba(15, 23, 42, .06);
+		overflow: hidden;
+	}
+	.b004-list-header {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 1.15rem 1.35rem .9rem;
+	}
+	.b004-list-title {
+		position: relative;
+		margin: 0;
+		padding-bottom: .65rem;
+		color: #1b2b49;
+		font-size: 1.15rem;
+		font-weight: 800;
+	}
+	.b004-list-title::after {
+		position: absolute;
+		left: 0;
+		bottom: 0;
+		width: 32px;
+		height: 2px;
+		border-radius: 99px;
+		background: #075ee8;
+		content: "";
+	}
+	.b004-add-plan {
+		display: inline-flex;
+		align-items: center;
+		gap: .45rem;
+		margin: 0;
+		padding: .65rem .95rem;
+		border-radius: 7px;
+		background: #075ee8;
+		box-shadow: 0 6px 14px rgba(7, 94, 232, .2);
+		color: #fff;
+		font-size: .7rem;
+		font-weight: 700;
+		text-transform: uppercase;
+	}
+	.b004-add-plan:hover { background: #0754ce; color: #fff; }
+	.b004-list-body { padding: 0 1rem .8rem; }
+	.b004-list-toolbar {
+		display: flex;
+		align-items: center;
+		gap: .75rem;
+		margin-bottom: .85rem;
+	}
+	.b004-search-field {
+		position: relative;
+		width: 315px;
+	}
+	.b004-search-field i {
+		position: absolute;
+		top: 50%;
+		left: .65rem;
+		color: #8290a5;
+		font-size: .85rem;
+		transform: translateY(-50%);
+	}
+	.b004-search-field input {
+		height: 38px;
+		padding-left: 2rem;
+		border-color: #dfe7f1;
+		border-radius: 6px;
+		font-size: .75rem;
+	}
+	.b004-toolbar-btn {
+		display: inline-flex;
+		align-items: center;
+		gap: .4rem;
+		min-height: 38px;
+		margin: 0;
+		padding: .45rem .8rem;
+		border-radius: 6px;
+		font-size: .72rem;
+		font-weight: 700;
+		text-transform: uppercase;
+	}
+	.b004-list-table {
+		margin: 0;
+		border: 0;
+		border-radius: 0;
+		border-collapse: separate;
+		border-spacing: 0;
+		overflow: visible;
+		table-layout: auto;
+	}
+	.b004-list-table-wrap { max-height: 440px; border: 1px solid #e3ebf5; border-radius: 9px; overflow: auto; background: #fff; scrollbar-color: #9aa8bc #eef3f9; scrollbar-width: thin; }
+	.b004-list-table-wrap::-webkit-scrollbar { width: 10px; height: 10px; }
+	.b004-list-table-wrap::-webkit-scrollbar-track { background: #eef3f9; border-radius: 999px; }
+	.b004-list-table-wrap::-webkit-scrollbar-thumb { border: 2px solid #eef3f9; border-radius: 999px; background: #9aa8bc; }
+	.b004-list-table-wrap::-webkit-scrollbar-thumb:hover { background: #7f8ea3; }
+	.b004-list-table thead th {
+		position: sticky;
+		top: 0;
+		z-index: 8;
+		padding: .58rem .68rem !important;
+		background: #eaf2ff !important;
+		color: #20314f;
+		border-top: 0 !important;
+		border-bottom: 1px solid #dce7f5 !important;
+		box-shadow: none !important;
+		font-size: .68rem;
+		font-weight: 800;
+		line-height: 1.15;
+		text-transform: none;
+		white-space: nowrap;
+	}
+	.b004-list-table.table > :not(:last-child) > :last-child > * {
+		border-bottom-color: transparent !important;
+	}
+	.b004-list-table tbody td {
+		padding: .42rem .68rem !important;
+		border-top: 1px solid #edf2f7 !important;
+		border-bottom: 0 !important;
+		border-right: 1px solid #eef2f7 !important;
+		color: #33445f;
+		font-size: .71rem;
+		line-height: 1.25;
+		vertical-align: middle;
+	}
+	.b004-list-table tbody td:last-child {
+		position: sticky;
+		right: 0;
+		z-index: 4;
+		border-right: 0 !important;
+		box-shadow: -1px 0 0 #eef2f7;
+	}
+	.b004-list-table thead th {
+		border-right: 1px solid #d7dfed !important;
+	}
+	.b004-list-table thead th:last-child {
+		position: sticky;
+		right: 0;
+		z-index: 9;
+		border-right: 0 !important;
+		box-shadow: -1px 0 0 #d7dfed !important;
+	}
+	.b004-list-table tbody tr:nth-child(odd) td {
+		background: #fff;
+	}
+	.b004-list-table tbody tr:nth-child(even) td {
+		background: #fbfdff;
+	}
+	.b004-pagination {
+		align-items: center;
+		gap: .45rem;
+	}
+	.b004-pagination .page-item {
+		margin: 0;
+	}
+	.b004-pagination .page-link {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 34px;
+		height: 34px;
+		padding: 0 .55rem;
+		border: 1px solid #e0e8f2;
+		border-radius: 6px !important;
+		background: #fff;
+		box-shadow: none;
+		color: #667085;
+		font-size: .7rem;
+		font-weight: 500;
+	}
+	.b004-pagination .page-item:first-child .page-link,
+	.b004-pagination .page-item:last-child .page-link {
+		min-width: 64px;
+		padding: 0 .7rem;
+		border-color: #d7dfed;
+	}
+	.b004-pagination .page-item.active .page-link {
+		border-color: #0d6efd;
+		background: #0d6efd;
+		box-shadow: 0 6px 14px rgba(13, 110, 253, .24);
+		color: #fff;
+	}
+	.b004-pagination .page-item.disabled .page-link {
+		border-color: #e0e8f2;
+		background: #fff;
+		color: #98a2b3;
+	}
+	.b004-action-buttons {
+		display: flex;
+		align-items: center;
+		gap: .3rem;
+		flex-wrap: nowrap;
+	}
+	.b004-action-btn {
+		position: relative;
+		width: 28px;
+		height: 28px;
+		padding: 0;
+		border: 1px solid transparent;
+		border-radius: 50%;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		background: #fff !important;
+		font-size: .64rem;
+		font-weight: 800;
+		text-transform: uppercase;
+		box-shadow: none;
+		transition: transform .15s ease, background-color .15s ease, border-color .15s ease;
+	}
+	.b004-action-btn i {
+		font-size: .82rem;
+		line-height: 1;
+	}
+	.b004-action-btn:hover {
+		transform: translateY(-1px);
+		box-shadow: none;
+	}
+	.b004-action-btn::after {
+		content: attr(aria-label);
+		position: absolute;
+		left: 50%;
+		bottom: calc(100% + 6px);
+		transform: translateX(-50%);
+		padding: .22rem .45rem;
+		border-radius: 5px;
+		background: #243044;
+		color: #fff;
+		font-size: .68rem;
+		font-weight: 700;
+		line-height: 1.1;
+		white-space: nowrap;
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity .12s ease, transform .12s ease;
+		z-index: 20;
+	}
+	.b004-action-btn:hover::after {
+		opacity: 1;
+		transform: translateX(-50%) translateY(-2px);
+	}
+	.b004-action-view, .b004-action-edit, .b004-action-mail { color: #075ee8 !important; border-color: #dfeaff; }
+	.b004-action-delete { color: #ff5555 !important; border-color: #ffe1e1; }
+	.b004-action-view:hover,
+	.b004-action-edit:hover,
+	.b004-action-mail:hover,
+	.b004-action-delete:hover {
+		background: #edf4ff !important;
+	}
+	.b004-action-delete:hover { background: #fff0f0 !important; }
+	.b004-ack-cell {
+		min-width: 150px;
+	}
+	.b004-ack-badge {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 72px;
+		padding: .18rem .48rem;
+		border-radius: 5px;
+		font-size: .64rem;
+		font-weight: 700;
+		line-height: 1.05;
+	}
+	.b004-ack-badge.is-pending {
+		background: #fff7e6;
+		color: #9a5b00;
+		border: 1px solid #ffd591;
+	}
+	.b004-ack-badge.is-acknowledged {
+		background: #eaf8ef;
+		color: #16703b;
+		border: 1px solid #a8e0ba;
+	}
+	.b004-ack-meta {
+		margin-top: .18rem;
+		color: #667085;
+		font-size: .63rem;
+		line-height: 1.2;
+	}
+	.b004-ack-form {
+		display: inline-block;
+		margin: 0 0 0 .35rem;
+	}
+	.b004-ack-action {
+		display: inline-block;
+		border: 1px solid #a8e0ba;
+		background: #fff;
+		color: #16703b;
+		border-radius: 5px;
+		padding: .18rem .45rem;
+		font-size: .62rem;
+		font-weight: 700;
+		line-height: 1.05;
+		text-decoration: none;
+	}
+	.b004-ack-action:hover {
+		background: #eaf8ef;
+		color: #16703b;
+		text-decoration: none;
+	}
+	.b004-ack-line { display: flex; align-items: center; flex-wrap: wrap; gap: .25rem; }
+	@media (max-width: 767.98px) {
+		.b004-list-header, .b004-list-toolbar { align-items: stretch; flex-direction: column; }
+		.b004-search-field { width: 100%; }
+	}
+</style>
+<div class="container-fluid py-4">
+	<div class="card b004-list-card">
+		<div class="b004-list-header">
+			<h5 class="b004-list-title">B004 Audit Plans</h5>
+			<a href="{% url 'b004_add' %}" class="btn b004-add-plan"><span aria-hidden="true">+</span> Add B004 Audit Plan</a>
+		</div>
+		<div class="b004-list-body">
+			{% if messages %}
+				{% for message in messages %}
+					<div class="b004-page-message alert-{{ message.tags|default:'info' }}" data-b004-page-message>
+						<span class="b004-page-message-icon">
+							{% if message.tags == 'success' %}
+								<i class="ri-check-line" aria-hidden="true"></i>
+							{% elif message.tags == 'error' or message.tags == 'danger' %}
+								<i class="ri-close-line" aria-hidden="true"></i>
+							{% else %}
+								<i class="ri-information-line" aria-hidden="true"></i>
+							{% endif %}
+						</span>
+						<span>{{ message }}</span>
+					</div>
+				{% endfor %}
+			{% endif %}
+			<form method="get" class="b004-list-toolbar">
+				<div class="b004-search-field">
+					<i class="ri-search-line" aria-hidden="true"></i>
+					<input type="text" name="q" class="form-control" value="{{ search_query|default:'' }}" placeholder="Search by client, CPN, ARN, cycle, or team">
+				</div>
+				<button type="submit" class="btn bg-gradient-primary b004-toolbar-btn"><i class="ri-search-line" aria-hidden="true"></i> Search</button>
+				<a href="{% url 'b004_list' %}" class="btn btn-outline-secondary b004-toolbar-btn"><i class="ri-refresh-line" aria-hidden="true"></i> Clear</a>
+			</form>
+			<div class="table-responsive b004-list-table-wrap">
+				<table class="table table-hover b004-list-table">
+					<thead>
+						<tr>
+							<th>Client Name</th>
+							<th>CPN</th>
+							<th>ARN</th>
+							<th>Audit Cycle</th>
+							<th>Opening Meeting</th>
+							<th>Team Leader</th>
+							<th>Acknowledgement</th>
+							<th style="width: 180px;">Actions</th>
+						</tr>
+					</thead>
+					<tbody>
+						{% for form in forms %}
+							<tr>
+								<td>{{ form.company_name|default:"-" }}</td>
+								<td>{{ form.cpn|default:"-" }}</td>
+								<td>{{ form.arn|default:"-" }}</td>
+								<td>{{ form.audit_cycle|default:"-" }}</td>
+								<td>{{ form.opening_meeting|date:"d-m-Y H:i"|default:"-" }}</td>
+								<td>{{ form.team_leader|default:"-" }}</td>
+								<td class="b004-ack-cell">
+									<div class="b004-ack-line">
+										<span class="b004-ack-badge {% if form.acknowledgement_status == 'acknowledged' %}is-acknowledged{% else %}is-pending{% endif %}">
+											{{ form.acknowledgement_label|default:"Pending" }}
+										</span>
+										{% if can_manual_acknowledge and form.acknowledgement_status != 'acknowledged' %}
+											<div class="b004-ack-form">
+												<a href="{% url 'b004_admin_acknowledge' form.pk %}" class="b004-ack-action" onclick="return confirm('Mark this B004 Audit Plan as acknowledged?');">Acknowledge</a>
+											</div>
+										{% endif %}
+									</div>
+									{% if form.acknowledgement_at %}
+										<div class="b004-ack-meta">{{ form.acknowledgement_at|date:"d-m-Y H:i" }}</div>
+									{% endif %}
+								</td>
+								<td>
+									<div class="b004-action-buttons">
+										<a href="{% url 'b004_view' form.pk %}" class="b004-action-btn b004-action-view" aria-label="View"><i class="ri-eye-line" aria-hidden="true"></i></a>
+										{% if form.acknowledgement_status != 'acknowledged' %}
+										<a href="{% url 'b004_edit' form.pk %}" class="b004-action-btn b004-action-edit" aria-label="Edit"><i class="ri-pencil-line" aria-hidden="true"></i></a>
+										<button type="button" class="b004-action-btn b004-action-mail" aria-label="Mail" data-mail-preview data-preview-url="{% url 'b004_mail_preview' form.pk %}"><i class="ri-mail-line" aria-hidden="true"></i></button>
+										{% endif %}
+										{% if can_manual_acknowledge %}
+										<a href="{% url 'b004_delete' form.pk %}" class="b004-action-btn b004-action-delete" aria-label="Delete" onclick="return confirm('Delete this B004 Audit Plan?');"><i class="ri-delete-bin-line" aria-hidden="true"></i></a>
+										{% endif %}
+									</div>
+								</td>
+							</tr>
+						{% empty %}
+							<tr>
+								<td colspan="8" class="text-center">No B004 audit plans found.</td>
+							</tr>
+						{% endfor %}
+					</tbody>
+				</table>
+			</div>
+			{% if paginator and paginator.num_pages > 1 %}
+				<nav aria-label="B004 list pagination" class="mt-2">
+					<ul class="pagination b004-pagination justify-content-end mb-0">
+						{% if page_obj.has_previous %}
+							<li class="page-item">
+								<a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}">Previous</a>
+							</li>
+						{% else %}
+							<li class="page-item disabled"><span class="page-link">Previous</span></li>
+						{% endif %}
+
+						{% for page_number in paginator.page_range %}
+							{% if page_number == page_obj.number %}
+								<li class="page-item active"><span class="page-link">{{ page_number }}</span></li>
+							{% elif page_number >= page_obj.number|add:'-2' and page_number <= page_obj.number|add:'2' %}
+								<li class="page-item"><a class="page-link" href="?page={{ page_number }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}">{{ page_number }}</a></li>
+							{% endif %}
+						{% endfor %}
+
+						{% if page_obj.has_next %}
+							<li class="page-item">
+								<a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query|urlencode }}{% endif %}">Next</a>
+							</li>
+						{% else %}
+							<li class="page-item disabled"><span class="page-link">Next</span></li>
+						{% endif %}
+					</ul>
+				</nav>
+			{% endif %}
+		</div>
+	</div>
+</div>
+
+<div class="modal fade" id="mailPreviewModal" tabindex="-1" aria-hidden="true">
+	<div class="modal-dialog modal-xl modal-dialog-scrollable">
+		<div class="modal-content">
+			<div class="modal-header">
+				<div class="b004-mail-title-wrap">
+					<span class="b004-mail-title-icon"><i class="ri-send-plane-fill" aria-hidden="true"></i></span>
+					<div>
+						<h5 class="modal-title b004-mail-title">Mail Preview</h5>
+						<p class="b004-mail-subtitle">Preview the email before sending to your client.</p>
+					</div>
+				</div>
+				<button type="button" class="btn-close" data-bs-dismiss="modal" data-dismiss="modal" aria-label="Close" data-mail-modal-close></button>
+			</div>
+			<form id="mailPreviewForm" method="post">
+				{% csrf_token %}
+				<div class="modal-body">
+					<div class="alert alert-info mb-3 d-none" id="mailPreviewStatus"></div>
+					<input type="hidden" id="mailSendUrl" name="mail_send_url" value="">
+					<input type="hidden" id="mailOriginalPublicLink" name="original_public_link" value="">
+					<div class="row g-3 b004-mail-grid">
+						<div class="col-md-7">
+							<label class="b004-mail-field-label" for="mailRecipient"><i class="ri-user-line" aria-hidden="true"></i> To</label>
+							<div class="b004-mail-input-wrap is-recipient">
+								<input type="email" class="form-control" id="mailRecipient" name="to_email" placeholder="Recipient email">
+							</div>
+						</div>
+						<div class="col-md-5">
+							<label class="b004-mail-field-label is-cc" for="mailCc"><i class="ri-group-line" aria-hidden="true"></i> CC (Optional)</label>
+							<input type="text" class="form-control" id="mailCc" name="cc_email" placeholder="Optional CC email(s)">
+						</div>
+						<div class="col-12">
+							<label class="b004-mail-field-label is-subject" for="mailSubject"><i class="ri-price-tag-3-line" aria-hidden="true"></i> Subject</label>
+							<input type="text" class="form-control" id="mailSubject" name="subject">
+						</div>
+					</div>
+					<label class="b004-mail-message-label" for="mailBodyEditor"><i class="ri-message-3-line" aria-hidden="true"></i> Message</label>
+					<div id="mailPreviewMessageBox">
+						<div class="b004-mail-editor-toolbar" aria-label="Message editor toolbar">
+							<select class="b004-mail-style-select" id="mailEditorStyle" aria-label="Text style">
+								<option value="p">Normal</option>
+								<option value="h2">Heading</option>
+								<option value="h3">Subheading</option>
+							</select>
+							<button type="button" class="b004-mail-tool" aria-label="Bold" data-editor-command="bold"><strong>B</strong></button>
+							<button type="button" class="b004-mail-tool" aria-label="Italic" data-editor-command="italic"><em>I</em></button>
+							<button type="button" class="b004-mail-tool" aria-label="Underline" data-editor-command="underline"><u>U</u></button>
+							<button type="button" class="b004-mail-tool" aria-label="Bulleted list" data-editor-command="insertUnorderedList"><i class="ri-list-unordered" aria-hidden="true"></i></button>
+							<button type="button" class="b004-mail-tool" aria-label="Insert link" data-editor-link><i class="ri-link" aria-hidden="true"></i></button>
+						</div>
+						<div id="mailBodyEditor" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Mail message"></div>
+						<input type="hidden" id="mailBodyHtml" name="body_html" value="">
+						<div class="b004-mail-summary">
+							<div class="b004-mail-summary-card">
+								<span class="b004-mail-summary-icon"><i class="ri-calendar-line" aria-hidden="true"></i></span>
+								<div class="b004-mail-summary-copy">
+									<div class="b004-mail-summary-label">Audit Date</div>
+									<div class="b004-mail-summary-value" id="mailAuditDate">-</div>
+								</div>
+							</div>
+							<div class="b004-mail-summary-card is-client">
+								<span class="b004-mail-summary-icon"><i class="ri-building-line" aria-hidden="true"></i></span>
+								<div class="b004-mail-summary-copy">
+									<div class="b004-mail-summary-label">Client</div>
+									<div class="b004-mail-summary-value" id="mailClientName">-</div>
+								</div>
+							</div>
+							<div class="b004-mail-summary-card is-document">
+								<span class="b004-mail-summary-icon"><i class="ri-shield-check-line" aria-hidden="true"></i></span>
+								<div class="b004-mail-summary-copy">
+									<div class="b004-mail-summary-label">Document</div>
+									<div class="b004-mail-summary-value">B004 Audit Plan</div>
+								</div>
+							</div>
+							<div class="b004-mail-summary-card is-delivery">
+								<span class="b004-mail-summary-icon"><i class="ri-mail-send-line" aria-hidden="true"></i></span>
+								<div class="b004-mail-summary-copy">
+									<div class="b004-mail-summary-label">Delivery</div>
+									<div class="b004-mail-summary-value">Client email</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="modal-footer">
+					<button type="button" class="btn b004-mail-cancel" data-bs-dismiss="modal" data-dismiss="modal" data-mail-modal-close><i class="ri-close-line" aria-hidden="true"></i> Cancel</button>
+					<button type="submit" class="btn b004-mail-send" id="mailSendButton"><i class="ri-send-plane-line" aria-hidden="true"></i> Send Mail</button>
+				</div>
+			</form>
+		</div>
+	</div>
+</div>
+
+<script>
+	(function () {
+		const modalElement = document.getElementById('mailPreviewModal');
+		const previewStatus = document.getElementById('mailPreviewStatus');
+		const previewBody = document.getElementById('mailBodyPreview');
+		const bodyTextarea = document.getElementById('mailBodyHtml');
+		const bodyEditor = document.getElementById('mailBodyEditor');
+		const editorStyle = document.getElementById('mailEditorStyle');
+		const editorCommandButtons = document.querySelectorAll('[data-editor-command]');
+		const editorLinkButton = document.querySelector('[data-editor-link]');
+		const previewForm = document.getElementById('mailPreviewForm');
+		const recipientInput = document.getElementById('mailRecipient');
+		const ccInput = document.getElementById('mailCc');
+		const subjectInput = document.getElementById('mailSubject');
+		const sendButton = document.getElementById('mailSendButton');
+		const mailSendUrlInput = document.getElementById('mailSendUrl');
+		const originalPublicLinkInput = document.getElementById('mailOriginalPublicLink');
+		const auditDateDisplay = document.getElementById('mailAuditDate');
+		const clientNameDisplay = document.getElementById('mailClientName');
+		const closeButtons = document.querySelectorAll('[data-mail-modal-close]');
+		const pageMessages = document.querySelectorAll('[data-b004-page-message]');
+		let savedEditorRange = null;
+		let sentCloseTimer = null;
+
+		pageMessages.forEach((message) => {
+			window.setTimeout(() => message.remove(), 4000);
+		});
+
+		function setSendButtonLabel(label, isSending = false) {
+			if (!sendButton) return;
+			sendButton.innerHTML = `<i class="${isSending ? 'ri-loader-4-line' : 'ri-send-plane-line'}" aria-hidden="true"></i> ${label}`;
+		}
+
+		function syncEditorValue() {
+			if (bodyTextarea && bodyEditor) bodyTextarea.value = bodyEditor.innerHTML;
+		}
+
+		function rememberEditorSelection() {
+			if (!bodyEditor) return;
+			const selection = window.getSelection();
+			if (!selection || !selection.rangeCount || !bodyEditor.contains(selection.anchorNode)) return;
+			savedEditorRange = selection.getRangeAt(0).cloneRange();
+		}
+
+		function restoreEditorSelection() {
+			if (!savedEditorRange) return;
+			const selection = window.getSelection();
+			selection.removeAllRanges();
+			selection.addRange(savedEditorRange);
+		}
+
+		function runEditorCommand(command, value = null) {
+			if (!bodyEditor) return;
+			bodyEditor.focus();
+			restoreEditorSelection();
+			document.execCommand(command, false, value);
+			rememberEditorSelection();
+			syncEditorValue();
+			updateEditorToolbarState();
+		}
+
+		function updateEditorToolbarState() {
+			editorCommandButtons.forEach((button) => {
+				const command = button.dataset.editorCommand;
+				let isActive = false;
+				try {
+					isActive = document.queryCommandState(command);
+				} catch (error) {
+					isActive = false;
+				}
+				button.classList.toggle('is-active', isActive);
+			});
+		}
+
+		function updateSendButtonState() {
+			if (!sendButton || !recipientInput) return;
+			sendButton.disabled = !recipientInput.value.trim();
+		}
+
+		function setStatus(title, detail, state = 'info', isLoading = false) {
+			if (!previewStatus) return;
+			previewStatus.innerHTML = `<span class="b004-mail-status-title"></span><span class="b004-mail-status-detail"></span>`;
+			previewStatus.querySelector('.b004-mail-status-title').textContent = title;
+			previewStatus.querySelector('.b004-mail-status-detail').textContent = detail || '';
+			previewStatus.className = `alert alert-${state} mb-3`;
+			previewStatus.classList.toggle('is-loading', isLoading);
+			previewStatus.classList.remove('d-none');
+		}
+
+		function hidePreviewModal() {
+			if (!modalElement) return;
+			if (window.jQuery && typeof window.jQuery(modalElement).modal === 'function') {
+				window.jQuery(modalElement).modal('hide');
+				return;
+			}
+			if (window.bootstrap && typeof window.bootstrap.Modal === 'function') {
+				const modalInstance = window.bootstrap.Modal.getInstance(modalElement) || new window.bootstrap.Modal(modalElement);
+				modalInstance.hide();
+			}
+		}
+
+		function showPreviewModal() {
+			if (!modalElement) return;
+			if (window.jQuery && typeof window.jQuery(modalElement).modal === 'function') {
+				window.jQuery(modalElement).modal('show');
+				return;
+			}
+			if (window.bootstrap && typeof window.bootstrap.Modal === 'function') {
+				const modalInstance = window.bootstrap.Modal.getOrCreateInstance ? window.bootstrap.Modal.getOrCreateInstance(modalElement) : new window.bootstrap.Modal(modalElement);
+				modalInstance.show();
+			}
+		}
+
+		closeButtons.forEach((button) => {
+			button.addEventListener('click', (event) => {
+				event.preventDefault();
+				hidePreviewModal();
+				resetPreviewState();
+			});
+		});
+
+		document.querySelectorAll('[data-mail-preview]').forEach((button) => {
+			button.addEventListener('click', async () => {
+				const previewUrl = button.dataset.previewUrl;
+				if (!previewUrl) return;
+				setStatus('Loading mail preview...', 'Preparing the email details.', 'info', true);
+				try {
+					const response = await fetch(previewUrl, { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+					const payload = await response.json();
+					if (!response.ok || !payload.success) {
+						throw new Error(payload.message || 'Unable to load preview');
+					}
+					mailSendUrlInput.value = payload.send_url || '';
+					if (originalPublicLinkInput) originalPublicLinkInput.value = payload.public_link || '';
+					recipientInput.value = payload.recipient_email || '';
+					subjectInput.value = payload.subject || '';
+					if (bodyEditor) {
+						bodyEditor.innerHTML = payload.body_html || `<p>Dear ${payload.company_name || 'Client'},</p><p>Please find attached the B004 Audit Plan for your record.</p><p>Regards,<br>BSCIC Certification Team</p>`;
+						syncEditorValue();
+					}
+					if (previewBody) {
+						// keep legacy preview element hidden if present
+						previewBody.innerHTML = '';
+					}
+					ccInput.value = '';
+					if (auditDateDisplay) auditDateDisplay.textContent = payload.audit_date || '-';
+					if (clientNameDisplay) clientNameDisplay.textContent = payload.company_name || '-';
+					previewForm.action = payload.send_url || '';
+					updateSendButtonState();
+					setStatus(
+						payload.recipient_email ? 'Preview loaded successfully!' : 'Client email is missing',
+						payload.recipient_email ? 'Review the details below. Add CC if needed, then send.' : 'Enter a recipient email before sending.',
+						payload.recipient_email ? 'info' : 'danger'
+					);
+					showPreviewModal();
+				} catch (error) {
+					setStatus('Unable to load preview', error.message || 'Please try again.', 'danger');
+					showPreviewModal();
+				}
+			});
+		});
+
+		if (previewForm) {
+			previewForm.addEventListener('submit', async (event) => {
+				event.preventDefault();
+				syncEditorValue();
+				if (!recipientInput || !recipientInput.value.trim()) {
+					setStatus('Recipient email required', 'Please enter a recipient email before sending.', 'danger');
+					if (sendButton) {
+						sendButton.disabled = false;
+						setSendButtonLabel('Send Mail');
+					}
+					return;
+				}
+				if (sendButton) {
+					sendButton.disabled = true;
+					setSendButtonLabel('Sending...', true);
+				}
+				setStatus('Sending email...', 'Please wait while the message is delivered.', 'info', true);
+				try {
+					const response = await fetch(previewForm.action, {
+						method: 'POST',
+						body: new FormData(previewForm),
+						headers: { 'X-Requested-With': 'XMLHttpRequest' }
+					});
+					const payload = await response.json();
+					if (!response.ok || !payload.success) {
+						throw new Error(payload.message || 'Unable to send email.');
+					}
+					setStatus('Email sent successfully!', 'The audit plan email has been delivered to the client.', 'success');
+					setSendButtonLabel('Email Sent');
+					if (sendButton) sendButton.disabled = true;
+					if (previewStatus) previewStatus.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+					if (sentCloseTimer) window.clearTimeout(sentCloseTimer);
+					sentCloseTimer = window.setTimeout(() => {
+						hidePreviewModal();
+						resetPreviewState();
+					}, 1800);
+				} catch (error) {
+					setStatus('Unable to send email', error.message || 'Please try again.', 'danger');
+					if (sendButton) {
+						sendButton.disabled = false;
+						setSendButtonLabel('Send Mail');
+					}
+				}
+			});
+		}
+
+		if (recipientInput) {
+			recipientInput.addEventListener('input', updateSendButtonState);
+		}
+
+		if (bodyEditor) {
+			bodyEditor.addEventListener('input', syncEditorValue);
+			bodyEditor.addEventListener('keyup', () => {
+				rememberEditorSelection();
+				updateEditorToolbarState();
+			});
+			bodyEditor.addEventListener('mouseup', () => {
+				rememberEditorSelection();
+				updateEditorToolbarState();
+			});
+			bodyEditor.addEventListener('focus', rememberEditorSelection);
+		}
+
+		editorCommandButtons.forEach((button) => {
+			button.addEventListener('mousedown', (event) => event.preventDefault());
+			button.addEventListener('click', () => runEditorCommand(button.dataset.editorCommand));
+		});
+
+		if (editorStyle) {
+			editorStyle.addEventListener('mousedown', rememberEditorSelection);
+			editorStyle.addEventListener('change', () => {
+				runEditorCommand('formatBlock', editorStyle.value);
+				editorStyle.value = 'p';
+			});
+		}
+
+		if (editorLinkButton) {
+			editorLinkButton.addEventListener('mousedown', (event) => event.preventDefault());
+			editorLinkButton.addEventListener('click', () => {
+				const urlInput = window.prompt('Enter the link URL');
+				if (!urlInput) return;
+				const url = /^(https?:|mailto:|tel:)/i.test(urlInput) ? urlInput : `https://${urlInput}`;
+				bodyEditor.focus();
+				restoreEditorSelection();
+				const selection = window.getSelection();
+				if (selection && selection.rangeCount && !selection.isCollapsed) {
+					runEditorCommand('createLink', url);
+					return;
+				}
+				const link = document.createElement('a');
+				link.href = url;
+				link.textContent = url;
+				runEditorCommand('insertHTML', link.outerHTML);
+			});
+		}
+
+		if (modalElement) {
+			if (window.jQuery) {
+				window.jQuery(modalElement).on('hidden.bs.modal', resetPreviewState);
+			} else {
+				modalElement.addEventListener('hidden.bs.modal', resetPreviewState);
+			}
+		}
+
+		function resetPreviewState() {
+			if (sentCloseTimer) {
+				window.clearTimeout(sentCloseTimer);
+				sentCloseTimer = null;
+			}
+			if (previewStatus) {
+				previewStatus.classList.add('d-none');
+				previewStatus.textContent = '';
+			}
+			if (previewForm) {
+				previewForm.action = '';
+			}
+			if (mailSendUrlInput) {
+				mailSendUrlInput.value = '';
+			}
+			if (originalPublicLinkInput) originalPublicLinkInput.value = '';
+			if (sendButton) {
+				sendButton.disabled = false;
+				setSendButtonLabel('Send Mail');
+			}
+			if (recipientInput) recipientInput.value = '';
+			if (ccInput) ccInput.value = '';
+			if (subjectInput) subjectInput.value = '';
+			if (bodyTextarea) bodyTextarea.value = '';
+			if (bodyEditor) bodyEditor.innerHTML = '';
+			if (auditDateDisplay) auditDateDisplay.textContent = '-';
+			if (clientNameDisplay) clientNameDisplay.textContent = '-';
+			savedEditorRange = null;
+			updateEditorToolbarState();
+			updateSendButtonState();
+		}
+	})();
+</script>
+{% endblock content %}

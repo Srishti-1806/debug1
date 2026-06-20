@@ -1,0 +1,322 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="row">
+        <div class="col-xl-11 col-sm-10 col-8 mb-xl-0 mb-4">
+          {% comment %} <div class="card"> {% endcomment %}
+            {% comment %} <div class="card-body p-3"> {% endcomment %}
+              <div class="row">
+                <div class="col-md-1 col-3">
+                  <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
+                    <i class="ri-currency-line text-lg opacity-10" aria-hidden="true"></i>
+                  </div>
+                </div>
+                <div class="col-md-11 col-9" style="display:flex; align-items:center;">
+                  <div class="numbers">
+                    <h5 class="font-weight-bolder mb-0">Currency List</h5>
+                  </div>
+                </div>
+              </div>
+            {% comment %} </div> {% endcomment %}
+          {% comment %} </div> {% endcomment %}
+        </div>
+        <div class="col-xl-1 col-sm-2 col-4 mb-xl-0 mb-4">
+          <div class="row">
+            <div class="col-12 text-end">
+              <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md" data-toggle="modal" data-target="#exampleModal">
+                <i class="ri-user-add-line text-lg opacity-10" aria-hidden="true"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card mt-4">
+        {% comment %} <div class="card mb-4" style="border:none; background:none; box-shadow:none;"> {% endcomment %}
+          {% comment %} <div class="card-header pb-0">
+            <h6>Authors table</h6>
+          </div> {% endcomment %}
+          <div class="card-body">
+          {% if messages %}
+          <div class="form-group">
+          <div class="col-12">
+              {% for message in messages %}
+              {% if message.tags == "error" %}
+                  <div class="alert alert-danger alert-dismissible fade show" role="alert" style="color:white; font-weight:600;">
+                  {{ message }}
+                  </div>
+              {% elif message.tags == "success" %}
+                  <div class="alert alert-success alert-dismissible fade show" role="alert" style="color:white; font-weight:600;">
+                  {{ message }}
+                  </div>
+              {% endif %}
+              {% endfor %}
+          </div>
+          </div>
+          {% endif %}
+          <div class="table-responsive p-0">
+            {% comment %} table {% endcomment %}
+            
+            <table
+              id="table"
+              data-toolbar="#toolbar"
+              data-search="true"
+              data-show-refresh="true"
+              data-show-toggle="true"
+              {% comment %} data-show-fullscreen="true" {% endcomment %}
+              data-show-columns="true"
+              data-show-columns-toggle-all="true"
+              data-detail-view="false"
+              data-show-export="true"
+              data-click-to-select="true"
+              data-detail-formatter="detailFormatter"
+              data-minimum-count-columns="2"
+              data-show-pagination-switch="true"
+              data-pagination="true"
+              data-id-field="id"
+              data-page-list="[10, 25, 50, 100, all]"
+              {% comment %} data-show-footer="true" {% endcomment %}
+              data-side-pagination="server"
+              data-url="{% url 'letCurrency'  %}"
+              data-response-handler="responseHandler"
+              data-pagination-v-align="top" 
+              >
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% comment %} modal {% endcomment %}
+  <div class="modal fade" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="exampleModalLabel">Add New Currency: </h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <form method="post" action="{% url 'addCurrency_save' %}">
+        <div class="modal-body">
+            {% csrf_token %}
+            <div class="form-group">
+              <label for="recipient-name" class="col-form-label">Currency Name:</label>
+              <input type="text" class="form-control" name="name" placeholder="Enter Full Name" >
+            </div>
+
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            <button type="submit" class="btn bg-gradient-primary">Add</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="modal fade" id="edit" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="exampleModalLabel">Update Currency: </h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <form method="post" action="{% url 'edit_currency_save' %}">
+        <div class="modal-body">
+            {% csrf_token %}
+            <div class="form-group">
+              <label for="recipient-name" class="col-form-label">Currency Name:</label>
+              <input type="text" class="form-control" name="edit_name" placeholder="Enter Full Name">
+              <input type="hidden" name="edit_id" >
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            <button type="submit" class="btn bg-gradient-primary">Update</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    var $table = $('#table')
+    var $remove = $('#remove')
+    var selections = []
+  
+    function getIdSelections() {
+      return $.map($table.bootstrapTable('getSelections'), function (row) {
+        return row.id
+      })
+    }
+  
+    function responseHandler(res) {
+      $.each(res.rows, function (i, row) {
+        row.state = $.inArray(row.id, selections) !== -1
+      })
+      return res
+    }
+  
+    function detailFormatter(index, row) {
+      var html = []
+      $.each(row, function (key, value) {
+        html.push('<p><b>' + key + ':</b> ' + value + '</p>')
+      })
+      return html.join('')
+    }
+  
+    function operateFormatter(value, row, index) {
+      return [
+        '<a class="like" href="javascript:void(0)" title="Like">',
+        '<i class="ri-edit-line"></i>',
+        '</a>  ',
+        '<a class="remove" href="javascript:void(0)" title="Remove">',
+        '<i class="ri-delete-bin-5-line" style="color:red;"></i>',
+        '</a>'
+      ].join('')
+    }
+  
+    window.operateEvents = {
+      'click .like': function (e, value, row, index) {
+        var id= row.id;
+        var csrf_token = $('[name="csrfmiddlewaretoken"]').val();
+        $.ajax({
+          url: '/edit_currency/?id=' + id,  // Replace '/deleteRow/' with your actual delete endpoint
+          headers: {"X-CSRFToken": csrf_token},
+          success: function (response) {
+            // Assuming response.success is true if the deletion is successful
+            // console.log(response)
+            if (response.success) {
+            //   console.log(response.data);
+              $.each(response.data, function(key, value) {
+                // Find the input field with the corresponding name and set its value
+                $('[name="' + key + '"]').val(value);
+            });
+
+              $("#edit").modal("show");
+            } else {
+              console.log('Failed to delete row.');
+            }
+          },
+          error: function () {
+            console.log('Failed to delete row. Please try again later.');
+          }
+        });
+      },
+      'click .remove': function (e, value, row, index) {
+        var id= row.id;
+        var csrf_token = $('[name="csrfmiddlewaretoken"]').val();
+        var ans = confirm("Do you really want to delete?");
+        if (ans == true){
+        //   console.log("hi");
+            $.ajax({
+              //url: '/delete_team/' + id,  // Replace '/deleteRow/' with your actual delete endpoint
+              url: '/delete_currency/?id=' + id,  // Replace '/deleteRow/' with your actual delete endpoint
+              type: 'DELETE',
+              headers: {"X-CSRFToken": csrf_token},
+              success: function (response) {
+                // Assuming response.success is true if the deletion is successful
+                if (response.success) {
+                    $table.bootstrapTable('remove', {
+                        field: 'id',
+                        values: [id]
+                    });
+                } else {
+                  console.log('Failed to delete row.');
+                }
+              },
+              error: function () {
+                console.log('Failed to delete row. Please try again later.');
+              }
+            });
+        }
+      }
+    }
+  
+    function totalTextFormatter(data) {
+      return 'Total'
+    }
+  
+    function totalNameFormatter(data) {
+      return data.length
+    }
+  
+    function totalPriceFormatter(data) {
+      var field = this.field
+      return '$' + data.map(function (row) {
+        return +row[field].substring(1)
+      }).reduce(function (sum, i) {
+        return sum + i
+      }, 0)
+    }
+  
+    function initTable() {
+      $table.bootstrapTable('destroy').bootstrapTable({
+        locale: $('#locale').val(),
+        columns: 
+          [ {
+            title: 'S No',
+            field: 'sno',
+            align: 'center',
+            valign: 'middle',
+          }, {
+            title: 'Name',
+            field: 'name',
+            align: 'center',
+            valign: 'middle',
+          }, {
+            title: 'Date',
+            field: 'change_at',
+            align: 'center',
+            valign: 'middle',
+            sortable: true
+          }, {
+            field: 'operate',
+            title: 'Item Operate',
+            align: 'center',
+            clickToSelect: false,
+            events: window.operateEvents,
+            formatter: operateFormatter
+          }]
+      })
+      $table.on('check.bs.table uncheck.bs.table ' +
+        'check-all.bs.table uncheck-all.bs.table',
+      function () {
+        $remove.prop('disabled', !$table.bootstrapTable('getSelections').length)
+  
+        // save your data, here just save the current page
+        selections = getIdSelections()
+        // push or splice the selections if you want to save all data selections
+      })
+      $table.on('all.bs.table', function (e, name, args) {
+        // console.log(name, args)
+      })
+      $remove.click(function () {
+        var ids = getIdSelections()
+        $table.bootstrapTable('remove', {
+          field: 'id',
+          values: ids
+        })
+        $remove.prop('disabled', true)
+      })
+    }
+  
+      initTable()
+  
+      $table.css('height', '65%');
+    
+      $(document).ready(function() {
+        var $table = $('#table');
+        
+        var columnWidths = ['10%', '30%', '10%', '10%'];
+      
+        $table.find('thead th').each(function(index) {
+          $(this).css('width', columnWidths[index]);
+        });
+      });  
+  </script>
+  {% endblock content %}

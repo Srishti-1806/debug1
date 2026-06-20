@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Examination Result | BSCIC Auditor Qualification</title>
+    
+    <!-- Professional Typography & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-dark: #111827;
+            --success-color: #059669;
+            --danger-color: #dc2626;
+            --text-muted: #6b7280;
+            --bg-page: #ffffff;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-page);
+            color: var(--primary-dark);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+
+        .result-container {
+            width: 100%;
+            max-width: 550px;
+            padding: 20px;
+        }
+
+        .result-card {
+            background: #ffffff;
+            border: 1px solid #e5e7eb;
+            border-radius: 16px;
+            padding: 50px 40px;
+            text-align: center;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .status-icon {
+            font-size: 5rem;
+            margin-bottom: 25px;
+            display: inline-block;
+        }
+
+        .score-display {
+            background-color: #f9fafb;
+            border: 1px solid #f3f4f6;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 30px 0;
+        }
+
+        .score-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+        }
+
+        .next-steps {
+            text-align: left;
+            background-color: #f8fafc;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .next-steps h6 {
+            font-weight: 700;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 15px;
+            color: #4b5563;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: flex-start;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+
+        .step-item i {
+            margin-right: 12px;
+            color: var(--primary-dark);
+            font-size: 1.1rem;
+        }
+
+        .btn-action {
+            background-color: var(--primary-dark);
+            color: white;
+            padding: 14px 40px;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            transition: opacity 0.2s;
+            width: 100%;
+        }
+
+        .btn-action:hover {
+            opacity: 0.9;
+            color: white;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid #d1d5db;
+            color: #374151;
+        }
+
+        .btn-outline:hover {
+            background-color: #f9fafb;
+            color: #111827;
+        }
+
+        @media (max-width: 500px) {
+            .result-card { padding: 40px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="result-container">
+    <div class="result-card">
+        <img src="https://www.bscic.com/assets/images/logo.png" alt="BSCIC" style="height: 40px; margin-bottom: 30px; opacity: 0.8;">
+
+        {% if session.passed %}
+            <!-- SUCCESS STATE -->
+            <div class="status-icon text-success">
+                <i class="ri-checkbox-circle-fill"></i>
+            </div>
+            
+            <h2 class="fw-bold mb-2">Examination Passed</h2>
+            <p class="text-muted">Congratulations, you have cleared the qualification exam.</p>
+
+            <div class="score-display">
+                <div class="text-muted small text-uppercase fw-bold mb-1">Final Score</div>
+                <div class="score-value">{{ session.score }} <span class="fs-4 text-muted">/ 15</span></div>
+            </div>
+
+            <div class="next-steps">
+                <h6>Next Steps</h6>
+                <div class="step-item">
+                    <i class="ri-mail-line"></i>
+                    <span>Your <strong>Dashboard Credentials</strong> have been sent to your email.</span>
+                </div>
+                <div class="step-item">
+                    <i class="ri-login-box-line"></i>
+                    <span>Please log in to the BSCIC portal to complete your profile.</span>
+                </div>
+                <div class="step-item">
+                    <i class="ri-calendar-event-line"></i>
+                    <span>You will soon be notified about your <strong>TTA Session</strong> schedule.</span>
+                </div>
+            </div>
+
+            <a href="/auditor/login" class="btn-action">Proceed to Dashboard</a>
+
+        {% else %}
+            <!-- FAILURE STATE -->
+            <div class="status-icon text-danger">
+                <i class="ri-close-circle-fill"></i>
+            </div>
+            
+            <h2 class="fw-bold mb-2">Result: Not Cleared</h2>
+            <p class="text-muted">You did not achieve the required passing score for this attempt.</p>
+
+            <div class="score-display">
+                <div class="text-muted small text-uppercase fw-bold mb-1">Your Score</div>
+                <div class="score-value text-danger">{{ session.score }} <span class="fs-4 text-muted">/ 15</span></div>
+                <div class="small mt-1 text-muted">Required: 11 / 15</div>
+            </div>
+
+            <p class="small text-muted mb-4 px-3">
+                Your application has been put on hold. Please contact the BSCIC Qualification Team regarding your next steps and potential re-test eligibility.
+            </p>
+
+            <a href="mailto:support@bscic.com" class="btn-action btn-outline">Contact Support Team</a>
+        {% endif %}
+
+        <div class="mt-4 pt-2 border-top">
+            <p style="font-size: 0.75rem; color: #9ca3af; margin: 0;">&copy; 2026 BSCIC Certifications. All rights reserved.</p>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

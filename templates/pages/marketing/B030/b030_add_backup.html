@@ -1,0 +1,1178 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/b030.css' %}">
+
+<div class="container-fluid py-4 b030-page">
+    <div class="b030-shell">
+        <div class="b030-topbar">
+            <div>
+                <p class="b030-kicker">B030 Audit Report</p>
+                <h4 class="b030-title">Audit Report</h4>
+            </div>
+            <a href="{% url 'b030_report' %}" class="btn b030-back-btn mb-0"><i class="ri-arrow-left-line"></i> Back to List</a>
+        </div>
+
+        {% if not selected_plan %}
+        <div class="b030-card b030-select-card">
+            <form method="GET" action="">
+                <div class="b030-section-head">
+                    <span class="b030-section-icon"><i class="ri-building-4-line"></i></span>
+                    <div>
+                        <h6>Select Company to Proceed</h6>
+                        <p>Only acknowledged B004 clients are available for B030.</p>
+                    </div>
+                </div>
+                <div class="row align-items-end">
+                    <div class="col-lg-4 col-md-4">
+                        <label for="plan_id" class="form-control-label">Company Name <span class="text-danger">*</span></label>
+                        <select class="form-control b030-control" id="plan_id" name="plan_id" required>
+                            <option value="">-- Select Company --</option>
+                            {% for plan in plans %}
+                                <option value="{{ plan.id }}" data-standard="{{ plan.b001_standard_display|default:'' }}">{{ plan.company_name|default:plan.cpn|default:plan.arn|default:"Unnamed Client" }}{% if plan.cpn and plan.company_name %} ({{ plan.cpn }}){% endif %}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-lg-4 col-md-4 mt-3 mt-md-0">
+                        <label for="selected_standard" class="form-control-label">Standard</label>
+                        <input type="text" class="form-control b030-control" id="selected_standard" value="" readonly>
+                    </div>
+                    <div class="col-lg-2 col-md-2 mt-3 mt-md-0">
+                        <label for="stage" class="form-control-label">Stage</label>
+                        <select class="form-control b030-control" id="stage" name="stage">
+                            <option value="stage_1" {% if selected_stage == "stage_1" %}selected{% endif %}>Stage 1</option>
+                            <option value="stage_2" {% if selected_stage == "stage_2" %}selected{% endif %}>Stage 2</option>
+                        </select>
+                    </div>
+                    <div class="col-lg-2 col-md-2 mt-3 mt-md-0">
+                        <button type="submit" class="btn b030-ai-btn mb-0">Next</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+        {% else %}
+        <form method="POST" action="" class="b030-form">
+            {% csrf_token %}
+            <input type="hidden" name="b004_plan_id" value="{{ selected_plan.id }}">
+
+            <div class="b030-card b030-client-card">
+                <div class="b030-client-title">
+                    <div>
+                        <p class="b030-kicker">Selected B004 Client</p>
+                        <h5>{{ selected_plan.company_name|default:selected_plan.cpn|default:selected_plan.arn|default:"Unnamed Client" }}</h5>
+                    </div>
+                    <a href="{% url 'b030_add' %}" class="btn btn-sm btn-outline-info mb-0">Change Company</a>
+                </div>
+
+                <div class="b030-grid">
+                    <div class="b030-field span-2">
+                        <label>Name of the Client</label>
+                        <input type="text" class="form-control b030-control" name="companyName" value="{{ report.company_name|default:selected_plan.company_name|default:selected_plan.cpn|default:selected_plan.arn }}" readonly required>
+                    </div>
+                    <div class="b030-field span-2">
+                        <label>Standard</label>
+                        <input type="text" class="form-control b030-control" name="source_standard" value="{{ source_standard|default:selected_plan.b001_standard_display|default:selected_plan.ms_standards|default:'' }}" readonly>
+                    </div>
+                    <div class="b030-field">
+                        <label>Stage</label>
+                        <select class="form-control b030-control" name="report_stage">
+                            <option value="stage_1" {% if selected_stage == "stage_1" %}selected{% endif %}>Stage 1</option>
+                            <option value="stage_2" {% if selected_stage == "stage_2" %}selected{% endif %}>Stage 2</option>
+                        </select>
+                    </div>
+                    <div class="b030-field span-2">
+                        <label>Address of HO & Site(s)</label>
+                        <textarea class="form-control b030-control" rows="2" name="address">{{ report.address|default:selected_plan.address|default:"" }}</textarea>
+                    </div>
+                    <div class="b030-field span-2">
+                        <label>Confirmation on temporary site (with Address)</label>
+                        <textarea class="form-control b030-control" rows="2" name="temporary_site">{{ report.temporary_site|default:selected_plan.temporary_sites_to_visit|default:"" }}</textarea>
+                    </div>
+                    <div class="b030-field span-2">
+                        <label>Management System Scope(s)</label>
+                        <textarea class="form-control b030-control" rows="2" name="scope">{{ report.scope|default:selected_plan.audit_scope|default:"" }}</textarea>
+                    </div>
+                    <div class="b030-field">
+                        <label>Client Permanent Number (CPN)</label>
+                        <input type="text" class="form-control b030-control" name="cpn" value="{{ report.cpn|default:selected_plan.cpn|default:'' }}" readonly>
+                    </div>
+                    <div class="b030-field">
+                        <label>Audit Report Number (ARN)</label>
+                        <input type="text" class="form-control b030-control" name="arn" value="{{ report.arn|default:selected_plan.arn|default:'' }}">
+                    </div>
+                    <div class="b030-field">
+                        <label>No. of Employees</label>
+                        <input type="number" class="form-control b030-control" name="no_of_employees" value="{{ report.no_of_employees|default:'' }}">
+                    </div>
+                    <div class="b030-field">
+                        <label>No. of Shifts</label>
+                        <input type="text" class="form-control b030-control" name="no_of_shifts" value="{{ report.no_of_shifts|default:selected_plan.operating_shifts|default:'' }}">
+                    </div>
+                    <div class="b030-field">
+                        <label>Accreditation(s)</label>
+                        <input type="text" class="form-control b030-control" name="accreditations" value="{{ report.accreditations|default:'' }}">
+                    </div>
+                    <div class="b030-field">
+                        <label>Key Contact Personnel Name</label>
+                        <input type="text" class="form-control b030-control" name="key_contact_person" value="{{ report.key_contact_person|default:selected_plan.client_representative|default:'' }}">
+                    </div>
+                    <div class="b030-field">
+                        <label>Audit Start Date</label>
+                        <input type="date" class="form-control b030-control" name="audit_start_date" value="{% if report.audit_start_date %}{{ report.audit_start_date|date:'Y-m-d' }}{% else %}{{ selected_plan.opening_meeting|date:'Y-m-d'|default:'' }}{% endif %}">
+                    </div>
+                    <div class="b030-field">
+                        <label>Audit Completion Date</label>
+                        <input type="date" class="form-control b030-control" name="audit_completion_date" value="{% if report.audit_completion_date %}{{ report.audit_completion_date|date:'Y-m-d' }}{% else %}{{ selected_plan.closing_meeting|date:'Y-m-d'|default:'' }}{% endif %}">
+                    </div>
+                </div>
+
+                <div class="b030-check-row">
+                    <div>
+                        <label>Management Standards audited for this client</label>
+                        <div class="b030-pills">
+                            {% if b030_scheme == "food" %}
+                            <label><input type="checkbox" name="management_standards" value="FSMS" {% if "FSMS" in report.management_standards or "22000" in source_standard or "FSMS" in source_standard %}checked{% endif %}> FSMS</label>
+                            <label><input type="checkbox" name="management_standards" value="HACCP Certification" {% if "HACCP" in report.management_standards or "HACCP" in source_standard %}checked{% endif %}> HACCP Certification</label>
+                            {% else %}
+                            <label><input type="checkbox" name="management_standards" value="QMS" {% if "QMS" in report.management_standards or "QMS" in source_standard %}checked{% endif %}> QMS</label>
+                            <label><input type="checkbox" name="management_standards" value="EMS" {% if "EMS" in report.management_standards or "EMS" in source_standard %}checked{% endif %}> EMS</label>
+                            <label><input type="checkbox" name="management_standards" value="OHSMS" {% if "OHSMS" in report.management_standards or "OHSMS" in source_standard %}checked{% endif %}> OHSMS</label>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div>
+                        <label>Type of audit conducted</label>
+                        <div class="b030-pills">
+                            <label><input type="checkbox" name="audit_type" value="Single" {% if "Single" in report.audit_type %}checked{% endif %}> Single</label>
+                            <label><input type="checkbox" name="audit_type" value="Integrated" {% if "Integrated" in report.audit_type %}checked{% endif %}> Integrated</label>
+                            <label><input type="checkbox" name="audit_type" value="Combined" {% if "Combined" in report.audit_type %}checked{% endif %}> Combined</label>
+                            <label><input type="checkbox" name="audit_type" value="Joint" {% if "Joint" in report.audit_type %}checked{% endif %}> Joint</label>
+                        </div>
+                    </div>
+                </div>
+                {% if b030_scheme == "food" %}
+                <div class="b030-grid mt-3">
+                    <div class="b030-field span-2">
+                        <label>Company's Key Documented Information Reference (including regulatory/statutory requirement)</label>
+                        <textarea class="form-control b030-control" rows="7" name="company_key_documented_information_reference"></textarea>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="b030-card">
+                <div class="b030-section-head">
+                    <span class="b030-section-icon"><i class="ri-user-follow-line"></i></span>
+                    <div>
+                        <h6>Contact Personnel & Auditees</h6>
+                        <p>Opening and closing meeting attendance confirmation.</p>
+                    </div>
+                </div>
+                <div class="table-responsive b030-table-wrap">
+                    <table class="table table-bordered b030-table" id="auditeesTable">
+                        <thead>
+                            <tr>
+                                <th>Sr. No.</th>
+                                <th>Name</th>
+                                <th>Department</th>
+                                <th>Designation</th>
+                                <th>Opening Meeting</th>
+                                <th>Closing Meeting</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if report and report.auditees.all %}
+                            {% for auditee in report.auditees.all %}
+                            <tr>
+                                <td class="b030-row-no">{{ forloop.counter }}</td>
+                                <td><input type="text" class="form-control form-control-sm" name="auditee_name[]" value="{{ auditee.name }}"></td>
+                                <td><input type="text" class="form-control form-control-sm" name="auditee_dept[]" value="{{ auditee.department }}"></td>
+                                <td><input type="text" class="form-control form-control-sm" name="auditee_desig[]" value="{{ auditee.designation }}"></td>
+                                <td>
+                                    <select class="form-control form-control-sm" name="auditee_open[]">
+                                        <option value="Y" {% if auditee.opening_meeting == "Y" %}selected{% endif %}>Y</option>
+                                        <option value="N" {% if auditee.opening_meeting == "N" %}selected{% endif %}>N</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <select class="form-control form-control-sm" name="auditee_close[]">
+                                        <option value="Y" {% if auditee.closing_meeting == "Y" %}selected{% endif %}>Y</option>
+                                        <option value="N" {% if auditee.closing_meeting == "N" %}selected{% endif %}>N</option>
+                                    </select>
+                                </td>
+                                <td><button type="button" class="btn btn-sm btn-outline-danger mb-0" onclick="removeB030Row(this)">Remove</button></td>
+                            </tr>
+                            {% endfor %}
+                            {% else %}
+                            <tr>
+                                <td class="b030-row-no">1</td>
+                                <td><input type="text" class="form-control form-control-sm" name="auditee_name[]"></td>
+                                <td><input type="text" class="form-control form-control-sm" name="auditee_dept[]"></td>
+                                <td><input type="text" class="form-control form-control-sm" name="auditee_desig[]"></td>
+                                <td>
+                                    <select class="form-control form-control-sm" name="auditee_open[]">
+                                        <option value="Y">Y</option>
+                                        <option value="N">N</option>
+                                    </select>
+                                </td>
+                                <td>
+                                    <select class="form-control form-control-sm" name="auditee_close[]">
+                                        <option value="Y">Y</option>
+                                        <option value="N">N</option>
+                                    </select>
+                                </td>
+                                <td><button type="button" class="btn btn-sm btn-outline-danger mb-0" onclick="removeB030Row(this)">Remove</button></td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-primary mt-3" onclick="addAuditeeRow()">+ Add Auditee</button>
+                {% if b030_scheme == "food" %}
+                <p class="b030-note mt-3 mb-0">
+                    Please add more rows if required*<br>
+                    <span>Note: The attendance of FSTL/HACCP Team Leader is mandatory.</span>
+                </p>
+                {% endif %}
+            </div>
+
+            <div class="b030-card">
+                <div class="b030-section-head">
+                    <span class="b030-section-icon"><i class="ri-team-line"></i></span>
+                    <div>
+                        <h6>Audit Team</h6>
+                        <p>{% if b030_scheme == "food" %}Team members, food chain subcategory code and man-days.{% else %}Team members, IAF/NACE codes and man-days.{% endif %}</p>
+                    </div>
+                </div>
+                <div class="b030-grid">
+                    <div class="b030-field">
+                        <label>Team Leader</label>
+                        <input type="text" class="form-control b030-control" name="team_leader" value="{{ report.team_leader|default:selected_plan.team_leader|default:'' }}">
+                    </div>
+                    <div class="b030-field">
+                        <label>{% if b030_scheme == "food" %}Applicable Food Chain Subcategory Code{% else %}Applicable IAF & NACE Code(s){% endif %}</label>
+                        <input type="text" class="form-control b030-control" name="applicable_iaf_nace_codes" value="{{ report.applicable_iaf_nace_codes|default:'' }}">
+                    </div>
+                    <div class="b030-field">
+                        <label>Co-Auditor(s)</label>
+                        <textarea class="form-control b030-control" rows="2" name="co_auditors">{{ report.co_auditors|default:selected_plan.co_auditors|default:"" }}</textarea>
+                    </div>
+                    <div class="b030-field">
+                        <label>Technical Expert (if any) *</label>
+                        <textarea class="form-control b030-control" rows="2" name="technical_experts">{{ report.technical_experts|default:selected_plan.technical_expert|default:"" }}</textarea>
+                    </div>
+                    <div class="b030-field">
+                        <label>Audit Observer (if any) <small>Also mention role of Observer</small></label>
+                        <textarea class="form-control b030-control" rows="2" name="audit_observers">{{ report.audit_observers|default:selected_plan.audit_observer|default:"" }}</textarea>
+                    </div>
+                    <div class="b030-field">
+                        <label>Man Day(s)</label>
+                        <input type="number" step="0.01" class="form-control b030-control" name="audit_man_days" value="{{ report.audit_man_days|default:selected_plan.audit_plan_man_day|default:'' }}">
+                    </div>
+                </div>
+            </div>
+
+            <div class="b030-card">
+                <div class="b030-section-head">
+                    <span class="b030-section-icon"><i class="ri-file-list-3-line"></i></span>
+                    <div>
+                        <h6>Audit Criteria & Objective</h6>
+                        <p>Stage-1 audit basis and objective details.</p>
+                    </div>
+                </div>
+                {% if b030_scheme == "food" %}
+                <div class="b030-grid">
+                    <div class="b030-field span-2">
+                        <label>Audit Criteria</label>
+                        <textarea class="form-control b030-control" rows="4" name="audit_criteria">{{ report.audit_criteria|default:"Relevant Standards Requirements and documentation of the management system developed by the client.\nRequirement of Organization's procedures & documented information in line with the respective standards.\nApplicable relevant legal & other requirements." }}</textarea>
+                    </div>
+                    <div class="b030-field span-2">
+                        <label>Audit Objective</label>
+                        <textarea class="form-control b030-control" rows="16" name="audit_objective">{{ report.audit_objective|default:"Stage 1 Audit:\nThe objectives of stage 1 are to provide a focus for the planning of stage 2 of the initial audit by gaining an understanding of the organization's FSMS and the organization's state of preparedness for stage 2 by reviewing the extent to which:\n- the organization has identified PRPs that are appropriate to the business (e.g. regulatory, statutory, customer and certification scheme requirements);\n- the FSMS includes adequate processes and methods for the identification and assessment of the organization's food safety hazards, and subsequent selection and categorization of control measures (combinations);\n- the FSMS includes adequate processes and methods for the identification and implementation of relevant food safety legislation;\n- the FSMS is designed to achieve the organization's food safety policy;\n- the client's specific conditions and engagement with the client's team indicate readiness for stage 2;\n- the FSMS implementation programme justifies proceeding to stage 2;\n- the validation of control measures, verification of activities and improvement programmes conform to the requirements of the FSMS standard;\n- the FSMS documents and arrangements are in place to communicate internally and with relevant suppliers, customers and interested parties;\n- there is any additional documentation which needs to be reviewed and/or information which needs to be obtained in advance.\n- Gather essential information regarding the scope of the management system, including:\n  - The client's site(s);\n  - Processes and equipment utilized.\n- Review the resource allocation for stage 2 and finalize the details of stage 2 with the client.\n- Gain a thorough understanding of the client's management system and site operations in relation to the management system standard or other normative document to effectively plan stage 2.\n- Assess whether internal audits and management reviews are being planned, conducted, and ensure that the level of management system implementation confirms the client's readiness for stage 2." }}</textarea>
+                    </div>
+                </div>
+                {% else %}
+                <input type="hidden" name="audit_criteria" value="{{ report.audit_criteria|default:"Relevant ISO Standards Requirements and documentation of the management system developed by the client. Requirement of Organization's procedures & documented information in line with the respective standards. Applicable relevant legal & other requirements." }}">
+                <input type="hidden" name="audit_objective" value="{{ report.audit_objective|default:"Stage 1 Audit: Is to evaluate the effectiveness of the organization's implemented management system for the below criteria covering the following: review the client's management system documented information; assess the client's specific conditions and engage in discussions with the client's team to evaluate their readiness for stage 2; review the client's status and comprehension of the standard's requirements, particularly in relation to identifying key performance indicators or significant aspects, processes, objectives, and the functioning of the management system; gather essential information regarding the scope of the management system including the client's site(s), processes and equipment utilized, levels of controls established especially for multisite clients, and applicable statutory and regulatory requirements; review the resource allocation for stage 2 and finalize the details of stage 2 with the client; gain a thorough understanding of the client's management system and site operations in relation to the management system standard or other normative document to effectively plan for stage 2; assess whether internal audits and management reviews are being planned and conducted, and ensure that the level of management system implementation confirms the client's readiness for stage 2." }}">
+                <div class="b030-fixed-report">
+                    <div class="b030-fixed-row">
+                        <div class="b030-fixed-title">Audit Criteria</div>
+                        <div class="b030-fixed-body">
+                            <ul class="b030-check-list">
+                                <li>Relevant ISO Standards Requirements and documentation of the management system developed by the client</li>
+                                <li>Requirement of Organization's procedures &amp; documented information in line with the respective standards.</li>
+                                <li>Applicable relevant legal &amp; other requirements.</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="b030-fixed-row">
+                        <div class="b030-fixed-title">Audit Objective</div>
+                        <div class="b030-fixed-body">
+                            <strong class="b030-objective-title">Stage 1 Audit:</strong>
+                            <p class="b030-objective-lead">Is to evaluate the effectiveness of the organization's implemented management system for the below criteria covering the following:</p>
+                            <ul class="b030-check-list">
+                                <li>review the client's management system documented information</li>
+                                <li>Assess the client's specific conditions and engage in discussions with the client's team to evaluate their readiness for stage 2</li>
+                                <li>Review the client's status and comprehension of the standard's requirements, particularly in relation to identifying key performance indicators or significant aspects, processes, objectives, and the functioning of the management system</li>
+                                <li>
+                                    Gather essential information regarding the scope of the management system, including:
+                                    <ul class="b030-sub-list">
+                                        <li>The client's site(s)</li>
+                                        <li>Processes and equipment utilized</li>
+                                        <li>Levels of controls established, especially for multisite clients</li>
+                                        <li>Applicable statutory and regulatory requirements</li>
+                                    </ul>
+                                </li>
+                                <li>Review the resource allocation for stage 2 and finalize the details of stage 2 with the client</li>
+                                <li>Gain a thorough understanding of the client's management system and site operations in relation to the management system standard or other normative document to effectively plan for stage 2</li>
+                                <li>Assess whether internal audits and management reviews are being planned and conducted, and ensure that the level of management system implementation confirms the client's readiness for stage 2</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="b030-card">
+                <div class="b030-section-head">
+                    <span class="b030-section-icon"><i class="ri-chat-check-line"></i></span>
+                    <div>
+                        <h6>Please Comment On Below</h6>
+                        <p>Deviation, change and audit programme issue comments.</p>
+                    </div>
+                </div>
+                <div class="b030-grid">
+                    <div class="b030-field span-2">
+                        <label>Changes to the audit objectives, audit scope or audit criteria {% if b030_scheme == "food" %}(e.g. physical location, organizational units, activities and processes), if any{% else %}, if any{% endif %}</label>
+                        <textarea class="form-control b030-control" rows="2" name="changes_to_audit_objectives_scope_criteria">{{ report.changes_to_audit_objectives_scope_criteria|default:"" }}</textarea>
+                    </div>
+                    <div class="b030-field span-2">
+                        <label>Any deviation from audit plan and their reasons {% if b030_scheme == "food" %}(if yes, please justify){% endif %}</label>
+                        <textarea class="form-control b030-control" rows="2" name="audit_plan_deviation_reason">{{ report.audit_plan_deviation_reason|default:"" }}</textarea>
+                    </div>
+                    <div class="b030-field span-2">
+                        <label>Reason of Audit Time Deviation / Termination, if any</label>
+                        <textarea class="form-control b030-control" rows="{% if b030_scheme == "food" %}3{% else %}2{% endif %}" name="audit_time_deviation_termination_reason" placeholder="{% if b030_scheme == "food" %}Upon any adverse conditions faced during the audit (e.g. any unresolved issue, client's unwillingness to continue the audit, power outage, natural calamity, traffic, health issue etc.){% endif %}">{{ report.audit_time_deviation_termination_reason|default:"" }}</textarea>
+                    </div>
+                    <div class="b030-field span-2">
+                        <label>State significant issues impacting on the audit programme, if any</label>
+                        <textarea class="form-control b030-control" rows="2" name="audit_programme_significant_issues">{{ report.audit_programme_significant_issues|default:"" }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="b030-card">
+                <div class="b030-section-head">
+                    <span class="b030-section-icon"><i class="ri-survey-line"></i></span>
+                    <div>
+                        <h6>{% if b030_scheme == "food" %}Stage-1 Report Summary{% else %}Stage-1 Report Summary{% endif %}</h6>
+                        <p>{% if b030_scheme == "food" %}Areas assessed, audit conclusion and site visit summary.{% else %}Assessed areas, conclusion, site visit and QMS non-applicability.{% endif %}</p>
+                    </div>
+                </div>
+                <div class="b030-grid">
+                    <div class="b030-field span-2">
+                        <label>Areas Assessed</label>
+                        <textarea class="form-control b030-control" rows="3" name="areas_assessed">{{ report.areas_assessed|default:"" }}</textarea>
+                    </div>
+                    <div class="b030-field span-2">
+                        <label>Audit Conclusion / Summary & Appropriateness of the Certification Scope</label>
+                        <textarea class="form-control b030-control" rows="4" name="audit_conclusion_summary">{{ report.audit_conclusion_summary|default:"" }}</textarea>
+                        {% if b030_scheme == "food" %}
+                        <p class="b030-disclaimer mb-0">*Disclaimer - Auditing & its conclusion is based on a sampling process of the available information*</p>
+                        {% endif %}
+                    </div>
+                    <div class="b030-field {% if b030_scheme == "food" %}span-2{% endif %}">
+                        <label>Summary of Site Visit</label>
+                        <textarea class="form-control b030-control" rows="3" name="site_visit_summary">{{ report.site_visit_summary|default:"" }}</textarea>
+                    </div>
+                    {% if b030_scheme != "food" %}
+                    <div class="b030-field">
+                        <label>Non-applicability of requirements with suitable justification</label>
+                        <textarea class="form-control b030-control" rows="3" name="non_applicability_justification">{{ report.non_applicability_justification|default:"" }}</textarea>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="b030-card">
+                <div class="b030-section-head">
+                    <span class="b030-section-icon"><i class="ri-bar-chart-box-line"></i></span>
+                    <div>
+                        <h6>Integration Table Confirmation</h6>
+                        <p>Auditor rating for integrated management system points.</p>
+                    </div>
+                </div>
+                {% if b030_scheme == "food" %}
+                <div class="b030-applicability-row mb-2">
+                    <label><span>Applicable</span> <input type="checkbox" name="integration_applicable" value="applicable"></label>
+                    <label><span>Not Applicable</span> <input type="checkbox" name="integration_applicable" value="not_applicable"></label>
+                </div>
+                {% endif %}
+                <div class="table-responsive b030-table-wrap">
+                    <table class="table table-bordered b030-table">
+                        <thead>
+                            <tr>
+                                <th>Integrated management system points</th>
+                                <th class="b030-rating-col">Auditor's Rating</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for point in integration_points %}
+                            <tr>
+                                <td>
+                                    {{ point.point }}
+                                    <input type="hidden" name="integration_point[]" value="{{ point.point }}">
+                                </td>
+                                <td><input type="number" class="form-control form-control-sm" name="integration_rating[]" value="{{ point.rating }}"></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            {% if b030_scheme != "food" %}
+            <div class="b030-card">
+                <div class="b030-section-head">
+                    <span class="b030-section-icon"><i class="ri-search-eye-line"></i></span>
+                    <div>
+                        <h6>Audit Findings</h6>
+                        <p>Positive points and area of concern identified during audit.</p>
+                    </div>
+                </div>
+                <div class="b030-grid">
+                    <div class="b030-field span-2">
+                        <label>Positive Points</label>
+                        <textarea class="form-control b030-control" rows="3" name="positive_points">{{ report.positive_points|default:"" }}</textarea>
+                    </div>
+                    <div class="b030-field span-2">
+                        <label>Area of Concern(s)</label>
+                        <textarea class="form-control b030-control" rows="3" name="areas_of_concern">{{ report.areas_of_concern|default:"" }}</textarea>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if b030_scheme == "food" %}
+            <div class="b030-card">
+                <div class="b030-section-head">
+                    <span class="b030-section-icon"><i class="ri-search-eye-line"></i></span>
+                    <div>
+                        <h6>Audit Findings</h6>
+                        <p>Positive points and area of concern identified during audit.</p>
+                    </div>
+                </div>
+                <div class="b030-grid">
+                    <div class="b030-field span-2">
+                        <label>Positive Points</label>
+                        <textarea class="form-control b030-control" rows="3" name="positive_points">{{ report.positive_points|default:"" }}</textarea>
+                    </div>
+                    <div class="b030-field span-2">
+                        <label>Area of Concern(s)</label>
+                        <textarea class="form-control b030-control" rows="3" name="areas_of_concern">{{ report.areas_of_concern|default:"" }}</textarea>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="b030-card">
+                <div class="b030-section-head">
+                    <span class="b030-section-icon"><i class="ri-checkbox-circle-line"></i></span>
+                    <div>
+                        <h6>CONFIRMATION</h6>
+                        <p>Audit objective/criteria confirmation and other shift records.</p>
+                    </div>
+                </div>
+                <div class="b030-grid">
+                    <div class="b030-field span-2">
+                        <label>Provide confirmation on accomplishment of Audit Criteria and Audit Objective</label>
+                        <textarea class="form-control b030-control" rows="2" name="audit_criteria_objective_confirmation">{{ report.audit_criteria_objective_confirmation|default:"" }}</textarea>
+                    </div>
+                    <div class="b030-field span-2">
+                        <label>Audit of Other Shifts or Review of Other Shift Records</label>
+                        <textarea class="form-control b030-control" rows="2" name="other_shift_audit_records">{{ report.other_shift_audit_records|default:"" }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            {% if b030_scheme != "food" %}
+            <div class="b030-card">
+                <div class="b030-section-head">
+                    <span class="b030-section-icon"><i class="ri-checkbox-circle-line"></i></span>
+                    <div>
+                        <h6>RECOMMENDATION FOR STAGE-2 AUDIT <small>(To be ticked by Lead Auditor)</small></h6>
+                        <p>Recommendation decision and auditor reason.</p>
+                    </div>
+                </div>
+                <div class="b030-recommendation-list">
+                    <label>
+                        <input type="radio" name="recommendation_decision" value="recommended_stage_2" {% if report.recommendation_decision == "recommended_stage_2" %}checked{% endif %}>
+                        <span>Congratulations! we are pleased to inform you that your organization is being recommended for Stage 2 Audit for applied standard and scope, subject to closure of area of concern(s) (If any).</span>
+                    </label>
+                    <label>
+                        <input type="radio" name="recommendation_decision" value="repeat_stage_1" {% if report.recommendation_decision == "repeat_stage_1" %}checked{% endif %}>
+                        <span>If any significant changes which would impact the management system occur, we will consider to repeat all or part of Stage 1 audit conducted.</span>
+                    </label>
+                    <div class="b030-field mt-2">
+                        <label>Reason (Auditor to specify)</label>
+                        <textarea class="form-control b030-control" rows="2" name="recommendation_notes">{{ report.recommendation_notes|default:"" }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="b030-fixed-note-card">
+                <div class="b030-fixed-note-title">Applicable in case of Multi Site Organizations Only</div>
+                <div class="b030-fixed-note-body">
+                    In case of Multi Site, where Non-Conformities are found at any individual site, investigation shall take place to determine whether the other sites may be affected. Therefore, BSCIC shall require the organization to review the nonconformities to determine whether or not they indicate an overall system deficiency applicable to other sites. If they are found to do so, corrective action shall be performed and verified both at the central function and at the individual affected sites. If they are found not to do so, the organization shall be able to demonstrate to BSCIC the justification for limiting its follow-up corrective action.
+                    <br>
+                    BSCIC shall require evidence of these actions and may increase the sampling frequency and/or the size of sample until it is satisfied that control is re-established.
+                    <br>
+                    If any site has a major nonconformity, certification shall be denied to the whole multi-site organization of listed sites pending satisfactory corrective action.
+                    <br><br>
+                    Subsequently this Audit Report Pack along with your satisfactory Corrective Action Plan and objective evidences (if applicable) shall be reviewed independently with BSCIC. Once the recommendations are found as sound, BSCIC will be pleased to issue a Certificate of Registration. This will come along with the BSCIC Logo and Accreditation Mark. The conditions for use of BSCIC Logo and Accreditation Mark have been stipulated and the same will be provided to you.
+                    <br>
+                    Where nonconformity poses an immediate threat to Occupational Health &amp; Safety, BSCIC will take an appropriate and immediate response (e.g., Suspension of the audit until the risk is removed or significantly reduced).
+                </div>
+            </div>
+            {% endif %}
+
+            {% if b030_scheme == "food" %}
+            <div class="b030-card">
+                <div class="b030-section-head">
+                    <span class="b030-section-icon"><i class="ri-checkbox-circle-line"></i></span>
+                    <div>
+                        <h6>Recommendation for Stage-2 Audit <small>(To be ticked by Lead Auditor)</small></h6>
+                        <p>Recommendation decision and auditor reason.</p>
+                    </div>
+                </div>
+                <div class="b030-recommendation-list">
+                    <label>
+                        <input type="radio" name="recommendation_decision" value="recommended_stage_2" {% if report.recommendation_decision == "recommended_stage_2" %}checked{% endif %}>
+                        <span>Congratulations! We are pleased to inform you that your organization is being recommended for Stage 2 Audit for applied standard and scope, subject to closure of area of concern(s) (if any).</span>
+                    </label>
+                    <label>
+                        <input type="radio" name="recommendation_decision" value="repeat_stage_1" {% if report.recommendation_decision == "repeat_stage_1" %}checked{% endif %}>
+                        <span>If any significant changes which would impact the management system occur, we will consider to repeat all or part of Stage 1 audit conducted.</span>
+                    </label>
+                    <div class="b030-field mt-2">
+                        <label>Reason (Auditor to specify)</label>
+                        <textarea class="form-control b030-control" rows="2" name="recommendation_notes">{{ report.recommendation_notes|default:"" }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="b030-card">
+                <div class="b030-section-head">
+                    <span class="b030-section-icon"><i class="ri-building-line"></i></span>
+                    <div>
+                        <h6>Applicable in case of Multi Site Organizations Only</h6>
+                        <p>Multi-site nonconformity and corrective action note.</p>
+                    </div>
+                </div>
+                <div class="b030-static-note">
+                    In case of Multi Site, where Non-Conformities are found at any individual site, investigation shall take place to determine whether the other sites may be affected. Therefore, BSCIC shall require the organization to review the nonconformities to determine whether or not they indicate an overall system deficiency applicable to other sites. If they are found to do so, corrective action shall be performed and verified both at the central function and at the individual affected sites. If they are found not to do so, the organization shall be able to demonstrate to BSCIC the justification for limiting its follow-up corrective action. BSCIC shall require evidence of these actions and may increase the sampling frequency and/or the size of sample until it is satisfied that control is re-established.
+                    <br><br>
+                    If any site has a major nonconformity, certification shall be denied to the whole multi-site organization of listed sites pending satisfactory corrective action.
+                    <br><br>
+                    Subsequently this Audit Report Pack along with your satisfactory Corrective Action Plan and objective evidences (if applicable) shall be reviewed independently within BSCIC. Once the recommendations are found as sound, BSCIC will be pleased to issue a Certificate of Registration.
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="b030-card">
+                <div class="b030-section-head">
+                    <span class="b030-section-icon"><i class="ri-map-pin-line"></i></span>
+                    <div>
+                        <h6>{% if b030_scheme == "food" %}Details of Additional Locations and Activities for Certification (if applicable){% else %}Details of Additional Locations and Activities for certification (If applicable){% endif %}</h6>
+                        <p>{% if b030_scheme == "food" %}Location and activity details for certification.{% else %}Capture site/location activities assessed during Stage-1.{% endif %}</p>
+                    </div>
+                </div>
+                <div class="table-responsive b030-table-wrap">
+                    <table class="table table-bordered b030-table" id="locationTable">
+                        <thead>
+                            <tr>
+                                <th>Location</th>
+                                <th>Activity</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if location_rows %}
+                            {% for row in location_rows %}
+                            <tr>
+                                <td><input type="text" class="form-control form-control-sm" name="location_name[]" value="{{ row.name }}"></td>
+                                <td><textarea class="form-control form-control-sm" rows="2" name="location_activity[]">{{ row.activity }}</textarea></td>
+                                <td><button type="button" class="btn btn-sm btn-outline-danger mb-0" onclick="removeB030Row(this)">Remove</button></td>
+                            </tr>
+                            {% endfor %}
+                            {% else %}
+                            <tr>
+                                <td><input type="text" class="form-control form-control-sm" name="location_name[]" value="Location 1"></td>
+                                <td><textarea class="form-control form-control-sm" rows="2" name="location_activity[]"></textarea></td>
+                                <td><button type="button" class="btn btn-sm btn-outline-danger mb-0" onclick="removeB030Row(this)">Remove</button></td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-primary mt-3" onclick="addLocationRow()">+ Add Location</button>
+                {% if b030_scheme == "food" %}
+                <p class="b030-note mt-2 mb-0">*Add Rows for more</p>
+                {% endif %}
+            </div>
+
+            {% if b030_scheme != "food" %}
+            <div class="b030-acceptance-block">
+                <div class="b030-acceptance-title">DECLARATION OF NON-CONFLICT OF INTEREST</div>
+                <div class="b030-acceptance-body">
+                    I confirm that I/Our Team have no COI (Personal or Professional) with M/S {{ report.company_name|default:selected_plan.company_name|default:selected_plan.cpn|default:selected_plan.arn|default:"" }} other than activities conducted under the direction of BSCIC in the last 2 years.
+                </div>
+                <div class="b030-acceptance-title">BSCIC Audit Report Acceptance</div>
+                <div class="b030-acceptance-body">
+                    The onsite Audit of M/S {{ report.company_name|default:selected_plan.company_name|default:selected_plan.cpn|default:selected_plan.arn|default:"" }} was completed.
+                    <br><br>
+                    BSCIC through its Team Leader / Lead Auditor confirms the Confidentiality of the information received, Observed and Reported by the Team BSCIC.
+                    <br><br>
+                    Team Leader / Lead Auditor by signing this sheet confirm the Non-Conflict of Interests with the Organization. This report and its full contents are completely understood and accepted.
+                    <br><br>
+                    Please sign below confirming acceptance of the Audit report's contents
+                </div>
+                <table class="b030-acceptance-table">
+                    <tr>
+                        <th>Audit Report Number (ARN)</th>
+                        <td><input type="text" class="form-control b030-control" name="final_arn" value="{{ report.arn|default:selected_plan.arn|default:'' }}"></td>
+                    </tr>
+                    <tr>
+                        <th>Report Finalized by - Team Leader (LA)</th>
+                        <td><input type="text" class="form-control b030-control" name="report_finalized_by" value="{{ report.report_finalized_by|default:selected_plan.team_leader|default:'' }}"></td>
+                    </tr>
+                    <tr>
+                        <th>Dated</th>
+                        <td><input type="date" class="form-control b030-control" name="report_finalized_date" value="{% if report.report_finalized_date %}{{ report.report_finalized_date|date:'Y-m-d' }}{% endif %}"></td>
+                    </tr>
+                </table>
+            </div>
+            {% endif %}
+
+            {% if b030_scheme != "food" %}
+            <div class="b030-qeo-instructions">
+                <strong>INSTRUCTIONS:</strong><br>
+                Table 1 is mandatory for all scheme audit reports (either single standard or integrated);<br>
+                additionally, below tables are required to be filled as per standard:<br>
+                Table 2 is mandatory for QMS<br>
+                Table 3 is mandatory for EMS<br>
+                Table 4 is mandatory for OHSMS
+            </div>
+            {% endif %}
+
+            {% if b030_scheme != "food" %}
+            <div class="b030-card">
+                <div class="b030-section-head">
+                    <span class="b030-section-icon"><i class="ri-clipboard-line"></i></span>
+                    <div>
+                        <h6>Audit Trail Evidence</h6>
+                        <p>Table 1 - Audit of common clauses for QMS, EMS &amp; OHSMS.</p>
+                    </div>
+                </div>
+                <h6 class="b030-qeo-table-number">TABLE - 1</h6>
+                <div class="table-responsive b030-table-wrap b030-qeo-table-wrap">
+                    <table class="table table-bordered b030-table b030-wide-table b030-qeo-audit-table">
+                        <thead>
+                            <tr>
+                                <th colspan="3" class="b030-qeo-table-title">AUDIT OF COMMON CLAUSES FOR QMS, EMS &amp; OHSMS</th>
+                            </tr>
+                            <tr>
+                                <th>REQUIREMENT</th>
+                                <th>Auditor's Notes of Objective<br>Evidences / Finding Reference</th>
+                                <th class="b030-status-col">C / AOC / Obs.</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in common_audit_trail %}
+                            {% if item.type == "section" %}
+                            <tr>
+                                <td colspan="3" class="b030-qeo-clause-section">{{ item.title }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td class="b030-qeo-requirement">
+                                    <div class="b030-qeo-requirement-text">{{ item.requirement|linebreaksbr }}</div>
+                                    <input type="hidden" name="common_requirement[]" value="{{ item.requirement }}">
+                                </td>
+                                <td><textarea class="form-control form-control-sm" rows="4" name="common_notes[]">{{ item.auditor_notes }}</textarea></td>
+                                <td>
+                                    <select class="form-control form-control-sm" name="common_result[]">
+                                        <option value="">Select</option>
+                                        <option value="C" {% if item.result == "C" %}selected{% endif %}>C</option>
+                                        <option value="AOC" {% if item.result == "AOC" %}selected{% endif %}>AOC</option>
+                                        <option value="Obs." {% if item.result == "Obs." %}selected{% endif %}>Obs.</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="b030-card">
+                <div class="b030-section-head">
+                    <span class="b030-section-icon"><i class="ri-clipboard-line"></i></span>
+                    <div>
+                        <h6>Audit Trail Evidence</h6>
+                        <p>Table 2 - Audit of clauses for QMS.</p>
+                    </div>
+                </div>
+                <h6 class="b030-qeo-table-number">TABLE - 2</h6>
+                <div class="table-responsive b030-table-wrap b030-qeo-table-wrap">
+                    <table class="table table-bordered b030-table b030-wide-table b030-qeo-audit-table">
+                        <thead>
+                            <tr>
+                                <th colspan="3" class="b030-qeo-table-title">AUDIT OF CLAUSES FOR QMS</th>
+                            </tr>
+                            <tr>
+                                <th>REQUIREMENT</th>
+                                <th>Auditor's Notes of Objective<br>Evidences / Finding Reference</th>
+                                <th class="b030-status-col">C / AOC / Obs.</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in qms_audit_trail %}
+                            {% if item.type == "section" %}
+                            <tr>
+                                <td colspan="3" class="b030-qeo-clause-section">{{ item.title }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td class="b030-qeo-requirement">
+                                    <div class="b030-qeo-requirement-text">{{ item.requirement|linebreaksbr }}</div>
+                                    <input type="hidden" name="qms_requirement[]" value="{{ item.requirement }}">
+                                </td>
+                                <td><textarea class="form-control form-control-sm" rows="4" name="qms_notes[]">{{ item.auditor_notes }}</textarea></td>
+                                <td>
+                                    <select class="form-control form-control-sm" name="qms_result[]">
+                                        <option value="">Select</option>
+                                        <option value="C" {% if item.result == "C" %}selected{% endif %}>C</option>
+                                        <option value="AOC" {% if item.result == "AOC" %}selected{% endif %}>AOC</option>
+                                        <option value="Obs." {% if item.result == "Obs." %}selected{% endif %}>Obs.</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="b030-card">
+                <div class="b030-section-head">
+                    <span class="b030-section-icon"><i class="ri-clipboard-line"></i></span>
+                    <div>
+                        <h6>Audit Trail Evidence</h6>
+                        <p>Table 3 - Audit of clauses explicitly for EMS (ISO 14001:2015).</p>
+                    </div>
+                </div>
+                <h6 class="b030-qeo-table-number">TABLE - 3</h6>
+                <div class="table-responsive b030-table-wrap b030-qeo-table-wrap">
+                    <table class="table table-bordered b030-table b030-wide-table b030-qeo-audit-table">
+                        <thead>
+                            <tr>
+                                <th colspan="3" class="b030-qeo-table-title">AUDIT OF CLAUSES EXPLICITLY FOR ISO 14001:2015</th>
+                            </tr>
+                            <tr>
+                                <th>REQUIREMENT</th>
+                                <th>Auditor's Notes of Objective Evidences / Finding Reference</th>
+                                <th class="b030-status-col">C/ AOC/ Obs.</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in ems_audit_trail %}
+                            {% if item.type == "section" %}
+                            <tr>
+                                <td colspan="3" class="b030-qeo-clause-section">{{ item.title }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td class="b030-qeo-requirement">
+                                    <div class="b030-qeo-requirement-text">{{ item.requirement|linebreaksbr }}</div>
+                                    <input type="hidden" name="ems_requirement[]" value="{{ item.requirement }}">
+                                </td>
+                                <td><textarea class="form-control form-control-sm" rows="4" name="ems_notes[]">{{ item.auditor_notes }}</textarea></td>
+                                <td>
+                                    <select class="form-control form-control-sm" name="ems_result[]">
+                                        <option value="">Select</option>
+                                        <option value="C" {% if item.result == "C" %}selected{% endif %}>C</option>
+                                        <option value="AOC" {% if item.result == "AOC" %}selected{% endif %}>AOC</option>
+                                        <option value="Obs." {% if item.result == "Obs." %}selected{% endif %}>Obs.</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="b030-card">
+                <div class="b030-section-head">
+                    <span class="b030-section-icon"><i class="ri-clipboard-line"></i></span>
+                    <div>
+                        <h6>Audit Trail Evidence</h6>
+                        <p>Table 4 - Audit of clauses explicitly for ISO 45001:2018.</p>
+                    </div>
+                </div>
+                <h6 class="b030-qeo-table-number">TABLE - 4</h6>
+                <div class="table-responsive b030-table-wrap b030-qeo-table-wrap">
+                    <table class="table table-bordered b030-table b030-wide-table b030-qeo-audit-table">
+                        <thead>
+                            <tr>
+                                <th colspan="3" class="b030-qeo-table-title">AUDIT OF CLAUSES EXPLICITLY FOR ISO 45001:2018</th>
+                            </tr>
+                            <tr>
+                                <th>REQUIREMENT</th>
+                                <th>Auditor's Notes of Objective Evidences / Finding Reference</th>
+                                <th class="b030-status-col">C/ AOC/ Obs.</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in ohsms_audit_trail %}
+                            {% if item.type == "section" %}
+                            <tr>
+                                <td colspan="3" class="b030-qeo-clause-section">{{ item.title }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td class="b030-qeo-requirement">
+                                    <div class="b030-qeo-requirement-text">{{ item.requirement|linebreaksbr }}</div>
+                                    <input type="hidden" name="ohsms_requirement[]" value="{{ item.requirement }}">
+                                </td>
+                                <td><textarea class="form-control form-control-sm" rows="4" name="ohsms_notes[]">{{ item.auditor_notes }}</textarea></td>
+                                <td>
+                                    <select class="form-control form-control-sm" name="ohsms_result[]">
+                                        <option value="">Select</option>
+                                        <option value="C" {% if item.result == "C" %}selected{% endif %}>C</option>
+                                        <option value="AOC" {% if item.result == "AOC" %}selected{% endif %}>AOC</option>
+                                        <option value="Obs." {% if item.result == "Obs." %}selected{% endif %}>Obs.</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="b030-card">
+                <div class="b030-section-head">
+                    <span class="b030-section-icon"><i class="ri-search-eye-line"></i></span>
+                    <div>
+                        <h6>OTHER REQUIREMENTS FOR STAGE 2 AUDIT READINESS CONFIRMATION</h6>
+                        <p>Checklist from the Stage-1 B030 report.</p>
+                    </div>
+                </div>
+                <div class="table-responsive b030-table-wrap">
+                    <table class="table table-bordered b030-table" style="table-layout: fixed; width: 100%;">
+                        <colgroup>
+                            <col style="width: 40%;">
+                            <col style="width: 60%;">
+                        </colgroup>
+                        <tbody>
+                            {% for point in stage1_review_points %}
+                            <tr>
+                                <td style="background-color: #bcd4e6; white-space: normal; word-wrap: break-word;">
+                                    {{ point.requirement|linebreaksbr }}
+                                    <input type="hidden" name="stage1_requirement[]" value="{{ point.requirement }}">
+                                </td>
+                                <td><textarea class="form-control form-control-sm" rows="3" name="stage1_notes[]">{{ point.auditor_notes }}</textarea></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if b030_scheme == "food" %}
+            <div class="b030-card">
+                <div class="b030-section-head">
+                    <span class="b030-section-icon"><i class="ri-shield-check-line"></i></span>
+                    <div>
+                        <h6>{% if b030_scheme == "food" %}Declaration of Non-Conflict of Interest & BSCIC Audit Report Acceptance{% else %}Report Finalization{% endif %}</h6>
+                        <p>{% if b030_scheme == "food" %}Final declaration, acceptance and report finalization details.{% else %}Team leader finalization details.{% endif %}</p>
+                    </div>
+                </div>
+                {% if b030_scheme == "food" %}
+                <div class="b030-static-note mb-3">
+                    <strong>Declaration of Non-Conflict of Interest</strong><br>
+                    I confirm that I/Our Team have no COI (Personal or Professional) with M/S {{ selected_plan.company_name|default:selected_plan.cpn|default:selected_plan.arn|default:"" }} other than activities conducted under the direction of BSCIC in the last 2 years.
+                    <br><br>
+                    <strong>BSCIC Audit Report Acceptance</strong><br>
+                    The onsite Audit of M/S {{ selected_plan.company_name|default:selected_plan.cpn|default:selected_plan.arn|default:"" }} was completed.
+                    <br><br>
+                    BSCIC through its Team Leader / Lead Auditor confirms the Confidentiality of the information received, Observed and Reported by the Team BSCIC.
+                    <br><br>
+                    Team Leader / Lead Auditor by signing this sheet confirm the Non-Conflict of Interests with the Organization. This report and its full contents are completely understood and accepted.
+                    <br><br>
+                    Please sign below confirming acceptance of the Audit report's contents.
+                </div>
+                {% endif %}
+                <div class="b030-grid">
+                    {% if b030_scheme == "food" %}
+                    <div class="b030-field span-2">
+                        <label>Audit Report Number (ARN)</label>
+                        <input type="text" class="form-control b030-control" name="arn_display" value="{{ selected_plan.arn|default:'' }}" readonly>
+                    </div>
+                    {% endif %}
+                    <div class="b030-field">
+                        <label>Report Finalized by - Team Leader (LA)</label>
+                        <input type="text" class="form-control b030-control" name="report_finalized_by" value="{{ selected_plan.team_leader|default:'' }}">
+                    </div>
+                    <div class="b030-field">
+                        <label>Dated</label>
+                        <input type="date" class="form-control b030-control" name="report_finalized_date">
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if b030_scheme == "food" %}
+            <div class="b030-card">
+                <div class="b030-food-instructions">
+                    <strong>Instructions:</strong><br>
+                    Table 1 is mandatory for all scheme audit reports (either single standard or integrated);<br>
+                    Additionally, below tables are required to be filled as per standard:<br>
+                    Table 2 is mandatory for FSMS.<br>
+                    Table 3 is mandatory for HACCP.
+                </div>
+
+                <h6 class="b030-table-label">Table 1</h6>
+                <div class="b030-table-title">Audit of Common Clauses for FSMS and HACCP Certification:</div>
+                <div class="table-responsive b030-table-wrap b030-food-table-wrap">
+                    <table class="table table-bordered b030-table b030-food-audit-table">
+                        <thead>
+                            <tr>
+                                <th>ISO 22000:2018 Requirement</th>
+                                <th>HACCP Codex Requirement</th>
+                                <th>Auditor's Notes of Objective Evidences / Finding Reference</th>
+                                <th class="b030-status-col">C/ NC/ Obs.</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in food_common_clauses %}
+                                {% if row.section %}
+                                <tr class="b030-food-section-row">
+                                    <td colspan="2">{{ row.section }}</td>
+                                    <td></td>
+                                    <td></td>
+                                </tr>
+                                {% endif %}
+                                <tr class="{% if row.height == 'tall' %}b030-food-tall-row{% endif %}">
+                                    <td>
+                                        <input type="hidden" name="food_common_section[]" value="{{ row.section }}">
+                                        <input type="hidden" name="food_common_requirement[]" value="{{ row.iso }}">
+                                        <div class="b030-preline">{{ row.iso }}</div>
+                                    </td>
+                                    <td>
+                                        <input type="hidden" name="food_common_secondary_requirement[]" value="{{ row.haccp }}">
+                                        <div class="b030-preline">{{ row.haccp }}</div>
+                                    </td>
+                                    <td><textarea class="form-control form-control-sm" rows="{% if row.height == 'tall' %}8{% else %}3{% endif %}" name="food_common_notes[]">{{ row.auditor_notes }}</textarea></td>
+                                    <td>
+                                        <select class="form-control form-control-sm" name="food_common_result[]">
+                                            <option value=""></option>
+                                            <option value="C" {% if row.result == "C" %}selected{% endif %}>C</option>
+                                            <option value="NC" {% if row.result == "NC" %}selected{% endif %}>NC</option>
+                                            <option value="Obs." {% if row.result == "Obs." %}selected{% endif %}>Obs.</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="b030-applicability-row mt-4 mb-2">
+                    <label><span>Applicable</span> <input type="checkbox" name="food_iso22000_applicable" value="applicable"></label>
+                    <label><span>Not Applicable</span> <input type="checkbox" name="food_iso22000_applicable" value="not_applicable"></label>
+                </div>
+                <h6 class="b030-table-label">Table 2</h6>
+                <div class="b030-table-title">Audit of Clauses Explicitly for ISO 22000:2018</div>
+                <div class="table-responsive b030-table-wrap b030-food-table-wrap">
+                    <table class="table table-bordered b030-table b030-food-audit-table">
+                        <thead>
+                            <tr>
+                                <th>Requirement</th>
+                                <th>Auditor's Notes of Objective Evidences / Finding Reference</th>
+                                <th class="b030-status-col">C/ NC/ Obs.</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for requirement in food_iso_22000_clauses %}
+                            <tr>
+                                <td>
+                                    <input type="hidden" name="food_iso22000_section[]" value="">
+                                    <input type="hidden" name="food_iso22000_requirement[]" value="{{ requirement.requirement }}">
+                                    <input type="hidden" name="food_iso22000_secondary_requirement[]" value="">
+                                    <div class="b030-preline">{{ requirement.requirement }}</div>
+                                </td>
+                                <td><textarea class="form-control form-control-sm" rows="6" name="food_iso22000_notes[]">{{ requirement.auditor_notes }}</textarea></td>
+                                <td>
+                                    <select class="form-control form-control-sm" name="food_iso22000_result[]">
+                                        <option value=""></option>
+                                        <option value="C" {% if requirement.result == "C" %}selected{% endif %}>C</option>
+                                        <option value="NC" {% if requirement.result == "NC" %}selected{% endif %}>NC</option>
+                                        <option value="Obs." {% if requirement.result == "Obs." %}selected{% endif %}>Obs.</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="b030-applicability-row mt-4 mb-2">
+                    <label><span>Applicable</span> <input type="checkbox" name="food_haccp_codex_applicable" value="applicable"></label>
+                    <label><span>Not Applicable</span> <input type="checkbox" name="food_haccp_codex_applicable" value="not_applicable"></label>
+                </div>
+                <h6 class="b030-table-label">Table 3</h6>
+                <div class="b030-table-title">Audit of Clauses Explicitly for HACCP Codex</div>
+                <div class="table-responsive b030-table-wrap b030-food-table-wrap">
+                    <table class="table table-bordered b030-table b030-food-audit-table">
+                        <thead>
+                            <tr>
+                                <th>Requirement</th>
+                                <th>Auditor's Notes of Objective Evidences / Finding Reference</th>
+                                <th class="b030-status-col">C/ NC/ Obs.</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for requirement in food_haccp_codex_clauses %}
+                            <tr>
+                                <td>
+                                    <input type="hidden" name="food_haccp_codex_section[]" value="">
+                                    <input type="hidden" name="food_haccp_codex_requirement[]" value="{{ requirement.requirement }}">
+                                    <input type="hidden" name="food_haccp_codex_secondary_requirement[]" value="">
+                                    <div class="b030-preline">{{ requirement.requirement }}</div>
+                                </td>
+                                <td><textarea class="form-control form-control-sm" rows="5" name="food_haccp_codex_notes[]">{{ requirement.auditor_notes }}</textarea></td>
+                                <td>
+                                    <select class="form-control form-control-sm" name="food_haccp_codex_result[]">
+                                        <option value=""></option>
+                                        <option value="C" {% if requirement.result == "C" %}selected{% endif %}>C</option>
+                                        <option value="NC" {% if requirement.result == "NC" %}selected{% endif %}>NC</option>
+                                        <option value="Obs." {% if requirement.result == "Obs." %}selected{% endif %}>Obs.</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="b030-table-title mt-4">Other Requirements for Stage 2 Audit Readiness Confirmation</div>
+                <div class="table-responsive b030-table-wrap b030-food-table-wrap">
+                    <table class="table table-bordered b030-table b030-readiness-table">
+                        <tbody>
+                            {% for requirement in food_stage2_readiness_rows %}
+                            <tr>
+                                <th>
+                                    <input type="hidden" name="food_readiness_requirement[]" value="{{ requirement.requirement }}">
+                                    <div class="b030-preline">{{ requirement.requirement }}</div>
+                                </th>
+                                <td><textarea class="form-control form-control-sm" rows="{% if forloop.counter == 8 %}6{% else %}2{% endif %}" name="food_readiness_notes[]">{{ requirement.notes }}</textarea></td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <p class="b030-end-document">----------End of Document----------</p>
+            </div>
+            {% endif %}
+
+            <div class="b030-sticky-actions b030-sticky-actions-compact">
+                <button type="submit" class="btn b030-ai-btn b030-save-compact mb-0">Save B030 Report</button>
+            </div>
+        </form>
+        {% endif %}
+    </div>
+</div>
+
+<script>
+    function updateSelectedB030Standard() {
+        const select = document.getElementById('plan_id');
+        const input = document.getElementById('selected_standard');
+        if (!select || !input) return;
+        const option = select.options[select.selectedIndex];
+        input.value = option ? (option.dataset.standard || '') : '';
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        const select = document.getElementById('plan_id');
+        if (select) {
+            updateSelectedB030Standard();
+            select.addEventListener('change', updateSelectedB030Standard);
+        }
+    });
+
+    function removeB030Row(button) {
+        const row = button.closest('tr');
+        const tbody = row && row.parentElement;
+        if (!tbody || tbody.querySelectorAll('tr').length <= 1) return;
+        row.remove();
+        updateAuditeeNumbers();
+    }
+
+    function addAuditeeRow() {
+        const tbody = document.querySelector('#auditeesTable tbody');
+        if (!tbody) return;
+        const rowCount = tbody.querySelectorAll('tr').length + 1;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td class="b030-row-no">${rowCount}</td>
+            <td><input type="text" class="form-control form-control-sm" name="auditee_name[]"></td>
+            <td><input type="text" class="form-control form-control-sm" name="auditee_dept[]"></td>
+            <td><input type="text" class="form-control form-control-sm" name="auditee_desig[]"></td>
+            <td>
+                <select class="form-control form-control-sm" name="auditee_open[]">
+                    <option value="Y">Y</option>
+                    <option value="N">N</option>
+                </select>
+            </td>
+            <td>
+                <select class="form-control form-control-sm" name="auditee_close[]">
+                    <option value="Y">Y</option>
+                    <option value="N">N</option>
+                </select>
+            </td>
+            <td><button type="button" class="btn btn-sm btn-outline-danger mb-0" onclick="removeB030Row(this)">Remove</button></td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    function addLocationRow() {
+        const tbody = document.querySelector('#locationTable tbody');
+        if (!tbody) return;
+        const next = tbody.querySelectorAll('tr').length + 1;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td><input type="text" class="form-control form-control-sm" name="location_name[]" value="Location ${next}"></td>
+            <td><textarea class="form-control form-control-sm" rows="2" name="location_activity[]"></textarea></td>
+            <td><button type="button" class="btn btn-sm btn-outline-danger mb-0" onclick="removeB030Row(this)">Remove</button></td>
+        `;
+        tbody.appendChild(tr);
+    }
+
+    function updateAuditeeNumbers() {
+        document.querySelectorAll('#auditeesTable tbody tr').forEach((row, index) => {
+            const cell = row.querySelector('.b030-row-no');
+            if (cell) cell.textContent = index + 1;
+        });
+    }
+</script>
+{% endblock %}

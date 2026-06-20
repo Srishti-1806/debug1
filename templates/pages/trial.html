@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<style>
+    #counter {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      font-size: 2rem;
+      font-weight: bold;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .numberWrapper {
+      display: flex;
+      color: #9a1c1c;
+      position: relative; 
+      overflow: hidden;   
+      height: 2.5rem;   
+      align-items: flex-end;
+    }
+    .numberContent {
+      font-size: 1rem;
+      color: #333;
+      opacity: 1;
+      transition: opacity 0.5s ease;
+    }
+    .fade-out {
+      opacity: 0;
+    }
+
+    .fade-in {
+      opacity: 1;
+    }
+    .digit {
+      position: relative;
+      display: inline-block;
+      transform: translateY(100%);
+      opacity: 0;
+      animation: slideUpBounce 0.8s ease-out forwards;
+      transform-origin: bottom center;
+    }
+
+    /* Static digits (no animation) */
+    .digit.static {
+      transform: none;
+      opacity: 1;
+      animation: none;
+    }
+
+
+    .plusSign {
+      color: #9a1c1c;
+      margin-left: 2px;
+      transition: margin-left 0.3s ease;
+      display: inline-block;
+    }
+
+    .plusSign.animate {
+        animation: shiftBack 0.6s ease;
+    }
+
+    @keyframes slideUpBounce {
+        0% {
+            transform: translateY(70%);
+            opacity: 0;
+        }
+        60% {
+            transform: translateY(-3px);
+            opacity: 1;
+        }
+        100% {
+            transform: translateY(0);
+            opacity: 1;
+        }
+    }
+    @keyframes shiftBack {
+      0% {
+        transform: translateX(0);
+      }
+      40% {
+        transform: translateX(6px);
+      }
+      100% {
+        transform: translateX(0);
+      }
+    }
+</style>
+<body>
+    <div id="counter">
+      <div class="numberWrapper"></div>
+      <div class="numberContent"></div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+          const data = {
+            "100": "years in <b>strategy consulting</b>",
+            "50": "years in <b>Middle East</b>",
+            "1000": "colleagues <b>committed</b> to our clients",
+          };
+      
+          const wrapper = document.querySelector(".numberWrapper");
+          const contentBox = document.querySelector(".numberContent");
+      
+          let currentNumber = null;
+      
+          function animateNumber(newNumber) {
+            if (newNumber === currentNumber) return;
+        
+            // Clear wrapper
+            wrapper.innerHTML = "";
+        
+            // Compare digits (prev vs new)
+            const oldDigits = currentNumber ? currentNumber.split("") : [];
+            const newDigits = newNumber.split("");
+        
+
+            const plus = document.createElement("span");
+            plus.textContent = "+";
+            plus.className = "plusSign animate"; // trigger the animation
+            newDigits.forEach((digit, i) => {
+              const span = document.createElement("span");
+              span.className = "digit";
+            
+              const isSame = oldDigits[i] === digit;
+              if (isSame) {
+                span.classList.add("static");
+              } else {
+                // span.style.animationDelay = `${i * 0.2}s`;
+              }
+          
+              span.textContent = digit;
+              wrapper.appendChild(span);
+            //   plus.style.animationDelay = `${i * 0.2}s`;
+            });
+              wrapper.appendChild(plus);
+
+              // Remove class after animation completes to allow retriggering next time
+              setTimeout(() => {
+                plus.classList.remove("animate");
+              }, 3000);
+          
+          
+            // Fade out/in content
+            contentBox.classList.add("fade-out");
+            setTimeout(() => {
+              contentBox.innerHTML = data[newNumber];
+              contentBox.classList.remove("fade-out");
+              contentBox.classList.add("fade-in");
+              setTimeout(() => contentBox.classList.remove("fade-in"), 200);
+            }, 200);
+        
+            currentNumber = newNumber;
+          }
+      
+          // Loop example
+          const numbers = Object.keys(data);
+          let index = 0;    
+          animateNumber(numbers[index]);
+      
+          setInterval(() => {
+            index = (index + 1) % numbers.length;
+            animateNumber(numbers[index]);
+          }, 3600);
+        });
+    </script>
+</body>
+</html>

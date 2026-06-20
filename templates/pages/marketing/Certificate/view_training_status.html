@@ -1,0 +1,306 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+{% block content %}
+<style>
+   .custom-selectyu {
+   display: none;
+   position: absolute;
+   width: 100%;
+   padding:15px;
+   max-height: 200px; /* Set a max height for scrolling */
+   background-color: #f9f9f9;
+   overflow-y: scroll;
+   box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+   z-index: 2; /* Make sure the dropdown appears above other content */
+   }
+   .custom-selectyu.show {
+   display: block;
+   z-index: 2;
+   overflow-y: scroll;
+   }
+   .inp {
+   height: 40px;
+   width: 100%;
+   border: 1px solid #b2b2b2;
+   outline: none;
+   padding-left: 15px;
+   position: relative; /* Ensures the input is positioned correctly relative to parent */
+   z-index: 1; /* Ensures the input is above the background but below the options */
+   }
+   .tick-icon {
+   display: none; /* Initially hide the tick icon */
+   }
+   .tick-icon.show {
+   display:block; /* Show the tick icon when the "show" class is present */
+   color:white;
+   font-size:15px;
+   padding-right:10px;
+   }
+   .option {
+   cursor: pointer;
+   display:flex;
+   justify-content:space-between;
+   padding-left:10px;
+   padding-top:5px;
+   padding-bottom:5px;
+   margin-bottom:2px;
+   }
+   .option.active {
+   color:white;
+   background-color: #006eff;
+   display:flex;
+   justify-content:space-between;
+   padding-left:10px;
+   padding-top:5px;
+   padding-bottom:5px;
+   margin-bottom:2px;
+   }
+   .line-container {
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   }
+   .line {
+   flex: 1;
+   height: 1px;
+   background-color: #000; /* Change to desired color */
+   margin: 0 10px;
+   }
+   .or-text {
+   padding: 0 10px;
+   font-weight: bold;
+   color: #000; /* Change to desired color */
+   }
+   .redborder {
+   border: 1px red solid !important;
+   }
+   .my-swal-title {
+   font-size: 16px !important;
+   }
+   .my-swal-button, .my-small-button, .my-red-button {
+   font-size: 12px !important;
+   padding: 6px 12px !important;
+   }
+   .my-red-button {
+   background-color: #dc3545 !important;
+   color: white !important;
+   border: none !important;
+   border-radius: 4px !important;
+   }
+   .my-swal-title {
+      font-size: 16px !important;
+   }
+
+   .my-swal-button, .my-small-button, .my-red-button {
+     font-size: 12px !important;
+     padding: 6px 12px !important;
+   }
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+<div class="container-fluid py-4">
+   <div class="row">
+      <div class="col-12">
+         <div class="row">
+            <div class="col-xl-11 col-sm-10 col-8 mb-xl-0 mb-4">
+               <div class="card">
+                  <div class="card-body p-3">
+                     <div class="row">
+                        <div class="col-md-1 col-3">
+                           <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
+                              <i class="ri-attachment-line text-lg opacity-10" aria-hidden="true"></i>
+                           </div>
+                        </div>
+                        <div class="col-md-11 col-9" style="display:flex; align-items:center;">
+                           <div class="numbers">
+                              <h5 class="font-weight-bolder mb-0">New Student Details:</h5>
+                           </div>
+                        </div>
+                     </div>
+                  </div>
+               </div>
+            </div>
+            <div class="col-xl-1 col-sm-2 col-4 mb-xl-0 mb-4">
+               <div id="loading"></div>
+            </div>
+         </div>
+            <form id="training_sts_form_id" role="form" enctype="multipart/form-data" method="post">{% csrf_token %}
+            <div class="card mt-4" style="padding:30px;" id="field">
+               <div class="row">
+                  <div class="col-sm-3">
+                     <div class="form-group">
+                        <label class="col-form-label">Candidate Name:</label>
+                        <input type="text" name="candidate_name" class="form-control item_required_lead" id="candidate_name" value="{{training_head.candidate_name}}" placeholder="Candidate Name">
+                     </div>
+                  </div>
+                  <div class="col-sm-3">
+                     <div class="form-group">
+                        <label class="col-form-label">Certificate No:</label>
+                        <input type="text" name="certificate_no" class="form-control" id="certificate_no" placeholder="Certificate No." value="{{training_head.certificate_no}}">
+                     </div>
+                  </div>
+                  <div class="col-sm-3">
+                     <div class="form-group">
+                        <label class="col-form-label">Certificate Awarded</label>
+                        <select class="form-control item_required_lead" name="certification_award" id="certification_award">
+                           <option value="" >---Please Choose an option---</option>
+                           {% if training_head.certificate_awarded %}
+                              <option value="{{training_head.certificate_awarded}}" selected>{{training_head.certificate_awarded}}</option>
+                           {% else %}
+                              <option value="Certificate of Successful Completion">Certificate of Successful Completion</option>
+                              <option value="Certificate of Attendance">Certificate of Attendance</option>
+                           {% endif %}
+                        </select>
+                     </div>
+                  </div>
+                  <div class="col-sm-3">
+                     <div class="form-group">
+                        <label class="col-form-label">Standard</label>
+                        <input type="text" name="management_system_standard" class="form-control" id="management_system_standard" placeholder="Enter Standard" value="{{training_head.certificate_no}}">
+                     </div>
+                  </div>
+                  <div class="col-sm-3">
+                     <div class="form-group">
+                        <label class="col-form-label">Course No.</label>
+                        <input type="text" name="course_no" class="form-control" id="course_no" placeholder="Enter Course No." value="{{training_head.certificate_no}}">
+                     </div>
+                  </div>
+                  <div class="col-sm-3">
+                     <div class="form-group">
+                        <label class="col-form-label">Course Date from</label>
+                        <input type="date" name="course_dt_form" class="form-control" id="course_dt_form" value="{{course_from_dt_new}}">
+                     </div>
+                  </div>
+                  <div class="col-sm-3">
+                     <div class="form-group">
+                        <label class="col-form-label">Course To Date</label>
+                        <input type="date" name="course_to_dt" class="form-control" id="course_to_dt" value="{{course_to_dt_new}}">
+                     </div>
+                  </div>
+                  <div class="col-sm-3">
+                     <div class="form-group">
+                        <label class="col-form-label">Original Issue Date</label>
+                        <input type="date" name="issue_dt" class="form-control" id="issue_dt" value="{{course_issue_dt_new}}">
+                     </div>
+                  </div>
+                  <div class="col-sm-3">
+                     <div class="form-group">
+                        <label class="col-form-label">UID</label>
+                        <input type="text" name="uid" class="form-control" id="uid" placeholder="Enter UID" value="{{training_head.uid}}">
+                     </div>
+                  </div>
+                  <div class="col-sm-3">
+                     <div class="form-group">
+                        <label class="col-form-label">CQI-IRCA Course Criteria No</label>
+                        <input type="text" name="cqi_irca_course_no" class="form-control" id="cqi_irca_course_no" placeholder="Enter Course No" value="{{training_head.cqi_irca_course_no}}">
+                     </div>
+                  </div>
+                  <div class="col-sm-3">
+                     <div class="form-group">
+                        <label class="col-form-label">Country</label>
+                        <input type="text" name="country" class="form-control" id="country" placeholder="Enter Country" value="{{training_head.country}}">
+                     </div>
+                  </div>
+
+                  {% if img_str %}
+                    <div class="col-sm-3 d-flex flex-column align-items-center justify-content-start">
+                      <img src="data:image/png;base64,{{ img_str }}" alt="QR Code" style="max-width: 200px;">
+                      <a href="data:image/png;base64,{{ img_str }}" download style="margin-top: 4px; margin-right: 75px;">
+                        Download QR Code
+                      </a>
+                    </div>
+                  {% endif %}
+
+                  <div class="modal-footer" style="position: relative; z-index: 10;">
+                    <button type="button" class="btn bg-gradient-primary" onclick="save_training()">Add</button>
+                  </div>
+
+               </div>
+            </div>
+         </form>
+      </div>
+   </div>
+</div>
+<script>
+
+
+   function checkMandatoryField(cls_name)
+{
+    var emptyFlag = 0;
+    var firstError = 0;
+
+    $('.'+cls_name).filter(function () {
+        if(this.id)
+        {
+            if(!this.value.replace(/\s/g, '').length)
+            {
+                emptyFlag = 1;
+
+                $('#'+this.id).addClass('redborder');
+
+                if(firstError == 0)
+                {
+                    $('#'+this.id).focus();
+                    firstError=1;
+                    console.log(this.id);
+                }
+
+                if($('#'+this.id).hasClass('selectpicker'))
+                {
+                    $('#'+this.id).selectpicker('refresh');
+                }
+            }
+            else{
+                if($('#'+this.id).hasClass('redborder'))
+                {
+                    $('#'+this.id).removeClass('redborder');
+                }
+                if($('#'+this.id).hasClass('selectpicker'))
+                {
+                    $("#"+this.id).closest("div").removeClass("redborder");
+                    $('#'+this.id).selectpicker('refresh');
+                }
+            }
+        }
+    });
+    return emptyFlag;
+}
+
+
+   function save_training() {
+    var emptyFlag = 0;
+    emptyFlag = checkMandatoryField('item_required_lead');
+    if (emptyFlag == 1) {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Please fill all mandatory fields',
+            confirmButtonText: 'OK',
+            width: '300px',
+            customClass: {
+                popup: 'my-swal-popup',
+                title: 'my-swal-title',
+                confirmButton: 'my-red-button'
+            }
+        });
+    } else {
+        var form_data = new FormData($('#training_sts_form_id')[0]);
+        $.ajax({
+            url: "/training_status/{{id}}",
+            method: "POST",
+            data: form_data,
+            cache: false,
+            contentType: false,
+            processData: false,
+            success: function(data) {
+                 alert(data.msg);
+                 var url = "/training_status/"+data.id;
+                 window.location.href = url;
+            },
+        });
+    }
+}
+
+</script>
+{% endblock content %}

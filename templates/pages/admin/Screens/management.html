@@ -1,0 +1,880 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+{% block content %}
+<style>
+  .custom-selectyu {
+    display: none;
+    position: absolute;
+    width: 100%;
+    padding:15px;
+    max-height: 200px; /* Set a max height for scrolling */
+    background-color: #f9f9f9;
+    overflow-y: scroll;
+    box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+    z-index: 2; /* Make sure the dropdown appears above other content */
+  }
+  .custom-selectyu.show {
+    display: block;
+    z-index: 2; 
+    overflow-y: scroll;
+  }
+  .inp {
+    height: 40px;
+    width: 100%;
+    border: 1px solid #b2b2b2;
+    outline: none;
+    padding-left: 15px;
+    position: relative; /* Ensures the input is positioned correctly relative to parent */
+    z-index: 1; /* Ensures the input is above the background but below the options */
+  }
+
+
+  .tick-icon {
+    display: none; /* Initially hide the tick icon */
+  }
+  
+  .tick-icon.show {
+    display:block; /* Show the tick icon when the "show" class is present */
+    color:white;
+    font-size:15px;
+    padding-right:10px;
+  }
+
+  
+  .option {
+    cursor: pointer;
+    display:flex;
+    justify-content:space-between;
+    padding-left:10px;
+    padding-top:5px;
+    padding-bottom:5px;
+    margin-bottom:2px;
+  }
+  
+  .option.active {
+  color:white;
+    background-color: #006eff;
+    display:flex;
+    justify-content:space-between;
+    padding-left:10px;
+    padding-top:5px;
+    padding-bottom:5px;
+    margin-bottom:2px;
+  }
+  .checkFit
+  {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .innerLabel
+  {
+    display: flex;
+    align-items: center;
+    gap:6px
+  }
+  </style>
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="row">
+        <div class="col-xl-10 col-sm-8 col-8 mb-xl-0 mb-4">
+          {% comment %} <div class="card"> {% endcomment %}
+            {% comment %} <div class="card-body p-3"> {% endcomment %}
+              <div class="row">
+                <div class="col-md-1 col-3">
+                  <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
+                    <i class="ri-command-line text-lg opacity-10" aria-hidden="true"></i>
+                  </div>
+                </div>
+                <div class="col-md-11 col-9" style="display:flex; align-items:center;">
+                  <div class="numbers">
+                    <h5 class="font-weight-bolder mb-0">Team List</h5>
+                  </div>
+                </div>
+              </div>
+            {% comment %} </div> {% endcomment %}
+          {% comment %} </div> {% endcomment %}
+        </div>
+        <div class="col-xl-1 col-sm-2 col-2 mb-xl-0 mb-4">
+          <div id="loading"></div>
+        </div>
+        <div class="col-xl-1 col-sm-2 col-4  mb-xl-0 mb-4">
+          <div class="row">
+            <div class="col-12 text-end">
+              <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md" data-toggle="modal" data-target="#exampleModal">
+                <i class="ri-user-add-line text-lg opacity-10" aria-hidden="true"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card mt-4">
+        {% comment %} <div class="card mb-4" style="border:none; background:none; box-shadow:none;"> {% endcomment %}
+          {% comment %} <div class="card-header pb-0">
+            <h6>Authors table</h6>
+          </div> {% endcomment %}
+          <div class="card-body">
+          {% if messages %}
+          <div class="form-group">
+          <div class="col-12">
+              {% for message in messages %}
+              {% if message.tags == "error" %}
+                  <div class="alert alert-danger alert-dismissible fade show" role="alert" style="color:white; font-weight:600;">
+                  {{ message }}
+                  </div>
+              {% elif message.tags == "success" %}
+                  <div class="alert alert-success alert-dismissible fade show" role="alert" style="color:white; font-weight:600;">
+                  {{ message }}
+                  </div>
+              {% endif %}
+              {% endfor %}
+          </div>
+          </div>
+          {% endif %}
+          <div class="table-responsive p-0">
+            {% comment %} table {% endcomment %}
+            
+            <table
+              id="table"
+              data-toolbar="#toolbar"
+              data-search="true"
+              data-show-refresh="true"
+              data-show-toggle="true"
+              {% comment %} data-show-fullscreen="true" {% endcomment %}
+              data-show-columns="true"
+              data-show-columns-toggle-all="true"
+              data-detail-view="false"
+              data-show-export="true"
+              data-click-to-select="true"
+              data-detail-formatter="detailFormatter"
+              data-minimum-count-columns="2"
+              data-show-pagination-switch="true"
+              data-pagination="true"
+              data-id-field="id"
+              data-page-list="[10, 25, 50, 100, all]"
+              {% comment %} data-show-footer="true" {% endcomment %}
+              data-side-pagination="server"
+              data-url="{% url 'getManageTeam'  %}"
+              data-response-handler="responseHandler"
+              data-pagination-v-align="top" 
+              >
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% comment %} modal {% endcomment %}
+  <div class="modal fade bd-example-modal-lg" id="exampleModal" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="exampleModalLabel">Add Team: </h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <form method="post" action="{% url 'addManagement' %}" id="addTeam">
+        <div class="modal-body">
+            {% csrf_token %}
+          <h6>Login Details:</h6>
+          <div class="ms-3 mb-3">
+            <div class="row">
+              <div class="col-sm-12">
+                  <label for="recipient-name" class="col-form-label">Full Name:</label>
+                  <input type="text" class="form-control" name="name" placeholder="Enter Full Name" >
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-6">
+                  <label for="recipient-name" class="col-form-label">Username:</label>
+                  <input type="text" class="form-control" name="username" placeholder="Enter Username" oninput="userCheck(this.value)">
+                  <p id="ajax_msg" style="font-weight:600"></p>
+              </div>
+              <div class="col-sm-6">
+                  <label for="message-text" class="col-form-label">Password:</label>
+                  <input type="text" class="form-control" name="password" placeholder="Enter Password">
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-12"  id="team">
+                  <label for="message-text" class="col-form-label">Team Leader:</label>
+                  <div class="abc">
+                    <div onclick="toggleCustomSelect('addleader')">
+                        <input class="inp" placeholder="Select Options" id="optionSelectadd" readonly>
+                    </div>
+                    <div class="bck">
+                        <div class="custom-selectyu" id="addleader-dropdown"> <!-- Added overflow-y: auto -->
+                            <div class="form-group">
+                                <input type="text" class="form-control" id="filterInput" placeholder="Type to filter..." oninput="handleSearch(this)">
+                            </div>
+                            <div class="options-container"> <!-- Added container for options -->
+                              {% for TeamLeader in TeamLeader %}
+                                <div class="option" data-value="{{ TeamLeader.id }}" onclick="handleOptionClick(this)">
+                                    <span>{{ TeamLeader.username }}</span>
+                                    <span class="ri-check-fill tick-icon"></span>
+                                </div>
+                              {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                  </div>  
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-6">
+                <label for="message-text" class="col-form-label">Official E-Mail:</label>
+                <input type="email" class="form-control" name="email" placeholder="Enter Official E-Mail">
+              </div>
+              <div class="col-sm-6">
+                <label for="message-text" class="col-form-label">Security Key:</label>
+                <input type="password" class="form-control" name="securityKey" placeholder="Enter Security Key of E-mail">
+              </div>
+            </div>
+          </div>
+          <h6>Panel Access:</h6>
+          <div class="ms-3 mb-3">
+            <div class="row">
+              <div class="col-sm-12">
+                  <div class="checkFit">
+                    <div class="innerLabel">
+                      <input type="checkbox" name="leaderType" value="2" id="deptSales">
+                      <label for="deptSales" class="col-form-label">Sales</label>
+                    </div>
+                    <div class="innerLabel">
+                      <input type="checkbox" name="leaderType" value="3" id="deptOperations">
+                      <label for="deptOperations" class="col-form-label">Operations</label>
+                    </div>
+                    <div class="innerLabel">
+                      <input type="checkbox" name="leaderType" value="5" id="deptTQ">
+                      <label for="deptTQ" class="col-form-label">Tutor Qualification</label>
+                    </div>
+                    <div class="innerLabel">
+                      <input type="checkbox" name="leaderType" value="6" id="deptAQ">
+                      <label for="deptAQ" class="col-form-label">Auditor Qualification</label>
+                    </div>
+                  </div>
+              </div>
+            </div> 
+          </div> 
+          <h6>Work Area:</h6> 
+          <div class="ms-3 mb-3">        
+            <div class="row">
+              <div class="col-sm-12">
+                <div class="checkFit">
+                  <div class="innerLabel">
+                    <input type="checkbox" name="workField" value="1" id="workTraining">
+                    <label for="workTraining" class="col-form-label">Training</label>
+                  </div>
+                  <div class="innerLabel">
+                    <input type="checkbox" name="workField" value="2" id="workCertification">
+                    <label for="workCertification" class="col-form-label">Certification</label>
+                  </div>
+                  <div class="innerLabel">
+                    <input type="checkbox" name="workField" value="3" id="workTPI">
+                    <label for="workTPI" class="col-form-label">TPI</label>
+                  </div>
+                </div>
+              </div>
+            </div> 
+          </div> 
+          <h6>Department:</h6> 
+          <div class="ms-3 mb-3">        
+            <div class="row">
+              <div class="col-sm-12">
+                <div class="checkFit">
+                  <div class="innerLabel">
+                    <input type="checkbox" name="department" value="1" id="deptDomestic">
+                    <label for="deptDomestic" class="col-form-label">Domestic Sales</label>
+                  </div>
+                  <div class="innerLabel">
+                    <input type="checkbox" name="department" value="2" id="deptTender">
+                    <label for="deptTender" class="col-form-label">Tender</label>
+                  </div>
+                  <div class="innerLabel">
+                    <input type="checkbox" name="department" value="3" id="deptZED">
+                    <label for="deptZED" class="col-form-label">ZED</label>
+                  </div>
+                  <div class="innerLabel">
+                    <input type="checkbox" name="department" value="4" id="deptIBD">
+                    <label for="deptIBD" class="col-form-label">IBD</label>
+                  </div>
+                  <div class="innerLabel">
+                    <input type="checkbox" name="department" value="5" id="deptCertIn">
+                    <label for="deptCertIn" class="col-form-label">Cert-in</label>
+                  </div>
+                  <div class="innerLabel">
+                    <input type="checkbox" name="department" value="6" id="deptSA">
+                    <label for="deptSA" class="col-form-label">SA (Surveillance)</label>
+                  </div>
+                  <div class="innerLabel">
+                    <input type="checkbox" name="department" value="7" id="deptTPI">
+                    <label for="deptTPI" class="col-form-label">TPI</label>
+                  </div>
+                  <div class="innerLabel">
+                    <input type="checkbox" name="department" value="8" id="deptECM">
+                    <label for="deptECM" class="col-form-label">ECM (Ce-Marking)</label>
+                  </div>
+                  <div class="innerLabel">
+                    <input type="checkbox" name="department" value="9" id="deptDubai">
+                    <label for="deptDubai" class="col-form-label">Dubai</label>
+                  </div>
+                  <div class="innerLabel">
+                    <input type="checkbox" name="department" value="10" id="deptTraining">
+                    <label for="deptTraining" class="col-form-label">Training</label>
+                  </div>
+                </div>
+              </div>
+            </div> 
+          </div>      
+        </div>
+          
+          <input type="hidden" name="selected_leader_add">
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            <button type="button" class="btn bg-gradient-primary" onclick="formSubmit('add')">Add</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+  <div class="modal fade bd-example-modal-lg" id="edit" tabindex="-1" role="dialog" aria-labelledby="exampleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="exampleModalLabel">Update Management Team: </h5>
+          <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+          </button>
+        </div>
+        <form method="post" action="{% url 'edit_manage_save' %}" id="editTeam">
+        <div class="modal-body">
+            {% csrf_token %}
+          <h6>Login Details:</h6>
+          <div class="ms-3 mb-3">
+            <div class="row">
+              <div class="col-sm-12">
+                  <label for="recipient-name" class="col-form-label">Full Name:</label>
+                  <input type="text" class="form-control" name="edit_name" placeholder="Enter Full Name">
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-6">
+                  <label for="recipient-name" class="col-form-label">Username:</label>
+                  <input type="text" class="form-control" name="edit_username" placeholder="Enter Username" oninput="userCheck(this.value)">
+                  <input type="hidden" class="form-control" name="edit_id" placeholder="Enter Username">
+                  <p id="ajax_msg" style="font-weight:600"></p>
+              </div>
+              <div class="col-sm-6">
+                  <label for="message-text" class="col-form-label">New Password:</label>
+                  <input type="text" class="form-control" name="edit_password" placeholder="Enter Password">
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-12" id="team">
+                  <label for="message-text" class="col-form-label">Team Leader:</label>
+                  <div class="abc">
+                    <div onclick="toggleCustomSelect('editleader')">
+                      <input class="inp" placeholder="Select Options" id="optionSelectedit" readonly>
+                    </div>
+                    <div class="bck">
+                      <div class="custom-selectyu" id="editleader-dropdown"> <!-- Added overflow-y: auto -->
+                        <div class="form-group">
+                          <input type="text" class="form-control" id="filterInputedit" placeholder="Type to filter..." oninput="handleSearch(this)">
+                        </div>
+                        <div class="options-container"> <!-- Added container for options -->
+                          {% for user in TeamLeader %}
+                                <div class="option" data-value="{{ user.id }}" onclick="handleOptionClick(this)">
+                                    <span>{{ user.username }}</span>
+                                    <span class="ri-check-fill tick-icon"></span>
+                                </div>
+                              {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                  </div>  
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-6">
+                  <label for="message-text" class="col-form-label">Official E-Mail:</label>
+                  <input type="email" class="form-control" name="edit_email" placeholder="Enter Official E-Mail">
+              </div>
+              <div class="col-sm-6">
+                  <label for="message-text" class="col-form-label">Security Key:</label>
+                  <input type="password" class="form-control" name="edit_securityKey" placeholder="Enter Security Key of E-mail">
+              </div>
+            </div>
+          </div>
+          <h6>Panel Access:</h6>
+          <div class="ms-3 mb-3">
+            <div class="row">
+              <div class="col-sm-12">
+                  <div class="checkFit">
+                    <div class="innerLabel">
+                      <input type="checkbox" name="edit_leaderType" value="2" id="edit_deptSales">
+                      <label for="edit_deptSales" class="col-form-label">Sales</label>
+                    </div>
+                    <div class="innerLabel">
+                      <input type="checkbox" name="edit_leaderType" value="3" id="edit_deptOperations">
+                      <label for="edit_deptOperations" class="col-form-label">Operations</label>
+                    </div>
+                    <div class="innerLabel">
+                      <input type="checkbox" name="edit_leaderType" value="5" id="edit_deptTQ">
+                      <label for="edit_deptTQ" class="col-form-label">Tutor Qualification</label>
+                    </div>
+                    <div class="innerLabel">
+                      <input type="checkbox" name="edit_leaderType" value="6" id="edit_deptAQ">
+                      <label for="edit_deptAQ" class="col-form-label">Auditor Qualification</label>
+                    </div>
+                  </div>
+              </div>
+            </div>
+          </div>    
+          <h6>Work Area:</h6> 
+          <div class="ms-3 mb-3">       
+            <div class="row">
+              <div class="col-sm-12">
+                <div class="checkFit">
+                  <div class="innerLabel">
+                    <input type="checkbox" name="edit_workField" value="1" id="edit_workTraining">
+                    <label for="edit_workTraining" class="col-form-label">Training</label>
+                  </div>
+                  <div class="innerLabel">
+                    <input type="checkbox" name="edit_workField" value="2" id="edit_workCertification">
+                    <label for="edit_workCertification" class="col-form-label">Certification</label>
+                  </div>
+                  <div class="innerLabel">
+                    <input type="checkbox" name="edit_workField" value="3" id="edit_workTPI">
+                    <label for="edit_workTPI" class="col-form-label">TPI</label>
+                  </div>
+                </div>
+              </div>
+            </div>  
+          </div> 
+          <h6>Department:</h6> 
+          <div class="ms-3 mb-3">        
+            <div class="row">
+              <div class="col-sm-12">
+                <div class="checkFit">
+                  <div class="innerLabel">
+                    <input type="checkbox" name="edit_department" value="1" id="edit_deptDomestic">
+                    <label for="edit_deptDomestic" class="col-form-label">Domestic Sales</label>
+                  </div>
+                  <div class="innerLabel">
+                    <input type="checkbox" name="edit_department" value="2" id="edit_deptTender">
+                    <label for="edit_deptTender" class="col-form-label">Tender</label>
+                  </div>
+                  <div class="innerLabel">
+                    <input type="checkbox" name="edit_department" value="3" id="edit_deptZED">
+                    <label for="edit_deptZED" class="col-form-label">ZED</label>
+                  </div>
+                  <div class="innerLabel">
+                    <input type="checkbox" name="edit_department" value="4" id="edit_deptIBD">
+                    <label for="edit_deptIBD" class="col-form-label">IBD</label>
+                  </div>
+                  <div class="innerLabel">
+                    <input type="checkbox" name="edit_department" value="5" id="edit_deptCertIn">
+                    <label for="edit_deptCertIn" class="col-form-label">Cert-in</label>
+                  </div>
+                  <div class="innerLabel">
+                    <input type="checkbox" name="edit_department" value="6" id="edit_deptSA">
+                    <label for="edit_deptSA" class="col-form-label">SA (Surveillance)</label>
+                  </div>
+                  <div class="innerLabel">
+                    <input type="checkbox" name="edit_department" value="7" id="edit_deptTPI">
+                    <label for="edit_deptTPI" class="col-form-label">TPI</label>
+                  </div>
+                  <div class="innerLabel">
+                    <input type="checkbox" name="edit_department" value="8" id="edit_deptECM">
+                    <label for="edit_deptECM" class="col-form-label">ECM (Ce-Marking)</label>
+                  </div>
+                  <div class="innerLabel">
+                    <input type="checkbox" name="edit_department" value="9" id="edit_deptDubai">
+                    <label for="edit_deptDubai" class="col-form-label">Dubai</label>
+                  </div>
+                  <div class="innerLabel">
+                    <input type="checkbox" name="edit_department" value="10" id="edit_deptTraining">
+                    <label for="edit_deptTraining" class="col-form-label">Training</label>
+                  </div>
+                </div>
+              </div>
+            </div> 
+          </div>        
+          </div>
+          <input type="hidden" name="selected_leader_edit">
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            <button type="button" class="btn bg-gradient-primary" onclick="formSubmit('edit')">Update</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+  <script>
+    function userCheck(value)
+    {
+      var msg = $("#ajax_msg");
+      if(value.length < 5)
+      {
+        msg.html("Minimum length : 5");
+        msg.css({'color':'red'});
+      }
+      else{
+          var csrf_token = $('[name="csrfmiddlewaretoken"]').val();
+          $.ajax({
+            url: "/usernameCheck/",
+            method:"POST",
+            headers: {"X-CSRFToken": csrf_token},
+            data:{data:value , csrfmiddlewaretoken: csrf_token},
+            success: function(res){
+              if(!res.success){
+                msg.html(res.message);
+                msg.css({'color':'red'});
+              }
+              else{
+                msg.html('');
+              }
+          }});
+      }
+    }
+
+    function team(value)
+    {
+      if(value == "manageMember")
+      {
+        $("#team").show();
+        $("#team_edit").show();
+      }
+      else{
+        $("#team").hide();
+        $("#team_edit").hide();
+      }
+    }
+  </script>
+  <script>
+
+    function toggleCustomSelect(id) {
+      const customSelect = document.querySelector(`#${id}-dropdown`);
+      customSelect.classList.toggle('show');
+    }     
+  
+    function handleSearch(filterInput){
+      const options = document.querySelectorAll('.option');
+      const filterValue = filterInput.value.toLowerCase();
+      options.forEach(option => {
+        const text = option.textContent.toLowerCase();
+        if (text.includes(filterValue)) {
+          option.style.display = 'flex';
+        } else {
+          option.style.display = 'none';
+        }
+      });
+    }
+  
+    function handleOptionClick(option) {
+      option.classList.toggle('active');
+      const tickIcon = option.querySelector('.tick-icon');
+      if (option.classList.contains('active')) {
+        tickIcon.classList.add('show');
+      } else {
+        tickIcon.classList.remove('show');
+      }
+      document.querySelector("#optionSelectadd").value = document.querySelectorAll('#addleader-dropdown .option.active').length + " Selected";
+      document.querySelector("#optionSelectedit").value = document.querySelectorAll('#editleader-dropdown .option.active').length + " Selected";
+    }
+    // Add event listener to close dropdown when clicking outside
+    document.addEventListener('click', function(event) {
+      const customSelect = document.querySelectorAll('.custom-selectyu');
+      customSelect.forEach(option =>
+      {
+        const clickInside = option.contains(event.target) || event.target.closest('.inp');
+        if (!clickInside && option.classList.contains('show')) {
+            option.classList.remove('show');
+            }
+          });
+      })
+  </script>
+  <script>
+    function leader(val,id)
+    {
+      $('#loading').html(`<img src="{% static 'img/loading-gif.gif' %}"style="height:45px;">`);
+      $.ajax({
+        url: '/fetchTeamLeaders/', 
+        data:{
+          "val":val
+        },
+        method:"GET",
+        success: function (response) {
+          $('#loading').html(``);
+          if (response.success) {
+            let selectOptions = document.querySelector(`#${id}leader-dropdown .options-container`);
+            selectOptions.innerHTML = ''; 
+            for(let i=0; i<response.data.length; i++)
+            {
+              selectOptions.innerHTML += `
+              <div class="option" data-value="${response.data[i].id}" onclick="handleOptionClick(this)">
+                  <span>${response.data[i].name}</span>
+                  <span class="ri-check-fill tick-icon"></span>
+              </div>
+              `;
+            }
+          } else {
+            console.log('Failed to delete row.');
+          }
+        },
+        error: function () {
+          console.log('Failed to delete row. Please try again later.');
+        }
+      }); 
+    }
+    function formSubmit(res)
+    {
+      let StandardValues = [];
+        let standardOptions = document.querySelectorAll(`#${res}leader-dropdown .option.active`);
+        standardOptions.forEach(option => {
+            const value = option.getAttribute('data-value');
+            StandardValues.push(value);
+        });
+      let finalResult = [];
+      StandardValues.forEach(function(value) {
+        finalResult.push(value);
+      });
+      document.querySelector(`input[name=selected_leader_${res}]`).value = JSON.stringify(finalResult);
+      document.getElementById(`${res}Team`).submit();
+    }
+  </script>
+  <script>
+    var $table = $('#table')
+    var $remove = $('#remove')
+    var selections = []
+  
+    function getIdSelections() {
+      return $.map($table.bootstrapTable('getSelections'), function (row) {
+        return row.id
+      })
+    }
+  
+    function responseHandler(res) {
+      $.each(res.rows, function (i, row) {
+        row.state = $.inArray(row.id, selections) !== -1
+      })
+      return res
+    }
+  
+    function detailFormatter(index, row) {
+      var html = []
+      $.each(row, function (key, value) {
+        html.push('<p><b>' + key + ':</b> ' + value + '</p>')
+      })
+      return html.join('')
+    }
+  
+    function operateFormatter(value, row, index) {
+      return [
+        '<a class="like" href="javascript:void(0)" title="Like">',
+        '<i class="ri-edit-line"></i>',
+        '</a>  ',
+        '<a class="remove" href="javascript:void(0)" title="Remove">',
+        '<i class="ri-delete-bin-5-line" style="color:red;"></i>',
+        '</a>'
+      ].join('')
+    }
+  
+    window.operateEvents = {
+      'click .like': function (e, value, row, index) {
+        var id= row.id;
+        var csrf_token = $('[name="csrfmiddlewaretoken"]').val();
+        $('#loading').html(`<img src="{% static 'img/loading-gif.gif' %}"style="height:45px;">`);
+        $.ajax({
+          url: '/edit_manage_team/?id=' + id,  // Replace '/deleteRow/' with your actual delete endpoint
+          headers: {"X-CSRFToken": csrf_token},
+          success: function (response) {
+            $('#loading').html(``);
+            // Assuming response.success is true if the deletion is successful
+            console.log(response)
+            if (response.success) {
+              $.each(response.data, function(key, value) {
+                  var $field = $('[name="' + key + '"]');
+                  if ($field.is(':checkbox')) {
+                      // Agar value ek array hai
+                      newvalue = value ? (() => { try { return JSON.parse(value.replace(/'/g, '"')); } catch (e) { return []; } })() : [];
+
+                      if (Array.isArray(newvalue)) {
+                          // Saare checkboxes clear karo pehle
+                          $field.prop('checked', false);
+                          // Har value ke liye corresponding checkbox ko check karo
+                          $.each(newvalue, function(i, v) {
+                              $('[name="' + key + '"][value="' + v + '"]').prop('checked', true);
+                          });
+                      } else {
+                          // Single value ke liye
+                          $field.prop('checked', false);
+                          $('[name="' + key + '"][value="' + value + '"]').prop('checked', true);
+                      }
+                  } else {
+                      $field.val(value);
+                  }
+              });
+              $("#edit").modal("show");
+              // leader(response.data.edit_leaderType,"edit");
+              setTimeout(function() {
+                  let ratesData = response.data.edit_leader;
+                  let leaderdOptions = document.querySelectorAll('#editleader-dropdown .option');
+                  console.log(leaderdOptions);
+                  leaderdOptions.forEach(option => {
+                    let optionValue = option.getAttribute('data-value');
+                    ratesData.forEach(data => {
+                      if (data == optionValue) {
+                        option.classList.add("active");
+                      }
+                    });
+                  });
+                  document.querySelector("#optionSelectedit").value = document.querySelectorAll('#editleader-dropdown .option.active').length + " Selected";
+              }, 200);
+            } else {
+              snackbar('Something went wrong.');
+            }
+          },
+          error: function () {
+            $('#loading').html(``);
+            console.log('Failed to delete row. Please try again later.');
+          }
+        });
+      },
+      'click .remove': function (e, value, row, index) {
+        $('#loading').html(`<img src="{% static 'img/loading-gif.gif' %}"style="height:45px;">`);
+        var id= row.id;
+        var csrf_token = $('[name="csrfmiddlewaretoken"]').val();
+        var ans = confirm("Do you really want to delete?");
+        if (ans == true){
+          console.log("hi");
+            $.ajax({
+              //url: '/delete_team/' + id,  // Replace '/deleteRow/' with your actual delete endpoint
+              url: '/delete_manage_team/?id=' + id,  // Replace '/deleteRow/' with your actual delete endpoint
+              type: 'DELETE',
+              headers: {"X-CSRFToken": csrf_token},
+              success: function (response) {
+                $('#loading').html(``);
+                // Assuming response.success is true if the deletion is successful
+                if (response.success) {
+                    $table.bootstrapTable('remove', {
+                        field: 'id',
+                        values: [id]
+                    });
+                } else {
+                  console.log('Failed to delete row.');
+                }
+              },
+              error: function () {
+                $('#loading').html(``);
+                console.log('Failed to delete row. Please try again later.');
+              }
+            });
+        }
+      }
+    }
+  
+    function totalTextFormatter(data) {
+      return 'Total'
+    }
+  
+    function totalNameFormatter(data) {
+      return data.length
+    }
+  
+    function totalPriceFormatter(data) {
+      var field = this.field
+      return '$' + data.map(function (row) {
+        return +row[field].substring(1)
+      }).reduce(function (sum, i) {
+        return sum + i
+      }, 0)
+    }
+  
+    function initTable() {
+      $table.bootstrapTable('destroy').bootstrapTable({
+        locale: $('#locale').val(),
+        columns: 
+          [{
+            title: 'S No',
+            field: 'sno',
+            align: 'center',
+            valign: 'middle',
+          }, {
+            title: 'Full Name',
+            field: 'name',
+            align: 'center',
+            valign: 'middle',
+          }, {
+            title: 'UserName',
+            field: 'username',
+            align: 'center',
+            valign: 'middle',
+          }, {
+            title: 'E-Mail',
+            field: 'email',
+            align: 'center',
+            valign: 'middle',
+          }, {
+            title: 'Team Type',
+            field: 'user_type_detail',
+            align: 'center',
+            valign: 'middle',
+          }, {
+            title: 'Team Leader',
+            field: 'TL_name',
+            align: 'center',
+            valign: 'middle',
+          }, {
+            title: 'Department',
+            field: 'department',
+            align: 'center',
+            valign: 'middle',
+          }, {
+            field: 'operate',
+            title: 'Item Operate',
+            align: 'center',
+            clickToSelect: false,
+            events: window.operateEvents,
+            formatter: operateFormatter
+          }]
+      })
+      $table.on('check.bs.table uncheck.bs.table ' +
+        'check-all.bs.table uncheck-all.bs.table',
+      function () {
+        $remove.prop('disabled', !$table.bootstrapTable('getSelections').length)
+  
+        // save your data, here just save the current page
+        selections = getIdSelections()
+        // push or splice the selections if you want to save all data selections
+      })
+      $table.on('all.bs.table', function (e, name, args) {
+      })
+      $remove.click(function () {
+        var ids = getIdSelections()
+        $table.bootstrapTable('remove', {
+          field: 'id',
+          values: ids
+        })
+        $remove.prop('disabled', true)
+      })
+    }
+  
+      initTable()
+  
+      $table.css('height', '65%');
+    
+      $(document).ready(function() {
+        var $table = $('#table');
+        
+        var columnWidths = ['2%', '5%', '2%', '20%', '20%', '20%', '10%','4%'];
+      
+        $table.find('thead th').each(function(index) {
+          $(this).css('width', columnWidths[index]);
+        });
+      });  
+  </script>
+  {% endblock content %}

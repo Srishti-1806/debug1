@@ -1,0 +1,32 @@
+{% extends "pages/auditor/auditor_base.html" %}
+
+{% block title %}Confirm Deletion{% endblock %}
+{% block breadcrumb %}Maintenance Competence{% endblock %}
+{% block page_title %}Confirm Deletion{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-lg-8 col-md-10 mx-auto">
+      <div class="card">
+        <div class="card-header pb-0 text-center">
+          <h5 class="mb-0">Confirm Deletion</h5>
+        </div>
+        <div class="card-body text-center">
+          <p>Are you sure you want to delete the record for:</p>
+          <h6 class="font-weight-bolder">"{{ competence.heading }}"?</h6>
+          <p class="text-danger">This action cannot be undone.</p>
+          <form method="post" action="{% url 'delete_competence' competence.pk %}">
+            {% csrf_token %}
+            <div class="mt-4">
+              <a href="{% url 'manage_competence' %}" class="btn btn-secondary me-2">Cancel</a>
+              <button type="submit" class="btn btn-danger">Yes, Delete It</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

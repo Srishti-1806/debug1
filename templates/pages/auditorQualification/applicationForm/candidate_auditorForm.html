@@ -1,0 +1,1902 @@
+{%extends '../../Common/Assets/public_base.html'%}
+{%load static%}
+
+{%block title%}Auditor Qualification Application{%endblock%}
+
+{%block content%}
+<div class="app-shell">
+    <div class="container py-4 py-lg-5">
+        <div class="hero-card mb-4">
+            <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 align-items-lg-end">
+                <div>
+                    <p class="eyebrow mb-2">Auditor Qualification</p>
+                    <h1 class="display-6 mb-2 text-white">BSCIC New Empanelment Application Form</h1>
+                    <p class="lead mb-0">Please complete all sections of the BSCIC New Empanelment Application Form and
+                        upload the required enclosures.</p>
+                </div>
+                {%if readonly%}
+                <div>
+                    <span class="badge bg-success fs-6">
+                        <i class="ri-eye-line"></i> View Only
+                    </span>
+                </div>
+                {%endif%}
+            </div>
+        </div>
+
+        {%if messages%}
+        {%for message in messages%}
+        <div class="alert alert-{{message.tags}} alert-dismissible fade show" role="alert">
+            {{message}}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {%endfor%}
+        {%endif%}
+
+        {%if is_draft_application and is_admin_edit%}
+        <div class="alert alert-warning mb-3">
+            <i class="ri-edit-line"></i>
+            <strong>Applicant has not submitted yet.</strong> You can pre-fill this form on behalf of the candidate.
+            Use <em>Save Draft</em> to keep it as a draft, or <em>Save &amp; Complete Step 1</em> when ready.
+        </div>
+        {%endif%}
+
+        {%if readonly%}
+        <div class="alert alert-info mb-3">
+            <i class="ri-information-line"></i>
+            <strong>This is a read-only view of the submitted application.</strong> To edit, please contact the
+            administrator.
+        </div>
+        {%endif%}
+
+        <form method="post" enctype="multipart/form-data" id="applicationForm" {%if readonly%}onsubmit="return false;"
+            {%endif%}>
+            {%csrf_token%}
+
+            <section class="form-section">
+                <div class="section-heading">
+                    <span class="section-number">1</span>
+                    <div>
+                        <h5 class="mb-1">Personal Data</h5>
+                        <p class="text-muted mb-0">Fill your personal details, options, language skills, and standards
+                            exactly as requested in the application format.</p>
+                    </div>
+                </div>
+
+                <input type="hidden" name="prefix" id="prefixValue" value="{{application.prefix|default_if_none:''}}">
+                <input type="hidden" name="gender" id="genderValue" value="{{application.gender|default_if_none:''}}">
+                <input type="hidden" name="enrollment_status" id="enrollmentStatusValue"
+                    value="{{application.enrollment_status|default_if_none:''}}">
+                <input type="hidden" name="computer_skill" id="computerSkillValue"
+                    value="{{application.computer_skill|default_if_none:''}}">
+
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Prefix</label>
+                        <div class="checkbox-group">
+                            <label class="choice-chip compact">
+                                <input type="checkbox" class="exclusive-checkbox" data-hidden-input="prefixValue"
+                                    value="Mr." {%if application.prefix == 'Mr.'%}checked{%endif%}>
+                                Mr.
+                            </label>
+
+                            <label class="choice-chip compact">
+                                <input type="checkbox" class="exclusive-checkbox" data-hidden-input="prefixValue"
+                                    value="Ms." {%if application.prefix == 'Ms.'%}checked{%endif%}>
+                                Ms.
+                            </label>
+
+                            <label class="choice-chip compact">
+                                <input type="checkbox" class="exclusive-checkbox" data-hidden-input="prefixValue"
+                                    value="Mrs." {%if application.prefix == 'Mrs.'%}checked{%endif%}>
+                                Mrs.
+                            </label>
+
+                            <label class="choice-chip compact">
+                                <input type="checkbox" class="exclusive-checkbox" data-hidden-input="prefixValue"
+                                    value="Dr." {%if application.prefix == 'Dr.'%}checked{%endif%}>
+                                Dr.
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Auditor Name *</label>
+                        <input type="text" name="full_name" class="form-control"
+                            value="{{application.full_name|default_if_none:''}}" required>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Nationality *</label>
+                        <select name="nationality" class="form-select" required>
+                            <option value="">Select nationality</option>
+                            {%for country in country_options%}
+                            <option value="{{country}}" {%if application.nationality == country%}selected{%endif%}>
+                                {{country}}</option>
+                            {%endfor%}
+                            <option value="Other" {%if application.nationality and application.nationality not in country_options%}selected{%endif%}>Other</option>
+                        </select>
+                        <input type="text" name="nationality_other" class="form-control mt-2"
+                            placeholder="Specify nationality if Other"
+                            value="{%if application.nationality and application.nationality not in country_options%}{{application.nationality}}{%endif%}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Date of Birth *</label>
+
+                        <input type="date" name="date_of_birth" class="form-control"
+                            value="{{application.date_of_birth|date:'Y-m-d'}}" max="9999-12-31" required>
+
+                        <small class="text-muted d-block mt-1">
+                        </small>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Gender</label>
+                        <div class="checkbox-group">
+                            <label class="choice-chip compact"><input type="checkbox" class="exclusive-checkbox"
+                                    data-hidden-input="genderValue" value="Male" {%if application.gender == 'Male'%}checked{%endif%}>Male</label>
+                            <label class="choice-chip compact"><input type="checkbox" class="exclusive-checkbox"
+                                    data-hidden-input="genderValue" value="Female" {%if application.gender == 'Female'%}checked{%endif%}>Female</label>
+                            <label class="choice-chip compact"><input type="checkbox" class="exclusive-checkbox"
+                                    data-hidden-input="genderValue" value="Other" {%if application.gender == 'Other'%}checked{%endif%}>Other</label>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Contact No. *</label>
+                        <div class="input-group">
+                            <select name="country_code" class="form-select" style="max-width: 120px;" id="countryCode">
+                                <option value="">Select Code</option>
+                                <option value="+1">+1 (USA/Canada)</option>
+                                <option value="+7">+7 (Russia/Kazakhstan)</option>
+                                <option value="+20">+20 (Egypt)</option>
+                                <option value="+27">+27 (South Africa)</option>
+                                <option value="+30">+30 (Greece)</option>
+                                <option value="+31">+31 (Netherlands)</option>
+                                <option value="+32">+32 (Belgium)</option>
+                                <option value="+33">+33 (France)</option>
+                                <option value="+34">+34 (Spain)</option>
+                                <option value="+36">+36 (Hungary)</option>
+                                <option value="+39">+39 (Italy)</option>
+                                <option value="+40">+40 (Romania)</option>
+                                <option value="+41">+41 (Switzerland)</option>
+                                <option value="+43">+43 (Austria)</option>
+                                <option value="+44">+44 (UK)</option>
+                                <option value="+45">+45 (Denmark)</option>
+                                <option value="+46">+46 (Sweden)</option>
+                                <option value="+47">+47 (Norway)</option>
+                                <option value="+48">+48 (Poland)</option>
+                                <option value="+49">+49 (Germany)</option>
+                                <option value="+51">+51 (Peru)</option>
+                                <option value="+52">+52 (Mexico)</option>
+                                <option value="+53">+53 (Cuba)</option>
+                                <option value="+54">+54 (Argentina)</option>
+                                <option value="+55">+55 (Brazil)</option>
+                                <option value="+56">+56 (Chile)</option>
+                                <option value="+57">+57 (Colombia)</option>
+                                <option value="+58">+58 (Venezuela)</option>
+                                <option value="+60">+60 (Malaysia)</option>
+                                <option value="+61">+61 (Australia)</option>
+                                <option value="+62">+62 (Indonesia)</option>
+                                <option value="+63">+63 (Philippines)</option>
+                                <option value="+64">+64 (New Zealand)</option>
+                                <option value="+65">+65 (Singapore)</option>
+                                <option value="+66">+66 (Thailand)</option>
+                                <option value="+81">+81 (Japan)</option>
+                                <option value="+82">+82 (South Korea)</option>
+                                <option value="+84">+84 (Vietnam)</option>
+                                <option value="+86">+86 (China)</option>
+                                <option value="+90">+90 (Turkey)</option>
+                                <option value="+91">+91 (India)</option>
+                                <option value="+92">+92 (Pakistan)</option>
+                                <option value="+93">+93 (Afghanistan)</option>
+                                <option value="+94">+94 (Sri Lanka)</option>
+                                <option value="+95">+95 (Myanmar)</option>
+                                <option value="+98">+98 (Iran)</option>
+                                <option value="+212">+212 (Morocco)</option>
+                                <option value="+213">+213 (Algeria)</option>
+                                <option value="+216">+216 (Tunisia)</option>
+                                <option value="+218">+218 (Libya)</option>
+                                <option value="+220">+220 (Gambia)</option>
+                                <option value="+221">+221 (Senegal)</option>
+                                <option value="+222">+222 (Mauritania)</option>
+                                <option value="+223">+223 (Mali)</option>
+                                <option value="+224">+224 (Guinea)</option>
+                                <option value="+225">+225 (Ivory Coast)</option>
+                                <option value="+226">+226 (Burkina Faso)</option>
+                                <option value="+227">+227 (Niger)</option>
+                                <option value="+228">+228 (Togo)</option>
+                                <option value="+229">+229 (Benin)</option>
+                                <option value="+230">+230 (Mauritius)</option>
+                                <option value="+231">+231 (Liberia)</option>
+                                <option value="+232">+232 (Sierra Leone)</option>
+                                <option value="+233">+233 (Ghana)</option>
+                                <option value="+234">+234 (Nigeria)</option>
+                                <option value="+235">+235 (Chad)</option>
+                                <option value="+236">+236 (Central African Republic)</option>
+                                <option value="+237">+237 (Cameroon)</option>
+                                <option value="+238">+238 (Cape Verde)</option>
+                                <option value="+239">+239 (São Tomé and Príncipe)</option>
+                                <option value="+240">+240 (Equatorial Guinea)</option>
+                                <option value="+241">+241 (Gabon)</option>
+                                <option value="+242">+242 (Congo)</option>
+                                <option value="+243">+243 (Democratic Republic of the Congo)</option>
+                                <option value="+244">+244 (Angola)</option>
+                                <option value="+245">+245 (Guinea-Bissau)</option>
+                                <option value="+246">+246 (Diego Garcia)</option>
+                                <option value="+247">+247 (Ascension Island)</option>
+                                <option value="+248">+248 (Seychelles)</option>
+                                <option value="+249">+249 (Sudan)</option>
+                                <option value="+250">+250 (Rwanda)</option>
+                                <option value="+251">+251 (Ethiopia)</option>
+                                <option value="+252">+252 (Somalia)</option>
+                                <option value="+253">+253 (Djibouti)</option>
+                                <option value="+254">+254 (Kenya)</option>
+                                <option value="+255">+255 (Tanzania)</option>
+                                <option value="+256">+256 (Uganda)</option>
+                                <option value="+257">+257 (Burundi)</option>
+                                <option value="+258">+258 (Mozambique)</option>
+                                <option value="+260">+260 (Zambia)</option>
+                                <option value="+261">+261 (Madagascar)</option>
+                                <option value="+262">+262 (Réunion)</option>
+                                <option value="+263">+263 (Zimbabwe)</option>
+                                <option value="+264">+264 (Namibia)</option>
+                                <option value="+265">+265 (Malawi)</option>
+                                <option value="+266">+266 (Lesotho)</option>
+                                <option value="+267">+267 (Botswana)</option>
+                                <option value="+268">+268 (Eswatini)</option>
+                                <option value="+269">+269 (Comoros)</option>
+                                <option value="+290">+290 (Saint Helena)</option>
+                                <option value="+291">+291 (Eritrea)</option>
+                                <option value="+297">+297 (Aruba)</option>
+                                <option value="+298">+298 (Faroe Islands)</option>
+                                <option value="+299">+299 (Greenland)</option>
+                                <option value="+350">+350 (Gibraltar)</option>
+                                <option value="+351">+351 (Portugal)</option>
+                                <option value="+352">+352 (Luxembourg)</option>
+                                <option value="+353">+353 (Ireland)</option>
+                                <option value="+354">+354 (Iceland)</option>
+                                <option value="+355">+355 (Albania)</option>
+                                <option value="+356">+356 (Malta)</option>
+                                <option value="+357">+357 (Cyprus)</option>
+                                <option value="+358">+358 (Finland)</option>
+                                <option value="+359">+359 (Bulgaria)</option>
+                                <option value="+370">+370 (Lithuania)</option>
+                                <option value="+371">+371 (Latvia)</option>
+                                <option value="+372">+372 (Estonia)</option>
+                                <option value="+373">+373 (Moldova)</option>
+                                <option value="+374">+374 (Armenia)</option>
+                                <option value="+375">+375 (Belarus)</option>
+                                <option value="+376">+376 (Andorra)</option>
+                                <option value="+377">+377 (Monaco)</option>
+                                <option value="+378">+378 (San Marino)</option>
+                                <option value="+380">+380 (Ukraine)</option>
+                                <option value="+381">+381 (Serbia)</option>
+                                <option value="+382">+382 (Montenegro)</option>
+                                <option value="+383">+383 (Kosovo)</option>
+                                <option value="+385">+385 (Croatia)</option>
+                                <option value="+386">+386 (Slovenia)</option>
+                                <option value="+387">+387 (Bosnia and Herzegovina)</option>
+                                <option value="+389">+389 (North Macedonia)</option>
+                                <option value="+420">+420 (Czech Republic)</option>
+                                <option value="+421">+421 (Slovakia)</option>
+                                <option value="+423">+423 (Liechtenstein)</option>
+                                <option value="+500">+500 (Falkland Islands)</option>
+                                <option value="+501">+501 (Belize)</option>
+                                <option value="+502">+502 (Guatemala)</option>
+                                <option value="+503">+503 (El Salvador)</option>
+                                <option value="+504">+504 (Honduras)</option>
+                                <option value="+505">+505 (Nicaragua)</option>
+                                <option value="+506">+506 (Costa Rica)</option>
+                                <option value="+507">+507 (Panama)</option>
+                                <option value="+508">+508 (Saint Pierre and Miquelon)</option>
+                                <option value="+509">+509 (Haiti)</option>
+                                <option value="+590">+590 (Guadeloupe)</option>
+                                <option value="+591">+591 (Bolivia)</option>
+                                <option value="+592">+592 (Guyana)</option>
+                                <option value="+593">+593 (Ecuador)</option>
+                                <option value="+594">+594 (French Guiana)</option>
+                                <option value="+595">+595 (Paraguay)</option>
+                                <option value="+596">+596 (Martinique)</option>
+                                <option value="+597">+597 (Suriname)</option>
+                                <option value="+598">+598 (Uruguay)</option>
+                                <option value="+599">+599 (Netherlands Antilles)</option>
+                                <option value="+670">+670 (East Timor)</option>
+                                <option value="+672">+672 (Norfolk Island)</option>
+                                <option value="+673">+673 (Brunei)</option>
+                                <option value="+674">+674 (Nauru)</option>
+                                <option value="+675">+675 (Papua New Guinea)</option>
+                                <option value="+676">+676 (Tonga)</option>
+                                <option value="+677">+677 (Solomon Islands)</option>
+                                <option value="+678">+678 (Vanuatu)</option>
+                                <option value="+679">+679 (Fiji)</option>
+                                <option value="+680">+680 (Palau)</option>
+                                <option value="+681">+681 (Wallis and Futuna)</option>
+                                <option value="+682">+682 (Cook Islands)</option>
+                                <option value="+683">+683 (Niue)</option>
+                                <option value="+684">+684 (American Samoa)</option>
+                                <option value="+685">+685 (Samoa)</option>
+                                <option value="+686">+686 (Kiribati)</option>
+                                <option value="+687">+687 (New Caledonia)</option>
+                                <option value="+688">+688 (Tuvalu)</option>
+                                <option value="+689">+689 (French Polynesia)</option>
+                                <option value="+690">+690 (Tokelau)</option>
+                                <option value="+691">+691 (Micronesia)</option>
+                                <option value="+692">+692 (Marshall Islands)</option>
+                                <option value="+850">+850 (North Korea)</option>
+                                <option value="+852">+852 (Hong Kong)</option>
+                                <option value="+853">+853 (Macau)</option>
+                                <option value="+855">+855 (Cambodia)</option>
+                                <option value="+856">+856 (Laos)</option>
+                                <option value="+880">+880 (Bangladesh)</option>
+                                <option value="+886">+886 (Taiwan)</option>
+                                <option value="+960">+960 (Maldives)</option>
+                                <option value="+961">+961 (Lebanon)</option>
+                                <option value="+962">+962 (Jordan)</option>
+                                <option value="+963">+963 (Syria)</option>
+                                <option value="+964">+964 (Iraq)</option>
+                                <option value="+965">+965 (Kuwait)</option>
+                                <option value="+966">+966 (Saudi Arabia)</option>
+                                <option value="+967">+967 (Yemen)</option>
+                                <option value="+968">+968 (Oman)</option>
+                                <option value="+970">+970 (Palestine)</option>
+                                <option value="+971">+971 (United Arab Emirates)</option>
+                                <option value="+972">+972 (Israel)</option>
+                                <option value="+973">+973 (Bahrain)</option>
+                                <option value="+974">+974 (Qatar)</option>
+                                <option value="+975">+975 (Bhutan)</option>
+                                <option value="+976">+976 (Mongolia)</option>
+                                <option value="+977">+977 (Nepal)</option>
+                                <option value="+992">+992 (Tajikistan)</option>
+                                <option value="+993">+993 (Turkmenistan)</option>
+                                <option value="+994">+994 (Azerbaijan)</option>
+                                <option value="+995">+995 (Georgia)</option>
+                                <option value="+996">+996 (Kyrgyzstan)</option>
+                                <option value="+998">+998 (Uzbekistan)</option>
+                            </select>
+                            <input type="text" name="phone" class="form-control" id="phoneInput"
+                                value="{{application.phone|default_if_none:''}}" placeholder="Enter number" required
+                                inputmode="numeric">
+                        </div>
+                        <small class="text-danger d-block mt-1" id="phoneError" style="display:none;"></small>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Primary Email ID *</label>
+                        <input type="email" name="email" class="form-control"
+                            value="{{application.email|default_if_none:''}}" readonly>
+                        <small class="text-muted d-block mt-1">Primary email is locked after registration.</small>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Alternate Email ID</label>
+                        <input type="email" name="alternate_email" class="form-control"
+                            value="{{application.alternate_email|default_if_none:''}}"
+                            placeholder="Optional alternate email">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Enrollment Status</label>
+                        <div class="checkbox-group">
+                            <label class="choice-chip compact"><input type="checkbox" class="exclusive-checkbox"
+                                    data-hidden-input="enrollmentStatusValue" value="Full-time Employee (on role)" {%if application.enrollment_status == 'Full-time Employee (on role)'%}checked{%endif%}>Full-time Employee (on role)</label>
+                            <label class="choice-chip compact"><input type="checkbox" class="exclusive-checkbox"
+                                    data-hidden-input="enrollmentStatusValue"
+                                    value="External Employee on Contract Basis (empaneled)" {%if application.enrollment_status == 'External Employee on Contract Basis (empaneled)'%}checked{%endif%}>External Employee on Contract Basis (empaneled)</label>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Address (City, country, pincode, state)</label>
+                        <textarea class="form-control" name="address"
+                            rows="3">{{application.address|default_if_none:''}}</textarea>
+                    </div>
+                </div>
+
+                <div class="sub-card mt-4">
+                    <h6 class="sub-title">Applying for Role</h6>
+                    <div class="row g-2">
+                        <div class="col-md-4"><label class="choice-chip"><input type="checkbox" name="applying_role"
+                                    value="Auditor" {%if 'Auditor' in application.applying_roles%}checked{%endif%}>Auditor</label></div>
+                        <div class="col-md-4"><label class="choice-chip"><input type="checkbox" name="applying_role"
+                                    value="Lead Auditor" {%if 'Lead Auditor' in application.applying_roles%}checked{%endif%}>Lead Auditor</label></div>
+                        <div class="col-md-4"><label class="choice-chip"><input type="checkbox" name="applying_role"
+                                    value="Witness Observer" {%if 'Witness Observer' in application.applying_roles%}checked{%endif%}>Witness Observer</label></div>
+                        <div class="col-md-4"><label class="choice-chip"><input type="checkbox" name="applying_role"
+                                    value="Technical Expert" {%if 'Technical Expert' in application.applying_roles%}checked{%endif%}>Technical Expert</label></div>
+                        <div class="col-md-4"><label class="choice-chip"><input type="checkbox" name="applying_role"
+                                    value="Application Reviewer" {%if 'Application Reviewer' in application.applying_roles%}checked{%endif%}>Application Reviewer</label></div>
+                        <div class="col-md-4"><label class="choice-chip"><input type="checkbox" name="applying_role"
+                                    value="Certification Decisions Reviewer" {%if 'Certification Decisions Reviewer' in application.applying_roles%}checked{%endif%}>Certification Decisions
+                                Reviewer</label></div>
+                        <div class="col-md-6"><label class="choice-chip"><input type="checkbox" name="applying_role"
+                                    value="Technical File Reviewer for mdqms only" {%if 'Technical File Reviewer for mdqms only' in application.applying_roles%}checked{%endif%}>Technical File Reviewer for mdqms only</label></div>
+                        <div class="col-md-6"><label class="choice-chip"><input type="checkbox" name="applying_role"
+                                    value="Clinical Specialist (assessing clinical aspects of technical documentation) for mdqms only"
+                                    {%if 'Clinical Specialist (assessing clinical aspects of technical documentation) for mdqms only' in application.applying_roles%}checked{%endif%}>Clinical Specialist (assessing
+                                clinical aspects of technical documentation) for mdqms only</label></div>
+                    </div>
+                </div>
+
+                <div class="sub-card mt-4">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                        <h6 class="sub-title mb-0">Language Skills</h6>
+                        <small class="text-muted">Use checkboxes only for reading, writing, and speaking.</small>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-bordered align-middle mb-0 form-table">
+                            <thead>
+                                <tr>
+                                    <th>Language</th>
+                                    <th>Reading</th>
+                                    <th>Writing</th>
+                                    <th>Speaking</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>English</td>
+                                    <td class="text-center"><input type="checkbox"
+                                            class="form-check-input centered-checkbox" name="english_reading" {%if application.language_skills.English.reading%}checked{%endif%}></td>
+                                    <td class="text-center"><input type="checkbox"
+                                            class="form-check-input centered-checkbox" name="english_writing" {%if application.language_skills.English.writing%}checked{%endif%}></td>
+                                    <td class="text-center"><input type="checkbox"
+                                            class="form-check-input centered-checkbox" name="english_speaking" {%if application.language_skills.English.speaking%}checked{%endif%}></td>
+                                </tr>
+                                <tr>
+                                    <td>Hindi</td>
+                                    <td class="text-center"><input type="checkbox"
+                                            class="form-check-input centered-checkbox" name="hindi_reading" {%if application.language_skills.Hindi.reading%}checked{%endif%}></td>
+                                    <td class="text-center"><input type="checkbox"
+                                            class="form-check-input centered-checkbox" name="hindi_writing" {%if application.language_skills.Hindi.writing%}checked{%endif%}></td>
+                                    <td class="text-center"><input type="checkbox"
+                                            class="form-check-input centered-checkbox" name="hindi_speaking" {%if application.language_skills.Hindi.speaking%}checked{%endif%}></td>
+                                </tr>
+                                <tr>
+                                    <td><input type="text" class="form-control" name="other_language_name"
+                                            value="{{application.language_skills.Other.name|default_if_none:''}}"
+                                            placeholder="Others (Specify)"></td>
+                                    <td class="text-center"><input type="checkbox"
+                                            class="form-check-input centered-checkbox" name="other_reading" {%if application.language_skills.Other.reading%}checked{%endif%}></td>
+                                    <td class="text-center"><input type="checkbox"
+                                            class="form-check-input centered-checkbox" name="other_writing" {%if application.language_skills.Other.writing%}checked{%endif%}></td>
+                                    <td class="text-center"><input type="checkbox"
+                                            class="form-check-input centered-checkbox" name="other_speaking" {%if application.language_skills.Other.speaking%}checked{%endif%}></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="sub-card mt-4">
+                    <h6 class="sub-title">Computer Operating Skills</h6>
+                    <div class="checkbox-group">
+                        <label class="choice-chip compact"><input type="checkbox" class="exclusive-checkbox"
+                                data-hidden-input="computerSkillValue" value="Basic Knowledge" {%if application.computer_skill == 'Basic Knowledge'%}checked{%endif%}>Basic
+                            Knowledge</label>
+                        <label class="choice-chip compact"><input type="checkbox" class="exclusive-checkbox"
+                                data-hidden-input="computerSkillValue" value="Business Level" {%if application.computer_skill == 'Business Level'%}checked{%endif%}>Business Level</label>
+                        <label class="choice-chip compact"><input type="checkbox" class="exclusive-checkbox"
+                                data-hidden-input="computerSkillValue" value="Proficient User" {%if application.computer_skill == 'Proficient User'%}checked{%endif%}>Proficient
+                            User</label>
+                    </div>
+                </div>
+
+                <div class="sub-card mt-4">
+                    <h6 class="sub-title">Standard Applying for</h6>
+
+                    <div class="row">
+
+                        <!-- IAF/Nace /BC -->
+                        <div class="col-md-3">
+                            <h6 class="fw-bold mb-2">IAF/Nace /BC</h6>
+
+                            <div class="row g-2">
+                                <div class="col-12"><label class="choice-chip"><input type="checkbox"
+                                            name="standards_applying_for" value="ISO 9001:2015" {%if 'ISO 9001:2015' in application.standards_applying_for%}checked{%endif%}>ISO
+                                        9001:2015</label></div>
+
+                                <div class="col-12"><label class="choice-chip"><input type="checkbox"
+                                            name="standards_applying_for" value="ISO 14001:2015" {%if 'ISO 14001:2015' in application.standards_applying_for%}checked{%endif%}>ISO
+                                        14001:2015</label></div>
+
+                                <div class="col-12"><label class="choice-chip"><input type="checkbox"
+                                            name="standards_applying_for" value="ISO 45001:2018" {%if 'ISO 45001:2018' in application.standards_applying_for%}checked{%endif%}>ISO
+                                        45001:2018</label></div>
+
+                                <div class="col-12"><label class="choice-chip"><input type="checkbox"
+                                            name="standards_applying_for" value="ISO 50001:2018" {%if 'ISO 50001:2018' in application.standards_applying_for%}checked{%endif%}>ISO
+                                        50001:2018</label></div>
+                            </div>
+                        </div>
+
+                        <!-- MD -->
+                        <div class="col-md-3">
+                            <h6 class="fw-bold mb-2">MD</h6>
+
+                            <div class="row g-2">
+                                <div class="col-12"><label class="choice-chip"><input type="checkbox"
+                                            name="standards_applying_for" value="ISO 13485:2016" {%if 'ISO 13485:2016' in application.standards_applying_for%}checked{%endif%}>ISO
+                                        13485:2016</label></div>
+
+                                <div class="col-12"><label class="choice-chip"><input type="checkbox"
+                                            name="standards_applying_for" value="ICMED 9000" {%if 'ICMED 9000' in application.standards_applying_for%}checked{%endif%}>ICMED 9000</label>
+                                </div>
+
+                                <div class="col-12"><label class="choice-chip"><input type="checkbox"
+                                            name="standards_applying_for" value="ICMED 13485" {%if 'ICMED 13485' in application.standards_applying_for%}checked{%endif%}>ICMED 13485</label>
+                                </div>
+
+                                <div class="col-12"><label class="choice-chip"><input type="checkbox"
+                                            name="standards_applying_for" value="ICMED 13485 PLUS" {%if 'ICMED 13485 PLUS' in application.standards_applying_for%}checked{%endif%}>ICMED 13485 PLUS</label></div>
+
+                                <div class="col-12"><label class="choice-chip"><input type="checkbox"
+                                            name="standards_applying_for" value="IMDR 2017 G.S.R 78E" {%if 'IMDR 2017 G.S.R 78E' in application.standards_applying_for%}checked{%endif%}>IMDR 2017 G.S.R 78E</label></div>
+
+                                <div class="col-12"><label class="choice-chip"><input type="checkbox"
+                                            name="standards_applying_for" value="MDR/745" {%if 'MDR/745' in application.standards_applying_for%}checked{%endif%}>MDR/745</label>
+                                </div>
+
+                                <div class="col-12"><label class="choice-chip"><input type="checkbox"
+                                            name="standards_applying_for" value="IVDR/746" {%if 'IVDR/746' in application.standards_applying_for%}checked{%endif%}>IVDR/746</label>
+                                </div>
+
+                                <div class="col-12"><label class="choice-chip"><input type="checkbox"
+                                            name="standards_applying_for" value="BEMC SCHEME" {%if 'BEMC SCHEME' in application.standards_applying_for%}checked{%endif%}>BEMC SCHEME</label>
+                                </div>
+
+                                <div class="col-12"><label class="choice-chip"><input type="checkbox"
+                                            name="standards_applying_for" value="HEALTEXPROF SCHEME" {%if 'HEALTEXPROF SCHEME' in application.standards_applying_for%}checked{%endif%}>HEALTEXPROF SCHEME</label></div>
+
+                                <div class="col-12"><label class="choice-chip"><input type="checkbox"
+                                            name="standards_applying_for" value="GMP" {%if 'GMP' in application.standards_applying_for%}checked{%endif%}>GMP</label></div>
+                            </div>
+                        </div>
+
+                        <!-- Food Schemes -->
+                        <div class="col-md-3">
+                            <h6 class="fw-bold mb-2">Food Schemes</h6>
+
+                            <div class="row g-2">
+                                <div class="col-12"><label class="choice-chip"><input type="checkbox"
+                                            name="standards_applying_for" value="ISO 22000:2018" {%if 'ISO 22000:2018' in application.standards_applying_for%}checked{%endif%}>ISO
+                                        22000:2018</label></div>
+
+                                <div class="col-12"><label class="choice-chip"><input type="checkbox"
+                                            name="standards_applying_for" value="HACCP" {%if 'HACCP' in application.standards_applying_for%}checked{%endif%}>HACCP</label></div>
+                            </div>
+                        </div>
+
+                        <!-- IT Schemes and Energy -->
+                        <div class="col-md-3">
+                            <h6 class="fw-bold mb-2">IT Schemes and Energy</h6>
+
+                            <div class="row g-2">
+                                <div class="col-12"><label class="choice-chip"><input type="checkbox"
+                                            name="standards_applying_for" value="ISO/IEC 27001" {%if 'ISO/IEC 27001' in application.standards_applying_for%}checked{%endif%}>ISO/IEC
+                                        27001</label></div>
+
+                                <div class="col-12"><label class="choice-chip"><input type="checkbox"
+                                            name="standards_applying_for" value="ISO/IEC 27701" {%if 'ISO/IEC 27701' in application.standards_applying_for%}checked{%endif%}>ISO/IEC
+                                        27701</label></div>
+
+                                <div class="col-12"><label class="choice-chip"><input type="checkbox"
+                                            name="standards_applying_for" value="ISO/IEC 20000-1" {%if 'ISO/IEC 20000-1' in application.standards_applying_for%}checked{%endif%}>ISO/IEC 20000-1</label></div>
+
+                                <div class="col-12"><label class="choice-chip"><input type="checkbox"
+                                            name="standards_applying_for" value="ISO 22301" {%if 'ISO 22301' in application.standards_applying_for%}checked{%endif%}>ISO 22301</label>
+                                </div>
+
+                                <div class="col-12"><label class="choice-chip"><input type="checkbox"
+                                            name="standards_applying_for" value="ISO/IEC 42001" {%if 'ISO/IEC 42001' in application.standards_applying_for%}checked{%endif%}>ISO/IEC
+                                        42001</label></div>
+
+                                <div class="col-12"><label class="choice-chip"><input type="checkbox"
+                                            name="standards_applying_for" value="GDPR" {%if 'GDPR' in application.standards_applying_for%}checked{%endif%}>GDPR</label></div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="sub-card mt-4">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                        <h6 class="sub-title mb-0">Lead Auditor Certificate Credentials</h6>
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="addLeadCertificateBtn">
+                            <i class="ri-add-line"></i> +Add Certificate Row
+                        </button>
+                    </div>
+                    <div id="leadCertificateContainer">
+                        {%for certificate in lead_auditor_certificate_rows%}
+                        <div class="experience-card">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <h6 class="mb-0">Certificate #{{forloop.counter}}</h6>
+                                <button type="button"
+                                    class="btn btn-sm btn-outline-danger remove-experience">Remove</button>
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-2">
+                                    <label class="form-label">Status</label>
+                                    <input type="text" class="form-control"
+                                        name="lead_cert_status_{{forloop.counter0}}"
+                                        value="{{certificate.status|default_if_none:''}}">
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Standard</label>
+                                    <input type="text" class="form-control"
+                                        name="lead_cert_standard_{{forloop.counter0}}"
+                                        value="{{certificate.standard|default_if_none:''}}">
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Reg. Body</label>
+                                    <input type="text" class="form-control"
+                                        name="lead_cert_reg_body_{{forloop.counter0}}"
+                                        value="{{certificate.reg_body|default_if_none:''}}">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Certificate No.</label>
+                                    <input type="text" class="form-control"
+                                        name="lead_cert_certificate_no_{{forloop.counter0}}"
+                                        value="{{certificate.certificate_no|default_if_none:''}}">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Issue Date</label>
+                                    <input type="date" class="form-control"
+                                        name="lead_cert_issue_date_{{forloop.counter0}}"
+                                        value="{{certificate.issue_date|date:'Y-m-d'}}">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Industry Sector Approved</label>
+                                    <textarea class="form-control"
+                                        name="lead_cert_industry_sector_approved_{{forloop.counter0}}"
+                                        rows="2">{{certificate.industry_sector_approved|default_if_none:''}}</textarea>
+                                </div>
+                            </div>
+                        </div>
+                        {%empty%}
+                        <div class="experience-card">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <h6 class="mb-0">Certificate #1</h6>
+                                <button type="button"
+                                    class="btn btn-sm btn-outline-danger remove-experience">Remove</button>
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-2">
+                                    <label class="form-label">Status</label>
+                                    <input type="text" class="form-control" name="lead_cert_status_0">
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Standard</label>
+                                    <input type="text" class="form-control" name="lead_cert_standard_0">
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Reg. Body</label>
+                                    <input type="text" class="form-control" name="lead_cert_reg_body_0">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Certificate No.</label>
+                                    <input type="text" class="form-control" name="lead_cert_certificate_no_0">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Issue Date</label>
+                                    <input type="date" class="form-control" name="lead_cert_issue_date_0">
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Industry Sector Approved</label>
+                                    <textarea class="form-control" name="lead_cert_industry_sector_approved_0"
+                                        rows="2"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        {%endfor%}
+                    </div>
+                </div>
+            </section>
+
+            <section class="form-section">
+                <div class="section-heading">
+                    <span class="section-number">2</span>
+                    <div>
+                        <h5 class="mb-1">Education</h5>
+                        <p class="text-muted mb-0">Type / level of qualification and official name of the qualification
+                            granted.</p>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle form-table dynamic-table">
+                        <thead>
+                            <tr>
+                                <th>Type / Level of Qualification</th>
+                                <th>Year of Completion</th>
+                                <th>Duration</th>
+                                <th>Relevant Subjects</th>
+                                <th>College / University / Institute</th>
+                                <th class="action-col">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="educationContainer">
+                            {%if education_details%}
+                            {%for row in education_details%}
+                            <tr>
+                                <td><input type="text" class="form-control"
+                                        name="education_qualification_{{forloop.counter0}}"
+                                        value="{{row.qualification_level|default_if_none:''}}"></td>
+                                <td><input type="text" class="form-control" name="education_year_{{forloop.counter0}}"
+                                        value="{{row.year_of_completion|default_if_none:''}}"></td>
+                                <td><input type="text" class="form-control"
+                                        name="education_duration_{{forloop.counter0}}"
+                                        value="{{row.duration|default_if_none:''}}"></td>
+                                <td><input type="text" class="form-control"
+                                        name="education_subjects_{{forloop.counter0}}"
+                                        value="{{row.relevant_subjects|default_if_none:''}}"></td>
+                                <td><input type="text" class="form-control"
+                                        name="education_institute_{{forloop.counter0}}"
+                                        value="{{row.college_university_institute|default_if_none:''}}"></td>
+                                <td class="text-center"><button type="button"
+                                        class="btn btn-outline-danger btn-sm remove-row">Remove</button></td>
+                            </tr>
+                            {%endfor%}
+                            {%else%}
+                            <tr>
+                                <td><input type="text" class="form-control" name="education_qualification_0"></td>
+                                <td><input type="text" class="form-control" name="education_year_0"></td>
+                                <td><input type="text" class="form-control" name="education_duration_0"></td>
+                                <td><input type="text" class="form-control" name="education_subjects_0"></td>
+                                <td><input type="text" class="form-control" name="education_institute_0"></td>
+                                <td class="text-center"><button type="button"
+                                        class="btn btn-outline-danger btn-sm remove-row">Remove</button></td>
+                            </tr>
+                            {%endif%}
+                        </tbody>
+                    </table>
+                </div>
+                <button type="button" class="btn btn-outline-primary btn-sm add-row-btn"
+                    data-target="educationContainer" data-type="education">
+                    <i class="ri-add-line"></i> Add Education Row
+                </button>
+            </section>
+
+            <section class="form-section">
+                <div class="section-heading">
+                    <span class="section-number">3</span>
+                    <div>
+                        <h5 class="mb-1">Professional Work Experience</h5>
+                        <p class="text-muted mb-0">Enter total experience and the detailed work experience rows from the
+                            format.</p>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label">Total No. of Exp.</label>
+                        <input type="text" class="form-control" name="total_experience"
+                            value="{{application.total_experience|default_if_none:''}}" placeholder="e.g. 8 years">
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle form-table dynamic-table">
+                        <thead>
+                            <tr>
+                                <th>Period (From-To)</th>
+                                <th>Company / Location</th>
+                                <th>Business Activity</th>
+                                <th>Department, Designation, Duties, Responsibilities</th>
+                                <th class="action-col">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="workExperienceContainer">
+                            {%if work_experiences%}
+                            {%for row in work_experiences%}
+                            <tr>
+                                <td><input type="text" class="form-control" name="work_period_{{forloop.counter0}}"
+                                        value="{{row.period|default_if_none:''}}"></td>
+                                <td><input type="text" class="form-control" name="work_company_{{forloop.counter0}}"
+                                        value="{{row.company_location|default_if_none:''}}"></td>
+                                <td><textarea class="form-control" name="work_activity_{{forloop.counter0}}"
+                                        rows="2">{{row.business_activity|default_if_none:''}}</textarea></td>
+                                <td><textarea class="form-control" name="work_duties_{{forloop.counter0}}"
+                                        rows="2">{{row.department_designation_duties|default_if_none:''}}</textarea>
+                                </td>
+                                <td class="text-center"><button type="button"
+                                        class="btn btn-outline-danger btn-sm remove-row">Remove</button></td>
+                            </tr>
+                            {%endfor%}
+                            {%else%}
+                            <tr>
+                                <td><input type="text" class="form-control" name="work_period_0"></td>
+                                <td><input type="text" class="form-control" name="work_company_0"></td>
+                                <td><textarea class="form-control" name="work_activity_0" rows="2"></textarea></td>
+                                <td><textarea class="form-control" name="work_duties_0" rows="2"></textarea></td>
+                                <td class="text-center"><button type="button"
+                                        class="btn btn-outline-danger btn-sm remove-row">Remove</button></td>
+                            </tr>
+                            {%endif%}
+                        </tbody>
+                    </table>
+                </div>
+                <button type="button" class="btn btn-outline-primary btn-sm add-row-btn"
+                    data-target="workExperienceContainer" data-type="work">
+                    <i class="ri-add-line"></i> Add Work Experience Row
+                </button>
+            </section>
+
+            <section class="form-section">
+                <div class="section-heading">
+                    <span class="section-number">4</span>
+                    <div>
+                        <h5 class="mb-1">Training</h5>
+                        <p class="text-muted mb-0">Add training events, topics, date, and duration.</p>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle form-table dynamic-table">
+                        <thead>
+                            <tr>
+                                <th>S. No.</th>
+                                <th>Name of the Event / Publication</th>
+                                <th>Topics</th>
+                                <th>Date</th>
+                                <th>Duration</th>
+                                <th class="action-col">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="trainingContainer">
+                            {%if training_records%}
+                            {%for row in training_records%}
+                            <tr>
+                                <td><input type="number" class="form-control training-serial"
+                                        name="training_serial_{{forloop.counter0}}"
+                                        value="{{row.s_no|default_if_none:''}}" readonly></td>
+                                <td><input type="text" class="form-control" name="training_event_{{forloop.counter0}}"
+                                        value="{{row.event_publication_name|default_if_none:''}}"></td>
+                                <td><input type="text" class="form-control"
+                                        name="training_topics_{{forloop.counter0}}"
+                                        value="{{row.topics|default_if_none:''}}"></td>
+                                <td><input type="date" class="form-control" name="training_date_{{forloop.counter0}}"
+                                        value="{{row.date|date:'Y-m-d'}}"></td>
+                                <td><input type="text" class="form-control"
+                                        name="training_duration_{{forloop.counter0}}"
+                                        value="{{row.duration|default_if_none:''}}"></td>
+                                <td class="text-center"><button type="button"
+                                        class="btn btn-outline-danger btn-sm remove-row">Remove</button></td>
+                            </tr>
+                            {%endfor%}
+                            {%else%}
+                            <tr>
+                                <td><input type="number" class="form-control training-serial" name="training_serial_0"
+                                        readonly></td>
+                                <td><input type="text" class="form-control" name="training_event_0"></td>
+                                <td><input type="text" class="form-control" name="training_topics_0"></td>
+                                <td><input type="date" class="form-control" name="training_date_0"></td>
+                                <td><input type="text" class="form-control" name="training_duration_0"></td>
+                                <td class="text-center"><button type="button"
+                                        class="btn btn-outline-danger btn-sm remove-row">Remove</button></td>
+                            </tr>
+                            {%endif%}
+                        </tbody>
+                    </table>
+                </div>
+                <button type="button" class="btn btn-outline-primary btn-sm add-row-btn" data-target="trainingContainer"
+                    data-type="training">
+                    <i class="ri-add-line"></i> Add Training Row
+                </button>
+            </section>
+
+            <section class="form-section">
+                <div class="section-heading">
+                    <span class="section-number">5</span>
+                    <div>
+                        <h5 class="mb-1">Total Auditing Experience</h5>
+                        <p class="text-muted mb-0">Add the audit summary and the detailed audit logs.</p>
+                    </div>
+                </div>
+
+                <div class="table-responsive mb-3">
+                    <table class="table table-bordered align-middle form-table dynamic-table">
+                        <thead>
+                            <tr>
+                                <th>Standard</th>
+                                <th>No. of Audit Done</th>
+                                <th>Remarks</th>
+                                <th class="action-col">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="auditSummaryContainer">
+                            {%if audit_experiences%}
+                            {%for row in audit_experiences%}
+                            <tr>
+                                <td><input type="text" class="form-control" name="audit_standard_{{forloop.counter0}}"
+                                        value="{{row.standard|default_if_none:''}}"></td>
+                                <td><input type="number" class="form-control" name="audit_done_{{forloop.counter0}}"
+                                        value="{{row.no_of_audits_done|default_if_none:''}}"></td>
+                                <td><input type="text" class="form-control" name="audit_remarks_{{forloop.counter0}}"
+                                        value="{{row.remarks|default_if_none:''}}"></td>
+                                <td class="text-center"><button type="button"
+                                        class="btn btn-outline-danger btn-sm remove-row">Remove</button></td>
+                            </tr>
+                            {%endfor%}
+                            {%else%}
+                            <tr>
+                                <td><input type="text" class="form-control" name="audit_standard_0"></td>
+                                <td><input type="number" class="form-control" name="audit_done_0"></td>
+                                <td><input type="text" class="form-control" name="audit_remarks_0"></td>
+                                <td class="text-center"><button type="button"
+                                        class="btn btn-outline-danger btn-sm remove-row">Remove</button></td>
+                            </tr>
+                            {%endif%}
+                        </tbody>
+                    </table>
+                </div>
+                <button type="button" class="btn btn-outline-primary btn-sm add-row-btn mb-4"
+                    data-target="auditSummaryContainer" data-type="audit-summary">
+                    <i class="ri-add-line"></i> Add Audit Summary Row
+                </button>
+
+                <div class="sub-card">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                        <h6 class="sub-title mb-0">Audit Log Details</h6>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="{% url 'step1_blank_format' 'audit_log' %}" class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener">
+                                <i class="ri-download-2-line"></i> Download Audit Log Format
+                            </a>
+                            <button type="button" class="btn btn-sm btn-outline-primary" id="addAuditBtn">
+                                <i class="ri-add-line"></i> Add Audit Log
+                            </button>
+                        </div>
+                    </div>
+                    <div id="auditContainer">
+                        {%for log in audit_logs%}
+                        <div class="experience-card">
+                            <input type="hidden" name="audit_log_id_{{forloop.counter0}}" value="{{log.id}}">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <h6 class="mb-0">Audit Log #{{forloop.counter}}</h6>
+                                <button type="button"
+                                    class="btn btn-sm btn-outline-danger remove-experience">Remove</button>
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Audit Firm Name</label>
+                                    <input type="text" name="audit_firm_{{forloop.counter0}}" class="form-control"
+                                        value="{{log.audit_firm|default_if_none:''}}">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Start Date</label>
+                                    <input type="date" name="audit_start_date_{{forloop.counter0}}"
+                                        class="form-control" value="{{log.start_date|date:'Y-m-d'}}">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">End Date</label>
+                                    <input type="date" name="audit_end_date_{{forloop.counter0}}" class="form-control"
+                                        value="{{log.end_date|date:'Y-m-d'}}">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Hours Worked</label>
+                                    <input type="number" name="audit_hours_{{forloop.counter0}}" class="form-control"
+                                        value="{{log.hours_worked|default_if_none:''}}">
+                                </div>
+                                <div class="col-md-8">
+                                    <label class="form-label">Description</label>
+                                    <textarea name="audit_desc_{{forloop.counter0}}" class="form-control"
+                                        rows="2">{{log.description|default_if_none:''}}</textarea>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Document / Certificate</label>
+                                    {% if log.document %}
+                                    <div class="small text-muted mb-2">
+                                        Current file:
+                                        <a href="{{ log.document.url }}" target="_blank" rel="noopener">{{ log.document.name }}</a>
+                                        — leave empty to keep this file.
+                                    </div>
+                                    {% endif %}
+                                    <input type="file" name="audit_doc_{{forloop.counter0}}" class="form-control"
+                                        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                                </div>
+                            </div>
+                        </div>
+                        {%endfor%}
+                    </div>
+                    <input type="hidden" id="audit_count" name="audit_count" value="{{audit_count|default:0}}">
+                </div>
+            </section>
+
+            <section class="form-section">
+                <div class="section-heading">
+                    <span class="section-number">6</span>
+                    <div>
+                        <h5 class="mb-1">Experience in Technical File / CD Review (only in mdqms)</h5>
+                        <p class="text-muted mb-0">Add reviewer and author / consultant details.</p>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">As a Reviewer of Technical Files / Design Dossiers</label>
+                        <textarea class="form-control" name="technical_file_reviewer_experience"
+                            rows="4">{{application.technical_file_review.reviewer_experience|default_if_none:''}}</textarea>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">As an Author / Consultant, i.e. preparation of Technical Files /
+                            Design Dossiers</label>
+                        <textarea class="form-control" name="technical_file_author_experience"
+                            rows="4">{{application.technical_file_review.author_experience|default_if_none:''}}</textarea>
+                    </div>
+                </div>
+            </section>
+
+            <section class="form-section">
+                <div class="section-heading">
+                    <span class="section-number">7</span>
+                    <div>
+                        <h5 class="mb-1">Other Relevant Experience (only in mdqms)</h5>
+                        <p class="text-muted mb-0">Add other relevant experience and consultancy entries.</p>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label">Other Relevant Experience / Remarks</label>
+                        <textarea class="form-control" name="other_relevant_experience"
+                            rows="3">{{application.other_relevant_experience|default_if_none:''}}</textarea>
+                    </div>
+                </div>
+
+                <div class="sub-card mt-4">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                        <h6 class="sub-title mb-0">Consultancy Log(s)</h6>
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="addConsultancyBtn">
+                            <i class="ri-add-line"></i> Add Consultancy Log
+                        </button>
+                    </div>
+                    <div id="consultancyContainer">
+                        {%for log in consultancy_logs%}
+                        <div class="experience-card">
+                            <input type="hidden" name="consultancy_log_id_{{forloop.counter0}}" value="{{log.id}}">
+                            <div class="d-flex justify-content-between align-items-start mb-3">
+                                <h6 class="mb-0">Consultancy Log #{{forloop.counter}}</h6>
+                                <button type="button"
+                                    class="btn btn-sm btn-outline-danger remove-experience">Remove</button>
+                            </div>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Consultancy Firm Name</label>
+                                    <input type="text" name="consultancy_firm_{{forloop.counter0}}"
+                                        class="form-control" value="{{log.consultancy_firm|default_if_none:''}}">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">Start Date</label>
+                                    <input type="date" name="consultancy_start_date_{{forloop.counter0}}"
+                                        class="form-control" value="{{log.start_date|date:'Y-m-d'}}">
+                                </div>
+                                <div class="col-md-3">
+                                    <label class="form-label">End Date</label>
+                                    <input type="date" name="consultancy_end_date_{{forloop.counter0}}"
+                                        class="form-control" value="{{log.end_date|date:'Y-m-d'}}">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label">Hours Worked</label>
+                                    <input type="number" name="consultancy_hours_{{forloop.counter0}}"
+                                        class="form-control" value="{{log.hours_worked|default_if_none:''}}">
+                                </div>
+                                <div class="col-md-8">
+                                    <label class="form-label">Description</label>
+                                    <textarea name="consultancy_desc_{{forloop.counter0}}" class="form-control"
+                                        rows="2">{{log.description|default_if_none:''}}</textarea>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label">Document / Certificate</label>
+                                    {% if log.document %}
+                                    <div class="small text-muted mb-2">
+                                        Current file:
+                                        <a href="{{ log.document.url }}" target="_blank" rel="noopener">{{ log.document.name }}</a>
+                                        — leave empty to keep this file.
+                                    </div>
+                                    {% endif %}
+                                    <input type="file" name="consultancy_doc_{{forloop.counter0}}"
+                                        class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                                </div>
+                            </div>
+                        </div>
+                        {%endfor%}
+                    </div>
+                    <input type="hidden" id="consultancy_count" name="consultancy_count"
+                        value="{{consultancy_count|default:0}}">
+                </div>
+
+                <div class="sub-card mt-4">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                        <h6 class="sub-title mb-0">Medical &amp; Accidental Declaration</h6>
+                        <a href="{% url 'step1_blank_format' 'medical_self_declaration' %}" class="btn btn-sm btn-outline-secondary" target="_blank" rel="noopener">
+                            <i class="ri-download-2-line"></i> Download Self-Declaration Format
+                        </a>
+                    </div>
+                    <div class="alert alert-light border mb-3">
+                        <p class="fw-semibold mb-2">Please confirm the following points:</p>
+                        <ol class="mb-0 ps-3">
+                            <li>I am physically and mentally fit to perform audit / assessment activities.</li>
+                            <li>I do not have any medical condition that would prevent safe travel or field work.</li>
+                            <li>I will inform BSCIC immediately if my health status changes after submission.</li>
+                            <li>I understand that a signed self-declaration or medical insurance copy may be required as an enclosure.</li>
+                        </ol>
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="form-check mb-2">
+                                <input class="form-check-input toggle-detail" type="checkbox"
+                                    name="has_medical_conditions" id="medicalYes" data-target="medicalDetailsWrap" {%if medical_declaration and medical_declaration.has_medical_conditions%}checked{%endif%}>
+                                <label class="form-check-label" for="medicalYes">I have medical conditions to
+                                    declare</label>
+                            </div>
+                            <div id="medicalDetailsWrap"
+                                class="detail-panel {%if medical_declaration and medical_declaration.has_medical_conditions%}{%else%}d-none{%endif%}">
+                                <label class="form-label">Medical Condition Details</label>
+                                <textarea name="medical_conditions_details" class="form-control"
+                                    rows="3">{%if medical_declaration%}{{medical_declaration.medical_conditions_details|default_if_none:''}}{%endif%}</textarea>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check mb-2">
+                                <input class="form-check-input toggle-detail" type="checkbox" name="has_accidents"
+                                    id="accidentYes" data-target="accidentDetailsWrap" {%if medical_declaration and medical_declaration.has_accidents%}checked{%endif%}>
+                                <label class="form-check-label" for="accidentYes">I have past accidents / injuries to
+                                    declare</label>
+                            </div>
+                            <div id="accidentDetailsWrap"
+                                class="detail-panel {%if medical_declaration and medical_declaration.has_accidents%}{%else%}d-none{%endif%}">
+                                <label class="form-label">Accident / Injury Details</label>
+                                <textarea name="accidents_details" class="form-control" rows="3">{%if medical_declaration%}{{medical_declaration.accidents_details|default_if_none:''}}
+                                    {%endif%}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="form-section">
+                <div class="section-heading">
+                    <span class="section-number">8</span>
+                    <div>
+                        <h5 class="mb-1">Enclosures to Be Attached</h5>
+                        <p class="text-muted mb-0">Upload all supporting records listed in the form.</p>
+                    </div>
+                </div>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Copy of Qualification Certificates / Records</label>
+                        {% with docs=application_documents_by_type.qualification_certificates %}
+                        {% if docs %}
+                        <ul class="list-unstyled small text-muted mb-2">
+                            {% for doc in docs %}
+                            <li><a href="{{ doc.file.url }}" target="_blank" rel="noopener">{{ doc.file.name }}</a></li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                        {% endwith %}
+                        <input type="file" name="qualification_certificates" class="form-control" multiple>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Copy of all Previous Experience Certificates / Records</label>
+                        {% with docs=application_documents_by_type.previous_experience_records %}
+                        {% if docs %}
+                        <ul class="list-unstyled small text-muted mb-2">
+                            {% for doc in docs %}
+                            <li><a href="{{ doc.file.url }}" target="_blank" rel="noopener">{{ doc.file.name }}</a></li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                        {% endwith %}
+                        <input type="file" name="previous_experience_records" class="form-control" multiple>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Copy of Training Certificates</label>
+                        {% with docs=application_documents_by_type.training_certificates %}
+                        {% if docs %}
+                        <ul class="list-unstyled small text-muted mb-2">
+                            {% for doc in docs %}
+                            <li><a href="{{ doc.file.url }}" target="_blank" rel="noopener">{{ doc.file.name }}</a></li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                        {% endwith %}
+                        <input type="file" name="training_certificates" class="form-control" multiple>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Copy of Audit Log (For Auditor)</label>
+                        {% with docs=application_documents_by_type.audit_log_documents %}
+                        {% if docs %}
+                        <ul class="list-unstyled small text-muted mb-2">
+                            {% for doc in docs %}
+                            <li><a href="{{ doc.file.url }}" target="_blank" rel="noopener">{{ doc.file.name }}</a></li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                        {% endwith %}
+                        <input type="file" name="audit_log_documents" class="form-control" multiple>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Consultancy log(s)</label>
+                        {% with docs=application_documents_by_type.consultancy_log_documents %}
+                        {% if docs %}
+                        <ul class="list-unstyled small text-muted mb-2">
+                            {% for doc in docs %}
+                            <li><a href="{{ doc.file.url }}" target="_blank" rel="noopener">{{ doc.file.name }}</a></li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                        {% endwith %}
+                        <input type="file" name="consultancy_log_documents" class="form-control" multiple>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Training Log (Delivered training by you)</label>
+                        {% with docs=application_documents_by_type.training_log_documents %}
+                        {% if docs %}
+                        <ul class="list-unstyled small text-muted mb-2">
+                            {% for doc in docs %}
+                            <li><a href="{{ doc.file.url }}" target="_blank" rel="noopener">{{ doc.file.name }}</a></li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                        {% endwith %}
+                        <input type="file" name="training_log_documents" class="form-control" multiple>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">Copy of Medical Insurance of self / Self declaration form</label>
+                        {% with docs=application_documents_by_type.medical_insurance_documents %}
+                        {% if docs %}
+                        <ul class="list-unstyled small text-muted mb-2">
+                            {% for doc in docs %}
+                            <li><a href="{{ doc.file.url }}" target="_blank" rel="noopener">{{ doc.file.name }}</a></li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                        {% endwith %}
+                        <input type="file" name="medical_insurance_documents" class="form-control" multiple>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label">National ID Proof / Passport</label>
+                        {% with docs=application_documents_by_type.identity_documents %}
+                        {% if docs %}
+                        <ul class="list-unstyled small text-muted mb-2">
+                            {% for doc in docs %}
+                            <li><a href="{{ doc.file.url }}" target="_blank" rel="noopener">{{ doc.file.name }}</a></li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                        {% endwith %}
+                        <input type="file" name="identity_documents" class="form-control" multiple>
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label">Copy of Technical Files / Design Dossiers Log (Annexure - 3)</label>
+                        {% with docs=application_documents_by_type.technical_file_documents %}
+                        {% if docs %}
+                        <ul class="list-unstyled small text-muted mb-2">
+                            {% for doc in docs %}
+                            <li><a href="{{ doc.file.url }}" target="_blank" rel="noopener">{{ doc.file.name }}</a></li>
+                            {% endfor %}
+                        </ul>
+                        {% endif %}
+                        {% endwith %}
+                        <input type="file" name="technical_file_documents" class="form-control" multiple>
+                    </div>
+                </div>
+
+                <div class="alert alert-warning mt-4 mb-0">
+                    <strong>Note:</strong> Your application will not be processed until all the enclosures along with
+                    this application form are received.
+                </div>
+            </section>
+
+            <section class="form-section">
+                <div class="section-heading">
+                    <span class="section-number">9</span>
+                    <div>
+                        <h5 class="mb-1">Declaration</h5>
+                        <p class="text-muted mb-0">Sign and confirm the details before final submission. The public link
+                            remains usable for updates until the final submission is completed.</p>
+                    </div>
+                </div>
+
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-6">
+                        <label class="form-label">Signature</label>
+                        {% if application.signature_file %}
+                        <div class="small text-muted mb-2">
+                            Current signature:
+                            <a href="{{ application.signature_file.url }}" target="_blank" rel="noopener">View uploaded signature</a>
+                            — upload a new file only if replacing.
+                        </div>
+                        {% endif %}
+                        <input type="file" name="signature_file" class="form-control" accept=".png,.jpg,.jpeg,.pdf">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Date</label>
+                        <input type="date" name="signature_date" max="9999-12-31" class="form-control"
+                            value="{{application.signature_date|date:'Y-m-d'}}">
+                    </div>
+                    <div class="col-md-12">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="declarationCheck"
+                                name="declaration_confirmed" {%if application.declaration_confirmed%}checked{%endif%} required>
+                            <label class="form-check-label" for="declarationCheck">
+                                I confirm that the information provided in this application is true and complete to the
+                                best of my knowledge.
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <div class="d-flex justify-content-end pt-2">
+                {%if readonly%}
+                <div class="alert alert-info mb-0">
+                    <i class="ri-lock-line"></i> This form is read-only and cannot be edited
+                </div>
+                {%else%}
+                    {% if is_admin_edit %}
+                    <button type="submit" name="action" value="save_draft" class="btn btn-outline-primary px-4 me-2">
+                        <i class="ri-save-line"></i> Save Draft
+                    </button>
+                    <button type="submit" name="action" value="save_and_complete" class="btn btn-primary px-4">
+                        <i class="ri-check-line"></i> Save & Complete Step 1
+                    </button>
+                    {% else %}
+                    <button type="submit" class="btn btn-primary px-4">
+                        <i class="ri-save-line"></i> Final Submit Application
+                    </button>
+                    {% endif %}
+                {%endif%}
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    .app-shell {
+        min-height: 100vh;
+        background:
+            radial-gradient(circle at top left, rgba(13, 110, 253, 0.12), transparent 28%),
+            radial-gradient(circle at bottom right, rgba(32, 201, 151, 0.12), transparent 26%),
+            linear-gradient(180deg, #f7f9fc 0%, #eef3f9 100%);
+    }
+
+    .hero-card {
+        background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+        color: #fff;
+        border-radius: 24px;
+        padding: 2rem;
+        box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
+    }
+
+    .eyebrow {
+        text-transform: uppercase;
+        letter-spacing: .12em;
+        font-size: .78rem;
+        opacity: .85;
+    }
+
+    .hero-pill {
+        align-self: flex-start;
+        background: rgba(255, 255, 255, .16);
+        border: 1px solid rgba(255, 255, 255, .24);
+        border-radius: 999px;
+        padding: .7rem 1rem;
+        font-weight: 600;
+        backdrop-filter: blur(8px);
+    }
+
+    .form-section {
+        background: rgba(255, 255, 255, .88);
+        backdrop-filter: blur(8px);
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        border-radius: 20px;
+        padding: 1.5rem;
+        margin-bottom: 1.25rem;
+        box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+    }
+
+    .section-heading {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .section-number {
+        width: 2.5rem;
+        height: 2.5rem;
+        border-radius: 999px;
+        background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+        color: #1d4ed8;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .sub-card {
+        background: #f8fbff;
+        border: 1px solid #dbe7f5;
+        border-radius: 16px;
+        padding: 1rem;
+    }
+
+    .sub-title {
+        font-weight: 700;
+        margin-bottom: 1rem;
+    }
+
+    .checkbox-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: .75rem;
+    }
+
+    .choice-chip {
+        display: flex;
+        align-items: flex-start;
+        gap: .6rem;
+        width: 100%;
+        min-height: 100%;
+        padding: .8rem .95rem;
+        background: #fff;
+        border: 1px solid #dbe3ea;
+        border-radius: 12px;
+        cursor: pointer;
+        font-size: .95rem;
+    }
+
+    .choice-chip.compact {
+        width: auto;
+        min-width: 140px;
+    }
+
+    .choice-chip input {
+        margin-top: .15rem;
+        flex-shrink: 0;
+    }
+
+    .form-table th {
+        background: #eef4fa;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .form-table td .centered-checkbox {
+        float: none;
+        margin: 0 auto;
+        display: block;
+    }
+
+    .action-col {
+        width: 100px;
+    }
+
+    .experience-card {
+        background: #fff;
+        border: 1px solid #dbe3ea;
+        border-left: 4px solid #1d4ed8;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        border-radius: 12px;
+    }
+
+    .detail-panel {
+        background: #fff;
+        border: 1px dashed #cbd5e1;
+        border-radius: 12px;
+        padding: .85rem;
+    }
+
+    .form-control.is-invalid,
+    .form-select.is-invalid {
+        border-color: #dc3545;
+        box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.075), 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+    }
+
+    .input-group .form-select {
+        border-right: none;
+    }
+
+    .input-group .form-control {
+        border-left: none;
+    }
+
+    .input-group .form-control.is-invalid {
+        border-right: 1px solid #dc3545;
+    }
+
+    @media (max-width: 767.98px) {
+
+        .hero-card,
+        .form-section {
+            padding: 1rem;
+            border-radius: 16px;
+        }
+
+        .section-heading {
+            flex-direction: column;
+        }
+
+        .choice-chip {
+            font-size: .9rem;
+        }
+
+        .choice-chip.compact {
+            width: 100%;
+        }
+    }
+</style>
+
+<script>
+    let auditCount = parseInt('{{audit_count|default:"0"}}', 10);
+    let consultancyCount = parseInt('{{consultancy_count|default:"0"}}', 10);
+    const dynamicCounters = {
+        education: parseInt('{{education_count|default:"0"}}', 10),
+        work: parseInt('{{work_count|default:"0"}}', 10),
+        training: parseInt('{{training_count|default:"0"}}', 10),
+        'audit-summary': parseInt('{{audit_summary_count|default:"0"}}', 10),
+        'lead-certificate': parseInt('{{lead_auditor_certificate_rows|length|default:"0"}}', 10)
+    };
+
+    function ensureMinimumCounters() {
+        Object.keys(dynamicCounters).forEach(key => {
+            if (dynamicCounters[key] < 1) {
+                dynamicCounters[key] = 1;
+            }
+        });
+    }
+
+    ensureMinimumCounters();
+
+    function buildRow(type, index) {
+        if (type === 'education') {
+            return `
+                <tr>
+                    <td><input type="text" class="form-control" name="education_qualification_${index}"></td>
+                    <td><input type="text" class="form-control" name="education_year_${index}"></td>
+                    <td><input type="text" class="form-control" name="education_duration_${index}"></td>
+                    <td><input type="text" class="form-control" name="education_subjects_${index}"></td>
+                    <td><input type="text" class="form-control" name="education_institute_${index}"></td>
+                    <td class="text-center"><button type="button" class="btn btn-outline-danger btn-sm remove-row">Remove</button></td>
+                </tr>
+            `;
+        }
+
+        if (type === 'work') {
+            return `
+                <tr>
+                    <td><input type="text" class="form-control" name="work_period_${index}"></td>
+                    <td><input type="text" class="form-control" name="work_company_${index}"></td>
+                    <td><textarea class="form-control" name="work_activity_${index}" rows="2"></textarea></td>
+                    <td><textarea class="form-control" name="work_duties_${index}" rows="2"></textarea></td>
+                    <td class="text-center"><button type="button" class="btn btn-outline-danger btn-sm remove-row">Remove</button></td>
+                </tr>
+            `;
+        }
+
+        if (type === 'training') {
+            return `
+                <tr>
+                    <td><input type="number" class="form-control training-serial" name="training_serial_${index}" min="1" readonly></td>
+                    <td><input type="text" class="form-control" name="training_event_${index}"></td>
+                    <td><input type="text" class="form-control" name="training_topics_${index}"></td>
+                    <td><input type="date" class="form-control" name="training_date_${index}"></td>
+                    <td><input type="text" class="form-control" name="training_duration_${index}"></td>
+                    <td class="text-center"><button type="button" class="btn btn-outline-danger btn-sm remove-row">Remove</button></td>
+                </tr>
+            `;
+        }
+
+        return `
+            <tr>
+                <td><input type="text" class="form-control" name="audit_standard_${index}"></td>
+                <td><input type="number" class="form-control" name="audit_done_${index}" min="0"></td>
+                <td><input type="text" class="form-control" name="audit_remarks_${index}"></td>
+                <td class="text-center"><button type="button" class="btn btn-outline-danger btn-sm remove-row">Remove</button></td>
+            </tr>
+        `;
+    }
+
+    function buildLeadCertificateRow(index) {
+        return `
+            <div class="experience-card">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <h6 class="mb-0">Certificate #${index + 1}</h6>
+                    <button type="button" class="btn btn-sm btn-outline-danger remove-experience">Remove</button>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-2">
+                        <label class="form-label">Status</label>
+                        <input type="text" class="form-control" name="lead_cert_status_${index}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Standard</label>
+                        <input type="text" class="form-control" name="lead_cert_standard_${index}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Reg. Body</label>
+                        <input type="text" class="form-control" name="lead_cert_reg_body_${index}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Certificate No.</label>
+                        <input type="text" class="form-control" name="lead_cert_certificate_no_${index}">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Issue Date</label>
+                        <input type="date" class="form-control" name="lead_cert_issue_date_${index}">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Industry Sector Approved</label>
+                        <textarea class="form-control" name="lead_cert_industry_sector_approved_${index}" rows="2"></textarea>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function updateTrainingSerialNumbers() {
+        const trainingTable = document.getElementById('trainingContainer');
+        if (trainingTable) {
+            const rows = trainingTable.querySelectorAll('tr');
+            rows.forEach((row, index) => {
+                const serialInput = row.querySelector('.training-serial');
+                if (serialInput) {
+                    serialInput.value = index + 1;
+                }
+            });
+        }
+    }
+
+    document.querySelectorAll('.add-row-btn').forEach(button => {
+        button.addEventListener('click', function () {
+            const type = this.dataset.type;
+            const target = document.getElementById(this.dataset.target);
+            const index = dynamicCounters[type];
+            target.insertAdjacentHTML('beforeend', buildRow(type, index));
+            dynamicCounters[type] += 1;
+
+            if (type === 'training') {
+                updateTrainingSerialNumbers();
+            }
+        });
+    });
+
+    document.addEventListener('click', function (event) {
+        if (event.target.classList.contains('remove-row')) {
+            const row = event.target.closest('tr');
+            const tbody = row.closest('tbody');
+            if (tbody.children.length === 1) {
+                row.querySelectorAll('input, textarea').forEach(field => {
+                    if (field.type === 'checkbox') {
+                        field.checked = false;
+                    } else {
+                        field.value = '';
+                    }
+                });
+                return;
+            }
+            row.remove();
+
+            if (tbody.id === 'trainingContainer') {
+                updateTrainingSerialNumbers();
+            }
+            return;
+        }
+
+        if (event.target.classList.contains('remove-experience')) {
+            event.target.closest('.experience-card').remove();
+        }
+    });
+
+    document.querySelectorAll('.toggle-detail').forEach(toggle => {
+        toggle.addEventListener('change', function () {
+            const target = document.getElementById(this.dataset.target);
+            if (target) {
+                target.classList.toggle('d-none', !this.checked);
+            }
+        });
+    });
+
+    document.querySelectorAll('.exclusive-checkbox').forEach(checkbox => {
+        checkbox.addEventListener('change', function () {
+            const hiddenInput = document.getElementById(this.dataset.hiddenInput);
+            const group = document.querySelectorAll(`.exclusive-checkbox[data-hidden-input="${this.dataset.hiddenInput}"]`);
+
+            if (this.checked) {
+                group.forEach(item => {
+                    if (item !== this) item.checked = false;
+                });
+                hiddenInput.value = this.value;
+            } else if (![...group].some(item => item.checked)) {
+                hiddenInput.value = '';
+            }
+        });
+    });
+
+    document.getElementById('addAuditBtn').addEventListener('click', function () {
+        const html = `
+            <div class="experience-card">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <h6 class="mb-0">Audit Log #${auditCount + 1}</h6>
+                    <button type="button" class="btn btn-sm btn-outline-danger remove-experience">Remove</button>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Audit Firm Name</label>
+                        <input type="text" name="audit_firm_${auditCount}" class="form-control">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Start Date</label>
+                        <input type="date" name="audit_start_date_${auditCount}" class="form-control">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">End Date</label>
+                        <input type="date" name="audit_end_date_${auditCount}" class="form-control">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Hours Worked</label>
+                        <input type="number" name="audit_hours_${auditCount}" class="form-control" min="0">
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label">Description</label>
+                        <textarea name="audit_desc_${auditCount}" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Document / Certificate</label>
+                        <input type="file" name="audit_doc_${auditCount}" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                    </div>
+                </div>
+            </div>
+        `;
+
+        document.getElementById('auditContainer').insertAdjacentHTML('beforeend', html);
+        auditCount += 1;
+        document.getElementById('audit_count').value = auditCount;
+    });
+
+    document.getElementById('addConsultancyBtn').addEventListener('click', function () {
+        const html = `
+            <div class="experience-card">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <h6 class="mb-0">Consultancy Log #${consultancyCount + 1}</h6>
+                    <button type="button" class="btn btn-sm btn-outline-danger remove-experience">Remove</button>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label">Consultancy Firm Name</label>
+                        <input type="text" name="consultancy_firm_${consultancyCount}" class="form-control">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Start Date</label>
+                        <input type="date" name="consultancy_start_date_${consultancyCount}" class="form-control">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">End Date</label>
+                        <input type="date" name="consultancy_end_date_${consultancyCount}" class="form-control">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Hours Worked</label>
+                        <input type="number" name="consultancy_hours_${consultancyCount}" class="form-control" min="0">
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label">Description</label>
+                        <textarea name="consultancy_desc_${consultancyCount}" class="form-control" rows="2"></textarea>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Document / Certificate</label>
+                        <input type="file" name="consultancy_doc_${consultancyCount}" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
+                    </div>
+                </div>
+            </div>
+        `;
+
+        document.getElementById('consultancyContainer').insertAdjacentHTML('beforeend', html);
+        consultancyCount += 1;
+        document.getElementById('consultancy_count').value = consultancyCount;
+    });
+
+    const leadCertificateContainer = document.getElementById('leadCertificateContainer');
+    document.getElementById('addLeadCertificateBtn').addEventListener('click', function () {
+        leadCertificateContainer.insertAdjacentHTML('beforeend', buildLeadCertificateRow(dynamicCounters['lead-certificate']));
+        dynamicCounters['lead-certificate'] += 1;
+    });
+
+    // Initialize training serial numbers on page load
+    updateTrainingSerialNumbers();
+
+    // Phone number validation
+    const phoneInput = document.getElementById('phoneInput');
+    const phoneError = document.getElementById('phoneError');
+    const form = document.getElementById('applicationForm');
+
+    function validatePhoneNumber() {
+        const phoneValue = phoneInput.value.trim();
+        const digitCount = phoneValue.replace(/\D/g, '').length;
+
+        if (phoneValue === '') {
+            phoneError.style.display = 'none';
+            phoneInput.classList.remove('is-invalid');
+            return true;
+        }
+
+        // Check if contains only digits
+        if (!/^\d+$/.test(phoneValue)) {
+            phoneError.textContent = 'Phone number should contain only digits.';
+            phoneError.style.display = 'block';
+            phoneInput.classList.add('is-invalid');
+            return false;
+        }
+
+        // Check maximum digits (12)
+        if (digitCount > 12) {
+            phoneError.textContent = 'Phone number cannot exceed 12 digits.';
+            phoneError.style.display = 'block';
+            phoneInput.classList.add('is-invalid');
+            return false;
+        }
+
+        // Check minimum digits (minimum 7 for valid phone numbers)
+        if (digitCount < 7) {
+            phoneError.textContent = 'Phone number must have at least 7 digits.';
+            phoneError.style.display = 'block';
+            phoneInput.classList.add('is-invalid');
+            return false;
+        }
+
+        phoneError.style.display = 'none';
+        phoneInput.classList.remove('is-invalid');
+        return true;
+    }
+
+    // Limit input to 12 digits
+    phoneInput.addEventListener('input', function () {
+        let value = this.value.replace(/\D/g, '');
+        if (value.length > 12) {
+            value = value.slice(0, 12);
+        }
+        this.value = value;
+        validatePhoneNumber();
+    });
+
+    // Validate on blur
+    phoneInput.addEventListener('blur', validatePhoneNumber);
+
+    // Validate on form submission
+    if (form) {
+        form.addEventListener('submit', function (e) {
+            if (!validatePhoneNumber()) {
+                e.preventDefault();
+                phoneInput.focus();
+            }
+        });
+    }
+
+    document.getElementById('dob').addEventListener('input', function () {
+        const value = this.value;
+
+        // Match YYYY-MM-DD
+        const match = value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+
+        if (match) {
+            const year = match[1];
+
+            // Prevent more than 4 digit year
+            if (year.length > 4) {
+                this.value = '';
+            }
+        }
+    });
+
+    const isReadOnlyForm = {{ readonly|default:False|yesno:"true,false" }};
+    if (isReadOnlyForm) {
+        const formEl = document.getElementById('applicationForm');
+        if (formEl) {
+            formEl.querySelectorAll('input, select, textarea, button').forEach((el) => {
+                if (el.type === 'hidden' || el.name === 'csrfmiddlewaretoken') {
+                    return;
+                }
+                el.disabled = true;
+            });
+            formEl.querySelectorAll('.add-row-btn, .remove-row, .remove-experience, #addAuditBtn, #addConsultancyBtn').forEach((el) => {
+                el.style.display = 'none';
+            });
+        }
+    }
+</script>
+{%endblock content%}

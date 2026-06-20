@@ -1,0 +1,1860 @@
+<style>
+  .remove-other-btn {
+  line-height: 1;
+  padding: 0 6px;
+  font-size: 18px;
+  border-radius: 50%;
+}
+/* Narrow and center S.No. cells */
+.sno-cell {
+  width: 40px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.9rem;
+  vertical-align: middle;
+  padding: 0.5rem 0.3rem;
+  white-space: nowrap;
+}
+
+/* Input fields take full width */
+.process-row td[colspan="3"] input.form-control {
+  width: 100%;
+  padding: 0.375rem 0.75rem;
+  font-size: 1rem;
+}
+
+/* Dynamic rows styling */
+#dynamic-process-rows tr.process-row td {
+  vertical-align: middle;
+}
+
+/* Remove button styling - small icon button */
+.remove-process-btn {
+  background: transparent;
+  border: none;
+  color: #dc3545; /* Bootstrap danger red */
+  font-weight: bold;
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 0;
+  line-height: 1;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  transition: background-color 0.2s ease;
+}
+
+.remove-process-btn:hover {
+  background-color: #f8d7da;
+}
+
+/* Align last cell width for remove button */
+#dynamic-process-rows tr.process-row td:last-child {
+  width: 40px;
+  text-align: center;
+  padding: 0;
+}
+
+/* Remove bottom padding for table cells for better vertical alignment */
+.process-row td {
+  padding-top: 0.35rem;
+  padding-bottom: 0.35rem;
+}
+
+
+
+</style>
+<!-- ===== EnMS SECTION ===== -->
+<div id="enms-section">
+<div class="container my-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">B104 (EnMS Questionnaire)</h4>
+
+    <!-- Filled By Text Display (hidden by default) -->
+   <!-- <div id="filled-by-wrapper">
+  <div id="filled-by-enms-content" style="display:none;">
+    <span class="fw-bold"><strong>Filled By:</strong></span>
+    <span id="filled-enms-by-value">lead_36</span>
+  </div>
+</div> -->
+  </div>
+
+</div>
+
+<div class="container my-5">
+  <h5 class="mb-4">1. Energy Sources and Total Consumption</h5>
+
+  <table class="table table-bordered" id="energy-consumption-table">
+    <thead class="thead-light">
+      <tr>
+        <th style="width: 40%">Energy Source / Description</th>
+        <th style="width: 30%">Value</th>
+        <th style="width: 15%">Unit</th>
+        <th style="width: 15%">converted (TJ)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Energy Source Rows -->
+      <tr data-row="electricity">
+        <td>Electricity (in MWH/Year)</td>
+        <td><input type="number" step="any" class="form-control energy-input" min="0" value="0" /></td>
+        <td>
+         <select class="form-control energy-unit">
+      <option selected='yes' value="">---Select option---</option> 
+  <option value="TJ">TJ</option>
+  <option value="KWH">KWH</option>
+  <option value="W">W</option>
+  <option value="BTU">BTU</option>
+  <option value="MU">MU</option>
+  <option value="HorsePower">HorsePower</option>
+</select>
+        </td>
+        <td class="converted-tj-value">0.000</td>
+      </tr>
+      <tr data-row="fuel-oil">
+        <td>Fuel Oil (in Tera Joules/Year)</td>
+        <td><input type="number" step="any" class="form-control energy-input" min="0" value="0" /></td>
+        <td>
+          <select class="form-control energy-unit">
+  <option selected='yes' value="">---Select option---</option> 
+  <option value="TJ">TJ</option>
+  <option value="MJ">MJ</option>
+  <option value="Litre">Litre</option>
+  <option value="BTU">BTU</option>
+  <option value="Gallon">Gallon</option>
+  <option value="KG">KG</option>
+  <option value="W">W</option>
+  <option value="KW">KW</option>
+  <option value="MWH">MWH</option>
+  <option value="KWH">KWH</option>
+</select>
+        </td>
+        <td class="converted-tj-value">0.000</td>
+
+      </tr>
+      <tr data-row="gas">
+        <td>Gas (in Tera Joules/Year)</td>
+        <td><input type="number" step="any" class="form-control energy-input" min="0" value="0" /></td>
+        <td>
+          <select class="form-control energy-unit">
+  <option selected='yes' value="">---Select option---</option> 
+  <option value="TJ">TJ</option>
+  <option value="J">J</option>
+  <option value="GJ">GJ</option>
+  <option value="MJ">MJ</option>
+  <option value="BTU">BTU</option>
+  <option value="Gcal">Gcal</option>
+  <option value="SCM">SCM</option>
+  <option value="SCF">SCF</option>
+  <option value="M3">M³</option>
+
+</select>
+        </td>
+        <td class="converted-tj-value">0.000</td>
+
+      </tr>
+      <tr data-row="fuel">
+        <td>Fuel (gasoline, diesel) (in Tera Joules/Year)</td>
+        <td><input type="number" step="any" class="form-control energy-input" min="0" value="0" /></td>
+        <td>
+         <select class="form-control energy-unit">
+  <option selected='yes' value="">---Select option---</option> 
+ <option value="TJ">TJ</option>
+  <option value="MJ">MJ</option>
+  <option value="Litre">Litre</option>
+  <option value="BTU">BTU</option>
+  <option value="Gallon">Gallon</option>
+  <option value="KG">KG</option>
+  <option value="W">W</option>
+  <option value="KW">KW</option>
+  <option value="MWH">MWH</option>
+  <option value="KWH">KWH</option>
+</select>
+        </td>
+        <td class="converted-tj-value">0.000</td>
+
+      </tr>
+      <tr data-row="else">
+        <td>Else (e.g., wood pellets, biogas) (in Tera Joules/Year)</td>
+        <td><input type="number" step="any" class="form-control energy-input" min="0" value="0" /></td>
+        <td>
+          <select class="form-control energy-unit">
+  <option selected='yes' value="">---Select option---</option> 
+  <option value="TJ">TJ</option>
+  <option value="MJ">MJ</option>
+  <option value="Litre">Litre</option>
+  <option value="BTU">BTU</option>
+  <option value="Gallon">Gallon</option>
+  <option value="KG">KG</option>
+  <option value="W">W</option>
+  <option value="KW">KW</option>
+  <option value="MWH">MWH</option>
+  <option value="KWH">KWH</option>
+  <option value="J">J</option>
+  <option value="GJ">GJ</option>
+  <option value="MJ">MJ</option>
+  <option value="BTU">BTU</option>
+  <option value="Gcal">Gcal</option>
+  <option value="SCM">SCM</option>
+  <option value="SCF">SCF</option>
+  <option value="M3">M³</option>
+  
+</select>
+        </td>
+       <td class="converted-tj-value">0.000</td>
+
+      </tr>
+
+      <!-- Total TJ Row -->
+      <tr class="bg-light font-weight-bold">
+        <td>Total energy consumption (in Tera Joules/Year)</td>
+        <td colspan="2" id="total-tj">0 TJ</td>
+      </tr>
+
+      <!-- Section 2: SEUs -->
+      <tr class="table-secondary">
+        <td colspan="4"><strong>2. Significant Energy Uses (SEUs) at Main Unit</strong></td>
+      </tr>
+      <tr>
+        <td>Buildings</td>
+        <td colspan="3"><input type="number" class="form-control" placeholder="Enter number" /></td>
+      </tr>
+      <tr>
+        <td>Process Heating</td>
+        <td colspan="3"><input type="number" class="form-control" placeholder="Enter number" /></td>
+      </tr>
+      <tr>
+        <td>Process Cooling</td>
+        <td colspan="3"><input type="number" class="form-control" placeholder="Enter number" /></td>
+      </tr>
+      <tr>
+        <td>On-site Engines/Machines</td>
+        <td colspan="3"><input type="number" class="form-control" placeholder="Enter number" /></td>
+      </tr>
+   <tr>
+        <td>Others (please specify)</td>
+        <td colspan="3">
+          <table id="others-table" class="table table-borderless m-0 p-0">
+            <tbody>
+              <tr class="others-row">
+                <td style="width: 70%;">
+                  <label for="other-description-1">Description</label>
+                  <input
+                    type="text"
+                    id="other-description-1"
+                    name="other-description[]"
+                    class="form-control"
+                    placeholder="Describe other SEUs"
+                  />
+                </td>
+                <td style="width: 25%;">
+                  <label for="other-quantity-1">Quantity</label>
+                  <input
+                    type="text"
+                    id="other-quantity-1"
+                    name="other-quantity[]"
+                    class="form-control"
+                    placeholder="Enter quantity"
+                  />
+                </td>
+                <td style="width: 5%;"></td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <td colspan="3" class="pt-2">
+                  <button type="button" id="add-other-btn" class="btn btn-sm btn-primary">
+                    + Add more
+                  </button>
+                </td>
+              </tr>
+            </tfoot>
+          </table>
+        </td>
+      </tr>
+
+
+
+    <tr class="table-secondary">
+  <td colspan="4"><strong>3. Major Energy Consuming Processes</strong></td>
+</tr>
+
+<!-- Fixed first 5 rows (non-removable) -->
+<tr class="process-row fixed-row">
+  <td class="sno-cell">1.</td>
+  <td colspan="3"><input type="text" class="form-control" placeholder="Enter process name" /></td>
+</tr>
+<tr class="process-row fixed-row">
+  <td class="sno-cell">2.</td>
+  <td colspan="3"><input type="text" class="form-control" placeholder="Enter process name" /></td>
+</tr>
+<tr class="process-row fixed-row">
+  <td class="sno-cell">3.</td>
+  <td colspan="3"><input type="text" class="form-control" placeholder="Enter process name" /></td>
+</tr>
+<tr class="process-row fixed-row">
+  <td class="sno-cell">4.</td>
+  <td colspan="3"><input type="text" class="form-control" placeholder="Enter process name" /></td>
+</tr>
+<tr class="process-row fixed-row">
+  <td class="sno-cell">5.</td>
+  <td colspan="3"><input type="text" class="form-control" placeholder="Enter process name" /></td>
+</tr>
+
+<!-- Container for dynamic rows -->
+<tbody id="dynamic-process-rows"></tbody>
+
+<!-- Add More button -->
+<tr>
+  <td colspan="4" class="pt-2">
+    <button type="button" id="add-process-btn" class="btn btn-sm btn-primary">+ Add more</button>
+  </td>
+</tr>
+
+
+    </tbody>
+  </table>
+</div>
+
+<div class="container my-5">
+  <h5 class="mb-3">Electricity Used: (Annual Energy Consumption)</h5>
+  <table class="table-responsive-md table-bordered" id="enms-energy-table">
+    <thead class="thead-light">
+      <tr>
+        <th style="width: 5%">Sr. No.</th>
+        <th style="width: 35%">Type of ENERGY Used</th>
+        <th style="width: 15%">Consumption/Annum</th>
+        <th style="width: 15%">Unit</th>
+        <th style="width: 15%">Converted (TJ)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr data-row="1">
+        <td>01</td>
+        <td>Electrical Energy consumed in one year (plant equipment, lighting, etc.)</td>
+        <td><input type="number" class="form-control form-control-sm energy-input" min="0" value="0" /></td>
+        <td>
+          <select class="form-control form-control-sm energy-unit">
+           <option selected='yes' value="">---Select option---</option> 
+            <option value="TJ">TJ</option>
+            <option value="KWH">KWH</option>
+            <option value="W">W</option>
+            <option value="BTU">BTU</option>
+            <option value="MU">MU</option>
+            <option value="HorsePower">HorsePower</option>
+          </select>
+        </td>
+        <td class="converted-tj">0.000</td>
+      </tr>
+      <tr data-row="2">
+        <td>02</td>
+        <td>Total Amount of Fuel used (Coal, Diesel, LPG, etc.)</td>
+        <td><input type="number" class="form-control form-control-sm energy-input" min="0" value="0" /></td>
+        <td>
+          <select class="form-control form-control-sm energy-unit">
+          <option selected='yes' value="">---Select option---</option> 
+            <option value="TJ">TJ</option>
+           <option value="MJ">MJ</option>
+           <option value="Litre">Litre</option>
+           <option value="BTU">BTU</option>
+           <option value="Gallon">Gallon</option>
+           <option value="KG">KG</option>
+           <option value="W">W</option>
+           <option value="KW">KW</option>
+           <option value="MWH">MWH</option>
+           <option value="KWH">KWH</option>
+          </select>
+        </td>
+        <td class="converted-tj">0.000</td>
+      </tr>
+      <tr data-row="3">
+        <td>03</td>
+        <td>Renewable energy (Solar, Wind, Hydro, etc.)</td>
+        <td><input type="number" class="form-control form-control-sm energy-input" min="0" value="0" /></td>
+        <td>
+          <select class="form-control form-control-sm energy-unit">
+            <option selected='yes' value="">---Select option---</option> 
+            <option value="TJ">TJ</option>
+            <option value="KWH">KWH</option>
+            <option value="W">W</option>
+            <option value="BTU">BTU</option>
+            <option value="MU">MU</option>
+            <option value="HorsePower">HorsePower</option>
+          </select>
+        </td>
+        <td class="converted-tj">0.000</td>
+      </tr>
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="4" class="text-end"><strong>Total Annual Energy Consumption (TJ):</strong></td>
+        <td><strong id="total-energy-tj">0.000</strong></td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+  <div class="row" id="enms-legal-row">
+    <!-- Public Member Presence -->
+  <div class="col-md-5" id="enms-public-col">
+  <div class="form-group">
+    <label for="publicPresenceInput"><strong>Please enter number of public members present</strong></label>
+    <input type="number" min="0" class="form-control form-control-sm" placeholder="e.g. 2, 3, 4" name="publicPresence" id="publicPresenceInput" />
+  </div>
+</div>
+
+
+    <!-- Legal Requirements Multi-Select -->
+    <div class="col-md-7" id="enms-legal-select-col">
+      <div class="form-group">
+        <label for="enms-legal-select"><strong>Legal requirements (applicable for the specific management system)</strong></label>
+        <select id="enms-legal-select" class="js-example-responsive" multiple="multiple" style="width: 100%">
+          <option value="State PCB Consent">State PCB Consent to Operate/UT &/or SEZ Rules</option>
+          <option value="Factory Act">Factory Act/Rules</option>
+          <option value="Fire Act">Fire Act/Rules</option>
+          <option value="Hazardous Waste">Hazardous Waste / E-waste Rules / Battery Rules</option>
+          <option value="Building Code">National Building Code</option>
+          <option value="MSIHC Rules">MSIHC Rules Boiler Act / Rules</option>
+          <option value="Explosives">PESO / CCEO, Explosives Act & Rules</option>
+          <option value="Biomedical">Biomedical Waste Rules</option>
+          <option value="Noise Rules">Noise Rules</option>
+          <option value="Energy Act">Energy Conservation Act 2001 / Electricity Act & Rules 2003</option>
+          <option value="Clinical">Clinical establishment act</option>
+          <option value="NAAQS">NAAQS</option>
+          <option value="Insecticide">Insecticide / Poison Act & Rules</option>
+          <option value="Mines Act">Mines Act, etc.</option>
+          <option value="Gas Cylinder">Gas Cylinder Rules</option>
+          <option value="FSSAI">FSSAI / GMP / Drugs & Cosmetics Act & Rules</option>
+          <option value="OISD Rules">OISD Rules</option>
+          <option value="Vehicle Rules">Motor Vehicle Rules</option>
+          <option value="Banking">Banking Regulations / School Norms. Etc</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Conditional Other Input -->
+    <div class="col-md-4 d-none" id="enms-other-col">
+      <div class="form-group">
+        <label for="otherLegal"><strong>Please specify other legal requirement(s)</strong></label>
+        <input type="text" class="form-control form-control-sm" placeholder="Specify other legal requirements" name="otherLegal" id="otherLegal" />
+      </div>
+    </div>
+  </div>
+<div class="container my-5">
+  <h5 class="mb-3">Details of Employees (Strength whose work will have impact on EnMS)</h5>
+
+  <table class="table-responsive-md table-bordered" id="enms-employees-table">
+    <thead class="thead-light">
+      <tr>
+        <th style="width: 10%">Sr. No.</th>
+        <th style="width: 70%">Type of Employee</th>
+        <th style="width: 20%">Number of Employees</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>01</td>
+        <td>Top Management</td>
+        <td><input type="number" class="form-control form-control-sm emp-input" data-row="1" name="employee_top_management" min="0" /></td>
+      </tr>
+      <tr>
+        <td>02</td>
+        <td>Management Representative (for EnMS)</td>
+        <td><input type="number" class="form-control form-control-sm emp-input" data-row="2" name="employee_mr" min="0" /></td>
+      </tr>
+      <tr>
+        <td>03</td>
+        <td>EnMS Team (coordinators for EnMS)</td>
+        <td><input type="number" class="form-control form-control-sm emp-input" data-row="3" name="employee_team" min="0" /></td>
+      </tr>
+      <tr>
+        <td>04</td>
+        <td>Person responsible for major Changes affecting energy performance</td>
+        <td><input type="number" class="form-control form-control-sm emp-input" data-row="4" name="employee_major_changes" min="0" /></td>
+      </tr>
+      <tr>
+        <td>05</td>
+        <td>Person(s) responsible for the effectiveness of the EnMS</td>
+        <td><input type="number" class="form-control form-control-sm emp-input" data-row="5" name="employee_effectiveness" min="0" /></td>
+      </tr>
+      <tr>
+        <td>06</td>
+        <td>Person(s) responsible for developing, implementing or maintaining energy performance improvements including objectives, targets and action plans</td>
+        <td><input type="number" class="form-control form-control-sm emp-input" data-row="6" name="employee_improvement" min="0" /></td>
+      </tr>
+      <tr>
+        <td>07</td>
+        <td>Person(s) responsible for significant energy uses</td>
+        <td><input type="number" class="form-control form-control-sm emp-input" data-row="7" name="employee_seu" min="0" /></td>
+      </tr>
+      <tr>
+        <td>08</td>
+        <td>Contractor(s)/ Sub-contractors effecting the EnMS performance</td>
+        <td><input type="number" class="form-control form-control-sm emp-input" name="employee_contractors" min="0" /></td>
+      </tr>
+      <tr>
+        <td>09</td>
+        <td>Drivers or other employees who are affecting energy performance from outside of the organization’s premises</td>
+        <td><input type="number" class="form-control form-control-sm emp-input" name="employee_drivers" min="0" /></td>
+      </tr>
+      <tr>
+  <td>10</td>
+  <td>Please mention if a member of the public is present</td>
+  <td>
+    <input type="number" class="form-control form-control-sm emp-input always-readonly" id="employee_public_5percent"  name="employee_publicPresence" readonly />
+  </td>
+</tr>
+
+      <tr>
+        <td></td>
+        <td><strong>Total employee strength whose work will have impact on EnMS (Total of 01 to 10)</strong></td>
+        <td><input type="number" class="form-control form-control-sm always-readonly" id="employee_total" readonly /></td>
+      </tr>
+    </tbody>
+  </table>
+
+
+</div>
+<div class="container my-5">
+  <div class="row">
+    <div class="col-md-6">
+      <div class="form-group">
+        <label for="enms_site"><strong>Please Select the Multi-Site / Temporary Site</strong></label>
+        <select id="enms_site" class="form-control" multiple style="width: 100%">
+          <option></option>
+        </select>
+      </div>
+
+      <!-- Tables yahan aayenge, dropdown ke niche -->
+    </div>
+  </div>
+  <div id="multisite-energy-container" class="my-5"></div>
+</div>
+
+
+<div class="container text-end my-4">
+  <button class="btn btn-danger" data-toggle="modal" data-target="#enmsLockModal">
+  Save EnMS
+</button>
+
+</div>
+
+
+<!-- Lock EnMS Modal -->
+<div class="modal fade" id="enmsLockModal" tabindex="-1" role="dialog" aria-labelledby="enmsLockLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="enmsLockLabel">Lock EnMS - Terms & Completion Notes</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </div>
+      <div class="modal-body">
+  <h5 class="mb-3"><strong>Completion Notes of the Questionnaire</strong></h5>
+  <p>Please note the basic information and notes based on the ISO 50003:2014 standard. The data provided must be determined and presented for <strong>each location</strong>. All thresholds and limits apply individually per location.</p>
+
+  <hr>
+
+  <h6><strong>1. Number of Energy Sources</strong></h6>
+  <p>Energy sources refer to all types of energy entering the organizational system boundaries from outside. Internal geographical limitations (e.g., a fleet within company grounds) are irrelevant. Additionally, the <strong>energetic use of internal waste materials</strong> must be considered — e.g., generating heat from wood chips.</p>
+
+  <hr>
+
+  <h6><strong>2. Annual Energy Consumption</strong></h6>
+  <p>
+    Annual energy consumption should be stated in <strong>kilowatt-hours (kWh)</strong>. The covered period must be at least 12 months and may correspond to a calendar or fiscal year. The data period should not date back further than the <strong>last completed calendar year</strong>.
+  </p>
+
+  <hr>
+
+  <h6><strong>3. Significant Energy Use (SEU)</strong></h6>
+  <p>
+    Organizations must identify and document all energy consumers or groups that have a significant share of the total energy consumption (≥5% per location). Equivalent equipment or processes may be grouped into one SEU.
+  </p>
+  <p><strong>Significance criteria:</strong> Defined as ≥5% of total energy consumption per location. High-quality estimates are permitted.</p>
+
+  <div class="row">
+    <div class="col-md-6">
+      <strong>Examples in the Production Sector:</strong>
+      <ul>
+        <li>Paint shop, mill, paper machine, dryer, furnace, injection molding machine</li>
+        <li>Heat generators (e.g., process heat)</li>
+        <li>Cooling equipment</li>
+        <li>Compressed air systems / compressors</li>
+        <li>Transport systems</li>
+        <li>Operating vehicles</li>
+      </ul>
+    </div>
+    <div class="col-md-6">
+      <strong>Examples in the Service Sector:</strong>
+      <ul>
+        <li>PC / Display / Printer (EDP)</li>
+        <li>Lighting</li>
+        <li>Room heating</li>
+        <li>Operating vehicles</li>
+        <li>Server applications</li>
+      </ul>
+    </div>
+  </div>
+
+  <hr>
+
+  <h6><strong>4. EnMS Effective Personnel</strong></h6>
+  <p>
+    EnMS effective personnel include all staff who meet one or more of the following criteria:
+  </p>
+  <ul>
+    <li>Have significant influence on the Energy Management System (EnMS)</li>
+    <li>Hold responsibilities within the EnMS</li>
+    <li>Impact energy performance</li>
+    <li>Significantly influence energy consumption</li>
+  </ul>
+  <p>
+    If any of these apply to a staff member, they must be listed as EnMS effective personnel. A person with multiple influences/responsibilities should be listed only once. This also includes <strong>external personnel</strong> if applicable. Identification should be supported by the energy review and based on the corporate and energy-related hierarchy.
+  </p>
+
+  <hr>
+
+  <div class="form-check mt-3">
+    <input class="form-check-input" type="checkbox" id="agreeCheckbox">
+    <label class="form-check-label" for="agreeCheckbox">
+      I confirm I have read and understood the terms and completion notes.
+    </label>
+  </div>
+</div>
+
+      <div class="modal-footer">
+        <button id="confirmLockBtn" class="btn btn-primary" disabled>Confirm Lock</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+ <script>
+document.addEventListener('DOMContentLoaded', function () {
+  const othersTableBody = document.querySelector('#others-table tbody');
+  const addOtherBtn = document.getElementById('add-other-btn');
+
+  // Initialize counter based on existing rows
+  let counter = othersTableBody.querySelectorAll('tr.others-row').length || 1;
+
+  function createRemoveButton() {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-sm btn-danger remove-other-btn';
+    btn.innerHTML = '&times;';
+    btn.title = 'Remove this row';
+    return btn;
+  }
+
+  // Add new row
+  addOtherBtn.addEventListener('click', () => {
+    counter++;
+    const newRow = document.createElement('tr');
+    newRow.classList.add('others-row');
+
+    newRow.innerHTML = `
+      <td style="width: 70%;">
+        <label for="other-description-${counter}">Description</label>
+        <input
+          type="text"
+          id="other-description-${counter}"
+          name="other-description[]"
+          class="form-control"
+          placeholder="Describe other SEUs"
+        />
+      </td>
+      <td style="width: 25%;">
+        <label for="other-quantity-${counter}">Quantity</label>
+        <input
+          type="text"
+          id="other-quantity-${counter}"
+          name="other-quantity[]"
+          class="form-control"
+          placeholder="Enter quantity"
+        />
+      </td>
+      <td style="width: 5%;"></td>
+    `;
+
+    const removeCell = newRow.querySelector('td:last-child');
+    const removeBtn = createRemoveButton();
+    removeCell.appendChild(removeBtn);
+
+    othersTableBody.appendChild(newRow);
+  });
+
+  // Remove a row on clicking remove button
+  othersTableBody.addEventListener('click', (e) => {
+    if (e.target.classList.contains('remove-other-btn')) {
+      const rows = othersTableBody.querySelectorAll('tr.others-row');
+      if (rows.length > 1) {
+        e.target.closest('tr').remove();
+      } else {
+        alert('At least one row must remain.');
+      }
+    }
+  });
+});
+
+       document.addEventListener('DOMContentLoaded', function () {
+  const dynamicRowsContainer = document.getElementById('dynamic-process-rows');
+  const addProcessBtn = document.getElementById('add-process-btn');
+
+  function updateSerialNumbers() {
+    const fixedCount = document.querySelectorAll('.process-row.fixed-row').length;
+    const dynamicRows = dynamicRowsContainer.querySelectorAll('tr.process-row');
+
+    dynamicRows.forEach((row, index) => {
+      const snoCell = row.querySelector('td.sno-cell');
+      snoCell.textContent = fixedCount + index + 1;
+    });
+  }
+
+  function createRemoveButton() {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'remove-process-btn';
+    btn.innerHTML = '&times;';
+    btn.title = 'Remove this row';
+    return btn;
+  }
+
+  addProcessBtn.addEventListener('click', () => {
+    const newRow = document.createElement('tr');
+    newRow.classList.add('process-row');
+
+    newRow.innerHTML = `
+      <td class="sno-cell"></td>
+      <td colspan="2"><input type="text" class="form-control" placeholder="Enter process name" /></td>
+      <td></td>
+    `;
+
+    const removeCell = newRow.querySelector('td:last-child');
+    const removeBtn = createRemoveButton();
+    removeCell.appendChild(removeBtn);
+
+    dynamicRowsContainer.appendChild(newRow);
+    updateSerialNumbers();
+  });
+
+  dynamicRowsContainer.addEventListener('click', (e) => {
+    if (e.target.classList.contains('remove-process-btn')) {
+      e.target.closest('tr').remove();
+      updateSerialNumbers();
+    }
+  });
+});
+
+</script>
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const checkbox = document.getElementById("agreeCheckbox");
+    const lockBtn = document.getElementById("confirmLockBtn");
+
+    checkbox.addEventListener("change", function () {
+      lockBtn.disabled = !checkbox.checked;
+    });
+
+    $('#confirmLockBtn').on('click', function () {
+      if (checkbox.checked) {
+        $('#enmsLockModal').modal('hide'); // Close modal
+        // Do your lock logic here
+        alert("EnMS is now locked!");
+      }
+    });
+  });
+</script>
+
+
+<script>
+function formatTJValue(value, unit) {
+    const tinyUnits = ['J', 'W', 'KW'];
+    const isTiny = tinyUnits.includes(unit);
+    const precision = isTiny ? 12 : 6;
+    return Number(value.toFixed(precision)).toString();
+}
+
+// Global data storage
+const savedTableData = {};
+const tablesMap = {};
+
+document.addEventListener('DOMContentLoaded', function () {
+    const rawScript = document.getElementById('appendix1-data');
+    if (!rawScript) {
+        console.error("❌ 'appendix1-data' script tag not found.");
+        return;
+    }
+
+    let raw;
+    try {
+        raw = JSON.parse(rawScript.textContent);
+    } catch (e) {
+        console.error("❌ JSON parsing failed:", e);
+        return;
+    }
+
+    const { Answers = {}, Questions = {} } = raw;
+    const container = document.getElementById('multisite-energy-container');
+    const dropdown = document.getElementById('enms_site');
+    const conv = {
+        'TJ': 1, 'MWH': 0.0036, 'KWH': 0.0000036, 'MJ': 0.000001,
+        'GJ': 0.001, 'J': 1e-12, 'W': 1e-12, 'KW': 1e-9, 'BTU': 0.000001055,
+        'MU': 3.6, 'HorsePower': 0.0000007457, 'Litre': 0.000035,
+        'Gallon': 0.000132, 'KG': 0.000042, 'MT': 0.0419,
+        'Gcal': 0.004184, 'SCM': 0.0000382, 'SCF': 0.000001055, 'M3': 0.038
+    };
+
+    const energySources = ['Electricity', 'Gas', 'Fuel Oil', 'Fuels'];
+
+    // Updated logic to find the correct keys
+    const multisiteKey = Object.entries(Questions).find(([key, values]) => {
+        return Array.isArray(values) && values.includes("Site Name") && values.includes("Site Address");
+    })?.[0];
+
+    const tempSiteKey = Object.entries(Questions).find(([key, values]) => {
+        return Array.isArray(values) && values.includes("Temporary Site Location") && values.includes("Total Employees");
+    })?.[0];
+
+    console.log(`🔎 Found multisite key: ${multisiteKey}`);
+    console.log(`🔎 Found temporary site key: ${tempSiteKey}`);
+
+    const multisiteData = Answers[multisiteKey] || [];
+    const tempSiteData = Answers[tempSiteKey] || [];
+    
+    console.log("📝 Multisite Data:", multisiteData);
+    console.log("📝 Temporary Site Data:", tempSiteData);
+
+    function addOptions() {
+        dropdown.innerHTML = '<option></option>'; // Clear existing options
+
+        const multiGroup = document.createElement('optgroup');
+        multiGroup.label = "Multisite";
+        multisiteData.forEach((row, i) => {
+            const name = row[0] || `Site #${i + 1}`;
+            const value = `multisite-${i}`;
+            const option = new Option(name, value);
+            multiGroup.appendChild(option);
+            console.log(`➕ Added multisite option: ${name} with value ${value}`);
+        });
+
+        const tempGroup = document.createElement('optgroup');
+        tempGroup.label = "Temporary Site";
+        tempSiteData.forEach((row, i) => {
+            const name = row[0] || `Temp Site #${i + 1}`;
+            const value = `temp-${i}`;
+            const option = new Option(name, value);
+            tempGroup.appendChild(option);
+            console.log(`➕ Added temporary site option: ${name} with value ${value}`);
+        });
+
+        dropdown.appendChild(multiGroup);
+        dropdown.appendChild(tempGroup);
+        console.log("✅ Options added.");
+    }
+
+    function clearTableInputs(table) {
+        if (!table) return; // Add a safety check here as well
+        table.querySelectorAll('input, select').forEach(el => {
+            if (el.tagName === 'INPUT' && (el.type === 'text' || el.type === 'number')) {
+                el.value = '';
+            } else if (el.tagName === 'SELECT') {
+                el.selectedIndex = 0;
+                $(el).trigger('change.select2');
+            }
+        });
+        table.querySelectorAll('.converted-tj').forEach(el => el.textContent = '0.000');
+        const totalEl = table.querySelector('.total-tj');
+        if (totalEl) totalEl.textContent = '0.000';
+    }
+
+    function saveTableData(table, siteKey) {
+        // Add a check to prevent saving if the table element is not found
+        if (!table) {
+            console.error(`❌ Cannot save data. Table element for key '${siteKey}' is null or undefined.`);
+            return;
+        }
+
+        const data = {};
+        // Use optional chaining (?) and nullish coalescing (??) for safer access
+        data.companyName = table.querySelector('.company-name')?.value ?? '';
+        data.siteAddress = table.querySelector('.site-address')?.value ?? '';
+        data.zipCode = table.querySelector('.zip-code')?.value ?? '';
+        data.city = table.querySelector('.city')?.value ?? '';
+        data.country = table.querySelector('.country')?.value ?? '';
+        data.numSeus = table.querySelector('.num-seus')?.value ?? '';
+        data.effectivePersonnel = table.querySelector('.effective-personnel')?.value ?? '';
+        data.mainProducts = table.querySelector('.main-products')?.value ?? '';
+        
+        data.energy = [];
+        table.querySelectorAll('tbody tr:not(:first-child):not(:last-child)').forEach(row => {
+            const input = row.querySelector('.energy-input');
+            const select = row.querySelector('.energy-unit');
+            data.energy.push({
+                value: input?.value ?? '',
+                unit: select?.value ?? ''
+            });
+        });
+        savedTableData[siteKey] = data;
+        console.log(`💾 Saved data for ${siteKey}:`, savedTableData[siteKey]);
+    }
+
+    function restoreTableData(table, siteKey) {
+        if (!table) return; // safety check
+        const data = savedTableData[siteKey];
+        if (!data) return;
+        
+        console.log(`🔄 Restoring data for ${siteKey}:`, data);
+        table.querySelector('.company-name').value = data.companyName;
+        table.querySelector('.site-address').value = data.siteAddress;
+        table.querySelector('.zip-code').value = data.zipCode;
+        table.querySelector('.city').value = data.city;
+        table.querySelector('.country').value = data.country;
+        table.querySelector('.num-seus').value = data.numSeus;
+        table.querySelector('.effective-personnel').value = data.effectivePersonnel;
+        table.querySelector('.main-products').value = data.mainProducts;
+        
+        table.querySelectorAll('tbody tr:not(:first-child):not(:last-child)').forEach((row, i) => {
+            if (data.energy[i]) {
+                const input = row.querySelector('.energy-input');
+                const select = row.querySelector('.energy-unit');
+                if (input) input.value = data.energy[i].value;
+                if (select) select.value = data.energy[i].unit;
+            }
+        });
+        updateTable(table);
+    }
+    
+    function renderTables() {
+        const selectedValues = $('#enms_site').val() || [];
+        const keysToKeep = new Set(selectedValues);
+
+        // Save data for all tables *before* removing any.
+        // This is a safer approach than saving and removing in the same loop.
+        Object.keys(tablesMap).forEach(key => {
+            if(tablesMap[key]) {
+                 saveTableData(tablesMap[key], key);
+            }
+        });
+
+        // Now, remove tables that are no longer selected
+        Object.keys(tablesMap).forEach(key => {
+            if (!keysToKeep.has(key)) {
+                const table = tablesMap[key];
+                if (table && table.closest('.container')) {
+                    table.closest('.container').remove();
+                }
+                delete tablesMap[key];
+                console.log(`🧹 Removed table and data for key: ${key}`);
+            }
+        });
+
+        // Add or restore tables for the currently selected values
+        selectedValues.forEach(val => {
+            if (!tablesMap[val]) {
+                // ... (rest of the code for creating a new table is the same)
+                let isTemp = val.startsWith('temp-');
+                let idx = parseInt(val.split('-')[1], 10);
+                let siteName = isTemp ? tempSiteData[idx]?.[0] || `Temp Site #${idx + 1}` : multisiteData[idx]?.[0] || `Site #${idx + 1}`;
+                let address = isTemp ? '' : multisiteData[idx]?.[1] || '';
+                let label = isTemp ? `Temporary Site: ${siteName}` : `Multisite: ${siteName}`;
+                let tblId = `${isTemp ? 'temp' : 'multisite'}-${val}-${idx}`;
+                
+                const wrapper = document.createElement('div');
+                wrapper.className = 'container my-4';
+                wrapper.innerHTML = generateTableHTML(label, address, tblId, energySources, conv);
+                container.appendChild(wrapper);
+                
+                const table = wrapper.querySelector(`#${tblId}`);
+                table.querySelectorAll('.energy-input, .energy-unit').forEach(el => {
+                    el.addEventListener('input', () => updateTable(table));
+                    el.addEventListener('change', () => updateTable(table));
+                });
+                
+                tablesMap[val] = table;
+                console.log(`➕ Created and added new table for key: ${val}`);
+                restoreTableData(table, val); // Restore data for the newly created table
+            }
+        });
+        console.log("✅ Tables rendered. Current tables in map:", Object.keys(tablesMap));
+    }
+
+    function updateTable(table) {
+        // ... (this function remains the same)
+        let total = 0;
+        const rows = table.querySelectorAll('tbody tr');
+        rows.forEach(row => {
+            const input = row.querySelector('.energy-input');
+            const select = row.querySelector('.energy-unit');
+            const display = row.querySelector('.converted-tj');
+            if (input && select && display) {
+                const val = parseFloat(input.value) || 0;
+                const factor = conv[select.value] || 0;
+                const tj = val * factor;
+                display.textContent = formatTJValue(tj, select.value);
+                total += tj;
+            }
+        });
+        const totalEl = table.querySelector('.total-tj');
+        if (totalEl) totalEl.textContent = formatTJValue(total, total < 1e-6 ? 'J' : 'TJ');
+    }
+
+    function generateTableHTML(title, address, tblId, energySources, conv) {
+        return `
+            <h5 class="mb-3">${title}</h5>
+            <table class="table table-bordered" id="${tblId}">
+                <tbody>
+                    <tr class="table-light"><th colspan="8">Company Details</th></tr>
+                    <tr><td colspan="2"><strong>Company Name:</strong></td><td colspan="6"><input type="text" class="form-control company-name" /></td></tr>
+                    <tr><td colspan="2"><strong>Address:</strong></td><td colspan="6"><input type="text" class="form-control site-address" value="${address}" /></td></tr>
+                    <tr><td colspan="2"><strong>ZIP Code:</strong></td><td colspan="2"><input type="text" class="form-control zip-code" /></td>
+                        <td colspan="2"><strong>City:</strong></td><td colspan="2"><input type="text" class="form-control city" /></td></tr>
+                    <tr><td colspan="2"><strong>Country:</strong></td><td colspan="6"><input type="text" class="form-control country" /></td></tr>
+                    <tr class="table-light"><th colspan="8">Energy Sources</th></tr>
+                    <tr>
+                        <th style="width:20%">Source</th>
+                        <th style="width:20%">Consumption/Annum</th>
+                        <th style="width:15%">Unit</th>
+                        <th style="width:15%">Converted (TJ)</th>
+                        <th colspan="4" rowspan="${energySources.length + 1}">
+                            <div class="mb-2"><strong>Number of SEUs:</strong><input type="number" class="form-control num-seus" /></div>
+                            <div class="mb-2"><strong>EnMS Effective Personnel:</strong><input type="number" class="form-control effective-personnel" /></div>
+                            <div><strong>Main Products / Activities:</strong><input type="text" class="form-control main-products" /></div>
+                        </th>
+                    </tr>
+                    ${energySources.map(src => `
+                        <tr>
+                            <td>${src}</td>
+                            <td><input type="number" step="any" class="form-control energy-input" min="0" value="0" /></td>
+                            <td>
+                                <select class="form-control energy-unit">
+                                    <option value="">---Select option---</option>
+                                    ${Object.keys(conv).map(u => `<option value="${u}">${u}</option>`).join('')}
+                                </select>
+                            </td>
+                            <td class="converted-tj">0.000</td>
+                        </tr>
+                    `).join('')}
+                    <tr>
+                        <td colspan="3" class="text-end"><strong>Total Energy Consumption (TJ):</strong></td>
+                        <td class="total-tj"><strong>0.000</strong></td>
+                        <td colspan="4"></td>
+                    </tr>
+                </tbody>
+            </table>`;
+    }
+
+    addOptions();
+    // Use Select2's 'change' event
+    $('#enms_site').on('change', function () {
+        renderTables();
+    });
+});
+</script>
+
+
+<script>
+  const conversionFactors = {
+    'TJ': 1,
+    'MWH': 0.0036,
+    'KWH': 0.0000036,
+    'MJ': 0.000001,
+    'GJ': 0.001,
+    'J': 1e-12,
+    'W': 1e-12,
+    'KW': 1e-9,
+    'BTU': 0.000001055,
+    'MU': 3.6,
+    'HorsePower': 0.0000007457,
+    'Litre': 0.000035,
+    'Gallon': 0.000132,
+    'KG': 0.000042,
+    'MT': 0.0419,
+    'Gcal': 0.004184,
+    'SCM': 0.0000382,
+    'SCF': 0.000001055,
+    'M3': 0.038
+  };
+
+  function formatTJValue(value) {
+    return value.toFixed(6); // Format to 6 decimal places
+  }
+
+  function calculateTotalTJ() {
+    let total = 0;
+    const rows = document.querySelectorAll('#energy-consumption-table tbody tr[data-row]');
+
+    rows.forEach((row) => {
+      const input = row.querySelector('.energy-input');
+      const unitSelect = row.querySelector('.energy-unit');
+      const outputCell = row.querySelector('.converted-tj-value');
+      const value = parseFloat(input.value);
+      const unit = unitSelect.value;
+
+      let converted = 0;
+
+      if (!isNaN(value) && conversionFactors[unit]) {
+        converted = value * conversionFactors[unit];
+        total += converted;
+      }
+
+      if (outputCell) {
+        outputCell.textContent = formatTJValue(converted);
+      }
+    });
+
+    const totalCell = document.getElementById('total-tj');
+    if (totalCell) {
+      totalCell.innerText = `${formatTJValue(total)} TJ`;
+    }
+  }
+
+  // Attach event listeners
+  document.querySelectorAll('#energy-consumption-table .energy-input, #energy-consumption-table .energy-unit')
+    .forEach(el => {
+      el.addEventListener('input', calculateTotalTJ);
+      el.addEventListener('change', calculateTotalTJ);
+    });
+
+  // Initial calculation
+  calculateTotalTJ();
+</script>
+
+
+
+<script>
+  const enmsConversionFactors = {
+    'TJ': 1,
+    'MWH': 0.0036,
+    'KWH': 0.0000036,
+    'MJ': 0.000001,
+    'GJ': 0.001,
+    'J': 1e-12,
+    'W': 1e-12,
+    'KW': 1e-9,
+    'BTU': 0.000001055,
+    'MU': 3.6,
+    'HorsePower': 0.0000007457,
+    'Litre': 0.000035,
+    'Gallon': 0.000132,
+    'KG': 0.000042,
+    'MT': 0.0419,
+    'Gcal': 0.004184,
+    'SCM': 0.0000382,
+    'SCF': 0.000001055,
+    'M3': 0.038
+  };
+
+function updateEnmsEnergyTotals() {
+  let total = 0;
+  const rows = document.querySelectorAll('#enms-energy-table tbody tr');
+
+  rows.forEach(row => {
+    const input = row.querySelector('.energy-input');
+    const unit = row.querySelector('.energy-unit');
+    const outputCell = row.querySelector('.converted-tj');
+    
+
+    const value = parseFloat(input.value);
+    const selectedUnit = unit.value;
+    const factor = enmsConversionFactors[selectedUnit] || 0;
+
+    const converted = (!isNaN(value) && factor) ? value * factor : 0;
+    outputCell.textContent = formatTJValue(converted, selectedUnit);
+    total += converted;
+  });
+
+  const formattedTotal = formatTJValue(total, total < 0.000001 ? 'J' : 'TJ');
+  document.getElementById('total-energy-tj').textContent = formattedTotal;
+}
+
+  // ✅ Scope the listener to the correct table only
+  document.querySelectorAll('#enms-energy-table .energy-input, #enms-energy-table .energy-unit').forEach(el => {
+    el.addEventListener('input', updateEnmsEnergyTotals);
+    el.addEventListener('change', updateEnmsEnergyTotals);
+  });
+
+  // Optional initial calculation
+  updateEnmsEnergyTotals();
+</script>
+
+
+
+<script>
+  // Function to update the total (rows 1–10)
+  function updateTotal() {
+  let total = 0;
+  document.querySelectorAll('.emp-input').forEach(empField => {
+    const val = parseFloat(empField.value) || 0;
+    total += val;
+  });
+
+  // Round to nearest whole number (standard rounding)
+  const roundedTotal = Math.ceil(total);
+
+  // Set the value (no decimals shown)
+  document.getElementById('employee_total').value = roundedTotal;
+}
+
+
+  // Event listener for all number inputs except row 10
+  document.querySelectorAll('.emp-input').forEach(input => {
+    if (input.id !== "employee_public_5percent") {
+      input.addEventListener('input', updateTotal);
+    }
+  });
+
+  // Event listener for publicPresence number input
+  document.getElementById('publicPresenceInput').addEventListener('input', function () {
+    const publicCount = parseFloat(this.value) || 0;
+    const fivePercent = (publicCount * 5) / 100;
+    document.getElementById('employee_public_5percent').value = fivePercent.toFixed(2);
+    updateTotal();
+  });
+</script>
+
+
+
+
+
+<!-- ===== JavaScript ===== -->
+
+<script> 
+document.addEventListener("DOMContentLoaded", function () {
+  
+
+    const legalSelect = document.getElementById("enms-legal-select");
+    const otherCol = document.getElementById("enms-other-col");
+    const publicCol = document.getElementById("enms-public-col");
+    const legalCol = document.getElementById("enms-legal-select-col");
+    const row = document.getElementById("enms-legal-row");
+
+  $('#enms-legal-select').on('change', function () {
+  const selected = $(this).val();
+  const hasOther = selected && selected.includes("Other");
+
+  if (hasOther) {
+    // Show 3 columns
+    otherCol.classList.remove("d-none");
+    publicCol.classList.replace("col-md-7", "col-md-4");
+    legalCol.classList.replace("col-md-5", "col-md-4");
+  } else {
+    // Revert to 2 columns
+    otherCol.classList.add("d-none");
+    publicCol.classList.replace("col-md-4", "col-md-6");
+    legalCol.classList.replace("col-md-4", "col-md-6");
+  }
+});
+});
+</script>
+
+
+
+<script>
+  function collectFormData() {
+    const data = {
+      questions: [],
+      answers: []
+    };
+
+    // === 1. Public members present ===
+    const publicInput = document.getElementById('publicPresenceInput');
+    if (publicInput) {
+      const label = document.querySelector('label[for="publicPresenceInput"]')?.innerText.trim() || 'Number of public members present';
+      data.questions.push(label);
+      data.answers.push(publicInput.value);
+    }
+
+    // === 2. Legal requirements (multiselect) ===
+    const legalSelect = document.getElementById('enms-legal-select');
+    if (legalSelect) {
+      const label = document.querySelector('label[for="enms-legal-select"]')?.innerText.trim() || 'Legal requirements selected';
+      const selected = Array.from(legalSelect.selectedOptions).map(opt => opt.value);
+      data.questions.push(label);
+      data.answers.push(selected);
+    }
+
+    // === 3. Other legal requirement input ===
+    const otherLegalInput = document.getElementById('otherLegal');
+    if (otherLegalInput && !otherLegalInput.closest('.d-none')) {
+      const label = document.querySelector('label[for="otherLegal"]')?.innerText.trim() || 'Other legal requirements';
+      data.questions.push(label);
+      data.answers.push(otherLegalInput.value);
+    }
+
+    // === 4. Energy Consumption Table (annual sources) ===
+    const energyRows = document.querySelectorAll('#energy-consumption-table tbody tr[data-row]');
+    energyRows.forEach(row => {
+      const type = row.querySelector('td')?.innerText.trim();
+      const input = row.querySelector('input');
+      const unit = row.querySelector('select');
+      const converted = row.querySelector('.converted-tj-value')?.innerText.trim();
+
+      data.questions.push(`Energy Source: ${type}`);
+      data.answers.push({
+        value: input?.value || '',
+        unit: unit?.value || '',
+        convertedTJ: converted || ''
+      });
+    });
+
+   // === 5. Significant Energy Uses (SEUs) ===
+const seuLabels = ['Buildings', 'Process Heating', 'Process Cooling', 'On-site Engines/Machines'];
+seuLabels.forEach(label => {
+  const row = Array.from(document.querySelectorAll('#energy-consumption-table tbody tr'))
+    .find(r => r.innerText.includes(label));
+  const input = row?.querySelector('input');
+  if (input) {
+    data.questions.push(`SEU: ${label}`);
+    data.answers.push(input.value);
+  }
+});
+
+// Handle "Other SEUs" - multiple rows now
+const otherRows = document.querySelectorAll('#others-table tbody tr.others-row');
+otherRows.forEach((row, index) => {
+  const descInput = row.querySelector('input[name="other-description[]"]');
+  const qtyInput = row.querySelector('input[name="other-quantity[]"]');
+  console.log(`Other SEU row ${index + 1} desc:`, descInput?.value, 'qty:', qtyInput?.value);
+  
+  if (descInput || qtyInput) {
+    data.questions.push(`SEU: Other SEUs ${index + 1} - Description`);
+    data.answers.push(descInput ? descInput.value : '');
+    data.questions.push(`SEU: Other SEUs ${index + 1} - Quantity`);
+    data.answers.push(qtyInput ? qtyInput.value : '');
+  }
+});
+
+
+// === 6. Major Energy Consuming Processes ===
+// Only inputs within fixed and dynamic rows under Major Energy Consuming Processes section
+const majorProcessRows = document.querySelectorAll('tr.process-row');
+majorProcessRows.forEach((row, index) => {
+  const input = row.querySelector('input[placeholder="Enter process name"]');
+  if (input) {
+    data.questions.push(`Major Energy Consuming Process ${index + 1}`);
+    data.answers.push(input.value);
+  }
+});
+
+    // === 7. ENMS Energy Table (converted TJ table) ===
+    const energyTable = document.querySelector('#enms-energy-table');
+    if (energyTable) {
+      const rows = energyTable.querySelectorAll('tbody tr');
+      rows.forEach(row => {
+        const cells = row.querySelectorAll('td');
+        const srNo = cells[0]?.innerText.trim();
+        const desc = cells[1]?.innerText.trim();
+        const valueInput = cells[2]?.querySelector('input');
+        const unitSelect = cells[3]?.querySelector('select');
+        const convertedTJ = cells[4]?.innerText.trim();
+
+        data.questions.push(`ENMS Energy Row ${srNo} - ${desc}`);
+        data.answers.push({
+          value: valueInput?.value || '',
+          unit: unitSelect?.value || '',
+          convertedTJ: convertedTJ || ''
+        });
+      });
+
+      // total
+      const totalTJ = document.getElementById('total-energy-tj')?.innerText.trim();
+      data.questions.push('Total Annual Energy Consumption (TJ)');
+      data.answers.push(totalTJ);
+    }
+
+    // === 8. Employee Table ===
+    const empRows = document.querySelectorAll('#enms-employees-table tbody tr');
+    empRows.forEach(row => {
+      const label = row.querySelector('td:nth-child(2)')?.innerText.trim();
+      const input = row.querySelector('input');
+      if (label && input) {
+        data.questions.push(`Employee: ${label}`);
+        data.answers.push(input.value);
+      }
+    });
+
+   // === 9. Site Energy Tables (with site info) ===
+const siteEntries = document.querySelectorAll('#multisite-energy-container .container'); // or .site-entry if you have a custom class
+siteEntries.forEach((site, siteIndex) => {
+  const siteName = site.querySelector('h5')?.innerText.trim() || `Site #${siteIndex + 1}`;
+  const table = site.querySelector('table');
+  if (!table) return;
+
+  // --- Site Info Inputs ---
+  const siteFields = [
+    { label: 'Company Name', selector: '.company-name' },
+    { label: 'Address', selector: '.site-address' },
+    { label: 'ZIP Code', selector: '.zip-code' },
+    { label: 'City', selector: '.city' },
+    { label: 'Country', selector: '.country' },
+    { label: 'Number of SEUs', selector: '.num-seus' },
+    { label: 'EnMS Effective Personnel', selector: '.effective-personnel' },
+    { label: 'Main Products / Activities', selector: '.main-products' }
+  ];
+
+  siteFields.forEach(({ label, selector }) => {
+    const input = site.querySelector(selector);
+    if (input) {
+      data.questions.push(`Site Energy: ${siteName} - ${label}`);
+      data.answers.push(input.value);
+    }
+  });
+
+  // --- Energy Input Rows ---
+  const energyRows = table.querySelectorAll('tbody tr');
+  energyRows.forEach(row => {
+    const label = row.querySelector('td:first-child')?.innerText?.trim();
+    const valueInput = row.querySelector('input.energy-input');
+    const unitSelect = row.querySelector('select.energy-unit');
+    const convertedTJ = row.querySelector('.converted-tj')?.innerText?.trim();
+
+    if (label && valueInput && unitSelect) {
+      data.questions.push(`Site Energy: ${siteName} - ${label}`);
+      data.answers.push({
+        value: valueInput.value,
+        unit: unitSelect.value,
+        convertedTJ: convertedTJ || ''
+      });
+    }
+  });
+
+  // --- Total Energy for Site ---
+  const totalTJ = table.querySelector('.total-tj')?.innerText.trim();
+  if (totalTJ) {
+    data.questions.push(`Site Energy: ${siteName} - Total Energy (TJ)`);
+    data.answers.push(totalTJ);
+  }
+});
+
+
+// === 10. Selected Multisite / Temporary Site Options ===
+const siteSelect = document.getElementById('enms_site');
+if (siteSelect) {
+  const selectedOptions = Array.from(siteSelect.selectedOptions).map(option => ({
+    value: option.value,
+    label: option.textContent.trim()
+  }));
+
+  data.questions.push("Selected Site Dropdown Options");
+  data.answers.push(selectedOptions);
+}
+
+    return data;
+  }
+
+  // 🔒 Handle confirm button
+  document.addEventListener('DOMContentLoaded', () => {
+    const checkbox = document.getElementById('agreeCheckbox');
+    const confirmBtn = document.getElementById('confirmLockBtn');
+
+    if (checkbox && confirmBtn) {
+      checkbox.addEventListener('change', () => {
+        confirmBtn.disabled = !checkbox.checked;
+      });
+
+      confirmBtn.addEventListener('click', function () {
+        if (!checkbox.checked) return;
+
+        const enmsCollected = collectFormData();  // your function
+        console.log("enmsData",enmsCollected);
+
+        const enmsData = {
+          lead_id: document.getElementById("lead_id")?.value || null,
+          id:b001c_id || null,
+          ENMS: {
+            Questions: enmsCollected.questions,
+            Answers: enmsCollected.answers
+          }
+        };
+
+        // Prepare FormData
+        const formData = new FormData();
+        formData.append("data", JSON.stringify(enmsData));
+
+        // Send to backend
+        $.ajax({
+          url: url,
+          type: "POST",
+          data: formData,
+          processData: false,
+          contentType: false,
+          headers:headers,
+          success: function (response) {
+            alert("ENMS section locked and saved.");
+            $('#enmsLockModal').modal('hide');
+          },
+          error: function (xhr, status, error) {
+            console.error("❌ ENMS save failed", error);
+            alert("Failed to save ENMS data.");
+          }
+        });
+      });
+    }
+  });
+</script>
+
+{% if b001_data.ENMS %}
+    {{ b001_data.ENMS|json_script:"enms-data" }}
+{% elif b001c_data.ENMS %}
+    {{ b001c_data.ENMS|json_script:"enms-data" }}
+{% else %}
+    <script id="enms-data" type="application/json">{}</script>
+{% endif %}
+
+<script>
+const enmsData = JSON.parse(document.getElementById("enms-data")?.textContent || "{}");
+const filledEnmsBy = enmsData.FilledBy;
+console.log("FilledBy data:", filledEnmsBy);
+
+if (filledEnmsBy && filledEnmsBy.name) {
+  const filledEnmsByWrapper = document.getElementById("filled-by-wrapper");
+  const filledEnmsByValue = document.getElementById("filled-enms-by-value");
+
+  if (filledEnmsByWrapper && filledEnmsByValue) {
+    filledEnmsByValue.textContent = `${filledEnmsBy.name} (${filledEnmsBy.type})`;
+    document.getElementById('filled-by-enms-content').style.display = 'inline-block';
+  }
+}
+
+function populateFormData(jsonData) {
+  if (!jsonData || !jsonData.questions || !jsonData.answers) {
+    console.error("❌ Invalid or empty JSON data");
+    return;
+  }
+
+  const deferredSiteEnergyQueue = [];
+
+  // Temporary arrays for grouping Major Processes and Other SEUs
+  const majorProcessesAnswers = [];
+  const otherSEUsAnswersRaw = [];
+
+  jsonData.questions.forEach((question, index) => {
+    const answer = jsonData.answers[index];
+
+    // Collect Major Energy Consuming Process answers for grouping
+    if (question.startsWith('Major Energy Consuming Process')) {
+      majorProcessesAnswers.push(answer);
+      return; // skip further processing for these here
+    }
+
+    // Collect Other SEUs answers (desc/qty pairs) for grouping
+    if (question.startsWith('SEU: Other SEUs')) {
+      otherSEUsAnswersRaw.push({ question, answer });
+      return; // skip further processing for these here
+    }
+
+    // === 1. Public members present ===
+    const publicLabel = document.querySelector('label[for="publicPresenceInput"]')?.innerText.trim();
+    if (question === publicLabel) {
+      const input = document.getElementById('publicPresenceInput');
+      if (input) input.value = answer;
+      return;
+    }
+
+    // === 2. Legal requirements multiselect ===
+    const legalLabel = document.querySelector('label[for="enms-legal-select"]')?.innerText.trim();
+    if (question === legalLabel && Array.isArray(answer)) {
+      const select = document.getElementById('enms-legal-select');
+      if (select) {
+        Array.from(select.options).forEach(opt => {
+          opt.selected = answer.includes(opt.value);
+        });
+        $('#enms-legal-select').select2({
+          placeholder: "Select legal requirements",
+          width: 'resolve',
+        });
+      }
+      return;
+    }
+
+    // === 3. Other legal requirement input ===
+    const otherLabel = document.querySelector('label[for="otherLegal"]')?.innerText.trim();
+    if (question === otherLabel) {
+      const otherInput = document.getElementById('otherLegal');
+      if (otherInput) {
+        const otherCol = document.getElementById('enms-other-col');
+        if (otherCol) otherCol.classList.remove('d-none');
+        otherInput.value = answer;
+      }
+      return;
+    }
+
+    // === 4. Energy source rows ===
+    if (question.startsWith('Energy Source:')) {
+      const labelText = question.replace('Energy Source: ', '').trim();
+      const rows = document.querySelectorAll('#energy-consumption-table tbody tr[data-row]');
+      rows.forEach(row => {
+        const label = row.querySelector('td')?.innerText.trim();
+        if (label === labelText) {
+          const input = row.querySelector('input');
+          const select = row.querySelector('select');
+          if (input && answer.value !== undefined) input.value = answer.value;
+          if (select && answer.unit !== undefined) select.value = answer.unit;
+        }
+      });
+      return;
+    }
+
+    // === 5. SEU categories (except Other SEUs) ===
+    if (question.startsWith('SEU:') && !question.startsWith('SEU: Other SEUs')) {
+      const labelText = question.replace('SEU:', '').trim();
+      // 🐛 FIX: Corrected the table ID from #seus-table to #energy-consumption-table
+      const rows = document.querySelectorAll('#energy-consumption-table tbody tr'); 
+      rows.forEach(row => {
+        const label = row.querySelector('td:first-child')?.innerText.trim();
+        const input = row.querySelector('input');
+        if (label === labelText && input) {
+          input.value = answer;
+        }
+      });
+      return;
+    }
+
+    // === 6. ENMS Energy Table (converted TJ table) ===
+    if (question.startsWith('ENMS Energy Row')) {
+      const rowMatch = question.match(/^ENMS Energy Row (\d+)/);
+      const rowIdx = rowMatch ? parseInt(rowMatch[1]) - 1 : -1;
+      if (rowIdx >= 0 && typeof answer === 'object') {
+        const row = document.querySelector(`#enms-energy-table tbody tr[data-row="${rowIdx + 1}"]`);
+        if (row) {
+          const cells = row.querySelectorAll('td');
+          const input = cells[2]?.querySelector('input');
+          const select = cells[3]?.querySelector('select');
+          const converted = cells[4];
+          if (input && answer.value !== undefined) input.value = answer.value;
+          if (select && answer.unit !== undefined) select.value = answer.unit;
+          if (converted && answer.convertedTJ !== undefined) converted.innerText = answer.convertedTJ;
+        }
+      }
+      return;
+    }
+
+    // === 7. Total Annual Energy Consumption (TJ) ===
+    if (question === 'Total Annual Energy Consumption (TJ)') {
+      const totalEl = document.getElementById('total-energy-tj');
+      if (totalEl) totalEl.innerText = answer;
+      return;
+    }
+
+    // === 8. Employee fields ===
+    if (question.startsWith('Employee:')) {
+      const labelText = question.replace('Employee: ', '').trim();
+      const empRows = document.querySelectorAll('#enms-employees-table tbody tr');
+      empRows.forEach(row => {
+        const label = row.querySelector('td:nth-child(2)')?.innerText.trim();
+        const input = row.querySelector('input');
+        if (label === labelText && input) {
+          input.value = answer;
+        }
+      });
+      return;
+    }
+
+    // === 9. DEFERRED Site Energy (Multisite/Temporary Site) ===
+    if (question.startsWith('Site Energy:')) {
+      deferredSiteEnergyQueue.push({ question, answer });
+      return;
+    }
+
+    // === 10. Selected Site Dropdown Options (Triggers table rendering) ===
+    if (question === 'Selected Site Dropdown Options' && Array.isArray(answer)) {
+      const select = document.getElementById('enms_site');
+      if (select) {
+        Array.from(select.options).forEach(option => option.selected = false);
+        answer.forEach(({ value }) => {
+          const opt = [...select.options].find(o => o.value === value);
+          if (opt) opt.selected = true;
+        });
+        $('#enms_site').trigger('change');
+
+        // ⏳ Defer site energy population
+        setTimeout(() => {
+          populateDeferredSiteEnergy(deferredSiteEnergyQueue);
+        }, 200); // Increase delay if needed
+      }
+      return;
+    }
+  });
+
+  // ===== After loop: process grouped Major Energy Consuming Processes =====
+  populateMajorEnergyProcesses(majorProcessesAnswers);
+
+  // ===== After loop: process grouped Other SEUs =====
+  // Group desc and qty by number (1,2,3...)
+  const otherSEUsGrouped = {};
+  otherSEUsAnswersRaw.forEach(({ question, answer }) => {
+    const match = question.match(/Other SEUs (\d+) - (Description|Quantity)/);
+    if (!match) return;
+    const idx = match[1];
+    const type = match[2].toLowerCase(); // 'description' or 'quantity'
+
+    if (!otherSEUsGrouped[idx]) otherSEUsGrouped[idx] = {};
+    otherSEUsGrouped[idx][type] = answer;
+  });
+  const otherSEUsArray = Object.values(otherSEUsGrouped);
+  populateOtherSEUs(otherSEUsArray);
+
+  updateEnmsEnergyTotals?.();
+  calculateTotalTJ?.();
+}
+
+
+// Populate Major Energy Consuming Processes - accepts array of process names
+function populateMajorEnergyProcesses(processAnswers) {
+  const fixedRows = document.querySelectorAll('tr.process-row.fixed-row input.form-control');
+  const dynamicRowsContainer = document.getElementById('dynamic-process-rows');
+  if (!dynamicRowsContainer) return;
+
+  // Clear existing dynamic rows first
+  dynamicRowsContainer.innerHTML = '';
+
+  // Fill fixed rows first
+  processAnswers.slice(0, fixedRows.length).forEach((processName, idx) => {
+    if (fixedRows[idx]) fixedRows[idx].value = processName;
+  });
+
+  // Add dynamic rows for remaining processes
+  processAnswers.slice(fixedRows.length).forEach((processName, idx) => {
+    const newRow = document.createElement('tr');
+    newRow.classList.add('process-row');
+
+    newRow.innerHTML = `
+      <td class="sno-cell"></td>
+      <td colspan="2"><input type="text" class="form-control" placeholder="Enter process name" value="${processName}" /></td>
+      <td></td>
+    `;
+
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'remove-process-btn btn btn-sm btn-danger';
+    removeBtn.innerHTML = '&times;';
+    removeBtn.title = 'Remove this row';
+    newRow.querySelector('td:last-child').appendChild(removeBtn);
+
+    dynamicRowsContainer.appendChild(newRow);
+  });
+
+  if (typeof updateSerialNumbers === 'function') updateSerialNumbers();
+}
+
+
+// Populate Other SEUs - accepts array of objects {description, quantity}
+function populateOtherSEUs(answerArray) {
+  if (!Array.isArray(answerArray)) return;
+
+  const tbody = document.querySelector('#others-table tbody');
+  if (!tbody) {
+    console.warn("[DEBUG] #others-table tbody not found");
+    return;
+  }
+
+  tbody.innerHTML = '';
+
+  answerArray.forEach((item, idx) => {
+    let desc = item.description || '';
+    let qty = item.quantity || '';
+
+    const newRow = document.createElement('tr');
+    newRow.classList.add('others-row');
+
+    newRow.innerHTML = `
+      <td style="width: 70%;">
+        <label for="other-description-${idx}">Description</label>
+        <input type="text" name="other-description[]" class="form-control" id="other-description-${idx}" value="${desc}" placeholder="Description" />
+      </td>
+      <td style="width: 25%;">
+        <label for="other-quantity-${idx}">Quantity</label>
+        <input type="text" name="other-quantity[]" class="form-control" id="other-quantity-${idx}" value="${qty}" placeholder="Quantity" />
+      </td>
+      <td style="width: 5%; padding-top: 35px;">
+        <button type="button" class="remove-other-btn btn btn-sm btn-danger" title="Remove this row">&times;</button>
+      </td>
+    `;
+
+    tbody.appendChild(newRow);
+  });
+
+  if (typeof updateSerialNumbers === 'function') updateSerialNumbers();
+}
+
+function populateDeferredSiteEnergy(queue) {
+  if (!Array.isArray(queue)) return;
+  queue.forEach(({ question, answer }) => {
+    const [, siteAndLabel] = question.split('Site Energy:');
+    const [siteNameRaw, label] = siteAndLabel.trim().split(' - ');
+    const siteName = siteNameRaw.replace(/^Multisite:\s*|^Temporary Site:\s*/, '').trim();
+
+    const container = [...document.querySelectorAll('#multisite-energy-container .container')].find(c => {
+      const h5 = c.querySelector('h5');
+      const title = h5?.innerText.trim();
+      return title === `Multisite: ${siteName}` || title === `Temporary Site: ${siteName}` || title.endsWith(siteName);
+    });
+
+    if (!container) return;
+    const table = container.querySelector('table');
+    if (!table) return;
+
+    const labelMap = {
+      'Company Name': table.querySelector('.company-name'),
+      'Address': table.querySelector('.site-address'),
+      'ZIP Code': table.querySelector('.zip-code'),
+      'City': table.querySelector('.city'),
+      'Country': table.querySelector('.country'),
+      'Number of SEUs': table.querySelector('.num-seus'),
+      'EnMS Effective Personnel': table.querySelector('.effective-personnel'),
+      'Main Products / Activities': table.querySelector('.main-products')
+    };
+
+    if (label in labelMap && labelMap[label]) {
+      labelMap[label].value = answer;
+      return;
+    }
+
+    if (label === 'Total Energy (TJ)') {
+      const totalEl = table.querySelector('.total-tj');
+      if (totalEl) totalEl.innerText = answer;
+      return;
+    }
+
+    const rows = table.querySelectorAll('tbody tr');
+    rows.forEach(row => {
+      const rowLabel = row.querySelector('td:first-child')?.innerText.trim();
+      if (rowLabel === label && typeof answer === 'object') {
+        const input = row.querySelector('input.energy-input');
+        const select = row.querySelector('select.energy-unit');
+        const converted = row.querySelector('.converted-tj');
+        if (input) input.value = answer.value;
+        if (select) select.value = answer.unit;
+        if (converted && answer.convertedTJ) converted.innerText = answer.convertedTJ;
+      }
+    });
+  });
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  if (enmsData?.Questions && enmsData?.Answers) {
+    populateFormData({
+      questions: enmsData.Questions,
+      answers: enmsData.Answers
+    });
+  } else {
+    console.warn("⚠️ No ENMS data to populate.");
+  }
+});
+</script>
+
+
+
+
+
+
+
+

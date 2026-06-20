@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B031 Agreement Signing</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <!-- RemixIcon -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/remixicon/3.5.0/remixicon.min.css" rel="stylesheet">
+</head>
+<body>
+<style>
+    :root {
+        --primary: #2563eb;
+        --success: #10b981;
+        --grey-light: #f3f4f6;
+        --grey-dark: #6b7280;
+    }
+
+    body {
+        background: #f9fafb;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .page-container {
+        padding: 60px 20px;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .content-box {
+        background: white;
+        border-radius: 12px;
+        padding: 40px;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        border: 1px solid #e5e7eb;
+    }
+
+    .section-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .section-header i {
+        font-size: 3rem;
+        color: var(--primary);
+        margin-bottom: 15px;
+        display: block;
+    }
+
+    .section-header h2 {
+        font-weight: 700;
+        color: #111827;
+    }
+
+    .instruction-card {
+        background: #eff6ff;
+        border-left: 4px solid var(--primary);
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 30px;
+    }
+
+    .instruction-card h5 {
+        color: var(--primary);
+        font-weight: 700;
+        margin-bottom: 10px;
+    }
+
+    .download-section {
+        background: var(--grey-light);
+        padding: 25px;
+        border-radius: 8px;
+        margin-bottom: 35px;
+    }
+
+    .download-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 15px;
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        margin-bottom: 10px;
+        transition: transform 0.2s;
+    }
+
+    .download-item:hover {
+        transform: translateX(5px);
+    }
+
+    .file-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #374151;
+        font-weight: 600;
+    }
+
+    .file-info i {
+        font-size: 1.5rem;
+        color: var(--grey-dark);
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #111827;
+        margin-bottom: 8px;
+    }
+
+    .form-control {
+        padding: 12px;
+        border: 2px solid var(--grey-light);
+        border-radius: 8px;
+    }
+
+    .form-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+    }
+
+    .btn-submit {
+        background: var(--success);
+        color: white;
+        padding: 15px;
+        border-radius: 8px;
+        font-weight: 700;
+        width: 100%;
+        border: none;
+        margin-top: 20px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        transition: all 0.3s;
+    }
+
+    .btn-submit:hover {
+        background: #059669;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+    }
+
+    .loading-overlay {
+        display: none;
+        position: fixed;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: rgba(255,255,255,0.8);
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+    }
+
+    .loading-overlay.active { display: flex; }
+</style>
+
+<div class="page-container">
+    <div class="content-box">
+        <div class="section-header">
+            <i class="ri-file-edit-line"></i>
+            <h2>B031 Agreement Signing</h2>
+            <p class="text-muted">Please download the original documents, sign them, and upload the signed versions below.</p>
+        </div>
+
+        <div class="instruction-card">
+            <h5><i class="ri-information-line"></i> Instructions</h5>
+            <ol class="mb-0">
+                <li>Download all documents provided in <strong>Step 1</strong> below.</li>
+                <li>Carefully review and apply your signature (Digital or Physical scan).</li>
+                <li>Upload the signed versions in <strong>Step 2</strong> and click submit.</li>
+            </ol>
+        </div>
+
+        {% if readonly %}
+        <div class="alert alert-info d-flex align-items-center">
+            <i class="ri-lock-line me-2 fs-5"></i>
+            <div>
+                <strong>Submission locked.</strong> Your signed documents have already been received.
+                {% if b031.applicant_signed_date %}Submitted on {{ b031.applicant_signed_date }}.{% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Step 1: Download Section -->
+        <div class="mb-4">
+            <h5 class="fw-bold mb-3"><span class="badge bg-primary me-2">1</span> Download Original Documents</h5>
+            <div class="download-section">
+                <div class="download-item">
+                    <div class="file-info">
+                        <i class="ri-file-pdf-2-line"></i>
+                        <span>B031 Agreement Form</span>
+                    </div>
+                    <a href="{{ b031.original_agreement.url }}" class="btn btn-sm btn-outline-primary" download>
+                        <i class="ri-download-2-line"></i> Download
+                    </a>
+                </div>
+
+                {% if b031.original_rate_agreement %}
+                <div class="download-item">
+                    <div class="file-info">
+                        <i class="ri-file-list-3-line"></i>
+                        <span>Rate Agreement</span>
+                    </div>
+                    <a href="{{ b031.original_rate_agreement.url }}" class="btn btn-sm btn-outline-primary" download>
+                        <i class="ri-download-2-line"></i> Download
+                    </a>
+                </div>
+                {% endif %}
+
+                {% if b031.original_annex_i %}
+                <div class="download-item">
+                    <div class="file-info">
+                        <i class="ri-file-list-3-line"></i>
+                        <span>Annexure I</span>
+                    </div>
+                    <a href="{{ b031.original_annex_i.url }}" class="btn btn-sm btn-outline-primary" download>
+                        <i class="ri-download-2-line"></i> Download
+                    </a>
+                </div>
+                {% endif %}
+
+                {% if b031.original_annex_ii %}
+                <div class="download-item">
+                    <div class="file-info">
+                        <i class="ri-file-list-line"></i>
+                        <span>Annexure II - Terms & Rates</span>
+                    </div>
+                    <a href="{{ b031.original_annex_ii.url }}" class="btn btn-sm btn-outline-primary" download>
+                        <i class="ri-download-2-line"></i> Download
+                    </a>
+                </div>
+                {% endif %}
+
+                {% if b031.original_cdr %}
+                <div class="download-item">
+                    <div class="file-info">
+                        <i class="ri-file-text-line"></i>
+                        <span>CDR Form A</span>
+                    </div>
+                    <a href="{{ b031.original_cdr.url }}" class="btn btn-sm btn-outline-primary" download>
+                        <i class="ri-download-2-line"></i> Download
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Step 2: Upload Section -->
+        <form method="post" enctype="multipart/form-data" id="signingForm" {% if readonly %}onsubmit="return false;"{% endif %}>
+            {% csrf_token %}
+            <h5 class="fw-bold mb-3"><span class="badge bg-primary me-2">2</span> Upload Signed Documents</h5>
+
+            {% if error_message %}
+            <div class="alert alert-danger border-0 d-flex align-items-center">
+                <i class="ri-error-warning-fill me-2 fs-5"></i>
+                <div>{{ error_message }}</div>
+            </div>
+            {% endif %}
+
+            {% if readonly %}
+            <div class="download-section">
+                {% if b031.applicant_signed_agreement %}
+                <div class="download-item">
+                    <div class="file-info"><i class="ri-check-line text-success"></i><span>Signed B031 Agreement</span></div>
+                    <a href="{{ b031.applicant_signed_agreement.url }}" class="btn btn-sm btn-outline-success" download>Download</a>
+                </div>
+                {% endif %}
+                {% if b031.applicant_signed_rate_agreement %}
+                <div class="download-item">
+                    <div class="file-info"><i class="ri-check-line text-success"></i><span>Signed Rate Agreement</span></div>
+                    <a href="{{ b031.applicant_signed_rate_agreement.url }}" class="btn btn-sm btn-outline-success" download>Download</a>
+                </div>
+                {% endif %}
+                {% if b031.applicant_signed_annex_i %}
+                <div class="download-item">
+                    <div class="file-info"><i class="ri-check-line text-success"></i><span>Signed Annexure I</span></div>
+                    <a href="{{ b031.applicant_signed_annex_i.url }}" class="btn btn-sm btn-outline-success" download>Download</a>
+                </div>
+                {% endif %}
+                {% if b031.applicant_signed_annex_ii %}
+                <div class="download-item">
+                    <div class="file-info"><i class="ri-check-line text-success"></i><span>Signed Annexure II</span></div>
+                    <a href="{{ b031.applicant_signed_annex_ii.url }}" class="btn btn-sm btn-outline-success" download>Download</a>
+                </div>
+                {% endif %}
+                {% if b031.applicant_signed_cdr %}
+                <div class="download-item">
+                    <div class="file-info"><i class="ri-check-line text-success"></i><span>Signed CDR Form A</span></div>
+                    <a href="{{ b031.applicant_signed_cdr.url }}" class="btn btn-sm btn-outline-success" download>Download</a>
+                </div>
+                {% endif %}
+            </div>
+            {% else %}
+            
+            <div class="mb-3">
+                <label class="form-label">Signed B031 Agreement <span class="text-danger">*</span></label>
+                <input type="file" name="applicant_signed_agreement" class="form-control" accept=".pdf,.jpg,.png" required>
+                <div class="form-text">Upload the version containing your signature.</div>
+            </div>
+
+            {% if b031.original_rate_agreement %}
+            <div class="mb-3">
+                <label class="form-label">Signed Rate Agreement <span class="text-danger">*</span></label>
+                <input type="file" name="applicant_signed_rate_agreement" class="form-control" accept=".pdf,.jpg,.png" required>
+            </div>
+            {% endif %}
+
+            {% if b031.original_annex_i or b031.original_annex_ii %}
+            <div class="alert alert-info py-2">Upload signed annexes only for the original annexes that were provided.</div>
+            {% endif %}
+
+            {% if b031.original_annex_i %}
+            <div class="mb-3">
+                <label class="form-label">Signed Annexure I <span class="text-danger">*</span></label>
+                <input type="file" name="applicant_signed_annex_i" class="form-control" accept=".pdf,.jpg,.png" required>
+            </div>
+            {% endif %}
+
+            {% if b031.original_annex_ii %}
+            <div class="mb-3">
+                <label class="form-label">Signed Annexure II <span class="text-danger">*</span></label>
+                <input type="file" name="applicant_signed_annex_ii" class="form-control" accept=".pdf,.jpg,.png" required>
+            </div>
+            {% endif %}
+
+            {% if b031.original_cdr %}
+            <div class="mb-3">
+                <label class="form-label">Signed CDR Form A <span class="text-danger">*</span></label>
+                <input type="file" name="applicant_signed_cdr" class="form-control" accept=".pdf,.jpg,.png" required>
+            </div>
+            {% endif %}
+
+            <button type="submit" class="btn btn-submit">
+                <i class="ri-send-plane-fill"></i> Submit Signed Documents
+            </button>
+            {% endif %}
+        </form>
+    </div>
+</div>
+
+<div class="loading-overlay" id="loader">
+    <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;"></div>
+    <p class="mt-3 fw-bold">Uploading Documents... Please wait.</p>
+</div>
+
+<script>
+    const signingForm = document.getElementById('signingForm');
+    const isReadOnly = {{ readonly|default:False|yesno:"true,false" }};
+
+    if (signingForm && !isReadOnly) {
+        signingForm.addEventListener('submit', function() {
+            document.getElementById('loader').classList.add('active');
+        });
+    }
+
+    if (isReadOnly && signingForm) {
+        signingForm.querySelectorAll('input, button').forEach((el) => {
+            if (el.type !== 'hidden') {
+                el.disabled = true;
+            }
+        });
+    }
+</script>
+
+</body>
+</html>

@@ -1,0 +1,46 @@
+name: Deploy Certification Module
+on:
+  push:
+    branches:
+      - main
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Deploy to Django Server
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          password: ${{ secrets.SERVER_PASSWORD }}
+          script: |
+            set -euo pipefail
+            echo "🚀 Connected to server"
+            cd /var/www/certification.bscic.com
+            echo "🔐 Configuring git safe directory..."
+            git config --global --add safe.directory /var/www/certification.bscic.com
+            echo "🔧 Fixing permissions..."
+            chown -R bscicdevadmin:bscicdevadmin /var/www/certification.bscic.com/.git || true
+            echo "📥 Syncing main branch..."
+            git fetch origin
+            git reset --hard origin/main
+            VENV_PIP="/var/www/certification.bscic.com/cert_env/bin/pip"
+            VENV_PYTHON="/var/www/certification.bscic.com/cert_env/bin/python"
+            echo "📦 Installing dependencies..."
+            $VENV_PIP install -r requirements.txt --quiet
+            echo "🗃 Merging conflicting migrations..."
+            $VENV_PYTHON manage.py makemigrations --merge --noinput || true
+            echo "🗃 Running migrations..."
+            $VENV_PYTHON manage.py migrate --noinput
+            echo "📦 Collecting static files..."
+            $VENV_PYTHON manage.py collectstatic --noinput || true
+            echo "🔄 Restarting Gunicorn..."
+            sudo systemctl restart gunicorn
+            sleep 2
+            if systemctl is-active --quiet gunicorn; then
+              echo "✅ Deployment completed successfully"
+            else
+              echo "❌ Gunicorn failed to start!"
+              sudo journalctl -u gunicorn --no-pager -n 30
+              exit 1
+            fi

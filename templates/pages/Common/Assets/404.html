@@ -1,0 +1,132 @@
+
+<!--
+=========================================================
+* Soft UI Dashboard - v1.0.6
+=========================================================
+
+* Product Page: https://www.creative-tim.com/product/soft-ui-dashboard
+* Copyright 2022 Creative Tim (https://www.creative-tim.com)
+* Licensed under MIT (https://www.creative-tim.com/license)
+* Coded by Creative Tim
+
+=========================================================
+
+* The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+-->
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <link rel="apple-touch-icon" sizes="76x76" href="{% static 'img/logo.jpg' %}">
+    <link rel="icon" type="image/png" href="{% static 'img/logo.jpg' %}">
+
+  <title>
+    404 - Page Not Found
+  </title>
+
+  <!--     Fonts and icons     -->
+  <link href="https://fonts.googleapis.com/css2?family=Allura&family=Caveat:wght@400..700&family=Dancing+Script:wght@400..700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css?family=Open+Sans:300,400,600,700" rel="stylesheet" />
+  <!-- Nucleo Icons -->
+  <link href="/static/css/nucleo-icons.css" rel="stylesheet" />
+  <link href="/static/css/nucleo-svg.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Arvo:wght@400;700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.1.0/fonts/remixicon.min.css" rel="stylesheet" />
+  <script src="https://kit.fontawesome.com/42d5adcbca.js" crossorigin="anonymous"></script>
+  <link href="/static/css/nucleo-svg.css" rel="stylesheet" />
+  <!-- CSS Files -->
+  <link id="pagestyle" href="/static/css/soft-ui-dashboard.css" rel="stylesheet" />
+  <link id="pagestyle_dark" href="/static/css/dark-theme-core.css" rel="stylesheet" />
+  <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <!-- Specific CSS goes HERE -->
+  
+
+</head>
+<style>
+      
+/*======================
+404 page
+=======================*/
+
+
+.page_404{ 
+  background:#fff;
+  font-family: 'Arvo', serif;
+  text-align: center;
+}
+.container{
+  height: 100vh;
+  width: 100vw;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.row
+{
+  width: inherit;
+}
+.page_404  img{ width:100%;}
+
+.four_zero_four_bg{
+
+background-image: url(https://cdn.dribbble.com/users/285475/screenshots/2083086/dribbble_1.gif);
+height: 400px;
+background-position: center;
+background-repeat: no-repeat;
+}
+
+
+.four_zero_four_bg h1{
+font-size:80px;
+}
+
+.four_zero_four_bg h3
+{
+  font-size:80px;
+}
+         
+.link_404
+{			 
+    color: #fff !important;
+    font-weight: 600;
+    padding: 10px 20px;
+    background: #39ac31;
+    margin: 20px 0;
+    display: inline-block;
+    text-decoration: none;
+    border-radius: 10px;
+}
+.contant_box_404{ margin-top:-50px;}
+.text-center
+{
+    text-align:center;
+}
+</style>  
+<body class="">
+    <section class="page_404">
+      <div class="container">
+        <div class="row">	
+          <div class="col-sm-12 ">
+            <div class="four_zero_four_bg">
+                <h1 class="text-center">404</h1>
+            </div>
+            <div class="contant_box_404">
+              <h3 class="h2">
+                Look like you're lost
+              </h3>
+              <p>the page you are looking for not avaiable!</p>
+              <a href="/" class="link_404">Go to Home</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+</body>
+</html>

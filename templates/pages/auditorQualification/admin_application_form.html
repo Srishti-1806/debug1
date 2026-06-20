@@ -1,0 +1,64 @@
+{% extends '../Common/Assets/base.html' %}
+{% load static %}
+
+{% block title %}Generate Candidate Step 1 Link{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-xl-7 col-lg-8 mx-auto">
+        <div class="card shadow-sm border-0">
+            <div class="card-header app-header text-white">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div>
+                        <h4 class="mb-1">
+                            <i class="ri-mail-send-line me-2"></i>Generate Candidate Step 1 Link
+                        </h4>
+                        <p class="mb-0 opacity-75">Enter only the candidate name and email. The public application form will be sent by email.</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body p-4 p-lg-5">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="post" action="{% url 'create_auditor_application' %}" id="applicationForm">
+                    {% csrf_token %}
+
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Candidate Name *</label>
+                            <input type="text" name="full_name" class="form-control" placeholder="Enter candidate name" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Candidate Email *</label>
+                            <input type="email" name="email" class="form-control" placeholder="Enter candidate email" required>
+                        </div>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-2 justify-content-end pt-4">
+                        <a href="{% url 'auditor_application_list' %}" class="btn btn-outline-secondary">
+                            <i class="ri-arrow-left-line"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn btn-primary px-4">
+                            <i class="ri-send-plane-line"></i> Send Application Link
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .app-header {
+        background: linear-gradient(135deg, #0d6efd 0%, #0b57d0 100%);
+    }
+</style>
+{% endblock content %}

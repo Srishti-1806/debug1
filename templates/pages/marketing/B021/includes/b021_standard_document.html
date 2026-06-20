@@ -1,0 +1,341 @@
+{% load static %}
+{% if record.finding_type == "AOC" %}
+<div class="b021-standard">
+    <div class="b021-document-header">
+        <div class="b021-brand-heading">
+            <img class="b021-brand-logo" src="{% static 'img/logo.jpg' %}" alt="BSCIC">
+            <div class="b021-company-name">BSCIC CERTIFICATIONS PRIVATE LIMITED</div>
+        </div>
+        <table class="b021-doc-meta-table">
+            <tr>
+                <td colspan="4" style="font-weight: 700;">B021 - AOC</td>
+            </tr>
+            <tr>
+                <td>Issue No.</td>
+                <td>01</td>
+                <td>Effective Date</td>
+                <td>27.05.2026</td>
+            </tr>
+            <tr>
+                <td>Revision No.</td>
+                <td>03</td>
+                <td>Page No.</td>
+                <td>1</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="b021-main-title">AREA OF CONCERN (AOC) &amp; CORRECTIVE ACTION FORM</div>
+
+    <table class="b021-main-table">
+        <tr class="b021-compact-row">
+            <td class="label b021-label-top" style="width: 27%;">CLIENT NAME</td>
+            <td colspan="3" class="b021-value-cell">{{ record.client_name|default:"" }}</td>
+        </tr>
+        <tr class="b021-compact-row">
+            <td class="label">CLIENT PERMANENT NO. (CPN)</td>
+            <td class="b021-value-cell" style="width: 28%;">{{ record.cpn|default:"" }}</td>
+            <td class="label b021-label-top" style="width: 23%;">COID (if Applicable)</td>
+            <td class="b021-value-cell" style="width: 22%;">{% if record.b004_plan %}{{ record.b004_plan.coid|default:"" }}{% endif %}</td>
+        </tr>
+        <tr class="b021-compact-row">
+            <td class="label b021-label-top">ORIGINATOR OF AOC</td>
+            <td class="b021-value-cell">{{ record.auditor|default:"" }}</td>
+            <td class="label b021-label-top">DATE OF COMMENCE</td>
+            <td class="b021-value-cell">{{ record.audit_date|date:"d.m.Y"|default:"" }}</td>
+        </tr>
+        <tr class="b021-compact-row">
+            <td class="label b021-label-top">TEAM LEADER</td>
+            <td class="b021-value-cell">{{ record.team_leader|default:"" }}</td>
+            <td class="label b021-label-top">DATE DUE</td>
+            <td class="b021-value-cell">{{ record.date_due|date:"d.m.Y"|default:"" }}</td>
+        </tr>
+        <tr>
+            <td class="label b021-label-top">AOC REFERENCE</td>
+            <td colspan="3" class="b021-value-cell">{{ record.ncr_reference|default:"" }}</td>
+        </tr>
+    </table>
+
+    <table class="b021-main-table">
+        <tr>
+            <td class="label" style="width: 27%;">MS STANDARD</td>
+            <td>{{ record.standard|default:"" }}</td>
+        </tr>
+        <tr>
+            <td class="label">CLAUSE REFERENCE</td>
+            <td>{{ record.clause_reference|default:"" }}</td>
+        </tr>
+        <tr>
+            <td class="label">CONCERNED DEPARTMENT</td>
+            <td>{{ record.department|default:"" }}</td>
+        </tr>
+    </table>
+
+    <table class="b021-main-table">
+        <tr>
+            <td colspan="2" style="height: 34px; font-weight: 700;">
+                AREA(S) OF CONCERN <span style="font-weight: 400;">(TO BE FILLED BY AUDITOR)</span>
+            </td>
+        </tr>
+        <tr>
+            <td class="label" style="width: 27%;">
+                FAILURE
+                <span class="b021-small-note">(Wording of AOC)</span>
+            </td>
+            <td class="b021-cell-tall">{{ record.finding_details|default_if_none:""|linebreaksbr }}</td>
+        </tr>
+        <tr class="b021-section-row">
+            <td colspan="2">TO BE FILLED BY AUDITEE</td>
+        </tr>
+        <tr>
+            <td class="label">CORRECTIVE ACTION</td>
+            <td class="b021-cell-mid">{{ record.corrective_action|default_if_none:""|linebreaksbr }}</td>
+        </tr>
+    </table>
+
+    <table class="b021-main-table b021-keep-together">
+        <tr>
+            <td class="label" style="width: 20%;">AUDITEE</td>
+            <td class="b021-auditee-value" style="width: 31%;">{{ record.auditee|default:"" }}</td>
+            <td class="label" style="width: 20%;">DATED</td>
+            <td class="b021-auditee-value" style="width: 29%;">{{ record.auditee_dated|date:"d.m.Y"|default:"" }}</td>
+        </tr>
+    </table>
+
+    <table class="b021-main-table b021-subtable b021-keep-together">
+        <tr>
+            <td colspan="4">TO BE FILLED BY AUDITOR</td>
+        </tr>
+        <tr>
+            <td class="label" colspan="2">AGREED DATE BY CLIENT FOR AOC CLOSURE AND STAGE 2 AUDIT</td>
+            <td colspan="2">{{ record.target_closure_date|date:"d.m.Y"|default:"" }}</td>
+        </tr>
+        <tr>
+            <td class="label" colspan="2">PROPOSED CORRECTIVE ACTION</td>
+            <td class="label">ACCEPTED <span class="b021-checkbox">{% if record.proposed_corrective_action_status == "Accepted" or not record.proposed_corrective_action_status %}X{% endif %}</span></td>
+            <td class="label">REJECTED <span class="b021-checkbox">{% if record.proposed_corrective_action_status == "Rejected" %}X{% endif %}</span></td>
+        </tr>
+        <tr>
+            <td class="label" colspan="2">IF REJECTED PLEASE SPECIFY THE REASON</td>
+            <td colspan="2" class="b021-cell-mid b021-auditee-value">{{ record.rejection_reason|default:""|linebreaksbr }}</td>
+        </tr>
+        <tr>
+            <td class="label" colspan="2">CORRECTIVE ACTION STATUS</td>
+            <td class="label">COMPLETED <span class="b021-checkbox">{% if record.corrective_action_status == "Completed" or not record.corrective_action_status %}X{% endif %}</span></td>
+            <td class="label">NOT COMPLETED <span class="b021-checkbox">{% if record.corrective_action_status == "Not Completed" %}X{% endif %}</span></td>
+        </tr>
+        <tr>
+            <td class="label" colspan="2">
+                ORIGINATOR APPROVAL
+                <span class="b021-small-note">Note: Comment on objective evidence for verification of NCR closure</span>
+            </td>
+            <td class="label" colspan="2">TEAM LEADER APPROVAL</td>
+        </tr>
+        <tr>
+            <td colspan="2" class="b021-cell-mid">{{ record.originator_approval|default_if_none:""|linebreaksbr }}</td>
+            <td colspan="2" class="b021-cell-mid">{{ record.team_leader_approval|default_if_none:""|linebreaksbr }}</td>
+        </tr>
+        <tr>
+            <td class="label">DATED</td>
+            <td>{{ record.originator_approval_date|date:"d.m.Y"|default:"" }}</td>
+            <td class="label">DATED</td>
+            <td>{{ record.team_leader_approval_date|date:"d.m.Y"|default:"" }}</td>
+        </tr>
+    </table>
+
+    <div class="b021-note" style="margin-top: 28px;">
+        Note*:
+        <ol style="margin: 6px 0 0 18px; padding: 0;">
+            <li>Effectiveness of the AOC closure will be verified during stage 2 audit visit, implementation of the same will be noted in audit report.</li>
+            <li>Left hand side provided information i.e. blue colored ones are non-editable against which right hand side provided ones are editable and DO NOT LEAVE BLANK</li>
+        </ol>
+    </div>
+</div>
+{% else %}
+<div class="b021-standard">
+    <div class="b021-document-header">
+        <div class="b021-brand-heading">
+            <img class="b021-brand-logo" src="{% static 'img/logo.jpg' %}" alt="BSCIC">
+            <div class="b021-company-name">BSCIC CERTIFICATIONS PRIVATE LIMITED</div>
+        </div>
+        <table class="b021-doc-meta-table">
+            <tr>
+                <td>Issue no.</td>
+                <td>02</td>
+                <td>Effective Date</td>
+                <td>08.08.2024</td>
+            </tr>
+            <tr>
+                <td>Revision No.</td>
+                <td>00</td>
+                <td>Page No.</td>
+                <td>1</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="b021-main-title">
+        {% if record.finding_type == "AOC" %}
+            AREA OF CONCERN &amp; CORRECTIVE ACTION FORM
+        {% else %}
+            NON-CONFORMITY &amp; CORRECTIVE ACTION FORM
+        {% endif %}
+    </div>
+
+    <table class="b021-main-table">
+        <tr class="b021-compact-row">
+            <td class="label b021-label-top" style="width: 26%;">CLIENT NAME</td>
+            <td class="b021-value-cell" style="width: 24%;">{{ record.client_name|default:"" }}</td>
+            <td class="label b021-label-top" style="width: 27%;">AUDIT REPORT NO. (ARN)</td>
+            <td class="b021-value-cell" style="width: 23%;">{{ record.arn|default:"" }}</td>
+        </tr>
+        <tr class="b021-compact-row">
+            <td class="label">CLIENT PERMANENT NO. (CPN)</td>
+            <td class="b021-value-cell">{{ record.cpn|default:"" }}</td>
+            <td class="label b021-label-top">DATE OF COMMENCE</td>
+            <td class="b021-value-cell">{{ record.audit_date|date:"d.m.Y"|default:"" }}</td>
+        </tr>
+        <tr class="b021-compact-row">
+            <td class="label b021-label-top">ORIGINATOR OF NCR</td>
+            <td class="b021-value-cell">{{ record.auditor|default:"" }}</td>
+            <td class="label b021-label-top">DATE DUE</td>
+            <td class="b021-value-cell">{{ record.date_due|date:"d.m.Y"|default:"" }}</td>
+        </tr>
+        <tr>
+            <td class="label b021-label-top">TEAM LEADER</td>
+            <td class="b021-value-cell">{{ record.team_leader|default:"" }}</td>
+            <td class="label b021-label-top">NCR REFERENCE</td>
+            <td class="b021-value-cell">{{ record.ncr_reference|default:"" }}</td>
+        </tr>
+        <tr style="height: 46px;">
+            <td class="label b021-label-top">NON-CONFORMITY TYPE</td>
+            <td>
+                <div class="b021-check-group">
+                    <span class="b021-check-item">MAJOR <span class="b021-checkbox">{% if record.nc_category == "Major" %}X{% endif %}</span></span>
+                    <span class="b021-check-item">MINOR <span class="b021-checkbox">{% if record.nc_category == "Minor" or not record.nc_category %}X{% endif %}</span></span>
+                </div>
+            </td>
+            <td class="label b021-label-top">AUDIT CYCLE</td>
+            <td>
+                <div class="b021-cycle-group">
+                    <span class="b021-cycle-item">STAGE 2 <span class="b021-checkbox">{% if record.audit_cycle == "Stage-2" or record.audit_cycle == "Stage 2" %}X{% endif %}</span></span>
+                    <span class="b021-cycle-item">SA 1 <span class="b021-checkbox">{% if record.audit_cycle == "SA1" %}X{% endif %}</span></span>
+                    <span class="b021-cycle-item">SA 2 <span class="b021-checkbox">{% if record.audit_cycle == "SA2" %}X{% endif %}</span></span>
+                    <span class="b021-cycle-item">REA <span class="b021-checkbox">{% if record.audit_cycle == "REA" %}X{% endif %}</span></span>
+                    <span class="b021-cycle-item">SPA <span class="b021-checkbox">{% if record.audit_cycle == "SPA" %}X{% endif %}</span></span>
+                </div>
+            </td>
+        </tr>
+    </table>
+
+    <table class="b021-main-table">
+        <tr>
+            <td class="label" style="width: 26%;">MS STANDARD</td>
+            <td>{{ record.standard|default:"" }}</td>
+        </tr>
+        <tr>
+            <td class="label">CLAUSE REFERENCE</td>
+            <td>{{ record.clause_reference|default:"" }}</td>
+        </tr>
+        <tr>
+            <td class="label">DEPARTMENT</td>
+            <td>{{ record.department|default:"" }}</td>
+        </tr>
+    </table>
+
+    <table class="b021-main-table">
+        <tr class="b021-section-row">
+            <td colspan="2">
+                {% if record.finding_type == "AOC" %}AREA OF CONCERN{% else %}NON-CONFORMITY{% endif %}<br>
+                <span style="font-weight: 400;">TO BE FILLED BY AUDITOR</span>
+            </td>
+        </tr>
+        <tr>
+            <td class="label" style="width: 26%;">
+                REQUIREMENT
+                <span class="b021-small-note">(Standard/ Other requirement, Please specify)</span>
+            </td>
+            <td class="b021-cell-tall">{{ record.requirement|default_if_none:""|linebreaksbr }}</td>
+        </tr>
+        <tr>
+            <td class="label">
+                {% if record.finding_type == "AOC" %}AREA OF CONCERN{% else %}FAILURE{% endif %}
+                <span class="b021-small-note">{% if record.finding_type == "AOC" %}(Details of concern){% else %}(Wording of NC){% endif %}</span>
+            </td>
+            <td class="b021-cell-tall">{{ record.finding_details|default_if_none:""|linebreaksbr }}</td>
+        </tr>
+        <tr>
+            <td class="label">
+                EVIDENCE
+                <span class="b021-small-note">(Reference of Evidence, Doc. No./ photo/ others)</span>
+            </td>
+            <td class="b021-cell-mid">{{ record.objective_evidence|default_if_none:""|linebreaksbr }}</td>
+        </tr>
+        <tr class="b021-section-row">
+            <td colspan="2">TO BE FILLED BY AUDITEE</td>
+        </tr>
+        <tr>
+            <td class="label">IDENTIFIED CORRECTIONS</td>
+            <td class="b021-cell-mid">{{ record.correction|default_if_none:""|linebreaksbr }}</td>
+        </tr>
+        <tr>
+            <td class="label">ROOT CAUSE ANALYSIS</td>
+            <td class="b021-cell-tall">{{ record.root_cause|default_if_none:""|linebreaksbr }}</td>
+        </tr>
+    </table>
+
+    <table class="b021-main-table b021-keep-together">
+        <tr>
+            <td class="label" style="width: 26%;">CORRECTIVE ACTION</td>
+            <td class="b021-cell-tall">{{ record.corrective_action|default_if_none:""|linebreaksbr }}</td>
+        </tr>
+    </table>
+
+    <table class="b021-main-table b021-keep-together">
+        <tr>
+            <td class="label" style="width: 18%;">AUDITEE</td>
+            <td class="b021-auditee-value" style="width: 30%;">{{ record.auditee|default:"" }}</td>
+            <td class="label" style="width: 12%;">DATED</td>
+            <td class="b021-auditee-value" style="width: 40%;">{{ record.auditee_dated|date:"d.m.Y"|default:"" }}</td>
+        </tr>
+    </table>
+
+    <table class="b021-main-table b021-subtable b021-keep-together" style="margin-top: 26px;">
+        <tr class="b021-section-row">
+            <td colspan="4">TO BE FILLED BY AUDITOR</td>
+        </tr>
+        <tr>
+            <td class="label" style="width: 36%;">PROPOSED CORRECTIVE ACTION</td>
+            <td class="label" style="width: 22%;">ACCEPTED <span class="b021-checkbox">{% if record.proposed_corrective_action_status == "Accepted" or not record.proposed_corrective_action_status %}X{% endif %}</span></td>
+            <td class="label" style="width: 22%;">REJECTED <span class="b021-checkbox">{% if record.proposed_corrective_action_status == "Rejected" %}X{% endif %}</span></td>
+            <td style="width: 20%;"></td>
+        </tr>
+        <tr>
+            <td class="label">IF REJECTED PLEASE SPECIFY THE REASON</td>
+            <td colspan="3" class="b021-cell-mid b021-auditee-value">{{ record.rejection_reason|default:"NA"|linebreaksbr }}</td>
+        </tr>
+        <tr>
+            <td class="label">CORRECTIVE ACTION STATUS</td>
+            <td class="label">COMPLETED <span class="b021-checkbox">{% if record.corrective_action_status == "Completed" or not record.corrective_action_status %}X{% endif %}</span></td>
+            <td class="label">NOT COMPLETED <span class="b021-checkbox">{% if record.corrective_action_status == "Not Completed" %}X{% endif %}</span></td>
+            <td></td>
+        </tr>
+        <tr>
+            <td class="label">ORIGINATOR APPROVAL</td>
+            <td colspan="1" class="b021-cell-small">{{ record.originator_approval|default_if_none:""|linebreaksbr }}</td>
+            <td class="label">TEAM LEADER APPROVAL</td>
+            <td class="b021-cell-small">{{ record.team_leader_approval|default_if_none:""|linebreaksbr }}</td>
+        </tr>
+        <tr>
+            <td class="label">DATED</td>
+            <td>{{ record.originator_approval_date|date:"d.m.Y"|default:"" }}</td>
+            <td class="label">DATED</td>
+            <td>{{ record.team_leader_approval_date|date:"d.m.Y"|default:"" }}</td>
+        </tr>
+    </table>
+
+    <div class="b021-note">
+        Note*: Effectiveness of the NC closure will be verified during next audit visit, implementation of the same will be noted in B030 under Logo/CAP/CAT sheet.
+    </div>
+</div>
+{% endif %}

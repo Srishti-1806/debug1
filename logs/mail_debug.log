@@ -1,0 +1,338 @@
+[WARNING] 2026-05-04 15:39:53 - mail_debug - [B019_LOOKUP] Found B019 for client: Dara Beach
+[WARNING] 2026-05-04 15:39:53 - mail_debug - [B019_LOOKUP] B019 client_email: forisu@mailinator.com
+[WARNING] 2026-05-04 15:40:00 - mail_debug - [B019_LOOKUP] Found B019 for client: Dara Beach
+[WARNING] 2026-05-04 15:40:00 - mail_debug - [B019_LOOKUP] B019 client_email: forisu@mailinator.com
+[WARNING] 2026-05-04 15:40:00 - mail_debug - [B04_VIEW] Instance client_name: Dara Beach
+[WARNING] 2026-05-04 15:40:00 - mail_debug - [B04_VIEW] Payload recipient_email: forisu@mailinator.com
+[WARNING] 2026-05-04 15:40:00 - mail_debug - [B04_VIEW] Form to_email: cohare5331@inraud.com
+[WARNING] 2026-05-04 15:40:00 - mail_debug - [B04_VIEW] Final recipient_email: cohare5331@inraud.com
+[WARNING] 2026-05-04 15:40:00 - mail_debug - [B04_MAIL] Raw recipient input: cohare5331@inraud.com
+[WARNING] 2026-05-04 15:40:00 - mail_debug - [B04_MAIL] Normalized recipients: ['cohare5331@inraud.com']
+[WARNING] 2026-05-04 15:40:00 - mail_debug - [B04_MAIL] Subject: B004 Audit Plan - Dara Beach
+[WARNING] 2026-05-04 15:40:00 - mail_debug - [B04_MAIL] Sending via SMTP: mail.hypertonic.co.in:587
+[WARNING] 2026-05-04 15:40:00 - mail_debug - [B04_MAIL] From: info@hypertonic.co.in
+[WARNING] 2026-05-04 15:40:00 - mail_debug - [B04_MAIL] To: cohare5331@inraud.com
+[WARNING] 2026-05-04 15:40:01 - mail_debug - [B04_MAIL] SUCCESS: Email sent successfully to cohare5331@inraud.com
+[WARNING] 2026-05-04 15:40:55 - mail_debug - [B019_LOOKUP] NO B019 found for client: Test Client 2
+[WARNING] 2026-05-04 15:40:55 - mail_debug - [B019_LOOKUP] Available clients: ['Dara Beach', 'Mr. Dipesh Patel', 'Mr. Dipesh Patel']
+[WARNING] 2026-05-04 15:41:00 - mail_debug - [B019_LOOKUP] NO B019 found for client: Test Client 2
+[WARNING] 2026-05-04 15:41:00 - mail_debug - [B019_LOOKUP] Available clients: ['Dara Beach', 'Mr. Dipesh Patel', 'Mr. Dipesh Patel']
+[WARNING] 2026-05-04 15:41:00 - mail_debug - [B04_VIEW] Instance client_name: Test Client 2
+[WARNING] 2026-05-04 15:41:00 - mail_debug - [B04_VIEW] Payload recipient_email: 
+[WARNING] 2026-05-04 15:41:00 - mail_debug - [B04_VIEW] Form to_email: cohare5331@inraud.com
+[WARNING] 2026-05-04 15:41:00 - mail_debug - [B04_VIEW] Final recipient_email: cohare5331@inraud.com
+[WARNING] 2026-05-04 15:41:00 - mail_debug - [B04_MAIL] Raw recipient input: cohare5331@inraud.com
+[WARNING] 2026-05-04 15:41:00 - mail_debug - [B04_MAIL] Normalized recipients: ['cohare5331@inraud.com']
+[WARNING] 2026-05-04 15:41:00 - mail_debug - [B04_MAIL] Subject: B004 Audit Plan - Test Client 2
+[WARNING] 2026-05-04 15:41:00 - mail_debug - [B04_MAIL] Sending via SMTP: mail.hypertonic.co.in:587
+[WARNING] 2026-05-04 15:41:00 - mail_debug - [B04_MAIL] From: info@hypertonic.co.in
+[WARNING] 2026-05-04 15:41:00 - mail_debug - [B04_MAIL] To: cohare5331@inraud.com
+[WARNING] 2026-05-04 15:41:00 - mail_debug - [B04_MAIL] SUCCESS: Email sent successfully to cohare5331@inraud.com
+[WARNING] 2026-05-04 15:42:37 - mail_debug - [B019_LOOKUP] Found B019 for client: Dara Beach
+[WARNING] 2026-05-04 15:42:37 - mail_debug - [B019_LOOKUP] B019 client_email: forisu@mailinator.com
+[WARNING] 2026-05-04 15:42:48 - mail_debug - [B019_LOOKUP] Found B019 for client: Dara Beach
+[WARNING] 2026-05-04 15:42:48 - mail_debug - [B019_LOOKUP] B019 client_email: forisu@mailinator.com
+[WARNING] 2026-05-04 15:42:48 - mail_debug - [B04_VIEW] Instance client_name: Dara Beach
+[WARNING] 2026-05-04 15:42:48 - mail_debug - [B04_VIEW] Payload recipient_email: forisu@mailinator.com
+[WARNING] 2026-05-04 15:42:48 - mail_debug - [B04_VIEW] Form to_email: cohare5331@inraud.com
+[WARNING] 2026-05-04 15:42:48 - mail_debug - [B04_VIEW] Final recipient_email: cohare5331@inraud.com
+[WARNING] 2026-05-04 15:42:48 - mail_debug - [B04_MAIL] Raw recipient input: cohare5331@inraud.com
+[WARNING] 2026-05-04 15:42:48 - mail_debug - [B04_MAIL] Normalized recipients: ['cohare5331@inraud.com']
+[WARNING] 2026-05-04 15:42:48 - mail_debug - [B04_MAIL] Subject: B004 Audit Plan - Dara Beach
+[WARNING] 2026-05-04 15:42:48 - mail_debug - [B04_MAIL] Sending via SMTP: mail.hypertonic.co.in:587
+[WARNING] 2026-05-04 15:42:48 - mail_debug - [B04_MAIL] From: info@hypertonic.co.in
+[WARNING] 2026-05-04 15:42:48 - mail_debug - [B04_MAIL] To: cohare5331@inraud.com
+[WARNING] 2026-05-04 15:42:49 - mail_debug - [B04_MAIL] SUCCESS: Email sent successfully to cohare5331@inraud.com
+[WARNING] 2026-05-04 15:42:49 - mail_debug - [B04_VIEW] Raw mailSend result: None
+[WARNING] 2026-05-04 15:42:49 - mail_debug - [B04_VIEW] Result type: <class 'NoneType'>
+[WARNING] 2026-05-04 15:42:49 - mail_debug - [B04_VIEW] Parsed mail_result_data: None
+[WARNING] 2026-05-04 15:43:56 - mail_debug - [B019_LOOKUP] Found B019 for client: Dara Beach
+[WARNING] 2026-05-04 15:43:56 - mail_debug - [B019_LOOKUP] B019 client_email: forisu@mailinator.com
+[WARNING] 2026-05-04 15:44:00 - mail_debug - [B019_LOOKUP] Found B019 for client: Dara Beach
+[WARNING] 2026-05-04 15:44:00 - mail_debug - [B019_LOOKUP] B019 client_email: forisu@mailinator.com
+[WARNING] 2026-05-04 15:44:00 - mail_debug - [B04_VIEW] Instance client_name: Dara Beach
+[WARNING] 2026-05-04 15:44:00 - mail_debug - [B04_VIEW] Payload recipient_email: forisu@mailinator.com
+[WARNING] 2026-05-04 15:44:00 - mail_debug - [B04_VIEW] Form to_email: cohare5331@inraud.com
+[WARNING] 2026-05-04 15:44:00 - mail_debug - [B04_VIEW] Final recipient_email: cohare5331@inraud.com
+[WARNING] 2026-05-04 15:44:01 - mail_debug - [B04_MAIL] Raw recipient input: cohare5331@inraud.com
+[WARNING] 2026-05-04 15:44:01 - mail_debug - [B04_MAIL] Normalized recipients: ['cohare5331@inraud.com']
+[WARNING] 2026-05-04 15:44:01 - mail_debug - [B04_MAIL] Subject: B004 Audit Plan - Dara Beach
+[WARNING] 2026-05-04 15:44:01 - mail_debug - [B04_MAIL] Sending via SMTP: mail.hypertonic.co.in:587
+[WARNING] 2026-05-04 15:44:01 - mail_debug - [B04_MAIL] From: info@hypertonic.co.in
+[WARNING] 2026-05-04 15:44:01 - mail_debug - [B04_MAIL] To: cohare5331@inraud.com
+[WARNING] 2026-05-04 15:44:01 - mail_debug - [B04_MAIL] SUCCESS: Email sent successfully to cohare5331@inraud.com
+[WARNING] 2026-05-04 15:44:01 - mail_debug - [B04_VIEW] Raw mailSend result: '{"status": "success", "message": "SMTP accepted the message for delivery", "to": ["cohare5331@inraud.com"], "cc": [], "from": "info@hypertonic.co.in", "smtp": "mail.hypertonic.co.in"}'
+[WARNING] 2026-05-04 15:44:01 - mail_debug - [B04_VIEW] Result type: <class 'str'>
+[WARNING] 2026-05-04 15:44:01 - mail_debug - [B04_VIEW] Parsed mail_result_data: {'status': 'success', 'message': 'SMTP accepted the message for delivery', 'to': ['cohare5331@inraud.com'], 'cc': [], 'from': 'info@hypertonic.co.in', 'smtp': 'mail.hypertonic.co.in'}
+[WARNING] 2026-05-04 15:44:01 - mail_debug - [B04_VIEW] Final status check: status=success, is_dict=True
+[WARNING] 2026-05-04 15:44:01 - mail_debug - [B04_VIEW] Status is SUCCESS - showing success message
+[WARNING] 2026-05-04 15:44:01 - mail_debug - [B04_VIEW] SUCCESS MESSAGE: SMTP accepted mail to cohare5331@inraud.com. (From: info@hypertonic.co.in; SMTP: mail.hypertonic.co.in) Provider response: SMTP accepted the message for delivery
+[WARNING] 2026-05-04 15:45:59 - mail_debug - [B019_LOOKUP] NO B019 found for client: Test Client
+[WARNING] 2026-05-04 15:45:59 - mail_debug - [B019_LOOKUP] Available clients: ['Dara Beach', 'Mr. Dipesh Patel', 'Mr. Dipesh Patel']
+[WARNING] 2026-05-04 15:46:04 - mail_debug - [B019_LOOKUP] NO B019 found for client: Test Client
+[WARNING] 2026-05-04 15:46:04 - mail_debug - [B019_LOOKUP] Available clients: ['Dara Beach', 'Mr. Dipesh Patel', 'Mr. Dipesh Patel']
+[WARNING] 2026-05-04 15:46:04 - mail_debug - [B04_VIEW] Instance client_name: Test Client
+[WARNING] 2026-05-04 15:46:04 - mail_debug - [B04_VIEW] Payload recipient_email: 
+[WARNING] 2026-05-04 15:46:04 - mail_debug - [B04_VIEW] Form to_email: patem68934@justnapa.com
+[WARNING] 2026-05-04 15:46:04 - mail_debug - [B04_VIEW] Final recipient_email: patem68934@justnapa.com
+[WARNING] 2026-05-04 15:46:04 - mail_debug - [B04_MAIL] Raw recipient input: patem68934@justnapa.com
+[WARNING] 2026-05-04 15:46:04 - mail_debug - [B04_MAIL] Normalized recipients: ['patem68934@justnapa.com']
+[WARNING] 2026-05-04 15:46:04 - mail_debug - [B04_MAIL] Subject: B004 Audit Plan - Test Client
+[WARNING] 2026-05-04 15:46:05 - mail_debug - [B04_MAIL] Sending via SMTP: mail.hypertonic.co.in:587
+[WARNING] 2026-05-04 15:46:05 - mail_debug - [B04_MAIL] From: info@hypertonic.co.in
+[WARNING] 2026-05-04 15:46:05 - mail_debug - [B04_MAIL] To: patem68934@justnapa.com
+[WARNING] 2026-05-04 15:46:05 - mail_debug - [B04_MAIL] SUCCESS: Email sent successfully to patem68934@justnapa.com
+[WARNING] 2026-05-04 15:46:05 - mail_debug - [B04_VIEW] Raw mailSend result: '{"status": "success", "message": "SMTP accepted the message for delivery", "to": ["patem68934@justnapa.com"], "cc": [], "from": "info@hypertonic.co.in", "smtp": "mail.hypertonic.co.in"}'
+[WARNING] 2026-05-04 15:46:05 - mail_debug - [B04_VIEW] Result type: <class 'str'>
+[WARNING] 2026-05-04 15:46:05 - mail_debug - [B04_VIEW] Parsed mail_result_data: {'status': 'success', 'message': 'SMTP accepted the message for delivery', 'to': ['patem68934@justnapa.com'], 'cc': [], 'from': 'info@hypertonic.co.in', 'smtp': 'mail.hypertonic.co.in'}
+[WARNING] 2026-05-04 15:46:05 - mail_debug - [B04_VIEW] Final status check: status=success, is_dict=True
+[WARNING] 2026-05-04 15:46:05 - mail_debug - [B04_VIEW] Status is SUCCESS - showing success message
+[WARNING] 2026-05-04 15:46:05 - mail_debug - [B04_VIEW] SUCCESS MESSAGE: SMTP accepted mail to patem68934@justnapa.com. (From: info@hypertonic.co.in; SMTP: mail.hypertonic.co.in) Provider response: SMTP accepted the message for delivery
+[WARNING] 2026-05-04 15:47:20 - mail_debug - [B019_LOOKUP] NO B019 found for client: Test Client 2
+[WARNING] 2026-05-04 15:47:20 - mail_debug - [B019_LOOKUP] Available clients: ['Dara Beach', 'Mr. Dipesh Patel', 'Mr. Dipesh Patel']
+[WARNING] 2026-05-04 15:47:26 - mail_debug - [B019_LOOKUP] NO B019 found for client: Test Client 2
+[WARNING] 2026-05-04 15:47:26 - mail_debug - [B019_LOOKUP] Available clients: ['Dara Beach', 'Mr. Dipesh Patel', 'Mr. Dipesh Patel']
+[WARNING] 2026-05-04 15:47:26 - mail_debug - [B04_VIEW] Instance client_name: Test Client 2
+[WARNING] 2026-05-04 15:47:26 - mail_debug - [B04_VIEW] Payload recipient_email: 
+[WARNING] 2026-05-04 15:47:26 - mail_debug - [B04_VIEW] Form to_email: kislaygautam2004@gmail.com
+[WARNING] 2026-05-04 15:47:26 - mail_debug - [B04_VIEW] Final recipient_email: kislaygautam2004@gmail.com
+[WARNING] 2026-05-04 15:47:26 - mail_debug - [B04_MAIL] Raw recipient input: kislaygautam2004@gmail.com
+[WARNING] 2026-05-04 15:47:26 - mail_debug - [B04_MAIL] Normalized recipients: ['kislaygautam2004@gmail.com']
+[WARNING] 2026-05-04 15:47:26 - mail_debug - [B04_MAIL] Subject: B004 Audit Plan - Test Client 2
+[WARNING] 2026-05-04 15:47:26 - mail_debug - [B04_MAIL] Sending via SMTP: mail.hypertonic.co.in:587
+[WARNING] 2026-05-04 15:47:26 - mail_debug - [B04_MAIL] From: info@hypertonic.co.in
+[WARNING] 2026-05-04 15:47:26 - mail_debug - [B04_MAIL] To: kislaygautam2004@gmail.com
+[WARNING] 2026-05-04 15:47:26 - mail_debug - [B04_MAIL] CC: kislaygautam2004@gmail.com
+[WARNING] 2026-05-04 15:47:27 - mail_debug - [B04_MAIL] SUCCESS: Email sent successfully to kislaygautam2004@gmail.com
+[WARNING] 2026-05-04 15:47:27 - mail_debug - [B04_VIEW] Raw mailSend result: '{"status": "success", "message": "SMTP accepted the message for delivery", "to": ["kislaygautam2004@gmail.com"], "cc": ["kislaygautam2004@gmail.com"], "from": "info@hypertonic.co.in", "smtp": "mail.hypertonic.co.in"}'
+[WARNING] 2026-05-04 15:47:27 - mail_debug - [B04_VIEW] Result type: <class 'str'>
+[WARNING] 2026-05-04 15:47:27 - mail_debug - [B04_VIEW] Parsed mail_result_data: {'status': 'success', 'message': 'SMTP accepted the message for delivery', 'to': ['kislaygautam2004@gmail.com'], 'cc': ['kislaygautam2004@gmail.com'], 'from': 'info@hypertonic.co.in', 'smtp': 'mail.hypertonic.co.in'}
+[WARNING] 2026-05-04 15:47:27 - mail_debug - [B04_VIEW] Final status check: status=success, is_dict=True
+[WARNING] 2026-05-04 15:47:27 - mail_debug - [B04_VIEW] Status is SUCCESS - showing success message
+[WARNING] 2026-05-04 15:47:27 - mail_debug - [B04_VIEW] SUCCESS MESSAGE: SMTP accepted mail to kislaygautam2004@gmail.com. CC: kislaygautam2004@gmail.com. (From: info@hypertonic.co.in; SMTP: mail.hypertonic.co.in) Provider response: SMTP accepted the message for delivery
+[WARNING] 2026-05-04 15:55:28 - mail_debug - [B019_LOOKUP] Found B019 for client: Dara Beach
+[WARNING] 2026-05-04 15:55:28 - mail_debug - [B019_LOOKUP] B019 client_email: forisu@mailinator.com
+[WARNING] 2026-05-04 15:55:31 - mail_debug - [B019_LOOKUP] Found B019 for client: Dara Beach
+[WARNING] 2026-05-04 15:55:31 - mail_debug - [B019_LOOKUP] B019 client_email: forisu@mailinator.com
+[WARNING] 2026-05-04 15:55:38 - mail_debug - [B019_LOOKUP] Found B019 for client: Dara Beach
+[WARNING] 2026-05-04 15:55:38 - mail_debug - [B019_LOOKUP] B019 client_email: forisu@mailinator.com
+[WARNING] 2026-05-04 15:55:38 - mail_debug - [B04_VIEW] Instance client_name: Dara Beach
+[WARNING] 2026-05-04 15:55:38 - mail_debug - [B04_VIEW] Payload recipient_email: forisu@mailinator.com
+[WARNING] 2026-05-04 15:55:38 - mail_debug - [B04_VIEW] Form to_email: kislaygautam2004@gmail.com
+[WARNING] 2026-05-04 15:55:38 - mail_debug - [B04_VIEW] Final recipient_email: kislaygautam2004@gmail.com
+[WARNING] 2026-05-04 15:55:38 - mail_debug - [B04_MAIL] Raw recipient input: kislaygautam2004@gmail.com
+[WARNING] 2026-05-04 15:55:38 - mail_debug - [B04_MAIL] Normalized recipients: ['kislaygautam2004@gmail.com']
+[WARNING] 2026-05-04 15:55:38 - mail_debug - [B04_MAIL] Subject: B004 Audit Plan - Dara Beach
+[WARNING] 2026-05-04 15:55:38 - mail_debug - [B04_MAIL] Sending via SMTP: mail.hypertonic.co.in:587
+[WARNING] 2026-05-04 15:55:38 - mail_debug - [B04_MAIL] From: info@hypertonic.co.in
+[WARNING] 2026-05-04 15:55:38 - mail_debug - [B04_MAIL] To: kislaygautam2004@gmail.com
+[WARNING] 2026-05-04 15:55:38 - mail_debug - [B04_MAIL] CC: kislaygautam2004@gmail.com
+[WARNING] 2026-05-04 15:55:39 - mail_debug - [B04_MAIL] SUCCESS: Email sent successfully to kislaygautam2004@gmail.com
+[WARNING] 2026-05-04 15:55:39 - mail_debug - [B04_VIEW] Raw mailSend result: '{"status": "success", "message": "SMTP accepted the message for delivery", "to": ["kislaygautam2004@gmail.com"], "cc": ["kislaygautam2004@gmail.com"], "from": "info@hypertonic.co.in", "smtp": "mail.hypertonic.co.in"}'
+[WARNING] 2026-05-04 15:55:39 - mail_debug - [B04_VIEW] Result type: <class 'str'>
+[WARNING] 2026-05-04 15:55:39 - mail_debug - [B04_VIEW] Parsed mail_result_data: {'status': 'success', 'message': 'SMTP accepted the message for delivery', 'to': ['kislaygautam2004@gmail.com'], 'cc': ['kislaygautam2004@gmail.com'], 'from': 'info@hypertonic.co.in', 'smtp': 'mail.hypertonic.co.in'}
+[WARNING] 2026-05-04 15:55:39 - mail_debug - [B04_VIEW] Final status check: status=success, is_dict=True
+[WARNING] 2026-05-04 15:55:39 - mail_debug - [B04_VIEW] Status is SUCCESS - showing success message
+[WARNING] 2026-05-04 15:55:39 - mail_debug - [B04_VIEW] SUCCESS MESSAGE: SMTP accepted mail to kislaygautam2004@gmail.com. CC: kislaygautam2004@gmail.com. (From: info@hypertonic.co.in; SMTP: mail.hypertonic.co.in) Provider response: SMTP accepted the message for delivery
+[WARNING] 2026-05-04 16:00:51 - mail_debug - [B019_LOOKUP] Found B019 for client: Dara Beach
+[WARNING] 2026-05-04 16:00:51 - mail_debug - [B019_LOOKUP] B019 client_email: forisu@mailinator.com
+[WARNING] 2026-05-04 16:01:06 - mail_debug - [B019_LOOKUP] Found B019 for client: Dara Beach
+[WARNING] 2026-05-04 16:01:06 - mail_debug - [B019_LOOKUP] B019 client_email: forisu@mailinator.com
+[WARNING] 2026-05-04 16:01:06 - mail_debug - [B04_VIEW] Instance client_name: Dara Beach
+[WARNING] 2026-05-04 16:01:06 - mail_debug - [B04_VIEW] Payload recipient_email: forisu@mailinator.com
+[WARNING] 2026-05-04 16:01:06 - mail_debug - [B04_VIEW] Form to_email: cohare5331@inraud.com
+[WARNING] 2026-05-04 16:01:06 - mail_debug - [B04_VIEW] Final recipient_email: cohare5331@inraud.com
+[WARNING] 2026-05-04 16:01:06 - mail_debug - [B04_MAIL] Raw recipient input: cohare5331@inraud.com
+[WARNING] 2026-05-04 16:01:06 - mail_debug - [B04_MAIL] Normalized recipients: ['cohare5331@inraud.com']
+[WARNING] 2026-05-04 16:01:06 - mail_debug - [B04_MAIL] Subject: B004 Audit Plan - Dara Beach
+[WARNING] 2026-05-04 16:01:06 - mail_debug - [B04_MAIL] Sending via SMTP: mail.hypertonic.co.in:587
+[WARNING] 2026-05-04 16:01:06 - mail_debug - [B04_MAIL] From: info@hypertonic.co.in
+[WARNING] 2026-05-04 16:01:06 - mail_debug - [B04_MAIL] To: cohare5331@inraud.com
+[WARNING] 2026-05-04 16:01:06 - mail_debug - [B04_MAIL] CC: cohare5331@inraud.com
+[WARNING] 2026-05-04 16:01:08 - mail_debug - [B04_MAIL] SUCCESS: Email sent successfully to cohare5331@inraud.com
+[WARNING] 2026-05-04 16:01:08 - mail_debug - [B04_VIEW] Raw mailSend result: '{"status": "success", "message": "SMTP accepted the message for delivery", "to": ["cohare5331@inraud.com"], "cc": ["cohare5331@inraud.com"], "from": "info@hypertonic.co.in", "smtp": "mail.hypertonic.co.in"}'
+[WARNING] 2026-05-04 16:01:08 - mail_debug - [B04_VIEW] Result type: <class 'str'>
+[WARNING] 2026-05-04 16:01:08 - mail_debug - [B04_VIEW] Parsed mail_result_data: {'status': 'success', 'message': 'SMTP accepted the message for delivery', 'to': ['cohare5331@inraud.com'], 'cc': ['cohare5331@inraud.com'], 'from': 'info@hypertonic.co.in', 'smtp': 'mail.hypertonic.co.in'}
+[WARNING] 2026-05-04 16:01:08 - mail_debug - [B04_VIEW] Final status check: status=success, is_dict=True
+[WARNING] 2026-05-04 16:01:08 - mail_debug - [B04_VIEW] Status is SUCCESS - showing success message
+[WARNING] 2026-05-04 16:01:08 - mail_debug - [B04_VIEW] SUCCESS MESSAGE: SMTP accepted mail to cohare5331@inraud.com. CC: cohare5331@inraud.com. (From: info@hypertonic.co.in; SMTP: mail.hypertonic.co.in) Provider response: SMTP accepted the message for delivery
+[WARNING] 2026-05-04 16:02:53 - mail_debug - [B019_LOOKUP] Found B019 for client: Dara Beach
+[WARNING] 2026-05-04 16:02:53 - mail_debug - [B019_LOOKUP] B019 client_email: forisu@mailinator.com
+[WARNING] 2026-05-04 16:02:57 - mail_debug - [B019_LOOKUP] Found B019 for client: Dara Beach
+[WARNING] 2026-05-04 16:02:57 - mail_debug - [B019_LOOKUP] B019 client_email: forisu@mailinator.com
+[WARNING] 2026-05-04 16:03:01 - mail_debug - [B019_LOOKUP] Found B019 for client: Dara Beach
+[WARNING] 2026-05-04 16:03:01 - mail_debug - [B019_LOOKUP] B019 client_email: forisu@mailinator.com
+[WARNING] 2026-05-04 16:03:01 - mail_debug - [B04_VIEW] Instance client_name: Dara Beach
+[WARNING] 2026-05-04 16:03:01 - mail_debug - [B04_VIEW] Payload recipient_email: forisu@mailinator.com
+[WARNING] 2026-05-04 16:03:01 - mail_debug - [B04_VIEW] Form to_email: cohare5331@inraud.com
+[WARNING] 2026-05-04 16:03:01 - mail_debug - [B04_VIEW] Final recipient_email: cohare5331@inraud.com
+[WARNING] 2026-05-04 16:03:02 - mail_debug - [B04_MAIL] Raw recipient input: cohare5331@inraud.com
+[WARNING] 2026-05-04 16:03:02 - mail_debug - [B04_MAIL] Normalized recipients: ['cohare5331@inraud.com']
+[WARNING] 2026-05-04 16:03:02 - mail_debug - [B04_MAIL] Subject: B004 Audit Plan - Dara Beach
+[WARNING] 2026-05-04 16:03:02 - mail_debug - [B04_MAIL] Sending via SMTP: mail.hypertonic.co.in:587
+[WARNING] 2026-05-04 16:03:02 - mail_debug - [B04_MAIL] From: info@hypertonic.co.in
+[WARNING] 2026-05-04 16:03:02 - mail_debug - [B04_MAIL] To: cohare5331@inraud.com
+[WARNING] 2026-05-04 16:03:02 - mail_debug - [B04_MAIL] CC: cohare5331@inraud.com
+[WARNING] 2026-05-04 16:03:02 - mail_debug - [B04_MAIL] SUCCESS: Email sent successfully to cohare5331@inraud.com
+[WARNING] 2026-05-04 16:03:02 - mail_debug - [B04_VIEW] Raw mailSend result: '{"status": "success", "message": "SMTP accepted the message for delivery", "to": ["cohare5331@inraud.com"], "cc": ["cohare5331@inraud.com"], "from": "info@hypertonic.co.in", "smtp": "mail.hypertonic.co.in"}'
+[WARNING] 2026-05-04 16:03:02 - mail_debug - [B04_VIEW] Result type: <class 'str'>
+[WARNING] 2026-05-04 16:03:02 - mail_debug - [B04_VIEW] Parsed mail_result_data: {'status': 'success', 'message': 'SMTP accepted the message for delivery', 'to': ['cohare5331@inraud.com'], 'cc': ['cohare5331@inraud.com'], 'from': 'info@hypertonic.co.in', 'smtp': 'mail.hypertonic.co.in'}
+[WARNING] 2026-05-04 16:03:02 - mail_debug - [B04_VIEW] Final status check: status=success, is_dict=True
+[WARNING] 2026-05-04 16:03:02 - mail_debug - [B04_VIEW] Status is SUCCESS - showing success message
+[WARNING] 2026-05-04 16:03:02 - mail_debug - [B04_VIEW] SUCCESS MESSAGE: SMTP accepted mail to cohare5331@inraud.com. CC: cohare5331@inraud.com. (From: info@hypertonic.co.in; SMTP: mail.hypertonic.co.in) Provider response: SMTP accepted the message for delivery
+[WARNING] 2026-05-04 16:10:08 - mail_debug - [B019_LOOKUP] Found B019 for client: Dara Beach
+[WARNING] 2026-05-04 16:10:08 - mail_debug - [B019_LOOKUP] B019 client_email: forisu@mailinator.com
+[WARNING] 2026-05-04 16:10:14 - mail_debug - [B019_LOOKUP] Found B019 for client: Dara Beach
+[WARNING] 2026-05-04 16:10:14 - mail_debug - [B019_LOOKUP] B019 client_email: forisu@mailinator.com
+[WARNING] 2026-05-04 16:10:14 - mail_debug - [B04_VIEW] Instance client_name: Dara Beach
+[WARNING] 2026-05-04 16:10:14 - mail_debug - [B04_VIEW] Payload recipient_email: forisu@mailinator.com
+[WARNING] 2026-05-04 16:10:14 - mail_debug - [B04_VIEW] Form to_email: cohare5331@inraud.com
+[WARNING] 2026-05-04 16:10:14 - mail_debug - [B04_VIEW] Final recipient_email: cohare5331@inraud.com
+[WARNING] 2026-05-04 16:10:14 - mail_debug - [B04_MAIL_NEW] Raw recipient input: cohare5331@inraud.com
+[WARNING] 2026-05-04 16:10:14 - mail_debug - [B04_MAIL_NEW] Normalized recipients: ['cohare5331@inraud.com']
+[WARNING] 2026-05-04 16:10:14 - mail_debug - [B04_MAIL_NEW] Sending via SMTP: mail.hypertonic.co.in:587
+[WARNING] 2026-05-04 16:10:14 - mail_debug - [B04_MAIL_NEW] From: dev@testmail.com
+[WARNING] 2026-05-04 16:10:14 - mail_debug - [B04_MAIL_NEW] To: ['cohare5331@inraud.com']
+[ERROR] 2026-05-04 16:10:15 - mail_debug - [B04_MAIL_NEW] Exception sending mail: Connection unexpectedly closed: [WinError 10054] An existing connection was forcibly closed by the remote host
+Traceback (most recent call last):
+  File "C:\Users\kisla\miniconda3\Lib\smtplib.py", line 407, in getreply
+    line = self.file.readline(_MAXLINE + 1)
+  File "C:\Users\kisla\miniconda3\Lib\socket.py", line 719, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "C:\Users\kisla\miniconda3\Lib\ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "C:\Users\kisla\miniconda3\Lib\ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+ConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\CertificationModule\home\mail_b04.py", line 71, in mailSend_b04
+    refused = smtp_server.sendmail(from_mail, recipient_list, msg.as_string())
+  File "C:\Users\kisla\miniconda3\Lib\smtplib.py", line 895, in sendmail
+    (code, resp) = self.rcpt(each, rcpt_options)
+                   ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\kisla\miniconda3\Lib\smtplib.py", line 563, in rcpt
+    return self.getreply()
+           ~~~~~~~~~~~~~^^
+  File "C:\Users\kisla\miniconda3\Lib\smtplib.py", line 410, in getreply
+    raise SMTPServerDisconnected("Connection unexpectedly closed: "
+                                 + str(e))
+smtplib.SMTPServerDisconnected: Connection unexpectedly closed: [WinError 10054] An existing connection was forcibly closed by the remote host
+
+[WARNING] 2026-05-04 16:10:15 - mail_debug - [B04_VIEW] Raw mailSend result: {'status': 'error', 'message': 'Connection unexpectedly closed: [WinError 10054] An existing connection was forcibly closed by the remote host', 'trace': 'Traceback (most recent call last):\n  File "C:\\Users\\kisla\\miniconda3\\Lib\\smtplib.py", line 407, in getreply\n    line = self.file.readline(_MAXLINE + 1)\n  File "C:\\Users\\kisla\\miniconda3\\Lib\\socket.py", line 719, in readinto\n    return self._sock.recv_into(b)\n           ~~~~~~~~~~~~~~~~~~~~^^^\n  File "C:\\Users\\kisla\\miniconda3\\Lib\\ssl.py", line 1304, in recv_into\n    return self.read(nbytes, buffer)\n           ~~~~~~~~~^^^^^^^^^^^^^^^^\n  File "C:\\Users\\kisla\\miniconda3\\Lib\\ssl.py", line 1138, in read\n    return self._sslobj.read(len, buffer)\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\nConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File "D:\\CertificationModule\\home\\mail_b04.py", line 71, in mailSend_b04\n    refused = smtp_server.sendmail(from_mail, recipient_list, msg.as_string())\n  File "C:\\Users\\kisla\\miniconda3\\Lib\\smtplib.py", line 895, in sendmail\n    (code, resp) = self.rcpt(each, rcpt_options)\n                   ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File "C:\\Users\\kisla\\miniconda3\\Lib\\smtplib.py", line 563, in rcpt\n    return self.getreply()\n           ~~~~~~~~~~~~~^^\n  File "C:\\Users\\kisla\\miniconda3\\Lib\\smtplib.py", line 410, in getreply\n    raise SMTPServerDisconnected("Connection unexpectedly closed: "\n                                 + str(e))\nsmtplib.SMTPServerDisconnected: Connection unexpectedly closed: [WinError 10054] An existing connection was forcibly closed by the remote host\n'}
+[WARNING] 2026-05-04 16:10:15 - mail_debug - [B04_VIEW] Result type: <class 'dict'>
+[WARNING] 2026-05-04 16:10:15 - mail_debug - [B04_VIEW] Parsed mail_result_data: {'status': 'error', 'message': 'Connection unexpectedly closed: [WinError 10054] An existing connection was forcibly closed by the remote host', 'trace': 'Traceback (most recent call last):\n  File "C:\\Users\\kisla\\miniconda3\\Lib\\smtplib.py", line 407, in getreply\n    line = self.file.readline(_MAXLINE + 1)\n  File "C:\\Users\\kisla\\miniconda3\\Lib\\socket.py", line 719, in readinto\n    return self._sock.recv_into(b)\n           ~~~~~~~~~~~~~~~~~~~~^^^\n  File "C:\\Users\\kisla\\miniconda3\\Lib\\ssl.py", line 1304, in recv_into\n    return self.read(nbytes, buffer)\n           ~~~~~~~~~^^^^^^^^^^^^^^^^\n  File "C:\\Users\\kisla\\miniconda3\\Lib\\ssl.py", line 1138, in read\n    return self._sslobj.read(len, buffer)\n           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\nConnectionResetError: [WinError 10054] An existing connection was forcibly closed by the remote host\n\nDuring handling of the above exception, another exception occurred:\n\nTraceback (most recent call last):\n  File "D:\\CertificationModule\\home\\mail_b04.py", line 71, in mailSend_b04\n    refused = smtp_server.sendmail(from_mail, recipient_list, msg.as_string())\n  File "C:\\Users\\kisla\\miniconda3\\Lib\\smtplib.py", line 895, in sendmail\n    (code, resp) = self.rcpt(each, rcpt_options)\n                   ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^\n  File "C:\\Users\\kisla\\miniconda3\\Lib\\smtplib.py", line 563, in rcpt\n    return self.getreply()\n           ~~~~~~~~~~~~~^^\n  File "C:\\Users\\kisla\\miniconda3\\Lib\\smtplib.py", line 410, in getreply\n    raise SMTPServerDisconnected("Connection unexpectedly closed: "\n                                 + str(e))\nsmtplib.SMTPServerDisconnected: Connection unexpectedly closed: [WinError 10054] An existing connection was forcibly closed by the remote host\n'}
+[WARNING] 2026-05-04 16:10:15 - mail_debug - [B04_VIEW] Final status check: status=error, is_dict=True
+[ERROR] 2026-05-04 16:10:15 - mail_debug - [B04_VIEW] Status is ERROR - showing error message
+[ERROR] 2026-05-04 16:10:15 - mail_debug - [B04_VIEW] ERROR MESSAGE: Connection unexpectedly closed: [WinError 10054] An existing connection was forcibly closed by the remote host
+[WARNING] 2026-05-04 16:11:35 - mail_debug - [B019_LOOKUP] Found B019 for client: Dara Beach
+[WARNING] 2026-05-04 16:11:35 - mail_debug - [B019_LOOKUP] B019 client_email: forisu@mailinator.com
+[WARNING] 2026-05-04 16:11:37 - mail_debug - [B019_LOOKUP] NO B019 found for client: Test Client 2
+[WARNING] 2026-05-04 16:11:37 - mail_debug - [B019_LOOKUP] Available clients: ['Dara Beach', 'Mr. Dipesh Patel', 'Mr. Dipesh Patel']
+[WARNING] 2026-05-04 16:11:41 - mail_debug - [B019_LOOKUP] NO B019 found for client: Test Client 2
+[WARNING] 2026-05-04 16:11:41 - mail_debug - [B019_LOOKUP] Available clients: ['Dara Beach', 'Mr. Dipesh Patel', 'Mr. Dipesh Patel']
+[WARNING] 2026-05-04 16:11:41 - mail_debug - [B04_VIEW] Instance client_name: Test Client 2
+[WARNING] 2026-05-04 16:11:41 - mail_debug - [B04_VIEW] Payload recipient_email: 
+[WARNING] 2026-05-04 16:11:41 - mail_debug - [B04_VIEW] Form to_email: cohare5331@inraud.com
+[WARNING] 2026-05-04 16:11:41 - mail_debug - [B04_VIEW] Final recipient_email: cohare5331@inraud.com
+[WARNING] 2026-05-04 16:11:41 - mail_debug - [B04_MAIL_NEW] Raw recipient input: cohare5331@inraud.com
+[WARNING] 2026-05-04 16:11:41 - mail_debug - [B04_MAIL_NEW] Normalized recipients: ['cohare5331@inraud.com']
+[WARNING] 2026-05-04 16:11:41 - mail_debug - [B04_MAIL_NEW] Sending via SMTP: mail.hypertonic.co.in:587
+[WARNING] 2026-05-04 16:11:41 - mail_debug - [B04_MAIL_NEW] From: info@hypertonic.co.in
+[WARNING] 2026-05-04 16:11:41 - mail_debug - [B04_MAIL_NEW] To: ['cohare5331@inraud.com']
+[WARNING] 2026-05-04 16:11:41 - mail_debug - [B04_MAIL_NEW] Message-ID: <177789130133.3952.5008350862526357210@hypertonic.co.in>
+[WARNING] 2026-05-04 16:11:41 - mail_debug - [B04_MAIL_NEW] SMTP login successful
+[WARNING] 2026-05-04 16:11:41 - mail_debug - [B04_MAIL_NEW] SUCCESS: Email queued/accepted; Message-ID: <177789130133.3952.5008350862526357210@hypertonic.co.in>
+[WARNING] 2026-05-04 16:11:41 - mail_debug - [B04_VIEW] Raw mailSend result: {'status': 'success', 'message': 'SMTP accepted the message for delivery', 'message_id': '<177789130133.3952.5008350862526357210@hypertonic.co.in>', 'to': ['cohare5331@inraud.com'], 'cc': ['cohare5331@inraud.com'], 'from': 'info@hypertonic.co.in', 'smtp': 'mail.hypertonic.co.in'}
+[WARNING] 2026-05-04 16:11:41 - mail_debug - [B04_VIEW] Result type: <class 'dict'>
+[WARNING] 2026-05-04 16:11:41 - mail_debug - [B04_VIEW] Parsed mail_result_data: {'status': 'success', 'message': 'SMTP accepted the message for delivery', 'message_id': '<177789130133.3952.5008350862526357210@hypertonic.co.in>', 'to': ['cohare5331@inraud.com'], 'cc': ['cohare5331@inraud.com'], 'from': 'info@hypertonic.co.in', 'smtp': 'mail.hypertonic.co.in'}
+[WARNING] 2026-05-04 16:11:41 - mail_debug - [B04_VIEW] Final status check: status=success, is_dict=True
+[WARNING] 2026-05-04 16:11:41 - mail_debug - [B04_VIEW] Status is SUCCESS - showing success message
+[WARNING] 2026-05-04 16:11:41 - mail_debug - [B04_VIEW] SUCCESS MESSAGE: SMTP accepted mail to cohare5331@inraud.com. CC: cohare5331@inraud.com. (From: info@hypertonic.co.in; SMTP: mail.hypertonic.co.in) Provider response: SMTP accepted the message for delivery
+[WARNING] 2026-05-04 16:13:24 - mail_debug - [B019_LOOKUP] NO B019 found for client: Test Client 2
+[WARNING] 2026-05-04 16:13:24 - mail_debug - [B019_LOOKUP] Available clients: ['Dara Beach', 'Mr. Dipesh Patel', 'Mr. Dipesh Patel']
+[WARNING] 2026-05-04 16:13:27 - mail_debug - [B019_LOOKUP] NO B019 found for client: Test Client 2
+[WARNING] 2026-05-04 16:13:27 - mail_debug - [B019_LOOKUP] Available clients: ['Dara Beach', 'Mr. Dipesh Patel', 'Mr. Dipesh Patel']
+[WARNING] 2026-05-04 16:13:27 - mail_debug - [B04_VIEW] Instance client_name: Test Client 2
+[WARNING] 2026-05-04 16:13:27 - mail_debug - [B04_VIEW] Payload recipient_email: 
+[WARNING] 2026-05-04 16:13:27 - mail_debug - [B04_VIEW] Form to_email: cohare5331@inraud.com
+[WARNING] 2026-05-04 16:13:27 - mail_debug - [B04_VIEW] Final recipient_email: cohare5331@inraud.com
+[WARNING] 2026-05-04 16:13:27 - mail_debug - [B04_MAIL_NEW] Raw recipient input: cohare5331@inraud.com
+[WARNING] 2026-05-04 16:13:27 - mail_debug - [B04_MAIL_NEW] Normalized recipients: ['cohare5331@inraud.com']
+[WARNING] 2026-05-04 16:13:27 - mail_debug - [B04_MAIL_NEW] Sending via SMTP: mail.bsc-icc.co:587
+[WARNING] 2026-05-04 16:13:27 - mail_debug - [B04_MAIL_NEW] From: info@hypertonic.co.in
+[WARNING] 2026-05-04 16:13:27 - mail_debug - [B04_MAIL_NEW] To: ['cohare5331@inraud.com']
+[WARNING] 2026-05-04 16:13:27 - mail_debug - [B04_MAIL_NEW] Message-ID: <177789140768.15332.16877304672886590189@hypertonic.co.in>
+[ERROR] 2026-05-04 16:13:37 - mail_debug - [B04_MAIL_NEW] SMTP login failed (attempt 1): (535, b'Incorrect authentication data')
+[ERROR] 2026-05-04 16:13:47 - mail_debug - [B04_MAIL_NEW] SMTP login failed (attempt 2): (535, b'Incorrect authentication data')
+[ERROR] 2026-05-04 16:13:47 - mail_debug - [B04_MAIL_NEW] Exception sending mail: (535, b'Incorrect authentication data')
+Traceback (most recent call last):
+  File "D:\CertificationModule\home\mail_b04.py", line 74, in mailSend_b04
+    smtp_server.login(from_mail, password)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\kisla\miniconda3\Lib\smtplib.py", line 764, in login
+    raise last_exception
+  File "C:\Users\kisla\miniconda3\Lib\smtplib.py", line 753, in login
+    (code, resp) = self.auth(
+                   ~~~~~~~~~^
+        authmethod, getattr(self, method_name),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        initial_response_ok=initial_response_ok)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\kisla\miniconda3\Lib\smtplib.py", line 671, in auth
+    raise SMTPAuthenticationError(code, resp)
+smtplib.SMTPAuthenticationError: (535, b'Incorrect authentication data')
+
+[WARNING] 2026-05-04 16:13:47 - mail_debug - [B04_VIEW] Raw mailSend result: {'status': 'error', 'message': "(535, b'Incorrect authentication data')", 'trace': 'Traceback (most recent call last):\n  File "D:\\CertificationModule\\home\\mail_b04.py", line 74, in mailSend_b04\n    smtp_server.login(from_mail, password)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File "C:\\Users\\kisla\\miniconda3\\Lib\\smtplib.py", line 764, in login\n    raise last_exception\n  File "C:\\Users\\kisla\\miniconda3\\Lib\\smtplib.py", line 753, in login\n    (code, resp) = self.auth(\n                   ~~~~~~~~~^\n        authmethod, getattr(self, method_name),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        initial_response_ok=initial_response_ok)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "C:\\Users\\kisla\\miniconda3\\Lib\\smtplib.py", line 671, in auth\n    raise SMTPAuthenticationError(code, resp)\nsmtplib.SMTPAuthenticationError: (535, b\'Incorrect authentication data\')\n'}
+[WARNING] 2026-05-04 16:13:47 - mail_debug - [B04_VIEW] Result type: <class 'dict'>
+[WARNING] 2026-05-04 16:13:47 - mail_debug - [B04_VIEW] Parsed mail_result_data: {'status': 'error', 'message': "(535, b'Incorrect authentication data')", 'trace': 'Traceback (most recent call last):\n  File "D:\\CertificationModule\\home\\mail_b04.py", line 74, in mailSend_b04\n    smtp_server.login(from_mail, password)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File "C:\\Users\\kisla\\miniconda3\\Lib\\smtplib.py", line 764, in login\n    raise last_exception\n  File "C:\\Users\\kisla\\miniconda3\\Lib\\smtplib.py", line 753, in login\n    (code, resp) = self.auth(\n                   ~~~~~~~~~^\n        authmethod, getattr(self, method_name),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        initial_response_ok=initial_response_ok)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "C:\\Users\\kisla\\miniconda3\\Lib\\smtplib.py", line 671, in auth\n    raise SMTPAuthenticationError(code, resp)\nsmtplib.SMTPAuthenticationError: (535, b\'Incorrect authentication data\')\n'}
+[WARNING] 2026-05-04 16:13:47 - mail_debug - [B04_VIEW] Final status check: status=error, is_dict=True
+[ERROR] 2026-05-04 16:13:47 - mail_debug - [B04_VIEW] Status is ERROR - showing error message
+[ERROR] 2026-05-04 16:13:47 - mail_debug - [B04_VIEW] ERROR MESSAGE: (535, b'Incorrect authentication data')
+[WARNING] 2026-05-04 16:15:05 - mail_debug - [B019_LOOKUP] NO B019 found for client: Test Client 2
+[WARNING] 2026-05-04 16:15:05 - mail_debug - [B019_LOOKUP] Available clients: ['Dara Beach', 'Mr. Dipesh Patel', 'Mr. Dipesh Patel']
+[WARNING] 2026-05-04 16:15:11 - mail_debug - [B019_LOOKUP] NO B019 found for client: Test Client 2
+[WARNING] 2026-05-04 16:15:12 - mail_debug - [B019_LOOKUP] Available clients: ['Dara Beach', 'Mr. Dipesh Patel', 'Mr. Dipesh Patel']
+[WARNING] 2026-05-04 16:15:15 - mail_debug - [B019_LOOKUP] NO B019 found for client: Test Client 2
+[WARNING] 2026-05-04 16:15:15 - mail_debug - [B019_LOOKUP] Available clients: ['Dara Beach', 'Mr. Dipesh Patel', 'Mr. Dipesh Patel']
+[WARNING] 2026-05-04 16:15:15 - mail_debug - [B04_VIEW] Instance client_name: Test Client 2
+[WARNING] 2026-05-04 16:15:15 - mail_debug - [B04_VIEW] Payload recipient_email: 
+[WARNING] 2026-05-04 16:15:15 - mail_debug - [B04_VIEW] Form to_email: cohare5331@inraud.com
+[WARNING] 2026-05-04 16:15:15 - mail_debug - [B04_VIEW] Final recipient_email: cohare5331@inraud.com
+[WARNING] 2026-05-04 16:15:15 - mail_debug - [B04_MAIL_NEW] Raw recipient input: cohare5331@inraud.com
+[WARNING] 2026-05-04 16:15:15 - mail_debug - [B04_MAIL_NEW] Normalized recipients: ['cohare5331@inraud.com']
+[WARNING] 2026-05-04 16:15:15 - mail_debug - [B04_MAIL_NEW] Sending via SMTP: smtp.office365.com:587
+[WARNING] 2026-05-04 16:15:15 - mail_debug - [B04_MAIL_NEW] From: info@hypertonic.co.in
+[WARNING] 2026-05-04 16:15:15 - mail_debug - [B04_MAIL_NEW] To: ['cohare5331@inraud.com']
+[WARNING] 2026-05-04 16:15:15 - mail_debug - [B04_MAIL_NEW] Message-ID: <177789151523.21084.17446386878715603176@hypertonic.co.in>
+[ERROR] 2026-05-04 16:15:23 - mail_debug - [B04_MAIL_NEW] SMTP login failed (attempt 1): (535, b'5.7.3 Authentication unsuccessful [PN4PR01CA0058.INDPRD01.PROD.OUTLOOK.COM 2026-05-04T10:45:23.608Z 08DEA8E615D53069]')
+[ERROR] 2026-05-04 16:15:30 - mail_debug - [B04_MAIL_NEW] SMTP login failed (attempt 2): (535, b'5.7.3 Authentication unsuccessful [BM1PR01CA0152.INDPRD01.PROD.OUTLOOK.COM 2026-05-04T10:45:30.103Z 08DEA8EDE594657D]')
+[ERROR] 2026-05-04 16:15:30 - mail_debug - [B04_MAIL_NEW] Exception sending mail: (535, b'5.7.3 Authentication unsuccessful [BM1PR01CA0152.INDPRD01.PROD.OUTLOOK.COM 2026-05-04T10:45:30.103Z 08DEA8EDE594657D]')
+Traceback (most recent call last):
+  File "D:\CertificationModule\home\mail_b04.py", line 74, in mailSend_b04
+    smtp_server.login(from_mail, password)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\kisla\miniconda3\Lib\smtplib.py", line 764, in login
+    raise last_exception
+  File "C:\Users\kisla\miniconda3\Lib\smtplib.py", line 753, in login
+    (code, resp) = self.auth(
+                   ~~~~~~~~~^
+        authmethod, getattr(self, method_name),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        initial_response_ok=initial_response_ok)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\kisla\miniconda3\Lib\smtplib.py", line 671, in auth
+    raise SMTPAuthenticationError(code, resp)
+smtplib.SMTPAuthenticationError: (535, b'5.7.3 Authentication unsuccessful [BM1PR01CA0152.INDPRD01.PROD.OUTLOOK.COM 2026-05-04T10:45:30.103Z 08DEA8EDE594657D]')
+
+[WARNING] 2026-05-04 16:15:30 - mail_debug - [B04_VIEW] Raw mailSend result: {'status': 'error', 'message': "(535, b'5.7.3 Authentication unsuccessful [BM1PR01CA0152.INDPRD01.PROD.OUTLOOK.COM 2026-05-04T10:45:30.103Z 08DEA8EDE594657D]')", 'trace': 'Traceback (most recent call last):\n  File "D:\\CertificationModule\\home\\mail_b04.py", line 74, in mailSend_b04\n    smtp_server.login(from_mail, password)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File "C:\\Users\\kisla\\miniconda3\\Lib\\smtplib.py", line 764, in login\n    raise last_exception\n  File "C:\\Users\\kisla\\miniconda3\\Lib\\smtplib.py", line 753, in login\n    (code, resp) = self.auth(\n                   ~~~~~~~~~^\n        authmethod, getattr(self, method_name),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        initial_response_ok=initial_response_ok)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "C:\\Users\\kisla\\miniconda3\\Lib\\smtplib.py", line 671, in auth\n    raise SMTPAuthenticationError(code, resp)\nsmtplib.SMTPAuthenticationError: (535, b\'5.7.3 Authentication unsuccessful [BM1PR01CA0152.INDPRD01.PROD.OUTLOOK.COM 2026-05-04T10:45:30.103Z 08DEA8EDE594657D]\')\n'}
+[WARNING] 2026-05-04 16:15:30 - mail_debug - [B04_VIEW] Result type: <class 'dict'>
+[WARNING] 2026-05-04 16:15:30 - mail_debug - [B04_VIEW] Parsed mail_result_data: {'status': 'error', 'message': "(535, b'5.7.3 Authentication unsuccessful [BM1PR01CA0152.INDPRD01.PROD.OUTLOOK.COM 2026-05-04T10:45:30.103Z 08DEA8EDE594657D]')", 'trace': 'Traceback (most recent call last):\n  File "D:\\CertificationModule\\home\\mail_b04.py", line 74, in mailSend_b04\n    smtp_server.login(from_mail, password)\n    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^\n  File "C:\\Users\\kisla\\miniconda3\\Lib\\smtplib.py", line 764, in login\n    raise last_exception\n  File "C:\\Users\\kisla\\miniconda3\\Lib\\smtplib.py", line 753, in login\n    (code, resp) = self.auth(\n                   ~~~~~~~~~^\n        authmethod, getattr(self, method_name),\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n        initial_response_ok=initial_response_ok)\n        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File "C:\\Users\\kisla\\miniconda3\\Lib\\smtplib.py", line 671, in auth\n    raise SMTPAuthenticationError(code, resp)\nsmtplib.SMTPAuthenticationError: (535, b\'5.7.3 Authentication unsuccessful [BM1PR01CA0152.INDPRD01.PROD.OUTLOOK.COM 2026-05-04T10:45:30.103Z 08DEA8EDE594657D]\')\n'}
+[WARNING] 2026-05-04 16:15:30 - mail_debug - [B04_VIEW] Final status check: status=error, is_dict=True
+[ERROR] 2026-05-04 16:15:30 - mail_debug - [B04_VIEW] Status is ERROR - showing error message
+[ERROR] 2026-05-04 16:15:30 - mail_debug - [B04_VIEW] ERROR MESSAGE: (535, b'5.7.3 Authentication unsuccessful [BM1PR01CA0152.INDPRD01.PROD.OUTLOOK.COM 2026-05-04T10:45:30.103Z 08DEA8EDE594657D]')

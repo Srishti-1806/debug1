@@ -1,0 +1,1809 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+{% block content %}
+<style>
+  :root {
+    --bscic-blue: #008FE5;
+    --bscic-navy: #101B75;
+    --bscic-text: #2F405F;
+    --bscic-bg: #F3F9FD;
+    --bscic-soft: #EAF6FD;
+    --bscic-border: #D3E1EC;
+    --bscic-card: #FFFFFF;
+    --bscic-muted: #6D7F96;
+    --bscic-danger: #D33A3A;
+    --lead-shell-padding-x: 24px;
+    --lead-content-max-width: 1280px;
+  }
+
+  body {
+    background: var(--bscic-bg);
+  }
+
+  #navbarBlur {
+    margin-left: auto !important;
+    margin-right: auto !important;
+    max-width: var(--lead-content-max-width);
+    width: calc(100% - (var(--lead-shell-padding-x) * 2));
+  }
+
+  .lead-page-shell {
+    background: linear-gradient(90deg, #F4F9FD 0%, #E8F5FD 55%, #D9EFFB 100%);
+    margin: 0;
+    min-height: calc(100vh - 90px);
+    padding: 16px var(--lead-shell-padding-x) 36px;
+    width: 100%;
+  }
+
+  .lead-page-inner {
+    margin: 0 auto;
+    max-width: var(--lead-content-max-width);
+    width: 100%;
+  }
+
+  .lead-page-inner > form {
+    width: 100%;
+  }
+
+  .lead-brand-header {
+    align-items: center;
+    background: rgba(255, 255, 255, 0.88);
+    border: 1px solid var(--bscic-border);
+    border-radius: 10px;
+    box-shadow: 0 7px 18px rgba(47, 64, 95, 0.065);
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    margin: 0 0 12px;
+    min-height: 64px;
+    padding: 9px 18px;
+  }
+
+  .lead-brand-copy {
+    align-items: flex-start;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    justify-content: center;
+  }
+
+  .lead-brand-header h1 {
+    color: var(--bscic-navy);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1.2;
+    margin: 0 0 2px;
+  }
+
+  .lead-brand-header p {
+    color: var(--bscic-muted);
+    font-size: 13px;
+    margin: 0;
+  }
+
+  .lead-loader-slot {
+    min-height: 32px;
+    min-width: 45px;
+    text-align: right;
+  }
+
+  .lead-form-card,
+  .lead-preview-card {
+    background: var(--bscic-card);
+    border: 1px solid var(--bscic-border);
+    border-radius: 12px;
+    box-shadow: 0 14px 34px rgba(47, 64, 95, 0.09);
+    padding: 22px;
+  }
+
+  .lead-section {
+    margin-bottom: 20px;
+  }
+
+  .lead-section:last-of-type {
+    margin-bottom: 10px;
+  }
+
+  .lead-section-title {
+    align-items: center;
+    background: var(--bscic-soft);
+    border: 1px solid rgba(211, 225, 236, 0.9);
+    border-left: 4px solid var(--bscic-blue);
+    border-radius: 8px;
+    color: var(--bscic-navy);
+    display: flex;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0;
+    margin: 0 0 10px;
+    min-height: 32px;
+    padding: 6px 11px;
+  }
+
+  .lead-field-grid {
+    display: grid;
+    gap: 18px 20px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .lead-two-grid {
+    display: grid;
+    gap: 14px 20px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .lead-field-wide {
+    grid-column: span 2;
+  }
+
+  .lead-field-full {
+    grid-column: 1 / -1;
+  }
+
+  .lead-form-card .form-group {
+    margin-bottom: 0;
+  }
+
+  .lead-review-header {
+    border-bottom: 1px solid var(--bscic-border);
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+  }
+
+  .lead-review-header h2 {
+    color: var(--bscic-navy);
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 0;
+    line-height: 1.25;
+    margin: 0 0 4px;
+  }
+
+  .lead-review-header p {
+    color: var(--bscic-muted);
+    font-size: 13px;
+    margin: 0;
+  }
+
+  .lead-review-section {
+    margin-bottom: 18px;
+  }
+
+  .lead-review-section-title {
+    color: var(--bscic-navy);
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0;
+    margin: 0 0 10px;
+  }
+
+  .lead-summary-grid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .lead-summary-item {
+    background: #F8FBFE;
+    border: 1px solid #E2EDF5;
+    border-radius: 10px;
+    min-width: 0;
+    padding: 10px 12px;
+  }
+
+  .lead-summary-item.is-full {
+    grid-column: 1 / -1;
+  }
+
+  .lead-summary-label {
+    color: var(--bscic-muted);
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1.25;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+  }
+
+  .lead-summary-value {
+    color: var(--bscic-text);
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .lead-summary-value:empty::before {
+    color: #8FA1B4;
+    content: "N/A";
+    font-weight: 600;
+  }
+
+  .lead-review-footer {
+    align-items: center;
+    border-top: 1px solid var(--bscic-border);
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+    margin-top: 18px;
+    padding-top: 14px;
+  }
+
+  .lead-form-card .alert-success {
+    background: linear-gradient(135deg, var(--bscic-blue), var(--bscic-navy));
+    border: 0;
+  }
+
+  .lead-form-card .alert-danger {
+    background: var(--bscic-danger);
+    border: 0;
+  }
+
+  .lead-form-card .col-form-label,
+  .lead-preview-card .col-form-label {
+    color: var(--bscic-navy);
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 7px;
+    padding: 0;
+    white-space: nowrap;
+  }
+
+  .required-mark {
+    color: var(--bscic-danger);
+    font-weight: 700;
+    margin-left: 2px;
+  }
+
+  .lead-form-card .form-control,
+  .lead-form-card select.form-control,
+  .lead-form-card input.form-control {
+    background-color: #FFFFFF;
+    border: 1px solid var(--bscic-border);
+    border-radius: 8px;
+    color: var(--bscic-text);
+    font-size: 14px;
+    height: 44px;
+    padding: 9px 12px;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+    width: 100%;
+  }
+
+  #district-row > .form-group {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .lead-form-card textarea.form-control {
+    min-height: 110px;
+    padding: 12px;
+    resize: vertical;
+  }
+
+  .lead-form-card .form-control::placeholder {
+    color: #97A7B8;
+  }
+
+  .lead-form-card .form-control:hover,
+  .lead-form-card select.form-control:hover {
+    border-color: rgba(0, 143, 229, 0.55);
+  }
+
+  .lead-form-card .form-control:focus,
+  .lead-form-card select.form-control:focus {
+    border-color: var(--bscic-blue);
+    box-shadow: 0 0 0 3px rgba(0, 143, 229, 0.14);
+    outline: none;
+  }
+
+  .lead-form-card .custom-file-input,
+  .lead-form-card input[type="file"].form-control {
+    cursor: pointer;
+    padding: 8px 12px;
+  }
+
+  .lead-form-card input[type="file"]::file-selector-button {
+    background: var(--bscic-blue);
+    border: 0;
+    border-radius: 6px;
+    color: #FFFFFF;
+    cursor: pointer;
+    font-weight: 600;
+    margin-right: 12px;
+    padding: 7px 12px;
+  }
+
+  .bulk-import-panel {
+    background: #FFFFFF;
+    border: 1px solid #BFDDF4;
+    border-radius: 16px;
+    box-shadow: 0 14px 34px rgba(47, 64, 95, 0.09);
+    padding: 22px 34px 20px;
+  }
+
+  .bulk-import-grid {
+    align-items: center;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: 26px;
+  }
+
+  .bulk-import-column {
+    align-items: center;
+    display: flex;
+    gap: 16px;
+    min-width: 0;
+  }
+
+  .bulk-icon-circle {
+    align-items: center;
+    background: #EAF6FD;
+    border-radius: 50%;
+    color: var(--bscic-blue);
+    display: inline-flex;
+    flex: 0 0 58px;
+    height: 58px;
+    justify-content: center;
+    width: 58px;
+  }
+
+  .bulk-icon-circle i {
+    font-size: 26px;
+    line-height: 1;
+  }
+
+  .bulk-import-content {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .bulk-import-title {
+    color: var(--bscic-navy);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.25;
+    margin: 2px 0 7px;
+  }
+
+  .bulk-import-copy,
+  .bulk-helper-text {
+    color: var(--bscic-muted);
+    display: block;
+    font-size: 13px;
+    line-height: 1.45;
+    margin: 0;
+  }
+
+  .bulk-import-actions {
+    margin-top: 18px;
+  }
+
+  .bulk-download-btn {
+    border-color: #2E78F0 !important;
+    color: #2E78F0 !important;
+    font-size: 13px;
+    font-weight: 800;
+    gap: 8px;
+    height: 50px;
+    letter-spacing: 0.02em;
+    min-width: 210px;
+    padding: 0 18px;
+    text-transform: uppercase;
+  }
+
+  .bulk-download-btn i {
+    font-size: 18px;
+  }
+
+  .bulk-file-input {
+    border-color: #D6E5F1 !important;
+    border-radius: 10px !important;
+    color: var(--bscic-muted) !important;
+    font-size: 14px !important;
+    height: 50px !important;
+    margin-top: 16px;
+    padding: 0 !important;
+    width: 100%;
+  }
+
+  .bulk-file-input::file-selector-button {
+    background: #008FE5 !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    color: #FFFFFF !important;
+    cursor: pointer;
+    font-weight: 700;
+    height: 42px;
+    margin: 4px 14px 4px 4px !important;
+    padding: 0 18px !important;
+  }
+
+  .bulk-file-input::-webkit-file-upload-button {
+    background: #008FE5 !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    color: #FFFFFF !important;
+    cursor: pointer;
+    font-weight: 700;
+    height: 42px;
+    margin: 4px 14px 4px 4px !important;
+    padding: 0 18px !important;
+  }
+
+  .bulk-file-help {
+    margin-top: 8px;
+  }
+
+  .bulk-or-divider {
+    align-items: center;
+    display: flex;
+    justify-content: center;
+    position: relative;
+    width: 1px;
+  }
+
+  .bulk-or-divider::before {
+    background: #D3E1EC;
+    content: "";
+    height: 100%;
+    min-height: 132px;
+    width: 1px;
+  }
+
+  .bulk-or-badge {
+    align-items: center;
+    background: #F7FBFE;
+    border: 1px solid #D3E1EC;
+    border-radius: 50%;
+    color: #6D7F96;
+    display: inline-flex;
+    font-size: 13px;
+    font-weight: 800;
+    height: 42px;
+    justify-content: center;
+    left: 50%;
+    position: absolute;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 42px;
+  }
+
+  .manual-divider {
+    align-items: center;
+    color: var(--bscic-muted);
+    display: grid;
+    font-size: 12px;
+    font-weight: 700;
+    gap: 18px;
+    grid-template-columns: 1fr auto 1fr;
+    letter-spacing: 0.08em;
+    margin: 20px 0 2px;
+    text-transform: uppercase;
+    width: 100%;
+  }
+
+  .manual-divider::before,
+  .manual-divider::after {
+    background: var(--bscic-border);
+    content: "";
+    flex: 1;
+    height: 1px;
+  }
+
+  .lead-actions {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+    padding-top: 8px;
+  }
+
+  .btn-brand-primary,
+  .lead-form-card .bg-gradient-primary,
+  .lead-preview-card .bg-gradient-primary {
+    align-items: center;
+    background: linear-gradient(135deg, var(--bscic-blue), var(--bscic-navy)) !important;
+    border: 0;
+    border-radius: 8px;
+    box-shadow: 0 10px 20px rgba(16, 27, 117, 0.18);
+    color: #FFFFFF !important;
+    display: inline-flex;
+    font-weight: 700;
+    gap: 8px;
+    height: 44px;
+    justify-content: center;
+    padding: 0 24px;
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  .btn-brand-primary:hover,
+  .lead-form-card .bg-gradient-primary:hover,
+  .lead-preview-card .bg-gradient-primary:hover {
+    box-shadow: 0 14px 24px rgba(16, 27, 117, 0.22);
+    color: #FFFFFF;
+    transform: translateY(-1px);
+  }
+
+  .btn-brand-secondary,
+  .lead-preview-card .btn-secondary {
+    align-items: center;
+    background: #FFFFFF !important;
+    border: 1px solid var(--bscic-navy) !important;
+    border-radius: 8px;
+    color: var(--bscic-navy) !important;
+    display: inline-flex;
+    font-size: 12px;
+    font-weight: 600;
+    height: 34px;
+    justify-content: center;
+    padding: 0 14px;
+  }
+
+  .btn-brand-secondary.bulk-download-btn {
+    border-color: #2E78F0 !important;
+    color: #2E78F0 !important;
+    font-size: 13px;
+    font-weight: 800;
+    gap: 8px;
+    height: 50px;
+    letter-spacing: 0.02em;
+    min-width: 210px;
+    padding: 0 18px;
+    text-transform: uppercase;
+  }
+
+  .select2-container {
+    width: 100% !important;
+  }
+
+  .select2-container--default .select2-selection--multiple {
+    border: 1px solid var(--bscic-border) !important;
+    border-radius: 8px !important;
+    min-height: 44px;
+    padding: 3px 8px;
+  }
+
+  .select2-container--default.select2-container--focus .select2-selection--multiple {
+    border-color: var(--bscic-blue) !important;
+    box-shadow: 0 0 0 3px rgba(0, 143, 229, 0.14);
+  }
+
+  .select2-container--default .select2-selection--multiple .select2-selection__choice {
+    background: var(--bscic-soft);
+    border: 1px solid var(--bscic-border);
+    border-radius: 6px;
+    color: var(--bscic-text);
+    margin-top: 5px;
+    padding: 3px 8px;
+  }
+
+  .bootstrap-select > .dropdown-toggle {
+    background: #FFFFFF;
+    border: 1px solid var(--bscic-border);
+    border-radius: 8px;
+    color: var(--bscic-text);
+    height: 44px;
+  }
+
+  .custom-selectyu {
+    background-color: #FFFFFF;
+    border: 1px solid var(--bscic-border);
+    border-radius: 8px;
+    box-shadow: 0 16px 28px rgba(47, 64, 95, 0.12);
+    display: none;
+    max-height: 200px;
+    overflow-y: auto;
+    padding: 12px;
+    position: absolute;
+    width: 100%;
+    z-index: 2;
+  }
+
+  .custom-selectyu.show {
+    display: block;
+  }
+
+  .inp {
+    border: 1px solid var(--bscic-border);
+    border-radius: 8px;
+    height: 44px;
+    outline: none;
+    padding-left: 12px;
+    position: relative;
+    width: 100%;
+    z-index: 1;
+  }
+
+  .tick-icon {
+    display: none;
+  }
+
+  .tick-icon.show {
+    color: #FFFFFF;
+    display: block;
+    font-size: 15px;
+    padding-right: 10px;
+  }
+
+  .option {
+    border-radius: 7px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 2px;
+    padding: 7px 10px;
+  }
+
+  .option.active {
+    background-color: var(--bscic-blue);
+    color: #FFFFFF;
+  }
+
+  .redborder {
+    border-color: var(--bscic-danger) !important;
+    box-shadow: 0 0 0 3px rgba(211, 58, 58, 0.12) !important;
+  }
+
+  .my-swal-title {
+    font-size: 16px !important;
+  }
+
+  .my-swal-button, .my-small-button, .my-red-button {
+    font-size: 12px !important;
+    padding: 6px 12px !important;
+  }
+
+  .my-red-button {
+    background-color: var(--bscic-danger) !important;
+    border: none !important;
+    border-radius: 4px !important;
+    color: #FFFFFF !important;
+  }
+
+  .fullscreen-loader {
+    align-items: center;
+    background: rgba(16, 27, 117, 0.58);
+    display: none;
+    flex-direction: column;
+    height: 100%;
+    justify-content: center;
+    left: 0;
+    position: fixed;
+    top: 0;
+    width: 100%;
+    z-index: 99999;
+  }
+
+  .fullscreen-loader.active {
+    display: flex;
+  }
+
+  .fullscreen-loader .loader-spinner {
+    animation: spin 1s linear infinite;
+    border: 6px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    border-top: 6px solid #FFFFFF;
+    height: 60px;
+    width: 60px;
+  }
+
+  .fullscreen-loader .loader-text {
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-top: 20px;
+  }
+
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+
+  @media (max-width: 991.98px) {
+    .lead-field-grid,
+    .lead-two-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .lead-summary-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .bulk-import-grid {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .bulk-or-divider {
+      height: 1px;
+      width: 100%;
+    }
+
+    .bulk-or-divider::before {
+      height: 1px;
+      min-height: 0;
+      width: 100%;
+    }
+  }
+
+  @media (max-width: 575.98px) {
+    :root {
+      --lead-shell-padding-x: 12px;
+    }
+
+    .lead-page-shell {
+      margin-left: 0;
+      margin-right: 0;
+      padding: 18px var(--lead-shell-padding-x) 30px;
+    }
+
+    .lead-brand-header {
+      align-items: flex-start;
+      flex-direction: column;
+      min-height: auto;
+      padding: 12px 16px;
+    }
+
+    .lead-brand-copy {
+      align-items: flex-start;
+    }
+
+    .lead-form-card,
+    .lead-preview-card {
+      padding: 18px;
+    }
+
+    .lead-field-grid,
+    .lead-two-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .lead-summary-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .lead-review-footer {
+      align-items: stretch;
+      flex-direction: column-reverse;
+    }
+
+    .lead-review-footer .btn {
+      width: 100%;
+    }
+
+    .bulk-import-panel {
+      padding: 20px 18px 18px;
+    }
+
+    .bulk-import-column {
+      gap: 14px;
+    }
+
+    .bulk-icon-circle {
+      flex-basis: 50px;
+      height: 50px;
+      width: 50px;
+    }
+
+    .bulk-download-btn,
+    .bulk-file-input {
+      width: 100%;
+    }
+
+    .lead-field-wide,
+    .lead-field-full {
+      grid-column: auto;
+    }
+
+    .lead-actions,
+    .lead-actions .btn {
+      width: 100%;
+    }
+  }
+</style>
+
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+<!-- Full-screen loader overlay -->
+<div class="fullscreen-loader" id="fullscreenLoader">
+  <div class="loader-spinner"></div>
+  <div class="loader-text">Processing...</div>
+</div>
+
+<div class="lead-page-shell">
+  <div class="lead-page-inner">
+    <div class="lead-brand-header">
+      <div class="lead-brand-copy">
+        <h1>Create New Lead</h1>
+        <p>Enter lead details manually or upload leads in bulk</p>
+      </div>
+      <div class="lead-loader-slot" id="loading"></div>
+    </div>
+
+    <form method="post" action="{% url 'addLead_save' %}" id="addLead">
+      <div class="lead-form-card" id="field">
+        {% if messages %}
+          <div class="mb-3">
+          {% for message in messages %}
+            {% if message.tags == "error" %}
+              <div class="alert alert-danger alert-dismissible fade show" role="alert" style="color:white; font-weight:600;">
+                {{ message }}
+              </div>
+            {% elif message.tags == "success" %}
+              <div class="alert alert-success alert-dismissible fade show" role="alert" style="color:white; font-weight:600;">
+                {{ message }}
+              </div>
+            {% endif %}
+          {% endfor %}
+          </div>
+        {% endif %}
+
+        <section class="lead-section">
+          <h2 class="lead-section-title">Bulk Lead Import</h2>
+          <div class="bulk-import-panel">
+            <div class="bulk-import-grid">
+              <div class="bulk-import-column">
+                <div class="bulk-icon-circle" aria-hidden="true">
+                  <i class="ri-download-2-line"></i>
+                </div>
+                <div class="bulk-import-content">
+                  <h3 class="bulk-import-title">Download Template</h3>
+                  <p class="bulk-import-copy">Download the sample template to prepare your data.</p>
+                  <div class="bulk-import-actions">
+                    <a href="/static/attachments/BulkLead-formate.xlsx" target="_blank" class="btn btn-brand-secondary bulk-download-btn">
+                      <i class="ri-download-2-line" aria-hidden="true"></i>
+                      Download Sample
+                    </a>
+                  </div>
+                </div>
+              </div>
+              <div class="bulk-or-divider" aria-hidden="true">
+                <span class="bulk-or-badge">OR</span>
+              </div>
+              <div class="bulk-import-column">
+                <div class="bulk-icon-circle" aria-hidden="true">
+                  <i class="ri-upload-cloud-2-line"></i>
+                </div>
+                <div class="bulk-import-content">
+                  <h3 class="bulk-import-title">Upload Bulk Data</h3>
+                  <p class="bulk-import-copy">Upload your completed file to import the data in bulk.</p>
+                  <input type="file" class="form-control bulk-file-input" name="bulkData" accept=".xlsx, .xls, .csv" onchange="uploadBulkData()">
+                  <span class="bulk-helper-text bulk-file-help">Supported file types: XLSX, XLS, CSV</span>
+                </div>
+              </div>
+            </div>
+            <div class="manual-divider">OR ENTER MANUALLY</div>
+          </div>
+        </section>
+
+        {% csrf_token %}
+        <input type="hidden" class="form-control" name="enteredBy" value={{user.id}} readonly>
+
+        <section class="lead-section">
+          <h2 class="lead-section-title">Personal Information</h2>
+          <div class="lead-field-grid">
+            <div class="form-group">
+              <label for="gender" class="col-form-label">Gender<span class="required-mark">*</span></label>
+              <select class="form-control item_required_lead" name="gender" id="gender">
+                <option selected='yes' value="">Select gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Do not wish to specify">Do not wish to specify</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="first_name" class="col-form-label">First Name<span class="required-mark">*</span></label>
+              <input type="text" class="form-control item_required_lead" name="first_name" id="first_name" placeholder="Enter first name">
+            </div>
+            <div class="form-group">
+              <label for="middle_name" class="col-form-label">Middle Name</label>
+              <input type="text" class="form-control" name="middle_name" id="middle_name" placeholder="Enter middle name">
+            </div>
+            <div class="form-group">
+              <label for="last_name" class="col-form-label">Last Name<span class="required-mark">*</span></label>
+              <input type="text" class="form-control item_required_lead" name="last_name" id="last_name" placeholder="Enter last name">
+            </div>
+          </div>
+        </section>
+
+        <section class="lead-section">
+          <h2 class="lead-section-title">Contact Information</h2>
+          <div class="lead-field-grid" id="location-row">
+            <div class="form-group">
+              <label for="phone" class="col-form-label">Phone Number<span class="required-mark">*</span></label>
+              <input type="text" class="form-control item_required_lead" name="phone" id="phone" placeholder="Enter phone number">
+            </div>
+            <div class="form-group">
+              <label for="email" class="col-form-label">Email<span class="required-mark">*</span></label>
+              <input type="text" class="form-control item_required_lead" name="email" id="email" placeholder="Enter email address">
+            </div>
+            <div class="form-group">
+              <label for="country" class="col-form-label">Country<span class="required-mark">*</span></label>
+              <select name="country" class="form-control item_required_lead" id="country" onchange="toggleDistrictField()">
+                <option selected value="">Select country</option>
+                {% for code, name in countries %}
+                  <option value="{{ name }}" data-code="{{code}}">{{ name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="city" class="col-form-label">State<span class="required-mark">*</span></label>
+              <select name="state" id="city" class="form-control item_required_lead">
+                <option selected value="">Select state</option>
+              </select>
+            </div>
+          </div>
+          <div class="lead-field-grid mt-3" id="district-row">
+            <div class="form-group d-none" id="district-block">
+              <label for="district" class="col-form-label">District</label>
+              <input type="text" class="form-control" name="district" id="district" placeholder="Enter district">
+            </div>
+            <div class="form-group">
+              <label for="pincode" class="col-form-label">Pincode/Zip Code</label>
+              <input type="number" class="form-control" name="pincode" id="pincode" placeholder="Enter PIN/ZIP code">
+            </div>
+          </div>
+        </section>
+
+        <section class="lead-section">
+          <h2 class="lead-section-title">Company &amp; Enquiry Details</h2>
+          <div class="lead-field-grid">
+            <div class="form-group">
+              <label class="col-form-label">Company Name</label>
+              <input type="text" class="form-control" name="company_name" placeholder="Enter company name">
+            </div>
+            <div class="form-group">
+              <label class="col-form-label">Designation</label>
+              <input type="text" class="form-control" name="designation" placeholder="Enter designation">
+            </div>
+            <div class="form-group">
+              <label for="enquiry" class="col-form-label">Enquiry Related To<span class="required-mark">*</span></label>
+              <select class="form-control item_required_lead" id="enquiry" name="enquiry" onchange="enquiry_st(this.value)">
+                <option selected='yes' value="">Select enquiry type</option>
+                <option value="Certification">Certification</option>
+                <option value="Training">Training</option>
+                <option value="Third Party Inspection">Third Party Inspection</option>
+                <option value="QCI Services">QCI Services</option>
+                <option value="VVBs">VVBs</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="market_form" class="col-form-label">Direct/RA<span class="required-mark">*</span></label>
+              <select class="form-control item_required_lead" name="market_form" id="market_form" onchange="enquiry_mar(this.value)">
+                <option selected='yes' value="">Select Direct/RA</option>
+                <option value="Direct">Direct-Individual</option>
+                <option value="RA">RA</option>
+                <option value="MSB">MSB</option>
+                <option value="Satellite Office">Satellite Office</option>
+                <option value="Corporate">Direct-Corporate</option>
+              </select>
+            </div>
+            <div class="form-group lead-field-wide">
+              <label for="reference" class="col-form-label">Source of Lead<span class="required-mark">*</span></label>
+              <input type="text" class="form-control item_required_lead" name="reference" id="reference" placeholder="Enter lead source">
+            </div>
+            <div class="form-group" id="audit_mode" style="display: none;">
+              <label for="audit_mode_select" class="col-form-label">Mode Of Audit</label>
+              <select class="form-control" name="audit_mode" id="audit_mode_select">
+                <option selected="yes" disabled="yes">Select audit mode</option>
+                <option value="On-site">On-site</option>
+                <option value="Remote">Remote</option>
+                <option value="Hybrid">Hybrid</option>
+              </select>
+            </div>
+            <div class="form-group col-sm-3" id="audit_reason_container" style="display: none;">
+              <label class="col-form-label">Audit Reason</label>
+              <input type="text" class="form-control" name="audit_reason" placeholder="Enter audit reason">
+            </div>
+            <div class="form-group" id="ip_form" style="display:none;">
+              <label class="col-form-label">List of Associate</label>
+              <select class="form-control" name="ip">
+                <option selected="yes" disabled="yes">Select associate</option>
+              </select>
+            </div>
+            <div class="form-group" id="corporate_form" style="display:none;">
+              <label class="col-form-label">Type of Direct</label>
+              <select class="form-control" name="directType" onchange="corporate_details(this.value)">
+                <option selected="yes" disabled="yes">Select direct type</option>
+                <option value="Individual">Individual</option>
+                <option value="Corporate">Corporate</option>
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <section class="lead-section">
+          <h2 class="lead-section-title">Additional Information</h2>
+          <div class="lead-field-grid">
+            <div class="form-group lead-field-wide">
+              <label for="standard-select" class="col-form-label">Select Standards</label>
+              <div class="abc">
+                <select id="standard-select" class="form-control select2" multiple="multiple" name="standard" style="width: 100%">
+                  {% for standName in standard %}
+                    <option value="{{ standName }}">{{ standName }}</option>
+                  {% endfor %}
+                  <option value="Others">Others</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group lead-field-wide">
+              <label class="col-form-label">Comment</label>
+              <input type="text" class="form-control" name="comment" placeholder="Enter comment">
+            </div>
+            <div class="form-group d-none lead-field-full" id="substandard-wrapper">
+              <label for="substandard-select" class="col-form-label">Select Cert-IN Questionnaire</label>
+              <select
+                id="substandard-select"
+                class="selectpicker form-control"
+                multiple
+                data-live-search="true"
+                title="Select options"
+                name="substandards[]"
+              >
+                <option value="IT_Infrastructure_Details">IT Infrastructure Details</option>
+                <option value="Cloud_Infrastructure_Details">Cloud Infrastructure Details</option>
+                <option value="AWS_Component_Details">AWS Component Details</option>
+                <option value="WEB_APP_Questionnaire_form">WEB APP Questionnaire form</option>
+                <option value="API_QUESTIONAAIRE_FORM">API QUESTIONAAIRE FORM</option>
+                <option value="Secure_Code_Review_Questionnaire">Secure Code Review Questionnaire</option>
+                <option value="Mobile_Android_IOS_Questionnarie_form">Mobile Android/IOS Questionnarie form</option>
+              </select>
+            </div>
+            <div class="form-group" id="others_form" style="display:none;">
+              <label class="col-form-label">Others Comment</label>
+              <input type="text" class="form-control" name="others" placeholder="Enter others comment">
+            </div>
+            <div class="lead-field-full">
+              <div id="vvbDetails" style="display: none;"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="lead-section">
+          <h2 class="lead-section-title">Assignment &amp; Accreditation</h2>
+          <div class="lead-field-grid">
+            <div class="form-group" id="trainingType" style="display:none;">
+              <label for="traintype" class="col-form-label">Accreditation<span class="required-mark">*</span></label>
+              <select class="form-control" name="traintype" id="traintype">
+                <option selected='yes' value="">Select option</option>
+                <option value="CQI/IRCA">CQI/IRCA</option>
+                <option value="EG">EG</option>
+                <option value="PECB">PECB</option>
+                <option value="Un Accreditation">Un Accreditation</option>
+              </select>
+            </div>
+            <div class="form-group" id="enquiryType" style="display:none;">
+              <label for="enquiryAccreditation" class="col-form-label">Accreditation<span class="required-mark">*</span></label>
+              <select class="form-control" name="enquiryAccreditation" id="enquiryAccreditation">
+                <option selected='yes' value="">Select option</option>
+                <option value="EIAC">EIAC</option>
+                <option value="JAS-ANZ">JAS-ANZ</option>
+                <option value="NABCB">NABCB</option>
+                <option value="IAS">IAS</option>
+                <option value="BSCIC">BSCIC</option>
+              </select>
+            </div>
+            <div class="form-group" id="trainingSubType" style="display:none;">
+              <label for="trainSubtype" class="col-form-label">Training type<span class="required-mark">*</span></label>
+              <select class="form-control" name="trainSubtype" id="trainSubtype">
+                <option selected='yes' value="">Select training type</option>
+                <option value="LA">LA</option>
+                <option value="IA">IA</option>
+                <option value="Awareness">Awareness</option>
+                <option value="Inplimentation">Inplimentation</option>
+                <option value="Others">Others</option>
+              </select>
+            </div>
+            <div class="form-group lead-field-full">
+              <label for="accreditation_comment" class="col-form-label">Comments Related to the Accreditation</label>
+              <textarea class="form-control" name="accreditation_comment" rows="2" id="accreditation_comment" placeholder="Enter comments related to the accreditation"></textarea>
+            </div>
+          </div>
+          <div class="lead-two-grid mt-3">
+            <div class="form-group">
+              <label class="col-form-label">Assigned To Team</label>
+              <select class="form-control" name="assignedToteam">
+                <option selected="yes" disabled="yes">Select team</option>
+                {% for teamUsers in teamUsers %}
+                  <option value="{{ teamUsers.id }}">{{ teamUsers.username }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="col-form-label">Assigned To Sales Manager</label>
+              <select class="form-control" name="assignedToleader">
+                <option selected="yes" disabled="yes">Select sales manager</option>
+                {% for teamleader in teamleader %}
+                  <option value="{{ teamleader.id }}">{{ teamleader.username }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+        </section>
+
+        <input name="getDataCollected" type="hidden">
+        <div class="lead-actions">
+          <button type="button" class="btn btn-brand-primary" id="lead_save" onclick="preview('open')">
+            Next <i class="ri-arrow-right-line" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="lead-preview-card mt-4" id="preview" style="display:none;">
+        <div class="lead-review-header">
+          <h2>Review Lead Details</h2>
+          <p>Verify the information below before creating the lead</p>
+        </div>
+
+        <section class="lead-review-section">
+          <h3 class="lead-review-section-title">Personal Information</h3>
+          <div class="lead-summary-grid">
+            <div class="lead-summary-item">
+              <span class="lead-summary-label">Gender</span>
+              <span class="lead-summary-value" getvalue="gender"></span>
+            </div>
+            <div class="lead-summary-item">
+              <span class="lead-summary-label">First Name</span>
+              <span class="lead-summary-value" getvalue="first_name"></span>
+            </div>
+            <div class="lead-summary-item">
+              <span class="lead-summary-label">Middle Name</span>
+              <span class="lead-summary-value" getvalue="middle_name"></span>
+            </div>
+            <div class="lead-summary-item">
+              <span class="lead-summary-label">Last Name</span>
+              <span class="lead-summary-value" getvalue="last_name"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="lead-review-section">
+          <h3 class="lead-review-section-title">Contact Information</h3>
+          <div class="lead-summary-grid">
+            <div class="lead-summary-item">
+              <span class="lead-summary-label">Contact Number</span>
+              <span class="lead-summary-value" getvalue="phone"></span>
+            </div>
+            <div class="lead-summary-item">
+              <span class="lead-summary-label">Email</span>
+              <span class="lead-summary-value" getvalue="email"></span>
+            </div>
+            <div class="lead-summary-item">
+              <span class="lead-summary-label">Country</span>
+              <span class="lead-summary-value" getvalue="country"></span>
+            </div>
+            <div class="lead-summary-item">
+              <span class="lead-summary-label">State</span>
+              <span class="lead-summary-value" getvalue="state"></span>
+            </div>
+            <div class="lead-summary-item">
+              <span class="lead-summary-label">PIN/ZIP Code</span>
+              <span class="lead-summary-value" getvalue="pincode"></span>
+            </div>
+            <div class="lead-summary-item">
+              <span class="lead-summary-label">District</span>
+              <span class="lead-summary-value" getvalue="district"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="lead-review-section">
+          <h3 class="lead-review-section-title">Company &amp; Enquiry Details</h3>
+          <div class="lead-summary-grid">
+            <div class="lead-summary-item">
+              <span class="lead-summary-label">Company Name</span>
+              <span class="lead-summary-value" getvalue="company_name"></span>
+            </div>
+            <div class="lead-summary-item">
+              <span class="lead-summary-label">Designation</span>
+              <span class="lead-summary-value" getvalue="designation"></span>
+            </div>
+            <div class="lead-summary-item">
+              <span class="lead-summary-label">Enquiry Related To</span>
+              <span class="lead-summary-value" getvalue="enquiry"></span>
+            </div>
+            <div class="lead-summary-item">
+              <span class="lead-summary-label">Direct/RA</span>
+              <span class="lead-summary-value" getvalue="market_form"></span>
+            </div>
+            <div class="lead-summary-item">
+              <span class="lead-summary-label">Type of Direct</span>
+              <span class="lead-summary-value" getvalue="directType"></span>
+            </div>
+            <div class="lead-summary-item">
+              <span class="lead-summary-label">RA Name</span>
+              <span class="lead-summary-value" getvalue="ip"></span>
+            </div>
+            <div class="lead-summary-item">
+              <span class="lead-summary-label">Source of Lead</span>
+              <span class="lead-summary-value" getvalue="reference"></span>
+            </div>
+            <div class="lead-summary-item">
+              <span class="lead-summary-label">Mode of Audit</span>
+              <span class="lead-summary-value" getvalue="audit_mode"></span>
+            </div>
+            <div class="lead-summary-item is-full">
+              <span class="lead-summary-label">Comment</span>
+              <span class="lead-summary-value" getvalue="comment"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="lead-review-section">
+          <h3 class="lead-review-section-title">Certification Details</h3>
+          <div class="lead-summary-grid">
+            <div class="lead-summary-item">
+              <span class="lead-summary-label">Accreditation</span>
+              <span class="lead-summary-value" getvalue="traintype"></span>
+            </div>
+            <div class="lead-summary-item">
+              <span class="lead-summary-label">Training Type</span>
+              <span class="lead-summary-value" getvalue="trainSubtype"></span>
+            </div>
+            <div class="lead-summary-item">
+              <span class="lead-summary-label">Standards</span>
+              <span class="lead-summary-value" getvalue="standard"></span>
+            </div>
+            <div class="lead-summary-item">
+              <span class="lead-summary-label">Certification in Questionnaire</span>
+              <span class="lead-summary-value" getvalue="sub-standard"></span>
+            </div>
+            <div class="lead-summary-item is-full">
+              <span class="lead-summary-label">Accreditation Comments</span>
+              <span class="lead-summary-value" getvalue="accreditation_comment"></span>
+            </div>
+          </div>
+        </section>
+
+        <section class="lead-review-section">
+          <h3 class="lead-review-section-title">Assignment Details</h3>
+          <div class="lead-summary-grid">
+            <div class="lead-summary-item">
+              <span class="lead-summary-label">Assigned To Team</span>
+              <span class="lead-summary-value" getvalue="assignedToteam"></span>
+            </div>
+            <div class="lead-summary-item">
+              <span class="lead-summary-label">Assigned To Sales Manager</span>
+              <span class="lead-summary-value" getvalue="assignedToleader"></span>
+            </div>
+          </div>
+        </section>
+
+        <div class="lead-review-footer">
+          <button type="button" class="btn btn-secondary" data-dismiss="modal" onclick="preview('close')">Back</button>
+          <button type="button" class="btn bg-gradient-primary" onclick="collectData()">Add Lead</button>
+        </div>
+      </div>
+            </form>
+            <form id="formSubmit" method="POST"action="{% url 'uploadBulkData' %}" enctype="multipart/form-data">
+              {% csrf_token %}
+              <input type="hidden" name="jsonData">
+            </form>
+    </div>
+  </div>
+  {% comment %} modal {% endcomment %}
+
+
+
+ 
+
+
+<script>
+function toggleDistrictField() {
+  const countrySelect = document.getElementById('country');
+  const districtBlock = document.getElementById('district-block');
+  const selected = countrySelect.value.trim().toLowerCase();
+
+  const showDistrict = selected === 'india';
+
+  districtBlock.classList.toggle('d-none', !showDistrict);
+}
+</script>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const auditModeSelect = document.querySelector('select[name="audit_mode"]');
+    const reasonField = document.querySelector('input[name="audit_reason"]').closest('.col-sm-3');
+
+    auditModeSelect.addEventListener('change', function () {
+      const selectedValue = this.value;
+
+      if (selectedValue === 'Remote' || selectedValue === 'Hybrid') {
+        reasonField.style.display = 'block';
+      } else {
+        reasonField.style.display = 'none';
+      }
+    });
+  });
+</script>
+
+<script>
+  function uploadBulkData()
+  {
+    var filesInput = document.querySelector(`input[name=bulkData]`);
+    var files = filesInput.files;
+    const reader = new FileReader();
+    reader.onload = function(event) {
+      const data = new Uint8Array(event.target.result);
+      const workbook = XLSX.read(data, { type: 'array' });
+      const sheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[sheetName];
+      const jsonData = XLSX.utils.sheet_to_json(worksheet, {
+        raw: false,
+        defval: '',
+        cellText: true, // Ensures cell values are interpreted as text
+      });
+      jsonData.forEach(row => {
+      Object.keys(row).forEach(key => {
+        const cleanKey = key.replace(/\s+/g, ''); // Remove spaces
+        if (cleanKey !== key) {
+          row[cleanKey] = row[key]; // Add new key with value
+          delete row[key]; // Delete old key
+        }
+      });
+    });
+
+    console.log(jsonData);
+      document.querySelector("input[name=jsonData]").value = JSON.stringify(jsonData);
+      $('#formSubmit').submit();
+    };
+    reader.readAsArrayBuffer(files[0]);
+  }
+function enquiry_st(vall) {
+    // Show/hide training vs enquiry type
+    if (vall === 'Training') {
+      $("#trainingType").show();
+      $("#enquiryType").hide();
+
+      $("#traintype").addClass('item_required_lead');
+      $("#enquiryType select").removeClass('item_required_lead');
+
+      // Hide audit mode and reason
+      document.getElementById('audit_mode').style.display = 'none';
+      document.getElementById('audit_reason_container').style.display = 'none';
+
+    } else if (vall && vall !== "") {
+      $("#trainingType").hide();
+      $("#enquiryType").show();
+
+      $("#enquiryType select").addClass('item_required_lead');
+      $("#traintype").removeClass('item_required_lead');
+
+      // Show audit mode
+      document.getElementById('audit_mode').style.display = 'block';
+
+      // Show/hide reason based on current audit mode value
+      toggleReasonField();
+
+    } else {
+      $("#trainingType").hide();
+      $("#enquiryType").hide();
+
+      $("#traintype").removeClass('item_required_lead');
+      $("#enquiryType select").removeClass('item_required_lead');
+
+      document.getElementById('audit_mode').style.display = 'none';
+      document.getElementById('audit_reason_container').style.display = 'none';
+    }
+
+    // Handle ZED
+    const optionsContainer = document.querySelector("#standard-dropdown .options-container");
+    const zedOption = optionsContainer?.querySelector(".option[data-value='Zed']");
+
+    if (vall == 'QCI Services' && !zedOption) {
+      optionsContainer.innerHTML += `
+        <div class="option" data-value="Zed" onclick="handleOptionClick(this)">
+          <span>Zed</span>
+          <span class="ri-check-fill tick-icon"></span>
+        </div>`;
+    } else if (zedOption) {
+      optionsContainer.removeChild(zedOption);
+    }
+  }
+
+  function toggleReasonField() {
+    const auditMode = document.getElementById('audit_mode_select').value;
+    const reasonField = document.getElementById('audit_reason_container');
+
+    if (auditMode === 'Remote' || auditMode === 'Hybrid') {
+      reasonField.style.display = 'block';
+    } else {
+      reasonField.style.display = 'none';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    const auditModeSelect = document.getElementById('audit_mode_select');
+    if (auditModeSelect) {
+      auditModeSelect.addEventListener('change', toggleReasonField);
+    }
+
+    // Run once on load if editing
+    const currentEnquiry = document.querySelector('[name="enquiry"]')?.value;
+    if (currentEnquiry) {
+      enquiry_st(currentEnquiry);
+    }
+  });
+  function enquiry_mar(vall)
+  {
+        if(vall == "RA" || vall == "MSB" || vall == "Satellite Office" || vall == "Corporate")
+        {
+          $("#corporate_form").hide();
+          $("#tenderDetail").hide();
+        $('#loading').html(`<img src="{% static 'img/loading-gif.gif' %}"style="height:45px;">`);
+        var csrf_token = $('[name="csrfmiddlewaretoken"]').val();
+        $.ajax({
+          url: '/fetchIP/',
+          type: 'POST',
+          headers: {"X-CSRFToken": csrf_token},
+          data: {'val': vall, csrfmiddlewaretoken: csrf_token},
+          success: function(res) {
+            $("[name=ip]").html('');
+            let selectOptions = `<option selected="yes" disabled="yes" >---Please Choose an option---</option> `; 
+            console.log(res);
+            res.data.forEach(function(item) {
+
+                selectOptions += `<option value="${item.id}">${item.name}</option>`;
+            });
+            $('#loading').html(``);
+            $("[name=ip]").html(selectOptions);
+            $("#ip_form").show();
+          },
+          error: function(jqXHR, textStatus, errorThrown) {
+              console.log("Error:", textStatus, errorThrown);
+          }
+        });
+      }
+      else if(vall == "Direct")
+      {
+        $("#ip_form").hide();
+        $("#tenderDetail").hide();
+        // $("#corporate_form").show();
+      }
+     
+      else{
+        $("#corporate_form").hide();
+        $("#ip_form").hide();
+        $("#trainingType").hide();
+      }
+  }
+  
+  
+  function corporate_details(vall)
+  {
+    if(vall == 'Corporate')
+    {
+      $("[name=company_name]").prop("required",true);
+    }
+    else{
+      $("[name=company_name]").prop("required",false);
+    }
+  }
+  function VVBDetails(val)
+  {
+    let vvbDetails = document.querySelector("#vvbDetails");
+
+    vvbDetails.innerHTML = `
+      <table class="table table-bordered">
+        <thead>
+          <tr>
+            <th scope="col">Standard</th>
+            <th scope="col">VVB Services</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${val.map((item, index) => `
+            <tr>
+              <td>${item}</td>
+              <td>
+                <input type="radio" name="vvbService${index}" id="vvbCertificate${index}">
+                <label for="vvbCertificate${index}">Certification</label>
+                <input type="radio" name="vvbService${index}" id="vvbReport${index}">
+                <label for="vvbReport${index}">Reporting & Audit</label> 
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    `;
+    
+    vvbDetails.style.display = "block";
+
+  }
+
+  let isSubmitting = false;
+
+function collectData() {
+    if (isSubmitting) return; // prevent multiple clicks
+
+    isSubmitting = true;
+    const saveButton = document.querySelector('button[onclick="collectData()"]');
+    if (saveButton) {
+        saveButton.disabled = true;
+        saveButton.textContent = 'Adding...';
+    }
+
+    // Show full-screen loader overlay
+    document.getElementById('fullscreenLoader').classList.add('active');
+
+    // Get selected standards from Select2 dropdown
+    let StandardValues = $('#standard-select').val() || [];
+
+    // Populate the hidden field with standards data
+    document.querySelector("input[name=getDataCollected]").value =
+        JSON.stringify(StandardValues);
+
+    // Submit the form natively so the server-side redirect works
+    document.getElementById("addLead").submit();
+}
+
+</script>
+
+<script>
+  $(document).ready(function () {
+    // Initialize Select2 on the dropdown
+    $('#standard-select').select2({
+      placeholder: "Select one or more standards",
+      width: 'resolve',
+      templateSelection: function (selectedOption) {
+        const text = selectedOption.text.trim();
+        const upperText = text.toUpperCase();
+
+        // ✅ If the option starts with "ISO", show only the last word
+        if (upperText.startsWith("ISO")) {
+          const parts = text.split(" ");
+          const lastWord = parts[parts.length - 1];
+          return lastWord || text;
+        }
+
+        // Otherwise show full text as it is
+        return text;
+      }
+    });
+
+    // Handle changes on Select2
+    $('#standard-select').on('change', function () {
+      const selectedOptions = $(this).val() || [];
+
+      // Convert all selected values to uppercase for consistent comparison
+      const upperSelected = selectedOptions.map(opt => opt.toUpperCase());
+
+      // ✅ Extract displayed text: only show last word if starts with ISO, else full
+      const selectedText = selectedOptions.map(function (value) {
+        const upperValue = value.toUpperCase();
+        if (upperValue.startsWith("ISO")) {
+          const parts = value.split(" ");
+          return parts[parts.length - 1];
+        }
+        return value;
+      }).join(", ");
+
+      // Update the custom input display
+      $("#optionSelect").val(selectedText);
+
+      // Show/hide 'Others' form
+      if (upperSelected.includes('OTHERS')) {
+        document.getElementById("others_form").style.display = "block";
+      } else {
+        document.getElementById("others_form").style.display = "none";
+      }
+
+      // Show/hide substandard multiselect if CERT-IN is selected
+      const showSubStandard = upperSelected.includes("CERT-IN");
+      const subStandardWrapper = document.getElementById("substandard-wrapper");
+if (showSubStandard) {
+
+    subStandardWrapper.classList.remove("d-none");
+
+    setTimeout(() => {
+        $('#substandard-select').selectpicker('refresh');
+    }, 150);
+
+} else {
+
+    $('#substandard-select').val([]);
+
+    subStandardWrapper.classList.add("d-none");
+
+    setTimeout(() => {
+        $('#substandard-select').selectpicker('refresh');
+    }, 150);
+}
+
+      // ✅ Show/hide VVB Details if enquiry == VVBs
+      const enquiryValue = document.querySelector("select[name='enquiry']").value;
+      if (enquiryValue === "VVBs") {
+        VVBDetails(selectedOptions);
+      } else {
+        document.getElementById("vvbDetails").style.display = "none";
+      }
+    });
+
+    // Optional: close select2 dropdown on outside click
+    document.addEventListener('click', function (event) {
+      const select2Container = document.querySelector('.select2-container');
+      if (select2Container && !select2Container.contains(event.target)) {
+        $('#standard-select').select2('close');
+      }
+    });
+  });
+</script>
+
+
+
+  <script>
+    $(document).ready(function() {
+        $('#country').change(function() {
+            // var numeric = $(this).find(':selected').data('numeric');
+            var code = $(this).find(':selected').data('code');
+
+            console.log(code);
+            if(code) {
+                $.ajax({
+                    url: '/get_cities/',
+                    type: 'GET',
+                    data: {'code': code},
+                    success: function(res) {
+                        $('#city').empty();
+                        // Iterate through each city received from the server and append as an option
+                        $('#city').append('<option selected="yes" disabled="yes" >---Please Choose an option---</option>');
+                        $.each(res.cities, function(index, city) {
+                            $('#city').append('<option value="' + city + '">' + city + '</option>');
+                        });
+                        // Enable the city select box
+                        $('#city').prop('disabled', false);
+                        //$('#currency').val(res.currency);
+                    },
+                    error: function(jqXHR, textStatus, errorThrown) {
+                        console.log("Error:", textStatus, errorThrown);
+                    }
+                });
+            } else {
+                $('#city').html('<option selected="yes" disabled="yes" >---Select a Country First---</option>');
+                $('#city').prop('disabled', true);
+            }
+        });
+    });
+  </script>
+
+
+<script>
+function checkMandatoryField(cls_name)
+{
+    var emptyFlag = 0;
+    var firstError = 0;
+
+    $('.'+cls_name).filter(function () {
+        if(this.id)
+        {
+            if(!this.value.replace(/\s/g, '').length)
+            {
+                emptyFlag = 1;
+
+                $('#'+this.id).addClass('redborder');
+
+                if(firstError == 0)
+                {
+                    $('#'+this.id).focus();
+                    firstError=1;
+                    console.log(this.id);
+                }
+
+                if($('#'+this.id).hasClass('selectpicker'))
+                {
+                    $('#'+this.id).selectpicker('refresh');
+                }
+            }
+            else{
+                if($('#'+this.id).hasClass('redborder'))
+                {
+                    $('#'+this.id).removeClass('redborder');
+                }
+                if($('#'+this.id).hasClass('selectpicker'))
+                {
+                    $("#"+this.id).closest("div").removeClass("redborder");
+                    $('#'+this.id).selectpicker('refresh');
+                }
+            }
+        }
+    });
+    return emptyFlag;
+}
+
+    function preview(res)
+    {
+      if(res == 'open')
+      {
+        var emptyFlag = 0;
+        emptyFlag = checkMandatoryField('item_required_lead');
+        if(emptyFlag == 1)
+        {
+            Swal.fire({
+              icon: 'warning',
+              title: 'Please fill all mandatory fields',
+              confirmButtonText: 'OK',
+              width: '300px',
+              customClass: {
+                popup: 'my-swal-popup',
+                title: 'my-swal-title',
+                confirmButton: 'my-red-button'
+              }
+            });
+        }
+        else
+        {
+            $("span[getvalue='gender']").html($("select[name='gender']").val());
+            $("span[getvalue='first_name']").html($("input[name='first_name']").val());
+            $("span[getvalue='middle_name']").html($("input[name='middle_name']").val());
+            $("span[getvalue='last_name']").html($("input[name='last_name']").val());
+            $("span[getvalue='phone']").html($("input[name='phone']").val());
+            $("span[getvalue='email']").html($("input[name='email']").val());
+            $("span[getvalue='country']").html($("select[name='country']").val());
+            $("span[getvalue='state']").html($("select[name='state']").val());
+            $("span[getvalue='district']").html($("input[name='district']").val());
+            $("span[getvalue='pincode']").html($("input[name='pincode']").val());
+            $("span[getvalue='company_name']").html($("input[name='company_name']").val());
+            $("span[getvalue='designation']").html($("input[name='designation']").val());
+            $("span[getvalue='comment']").html($("input[name='comment']").val());
+            $("span[getvalue='enquiry']").html($("select[name='enquiry']").val());
+            $("span[getvalue='market_form']").html($("select[name='market_form']").val());
+            $("span[getvalue='directType']").html($("select[name='directType']").val());
+            $("span[getvalue='audit_mode']").html($("select[name='audit_mode']").val());
+            $("span[getvalue='ip']").html(($("select[name='market_form']").val() == 'Direct')?'N/A':$("select[name='ip'] option:selected").text());
+const selectedEnquiry = $("select[name='enquiry']").val();
+
+    if (selectedEnquiry === "Training") {
+      const trainingValue = $("select[name='traintype'] option:selected").text();
+      $("span[getvalue='traintype']").html(trainingValue);
+    } else {
+      const enquiryAcc = $("select[name='enquiryAccreditation'] option:selected").text();
+      $("span[getvalue='traintype']").html(enquiryAcc);
+    }            $("span[getvalue='trainSubtype']").html($("select[name='trainSubtype']").val());
+            $("span[getvalue='reference']").html($("input[name='reference']").val());
+            $("span[getvalue='assignedToteam']").html($("select[name='assignedToteam'] option:selected").text());
+            $("span[getvalue='assignedToleader']").html($("select[name='assignedToleader'] option:selected").text());
+            // $("span[getvalue='market_form']").html($("select[name='market_form'] option:selected").text());
+            // $("span[getvalue='lead']").html($("select[name='lead'] option:selected").text());
+            // $("span[getvalue='observer']").html($("select[name='observer'] option:selected").text());
+            // $("span[getvalue='supporter']").html($("select[name='supporter'] option:selected").text());
+            // $("span[getvalue='supporter']").html($("select[name='supporter'] option:selected").text());
+            // After standard handling...
+
+
+// Get selected standards
+            $("span[getvalue='accreditation_comment']").html($("textarea[name='accreditation_comment']").val());
+const selectedStandards = $('#standard-select').val() || [];
+$("span[getvalue='standard']").html(selectedStandards.join(', ') || 'N/A');
+
+// Check if CERT-IN is selected in standards
+const upperStandards = selectedStandards.map(v => v.toUpperCase());
+
+if (upperStandards.includes("CERT-IN")) {
+  // Get selected CERT-IN questionnaire options
+  const selectedCertin = $('#substandard-select').val() || [];
+  $("span[getvalue='sub-standard']").html(selectedCertin.join(', ') || 'N/A');
+} else {
+  $("span[getvalue='sub-standard']").html('N/A');
+}
+
+
+            document.getElementById("preview").style.display = "block";
+            document.getElementById("field").style.display = "none";
+        }
+      }
+      else if(res == 'close')
+      {
+        document.getElementById("field").style.display = "block";
+        document.getElementById("preview").style.display = "none";
+      }
+    }
+
+</script>
+  {% endblock content %}

@@ -1,0 +1,120 @@
+{% extends '../../Common/Assets/base.html' %}
+{% block content %}
+<style>
+    .b021-card { overflow: hidden; border: 1px solid #e6edf7; border-radius: 12px; background: #fff; box-shadow: 0 8px 28px rgba(15, 23, 42, .06); }
+    .b021-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.15rem 1.35rem .9rem; }
+    .b021-title { position: relative; margin: 0; padding-bottom: .65rem; color: #1b2b49; font-size: 1.15rem; font-weight: 800; }
+    .b021-title::after { position: absolute; bottom: 0; left: 0; width: 32px; height: 2px; border-radius: 99px; background: #075ee8; content: ""; }
+    .b021-add { display: inline-flex; align-items: center; gap: .45rem; margin: 0; padding: .65rem .95rem; border-radius: 7px; background: #075ee8; box-shadow: 0 6px 14px rgba(7, 94, 232, .2); color: #fff; font-size: .7rem; font-weight: 700; text-transform: uppercase; }
+    .b021-add:hover { background: #0754ce; color: #fff; }
+    .b021-body { padding: 0 1rem .8rem; }
+    .b021-table-wrap { max-height: 440px; overflow: auto; border: 1px solid #e3ebf5; border-radius: 9px; background: #fff; scrollbar-color: #9aa8bc #eef3f9; scrollbar-width: thin; }
+    .b021-table { margin: 0; border-collapse: separate; border-spacing: 0; table-layout: auto; }
+    .b021-table thead th { position: sticky; top: 0; z-index: 8; padding: .58rem .68rem !important; border-right: 1px solid #d7dfed !important; border-bottom: 1px solid #dce7f5 !important; background: #eaf2ff !important; color: #20314f; font-size: .68rem; font-weight: 800; white-space: nowrap; }
+    .b021-table tbody td { padding: .42rem .68rem !important; border-top: 1px solid #edf2f7 !important; border-right: 1px solid #eef2f7 !important; color: #33445f; font-size: .71rem; vertical-align: middle; }
+    .b021-table tbody tr:nth-child(even) td { background: #fbfdff; }
+    .b021-badge { display: inline-flex; align-items: center; padding: .2rem .55rem; border-radius: 99px; font-size: .65rem; font-weight: 800; white-space: nowrap; }
+    .b021-badge-aoc { border: 1px solid #cbe0ff; background: #eaf2ff; color: #075ee8; }
+    .b021-badge-nc { border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c; }
+    .b021-badge-obs { border: 1px solid #fde68a; background: #fffbeb; color: #92400e; }
+    .b021-actions { display: flex; align-items: center; gap: .3rem; flex-wrap: nowrap; }
+    .b021-action { position: relative; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; margin: 0 !important; padding: 0; border: 1px solid #dfeaff; border-radius: 50%; background: #fff !important; color: #075ee8 !important; }
+    .b021-action:hover { background: #edf4ff !important; color: #075ee8 !important; transform: translateY(-1px); }
+    .b021-action-delete { border-color: #fecaca; color: #dc2626 !important; }
+    .b021-action-delete:hover { background: #fef2f2 !important; color: #b91c1c !important; }
+    .b021-delete-form { display: inline-flex; margin: 0; }
+    .b021-popup { position: fixed; inset: 0; z-index: 2000; display: none; align-items: center; justify-content: center; background: rgba(15, 23, 42, .32); }
+    .b021-popup.is-visible { display: flex; }
+    .b021-popup-box { width: min(360px, calc(100vw - 2rem)); padding: 1.4rem 1.25rem 1.2rem; border-radius: 12px; background: #fff; box-shadow: 0 24px 60px rgba(15, 23, 42, .22); text-align: center; }
+    .b021-popup-title { margin: 0 0 .35rem; color: #17233c; font-size: 1rem; font-weight: 800; }
+    .b021-popup-message { margin: 0 0 1rem; color: #53647d; font-size: .78rem; }
+    .b021-popup-btn { min-width: 86px; min-height: 36px; margin: 0; padding: .45rem .95rem; border: 0; border-radius: 6px; background: #075ee8; color: #fff; font-size: .72rem; font-weight: 800; text-transform: uppercase; }
+    @media (max-width: 767.98px) { .b021-header { align-items: stretch; flex-direction: column; } .b021-add { justify-content: center; } }
+</style>
+
+<div class="container-fluid py-4">
+    <div class="card b021-card">
+        <div class="b021-header">
+            <h5 class="b021-title">B021 AOC/NC</h5>
+            <a href="{% url 'b021_add' %}" class="btn b021-add"><span aria-hidden="true">+</span> Add B021</a>
+        </div>
+        <div class="b021-body">
+            <div class="table-responsive b021-table-wrap">
+                <table class="table table-hover b021-table">
+                    <thead>
+                        <tr>
+                            <th>Client Name</th>
+                            <th>CPN</th>
+                            <th>ARN</th>
+                            <th>Type</th>
+                            <th>NC Category</th>
+                            <th>Clause</th>
+                            <th>Status</th>
+                            <th>Target Closure</th>
+                            <th>Created On</th>
+                            <th style="width: 140px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for record in records %}
+                        <tr>
+                            <td>{% if record.client_name %}{{ record.client_name }}{% elif record.b004_plan %}{{ record.b004_plan.company_name|default:"-" }}{% else %}-{% endif %}</td>
+                            <td>{% if record.cpn %}{{ record.cpn }}{% elif record.b004_plan %}{{ record.b004_plan.cpn|default:"-" }}{% else %}-{% endif %}</td>
+                            <td>{% if record.arn %}{{ record.arn }}{% elif record.b004_plan %}{{ record.b004_plan.arn|default:"-" }}{% else %}-{% endif %}</td>
+                            <td><span class="b021-badge {% if record.finding_type == 'NC' %}b021-badge-nc{% elif record.finding_type == 'OBS' %}b021-badge-obs{% else %}b021-badge-aoc{% endif %}">{{ record.finding_type|default:"AOC" }}</span></td>
+                            <td>{{ record.nc_category|default:"-" }}</td>
+                            <td>{{ record.clause_reference|default:"-" }}</td>
+                            <td>{{ record.closure_status|default:"Open" }}</td>
+                            <td>{{ record.target_closure_date|date:"d-m-Y"|default:"-" }}</td>
+                            <td>{{ record.created_at|date:"d-m-Y H:i"|default:"-" }}</td>
+                            <td>
+                                <div class="b021-actions">
+                                    <a href="{% url 'b021_view' record.id %}" class="b021-action" aria-label="View"><i class="ri-eye-line" aria-hidden="true"></i></a>
+                                    <a href="{% url 'b021_edit' record.id %}" class="b021-action" aria-label="Edit"><i class="ri-pencil-line" aria-hidden="true"></i></a>
+                                    <form method="POST" action="{% url 'b021_delete' record.id %}" class="b021-delete-form" data-b021-delete-form>
+                                        {% csrf_token %}
+                                        <button type="submit" class="b021-action b021-action-delete" aria-label="Delete"><i class="ri-delete-bin-line" aria-hidden="true"></i></button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="10" class="text-center">No B021 AOC/NC records found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if b021_save_message %}
+<div class="b021-popup is-visible" data-b021-popup>
+    <div class="b021-popup-box" role="dialog" aria-modal="true">
+        <h6 class="b021-popup-title">Saved</h6>
+        <p class="b021-popup-message">{{ b021_save_message }}</p>
+        <button type="button" class="b021-popup-btn" data-b021-popup-close>OK</button>
+    </div>
+</div>
+{% endif %}
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const popup = document.querySelector('[data-b021-popup]');
+        if (popup) {
+            const closePopup = () => popup.classList.remove('is-visible');
+            const closeButton = popup.querySelector('[data-b021-popup-close]');
+            if (closeButton) closeButton.addEventListener('click', closePopup);
+            popup.addEventListener('click', (event) => { if (event.target === popup) closePopup(); });
+            window.setTimeout(closePopup, 3000);
+        }
+
+        document.querySelectorAll('[data-b021-delete-form]').forEach(function(form) {
+            form.addEventListener('submit', function(event) {
+                if (!window.confirm('Delete this B021 record?')) {
+                    event.preventDefault();
+                }
+            });
+        });
+    });
+</script>
+{% endblock %}

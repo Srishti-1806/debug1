@@ -1,0 +1,882 @@
+<!-- ===== AIMS SECTION ===== -->
+<div id="aims-section" class="container my-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+     <h4 class="mb-4">B072-AI ISO 42001 Questionnaire</h4>
+
+    <!-- Filled By Text Display (hidden by default) -->
+    <!-- <div id="filled-by-wrapper">
+  <div id="filled-by-pims-content" style="display:none;">
+    <span class="fw-bold"><strong>Filled By:</strong></span>
+    <span id="filled-pims-by-value">lead_36</span>
+  </div>
+</div> -->
+  </div>
+   <div class="mb-4">
+  <label for="aims_organizationType" class="font-weight-bold mb-2">TYPE OF ORGANIZATION (AIMS SPECIFIC)</label>
+  <p class="mb-2">Please mark which type your organization is:</p>
+  <select class="form-control form-control-sm w-50" id="aims_organizationType" name="aims_organizationType">
+    <option value="">-- Select --</option>
+    <option value="AI producer">AI producer</option>
+    <option value="AI provider">AI provider</option>
+    <option value="AI user">AI user</option>
+    <option value="AI with multiple roles">AI with multiple roles</option>
+  </select>
+</div>
+  <h7 class="mb-3">DETAILS OF THE ORGANIZATION (PIMS)</h4>
+    
+  <table class="table table-bordered" id="aims-table">
+  <thead class="thead-light">
+    <tr>
+      <th style="width: 30%">REQUIRED DETAILS</th>
+      <th style="width: 35%">MAIN SITE</th>
+      <th style="width: 35%">OTHER SITES</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Number of effective employees in AI</strong></td>
+      <td>
+        <select class="form-control aims-main-site-select js-site-select" multiple data-row="aims_row1" data-module="aims" data-live-search="true" style="width: 100%"></select>
+        <div class="aims-main-site-inputs-aims_row1 mt-2"></div>
+      </td>
+      <td>
+        <select class="form-control aims-other-site-select js-site-select" multiple data-row="aims_row1" data-module="aims" data-live-search="true" style="width: 100%"></select>
+        <div class="aims-other-site-inputs-aims_row1 mt-2"></div>
+      </td>
+    </tr>
+    <tr>
+      <td><strong>Number of AI system(s) within an AIMS scope</strong></td>
+      <td>
+        <select class="form-control aims-main-site-select js-site-select" multiple data-row="aims_row2" data-module="aims" data-live-search="true" style="width: 100%"></select>
+        <div class="aims-main-site-inputs-aims_row2 mt-2"></div>
+      </td>
+      <td>
+        <select class="form-control aims-other-site-select js-site-select" multiple data-row="aims_row2" data-module="aims" data-live-search="true" style="width: 100%"></select>
+        <div class="aims-other-site-inputs-aims_row2 mt-2"></div>
+      </td>
+    </tr>
+    <tr>
+      <td><strong>Number of regulatory framework(s) within an AIMS scope</strong></td>
+      <td>
+        <select class="form-control aims-main-site-select js-site-select" multiple data-row="aims_row3" data-module="aims" data-live-search="true" style="width: 100%"></select>
+        <div class="aims-main-site-inputs-aims_row3 mt-2"></div>
+      </td>
+      <td>
+        <select class="form-control aims-other-site-select js-site-select" multiple data-row="aims_row3" data-module="aims" data-live-search="true" style="width: 100%"></select>
+        <div class="aims-other-site-inputs-aims_row3 mt-2"></div>
+      </td>
+    </tr>
+    <tr>
+      <td><strong>Number of high risks or sensitive purpose AI system(s) within AIMS scope</strong></td>
+      <td>
+        <select class="form-control aims-main-site-select js-site-select" multiple data-row="aims_row4" data-module="aims" data-live-search="true" style="width: 100%"></select>
+        <div class="aims-main-site-inputs-aims_row4 mt-2"></div>
+      </td>
+      <td>
+        <select class="form-control aims-other-site-select js-site-select" multiple data-row="aims_row4" data-module="aims" data-live-search="true" style="width: 100%"></select>
+        <div class="aims-other-site-inputs-aims_row4 mt-2"></div>
+      </td>
+    </tr>
+    <tr>
+      <td><strong>Number of third-party agreement(s) within AIMS scope</strong></td>
+      <td>
+        <select class="form-control aims-main-site-select js-site-select" multiple data-row="aims_row5" data-module="aims" data-live-search="true" style="width: 100%"></select>
+        <div class="aims-main-site-inputs-aims_row5 mt-2"></div>
+      </td>
+      <td>
+        <select class="form-control aims-other-site-select js-site-select" multiple data-row="aims_row5" data-module="aims" data-live-search="true" style="width: 100%"></select>
+        <div class="aims-other-site-inputs-aims_row5 mt-2"></div>
+      </td>
+    </tr>
+    <tr>
+      <td><strong>Number of control(s) as documented in the statement of applicability (SoA) of an AIMS beyond ISO/IEC 42001:2023</strong></td>
+      <td>
+        <select class="form-control aims-main-site-select js-site-select" multiple data-row="aims_row6" data-module="aims" data-live-search="true" style="width: 100%"></select>
+        <div class="aims-main-site-inputs-aims_row6 mt-2"></div>
+      </td>
+      <td>
+        <select class="form-control aims-other-site-select js-site-select" multiple data-row="aims_row6" data-module="aims" data-live-search="true" style="width: 100%"></select>
+        <div class="aims-other-site-inputs-aims_row6 mt-2"></div>
+      </td>
+    </tr>
+  </tbody>
+</table>
+
+
+
+<h4 class="mb-4">STAGE OF THE IMPLEMENTATION OF AIMS</h4>
+<table class="table-responsive-md table-bordered" id="aims-implementation-table">
+  <thead class="thead-light">
+    <tr>
+      <th style="width: 5%">S.No.</th>
+      <th style="width: 70%">PLEASE MENTION YOUR PROGRESS RELATING THE FOLLOWING</th>
+      <th style="width: 25%">Completed (Y/N) (If no, please mention Planned date)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <!-- JS will populate rows -->
+  </tbody>
+</table>
+
+<!-- Additional row with different columns -->
+<table class="table-responsive-md table-bordered mt-5" id="aims-doc-table">
+  <thead class="thead-light">
+    <tr>
+      <th style="width: 5%">S.No.</th>
+      <th style="width: 45%">AIMS Documentation & Implementation</th>
+      <th style="width: 25%">Prepared & Implemented / Audited</th>
+      <th style="width: 25%">If not Audited, how long has your AIMS been implemented?</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>6.</td>
+      <td>AIMS Documentation & Implementation</td>
+      <td>
+        <select class="form-control form-control-sm doc-status-select" id="aims_doc_status">
+          <option value="">-- Select --</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+        </select>
+      </td>
+      <td>
+        <input
+          type="date"
+          class="form-control form-control-sm"
+          id="aims_doc_date"
+          name="aims_doc_date"
+        />
+      </td>
+    </tr>
+  </tbody>
+</table>
+<div class="container my-5">
+  <h4 class="mb-4">FACTORS RELATED TO BUSINESS AND ORGANIZATION (OTHER THAN AI SYSTEMS)</h4>
+  <table class="table table-bordered">
+    <thead class="thead-light">
+      <tr>
+        <th style="width: 35%">Category</th>
+        <th style="width: 55%">Select</th>
+        <th style="width: 10%">Grade</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Business Rows (AIMS) -->
+      <tr>
+        <td>Type(s) of business and regulatory frameworks</td>
+        <td>
+          <select class="form-control form-control-sm aims-risk-select" data-target="aims_business1">
+            <option value="">-- Select --</option>
+            <option value="1">Organization works in non-critical business sectors and nonregulated sectors [1]</option>
+            <option value="2">Organization works in regulated business sectors [2]</option>
+            <option value="3">Organization works in critical or highly regulated business sectors [3]</option>
+          </select>
+        </td>
+        <td><input type="text" readonly class="form-control form-control-sm always-readonly" id="aims_business1" /></td>
+      </tr>
+
+      <tr>
+        <td>Number of controls implemented beyond ISO/IEC 42001:2023, Annex A, Table A.1</td>
+        <td>
+          <select class="form-control form-control-sm aims-risk-select" data-target="aims_business2">
+            <option value="">-- Select --</option>
+            <option value="1">Fewer controls [1]</option>
+            <option value="2">All controls [2]</option>
+            <option value="3">Additional controls [3]</option>
+          </select>
+        </td>
+        <td><input type="text" readonly class="form-control form-control-sm always-readonly" id="aims_business2" /></td>
+      </tr>
+
+      
+
+      <!-- IT Header -->
+      <tr class="thead-light">
+        <th colspan="3" class="text-center">FACTORS RELATED TO AI SYSTEMS</th>
+      </tr>
+
+      <!-- IT Rows (AIMS) -->
+      <tr>
+        <td>System complexity (number of AI systems within an AIMS scope)</td>
+        <td>
+          <select class="form-control form-control-sm aims-risk-select" data-target="aims_it1">
+            <option value="">-- Select --</option>
+            <option value="1">Relative to the size of the organization, there are a small number of AI systems in scope [1]</option>
+            <option value="2">Relative to the size of the organization, there are a medium number of AI systems in scope [2]</option>
+            <option value="3">Relative to the size of the organization, there are a large number of AI systems in scope [3]</option>
+          </select>
+        </td>
+        <td><input type="text" readonly class="form-control form-control-sm always-readonly" id="aims_it1" /></td>
+      </tr>
+
+      <tr>
+        <td>Whether any systems in use are sensitive/used for high-risk purposes
+(Number of high-risk or sensitive purposes (e.g. health; safety critical; affecting personal rights; etc.) AI system(s) within AIMS scope)
+</td>
+        <td>
+          <select class="form-control form-control-sm aims-risk-select" data-target="aims_it2">
+            <option value="">-- Select --</option>
+            <option value="1">NA [1]</option>
+            <option value="2">Organization uses no systems for sensitive or high-risk purposes [2]</option>
+            <option value="3">Organization uses one or more systems for high-risk purposes [3]</option>
+          </select>
+        </td>
+        <td><input type="text" readonly class="form-control form-control-sm always-readonly" id="aims_it2" /></td>
+      </tr>
+
+      <tr>
+        <td>Dependency on outsourcing and suppliers
+(number of third-party agreement(s))
+</td>
+        <td>
+          <select class="form-control form-control-sm aims-risk-select" data-target="aims_it3">
+            <option value="">-- Select --</option>
+            <option value="1">Little or no dependency on outsourcing or suppliers [1]</option>
+            <option value="2">Some dependency on outsourcing or suppliers, related to some, but not all, important business activities [2]</option>
+            <option value="3">High dependency on outsourcing or suppliers and large impact on important business activities [3]</option>
+          </select>
+        </td>
+        <td><input type="text" readonly class="form-control form-control-sm always-readonly" id="aims_it3" /></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+
+
+
+  <div class="container text-end my-4">
+  <button type="button" class="btn btn-danger" data-toggle="modal" data-target="#aimsAuditModal">
+  <i class="fas fa-lock mr-1"></i>Save AIMS
+</button>
+
+
+</div>
+</div>
+
+
+
+
+
+ 
+
+
+
+
+
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.aims-risk-select').forEach(function(select) {
+    select.addEventListener('change', function () {
+      var target = this.dataset.target;
+      document.getElementById(target).value = this.value;
+    });
+  });
+});
+</script>
+<script>
+    const aimsimplementationStages = [
+        "Does your organization meet the requirements of ISO/IEC 42001",
+        "Have you identified relevant stakeholders and their expectations regarding AI systems?",
+        "Have you identified risks and opportunities related to AI systems?",
+        "Are processes defined for AI system design, development, and deployment?",
+        "Statement of Applicability (Please attach a copy)"
+    ];
+
+    $(document).ready(function () {
+        const tbody = $("#aims-implementation-table tbody");
+        
+
+        // Clear any existing content to prevent duplicates
+        tbody.empty(); 
+
+        aimsimplementationStages.forEach((desc, index) => {
+            const sno = index + 1;
+            const rowId = `row${sno}`;
+            const isStatementRow = index === aimsimplementationStages.length - 1;
+
+            let rowHtml = '';
+
+            if (isStatementRow) {
+                rowHtml = `
+                    <tr id="${rowId}">
+                        <td>${sno}.</td>
+                        <td>${desc}</td>
+                        <td class="input-cell" data-row="${rowId}">
+                            <div class="completion-date mt-2">
+                                <label>Completion Date</label>
+                                <input
+                                    type="date"
+                                    class="form-control form-control-sm date-input"
+                                    name="${rowId}_completion_date"
+                                    placeholder="Enter completion date"
+                                    data-input-for="${rowId}"
+                                />
+                            </div>
+                            <div class="upload-file mt-2">
+                                <label>Upload File</label>
+                                <input
+                                    type="file"
+                                    accept=".pdf,.doc,.docx,.xls,.xlsx,.csv,.txt,.zip,.rar,.ppt,.pptx"
+                                    class="form-control form-control-sm file-input"
+                                    name="${rowId}_upload_file"
+                                    data-input-for="${rowId}"
+                                />
+                                <div class="file-preview-container d-none"></div>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                rowHtml = `
+                    <tr id="${rowId}">
+                        <td>${sno}.</td>
+                        <td>${desc}</td>
+                        <td class="input-cell" data-row="${rowId}">
+                            <select class="form-control form-control-sm status-select" data-row="${rowId}">
+                                <option value="">-- Select --</option>
+                                <option value="Yes">Yes</option>
+                                <option value="No">No</option>
+                            </select>
+                            <div class="completion-date mt-2" style="display: none;">
+                                <label>Completion Date</label>
+                                <input
+                                    type="date"
+                                    class="form-control form-control-sm date-input"
+                                    name="${rowId}_completion_date"
+                                    placeholder="Enter completion date"
+                                    data-input-for="${rowId}"
+                                />
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }
+
+            tbody.append(rowHtml);
+        });
+        
+        // Show/hide logic for date input on change
+        $(document).on("change", ".status-select", function () {
+            const rowId = $(this).data("row");
+            const selected = $(this).val();
+            
+            const dateContainer = $(`#${rowId} .completion-date`);
+            const dateInput = $(`#${rowId} .date-input`);
+            
+            if (selected === "No") {
+                dateContainer.show();
+            } else {
+                dateContainer.hide();
+                dateInput.val(""); // Reset the date value to an empty string
+            }
+        });
+    });
+</script>
+
+
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    // --- MAIN SITE OPTIONS (header-data) ---
+    const aimsHeaderRaw = document.getElementById("header-data");
+    if (!aimsHeaderRaw) return;
+
+    let aimsHeaderData;
+    try {
+      aimsHeaderData = JSON.parse(aimsHeaderRaw.textContent);
+    } catch (err) {
+      console.error("Error parsing AIMS header data:", err);
+      return;
+    }
+
+    const aimsQuestions = aimsHeaderData?.Questions || {};
+    const aimsAnswers = aimsHeaderData?.Answers || {};
+    let aimsMainSites = [];
+
+    for (let key in aimsAnswers) {
+      const labels = aimsQuestions[key];
+      if (Array.isArray(labels) && labels.some(l => String(l).toLowerCase().includes("main site"))) {
+        if (Array.isArray(aimsAnswers[key])) {
+          aimsMainSites = aimsAnswers[key];
+          break;
+        }
+      }
+    }
+
+    const mainOptionsHTML = aimsMainSites.map(site => {
+      const clean = site.replace(/\*/g, "").trim();
+      return `<option value="${clean}">${clean}</option>`;
+    }).join("");
+
+    document.querySelectorAll(".aims-main-site-select").forEach(select => {
+      select.innerHTML = mainOptionsHTML;
+    });
+
+    // --- OTHER SITE OPTIONS (appendix1-data) ---
+    const aimsAppendixRaw = document.getElementById("appendix1-data");
+    if (!aimsAppendixRaw) return;
+
+    let aimsAppendixData;
+    try {
+      aimsAppendixData = JSON.parse(aimsAppendixRaw.textContent);
+    } catch (err) {
+      console.error("Error parsing AIMS appendix data:", err);
+      return;
+    }
+
+    const appendixQuestions = aimsAppendixData?.Questions || {};
+    const appendixAnswers = aimsAppendixData?.Answers || {};
+    const groups = [];
+
+    for (let key in appendixQuestions) {
+      const questionArray = appendixQuestions[key];
+      if (!Array.isArray(questionArray) || !questionArray.length) continue;
+
+      let label = questionArray[0]?.trim();
+      if (label === "Site Name") label = "Multiple Site Location";
+
+      const rows = appendixAnswers[key];
+      if (!Array.isArray(rows)) continue;
+
+      const options = rows
+        .filter(r => Array.isArray(r) && r.length)
+        .map(r => r[0].replace(/\*/g, "").trim());
+
+      if (options.length) groups.push({ label, options });
+    }
+
+    let groupedOptionsHTML = "";
+    groups.forEach(group => {
+      groupedOptionsHTML += `<optgroup label="${group.label}">`;
+      groupedOptionsHTML += group.options.map(site => `<option value="${site}">${site}</option>`).join("");
+      groupedOptionsHTML += `</optgroup>`;
+    });
+
+    document.querySelectorAll(".aims-other-site-select").forEach(select => {
+      if ($(select).hasClass("select2-hidden-accessible")) {
+        $(select).select2("destroy");
+      }
+      select.innerHTML = groupedOptionsHTML;
+      $(select).select2({ placeholder: "Select site(s)", width: 'resolve' });
+    });
+  });
+
+// Function from your script
+function renderAIMSiteInputs(container, selectedSites, inputNamePrefix, modulePrefix) {
+  const existingInputs = container.querySelectorAll('input[data-site]');
+  const existingSiteKeys = new Set([...existingInputs].map(i => i.dataset.site));
+
+  // The selectedSiteKeys variable in your script is also incorrect
+  // Correct it to match the new key format
+  const selectedSiteKeys = new Set(selectedSites.map(site => {
+      const cleanSite = site.replace(/\s+/g, '_');
+      return `${modulePrefix}_${inputNamePrefix}_${cleanSite}`; 
+  }));
+
+  existingInputs.forEach(input => {
+    if (!selectedSiteKeys.has(input.dataset.site)) {
+      input.closest('.form-group').remove();
+    }
+  });
+
+  selectedSites.forEach(site => {
+    const cleanSite = site.replace(/\s+/g, '_');
+    
+    // 💥 THIS IS THE KEY CHANGE 💥
+    // The key that is actually created and put on the element.
+    const siteKey = `${modulePrefix}_${inputNamePrefix}_${cleanSite}`; 
+    
+    const id = `${modulePrefix}_${inputNamePrefix}-${cleanSite}`;
+
+    if (!existingSiteKeys.has(siteKey)) {
+      container.insertAdjacentHTML('beforeend', `
+        <div class="form-group mb-2">
+          <label for="${id}" class="form-label small font-weight-bold">${site}</label>
+          <input type="text" class="form-control form-control-sm"
+            name="${modulePrefix}_${inputNamePrefix}[${cleanSite}]" id="${id}"
+            data-site="${siteKey}" placeholder="Enter details for ${site}" />
+        </div>
+      `);
+    }
+  });
+}
+  $(document).ready(function () {
+    $('.js-site-select').select2({ placeholder: "Select site(s)", width: 'resolve' });
+
+    $('.aims-main-site-select, .aims-other-site-select').on('change', function () {
+      const isMain = $(this).hasClass('aims-main-site-select');
+      const row = $(this).data('row');
+      const modulePrefix = $(this).data('module') || 'aims';
+      const selectedSites = $(this).val() || [];
+
+      const containerSelector = isMain
+        ? `.aims-main-site-inputs-${row}`
+        : `.aims-other-site-inputs-${row}`;
+      const container = document.querySelector(containerSelector);
+      const prefix = `${row}_${isMain ? 'main' : 'other'}`;
+
+      if (container) {
+        renderAIMSiteInputs(container, selectedSites, prefix, modulePrefix);
+      }
+    });
+  });
+</script>
+
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const aimsBtn = document.querySelector('[data-target="#aimsAuditModal"]');
+
+        aimsBtn.addEventListener("click", function () {
+            const result = { questions: {}, answers: {} };
+            const modulePrefix = "aims";
+            const formData = new FormData();
+
+            // 1. TYPE OF ORGANIZATION
+            result.questions.organizationType = "Type of Organization (AIMS)";
+            result.answers.organizationType = document.getElementById("aims_organizationType").value || "";
+
+            // 2. Table Data (Main/Other Sites)
+            document.querySelectorAll("#aims-table tbody tr").forEach((row, index) => {
+                const label = row.cells[0].innerText.trim();
+                const mainSelect = row.querySelector("select.aims-main-site-select");
+                const otherSelect = row.querySelector("select.aims-other-site-select");
+
+                result.questions[label] = { mainSites: [], otherSites: [] };
+                result.answers[label] = { mainSites: {}, otherSites: {} };
+
+                const mainRowId = mainSelect?.dataset.row;
+                const mainInputDiv = row.querySelector(`div.aims-main-site-inputs-${mainRowId}`);
+                const mainSelected = mainSelect ? Array.from(mainSelect.selectedOptions).map(o => o.value) : [];
+
+                result.questions[label].mainSites = mainSelected;
+                mainSelected.forEach(site => {
+                    const cleanSite = site.replace(/\s+/g, '_');
+                    const key = `${modulePrefix}_${mainRowId}_main_${cleanSite}`;
+                    const input = mainInputDiv?.querySelector(`input[data-site="${key}"]`);
+                    result.answers[label].mainSites[site] = input?.value || "";
+                });
+
+                const otherRowId = otherSelect?.dataset.row;
+                const otherInputDiv = row.querySelector(`div.aims-other-site-inputs-${otherRowId}`);
+                const otherSelected = otherSelect ? Array.from(otherSelect.selectedOptions).map(o => o.value) : [];
+
+                result.questions[label].otherSites = otherSelected;
+                otherSelected.forEach(site => {
+                    const cleanSite = site.replace(/\s+/g, '_');
+                    const key = `${modulePrefix}_${otherRowId}_other_${cleanSite}`;
+                    const input = otherInputDiv?.querySelector(`input[data-site="${key}"]`);
+                    result.answers[label].otherSites[site] = input?.value || "";
+                });
+            });
+
+            // 3. STAGE OF IMPLEMENTATION TABLE
+            const aimsStages = [
+                "Does your organization meet the requirements of ISO/IEC 42001",
+                "Have you identified relevant stakeholders and their expectations regarding AI systems?",
+                "Have you identified risks and opportunities related to AI systems?",
+                "Are processes defined for AI system design, development, and deployment?",
+                "Statement of Applicability (Please attach a copy)"
+            ];
+            
+            // Iterate over the rows of the implementation table
+            document.querySelectorAll("#aims-implementation-table tbody tr").forEach((row, idx) => {
+                const stageDesc = row.cells[1].innerText.trim();
+                const stageNumber = idx + 1;
+                const stageKey = `Stage ${stageNumber}`;
+
+                let completedVal = "";
+                let dateVal = null;
+                let fileName = null;
+                
+                // Get the value from the Yes/No select for rows 1-4 and 6
+                if (stageNumber <= 4 || stageNumber === 6) {
+                    const select = row.querySelector(".status-select");
+                    completedVal = select?.value || "";
+                    const dateInput = row.querySelector("input[type='date']");
+                    dateVal = dateInput?.value || null;
+                }
+                
+                // Special case for row 5 (Statement of Applicability)
+                if (stageNumber === 5) {
+                    const dateInput = row.querySelector("input[type='date']");
+                    dateVal = dateInput?.value || null;
+                    completedVal = "Yes"; // Assuming Yes if there's a file/date, you can adjust this if needed
+                    
+                    const fileInput = row.querySelector("input[type='file']");
+                    const existingFileLink = row.querySelector(".file-preview-link");
+                    
+                    if (fileInput?.files?.length > 0) {
+                        const file = fileInput.files[0];
+                        if (!file.type.startsWith("image/")) {
+                            fileName = file.name;
+                            formData.append(fileInput.name, file);
+                        }
+                    } else if (existingFileLink) {
+                        fileName = existingFileLink.textContent.trim();
+                    }
+                }
+                
+                result.questions[stageKey] = stageDesc;
+                result.answers[stageKey] = {
+                    completed: completedVal,
+                    date: dateVal,
+                    fileAttached: fileName
+                };
+            });
+
+            // Handle the custom 6th row manually if you're not using the loop for it
+            const row6Select = document.querySelector('#row6 .status-select');
+            const row6DateInput = document.querySelector('#row6 input[type="date"]');
+            if(row6Select) {
+                 result.questions["Stage 6"] = "Additional Implementation Detail (Custom row)";
+                 result.answers["Stage 6"] = {
+                    completed: row6Select.value,
+                    date: row6DateInput?.value || null,
+                    fileAttached: null
+                 };
+            }
+
+            // 4. AIMS DOC TABLE
+            result.questions.documentation = "AIMS Documentation & Implementation";
+            result.answers.documentation = {
+                status: document.getElementById("aims_doc_status").value || "",
+                date: document.getElementById("aims_doc_date").value || ""
+            };
+
+            // 5. BUSINESS AND IT RISK FACTORS
+            result.questions.businessAndIT = {};
+            result.answers.businessAndIT = {};
+            document.querySelectorAll(".aims-risk-select").forEach(select => {
+                const id = select.dataset.target;
+                const label = select.closest("tr").cells[0].innerText.trim();
+                result.questions.businessAndIT[id] = label;
+                result.answers.businessAndIT[id] = select.value || "";
+            });
+
+            // Append main JSON data to FormData
+            const aimsData = {
+                lead_id: document.getElementById("lead_id")?.value || null,
+                id:b001c_id || null,
+                AIMS: {
+                    Questions: result.questions,
+                    Answers: result.answers
+                }
+            };
+            formData.append("data", JSON.stringify(aimsData));
+
+            // Submit via AJAX
+            $.ajax({
+                url: url, // Replace with your backend URL
+                type: "POST",
+                data: formData,
+                processData: false,
+                contentType: false,
+                headers: headers,
+                success: function (response) {
+                    alert("AIMS section locked and saved.");
+                },
+                error: function (xhr, status, error) {
+                    console.error("❌ AIMS save failed", error);
+                    alert("Failed to save AIMS data.");
+                }
+            });
+        });
+    });
+</script>
+ 
+{% if b001_data.AIMS %}
+  {{ b001_data.AIMS|json_script:"aims-data" }}
+{% elif b001c_data.AIMS %}
+  {{ b001c_data.AIMS|json_script:"aims-data" }}
+{% else %}
+  <script id="aims-data" type="application/json">{}</script>
+{% endif %}
+
+
+<script>
+    const aimsData = JSON.parse(document.getElementById("aims-data")?.textContent || "{}");
+
+    function populateAIMSForm(data) {
+        // STEP 1: Organization Type
+        const orgTypeInput = document.getElementById("aims_organizationType");
+        if (orgTypeInput && data.answers.organizationType) {
+            orgTypeInput.value = data.answers.organizationType;
+        } else {
+            console.warn("⚠️ Organization Type input not found or data missing.");
+        }
+
+        // STEP 2: Main/Other Sites Table - REVISED
+
+        document.querySelectorAll("#aims-table tbody tr").forEach((row, rowIndex) => {
+            const label = row.cells[0]?.innerText.trim();
+            const questionAnswer = data.answers[label];
+            const questionSites = data.questions[label];
+
+            if (!questionAnswer || !questionSites) {
+                console.warn(`⚠️ Skipping row "${label}" - data missing`);
+                return;
+            }
+
+            const handleSitePopulation = (select, inputDiv, siteData, answerData, isMain) => {
+                const rowId = select?.dataset.row;
+                const modulePrefix = select?.dataset.module || 'aims';
+                const prefix = `${rowId}_${isMain ? 'main' : 'other'}`;
+
+                renderAIMSiteInputs(inputDiv, siteData, prefix, modulePrefix);
+                $(select).val(siteData).trigger("change");
+
+                setTimeout(() => {
+                    siteData.forEach(site => {
+                        const cleanSite = site.replace(/\s+/g, '_');
+                        const key = `${modulePrefix}_${prefix}_${cleanSite}`; 
+
+                        const input = inputDiv.querySelector(`input[data-site="${key}"]`);
+                        if (input) {
+                            const value = answerData?.[site] || "";
+                            input.value = value;
+                        } else {
+                            console.warn(`❌ Input not found for key: ${key}`);
+                        }
+                    });
+                }, 50);
+            };
+
+            const mainSelect = row.querySelector("select.aims-main-site-select");
+            const mainInputDiv = row.querySelector(`div.aims-main-site-inputs-${mainSelect?.dataset.row}`);
+            if (mainSelect && questionSites.mainSites?.length) {
+                handleSitePopulation(mainSelect, mainInputDiv, questionSites.mainSites, questionAnswer.mainSites, true);
+            }
+
+            const otherSelect = row.querySelector("select.aims-other-site-select");
+            const otherInputDiv = row.querySelector(`div.aims-other-site-inputs-${otherSelect?.dataset.row}`);
+            if (otherSelect && questionSites.otherSites?.length) {
+                handleSitePopulation(otherSelect, otherInputDiv, questionSites.otherSites, questionAnswer.otherSites, false);
+            }
+        });
+
+        // STEP 3: Stage of Implementation Table
+
+        for (let i = 1; i <= 5; i++) {
+            const stageKey = `Stage ${i}`;
+            const rowKey = `row${i}`;
+            const stageAnswer = data.answers[stageKey] || {};
+            const completedVal = stageAnswer.completed || "";
+            const dateVal = stageAnswer.date || "";
+            const fileName = stageAnswer.fileAttached || null;
+            
+
+            // Find the table row by its ID
+            const row = document.getElementById(rowKey);
+            if (!row) {
+                console.warn(`⚠️ Row with ID '${rowKey}' not found. Skipping.`);
+                continue;
+            }
+
+            // Find the input cell within that row
+            const rowContainer = row.querySelector(".input-cell");
+            if (!rowContainer) {
+                console.warn(`⚠️ Input cell not found for row '${rowKey}'. Skipping.`);
+                continue;
+            }
+            
+            // Handle Yes/No dropdown for rows 1-4 and 6
+            if (i <= 4) {
+                const selectEl = rowContainer.querySelector(".status-select");
+                if (selectEl) {
+                    
+                    // 💥 FIX: Validate the value before setting it 💥
+                    const sanitizedVal = ["Yes", "No"].includes(completedVal) ? completedVal : "";
+                    selectEl.value = sanitizedVal;
+                    
+                    const dateContainer = rowContainer.querySelector(".completion-date");
+                    if (sanitizedVal === "No" && dateContainer) {
+                        dateContainer.style.display = "block";
+                    } else if (dateContainer) {
+                        dateContainer.style.display = "none";
+                    }
+                } else {
+                    console.warn(`    - Select element not found for ${rowKey}.`);
+                }
+            }
+            
+            // Populate the date input if it exists and has a value
+            const dateInput = rowContainer.querySelector(`.date-input[data-input-for="${rowKey}"]`);
+            if (dateInput && dateVal) {
+                dateInput.value = dateVal;
+            } else if (dateInput) {
+                dateInput.value = ""; // Clear if no date provided
+            }
+
+            // Handle the file upload for the 5th row
+            if (i === 5 && fileName) {
+                const fileContainer = rowContainer.querySelector(".file-preview-container");
+                const fileInput = rowContainer.querySelector(".file-input");
+
+                if (fileContainer && fileInput) {
+                    $(fileInput).hide();
+                    $(fileContainer).removeClass("d-none").addClass("d-block").html(`
+                        <a href="/media/${fileName}" target="_blank" class="file-preview-link">
+                            ${fileName.split('/').pop()}
+                        </a>
+                        <p class="text-muted small mb-0">File attached</p>
+                    `);
+                } else {
+                    console.warn(`    - File container or input not found for ${rowKey}.`);
+                }
+            }
+        }
+
+        // STEP 4: AIMS Documentation
+        const docStatus = data.answers.documentation?.status || "";
+        const docDate = data.answers.documentation?.date || "";
+        const docStatusInput = document.getElementById("aims_doc_status");
+        const docDateInput = document.getElementById("aims_doc_date");
+
+        if (docStatusInput) {
+            docStatusInput.value = docStatus;
+        }
+        if (docDateInput) {
+            docDateInput.value = docDate;
+        }
+
+        // STEP 5: Business & IT Risk Factors
+        if (data.answers.businessAndIT) {
+            Object.entries(data.answers.businessAndIT).forEach(([key, val]) => {
+                const select = document.querySelector(`select.aims-risk-select[data-target="${key}"]`);
+               if (select) {
+    select.value = String(val);   // number ko string bana do
+    // readonly textbox update bhi ho jaye
+    document.getElementById(select.dataset.target).value = String(val);
+
+    // agar koi plugin ya onchange logic ho toh trigger bhi kar do
+    setTimeout(() => {
+        $(select).trigger('change');
+    }, 50);
+}
+else {
+                    console.warn(`❌ Risk factor select not found for key: ${key}`);
+                }
+            });
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        if (typeof aimsData !== "undefined" && aimsData?.Questions && aimsData?.Answers) {
+            // Use a slight delay to ensure rendering is complete
+            setTimeout(() => {
+                 populateAIMSForm({
+                    questions: aimsData.Questions,
+                    answers: aimsData.Answers
+                });
+            }, 100);
+        } else {
+            console.warn("⚠️ No AIMS data found to populate.");
+        }
+    });
+</script>
+
+

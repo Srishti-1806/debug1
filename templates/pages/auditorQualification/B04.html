@@ -1,0 +1,2320 @@
+{% extends '../Common/Assets/base.html' %}
+{% load static %}
+{% block title %}{{ page_title|default:"B004 Audit Plan" }}{% endblock %}
+{% block content %}
+
+<style>
+	.b004-page { background: #f5f7fb; min-height: calc(100vh - 80px); }
+	.b004-header {
+		position: relative;
+		overflow: hidden;
+		min-height: 164px;
+		padding: 1.55rem 1.9rem !important;
+		border: 1px solid rgba(255, 255, 255, .16);
+		border-radius: 13px;
+		background:
+			radial-gradient(circle at 82% 32%, rgba(69, 142, 255, .5), transparent 22%),
+			linear-gradient(120deg, #092b8e 0%, #064dcc 52%, #092983 100%);
+		box-shadow: 0 12px 30px rgba(5, 53, 153, .18);
+		color: #fff;
+	}
+	.b004-header::before {
+		position: absolute;
+		inset: 0;
+		background:
+			repeating-linear-gradient(165deg, transparent 0 16px, rgba(255,255,255,.025) 17px 18px),
+			radial-gradient(circle at 75% 50%, transparent 0 92px, rgba(255,255,255,.08) 93px 94px, transparent 95px);
+		content: "";
+		pointer-events: none;
+	}
+	.b004-header-content { position: relative; z-index: 2; }
+	.b004-header-badge { display: inline-flex; margin-bottom: .7rem; padding: .35rem .65rem; border-radius: 5px; background: linear-gradient(135deg, #367cff, #1460e9); box-shadow: 0 5px 12px rgba(0,0,0,.16); color: #fff; font-size: .7rem; font-weight: 800; letter-spacing: .04em; }
+	.b004-header-title { margin: 0 0 .35rem; color: #fff; font-size: 2rem; font-weight: 800; letter-spacing: -.02em; }
+	.b004-header-description { margin: 0; color: rgba(255,255,255,.86); font-size: .82rem; }
+	.b004-header-illustration { position: absolute; z-index: 1; right: 17%; bottom: -18px; width: 150px; height: 155px; opacity: .95; }
+	.b004-header-illustration::before { position: absolute; inset: 20px 30px 0; border: 2px solid rgba(255,255,255,.42); border-radius: 14px 14px 8px 8px; background: linear-gradient(180deg, rgba(224,239,255,.95), rgba(118,174,255,.82)); box-shadow: 0 16px 35px rgba(0,0,0,.18); content: ""; }
+	.b004-header-illustration::after { position: absolute; top: 8px; left: 57px; width: 38px; height: 20px; border: 2px solid rgba(255,255,255,.55); border-radius: 8px 8px 4px 4px; background: #2d67cc; content: ""; }
+	.b004-hero-checks { position: absolute; z-index: 2; top: 50px; left: 48px; color: #1457cc; font-size: 1.15rem; font-weight: 900; line-height: 1.55; }
+	.b004-view-plans { position: relative; z-index: 2; display: inline-flex; align-items: center; gap: .5rem; margin: 0; padding: .78rem 1.1rem; border: 0; border-radius: 7px; background: #fff; box-shadow: 0 8px 18px rgba(0,0,0,.16); color: #075ee8; font-size: .7rem; font-weight: 800; text-transform: uppercase; }
+	.b004-header .b004-view-plans:hover,
+	.b004-header .b004-view-plans:focus,
+	.b004-header .b004-view-plans:active {
+		border-color: #fff !important;
+		background: #fff !important;
+		background-color: #fff !important;
+		box-shadow: 0 10px 22px rgba(0,0,0,.22) !important;
+		color: #064fc5 !important;
+		opacity: 1;
+		transform: translateY(-1px);
+	}
+	.b004-header .b004-view-plans i { color: inherit !important; font-size: 1rem; }
+	.b004-section { overflow: visible; border: 1px solid #e5ecf5; border-radius: 12px; background: #fff; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.055); }
+	.b004-section > .card-body { padding: 1.1rem 1.35rem 1.3rem !important; }
+	.b004-section-heading { display: flex; align-items: center; gap: .65rem; margin-bottom: 1rem; }
+	.b004-section-heading-icon { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: #edf4ff; color: #075ee8; font-size: 1rem; }
+	.b004-section-title { position: relative; margin: 0; padding-bottom: .55rem; color: #172b55; font-size: .9rem; font-weight: 800; letter-spacing: 0; text-transform: none; }
+	.b004-section-title::after { position: absolute; left: 0; bottom: 0; width: 54px; height: 2px; border-radius: 99px; background: #075ee8; content: ""; }
+	.b004-section-heading-actions { margin-left: auto; }
+	.b004-company-section .card-body { padding: 1.1rem 1.35rem 1.3rem !important; }
+	.b004-company-heading { display: flex; align-items: center; gap: .65rem; margin-bottom: .85rem; }
+	.b004-company-heading-icon { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: #edf4ff; color: #075ee8; font-size: 1rem; }
+	.b004-company-heading-title { position: relative; margin: 0; padding-bottom: .55rem; color: #172b55; font-size: .9rem; font-weight: 800; }
+	.b004-company-heading-title::after { position: absolute; left: 0; bottom: 0; width: 54px; height: 2px; border-radius: 99px; background: #075ee8; content: ""; }
+	.b004-company-section .b004-label { margin-bottom: .3rem; color: #263b66; font-size: .66rem; }
+	.b004-company-section .form-control, .b004-company-section .form-select, .b004-company-section .b004-select-button { min-height: 38px; border-color: #dce6f3; background: #fff; color: #2c426c; font-size: .7rem; }
+	.b004-company-section textarea.form-control { min-height: 48px; padding: .65rem .75rem; }
+	.b004-company-section .form-control[readonly] { background: #fbfcff; color: #334b76; }
+	@media (max-width: 991.98px) {
+		.b004-header-illustration { display: none; }
+	}
+	@media (max-width: 767.98px) {
+		.b004-header { min-height: auto; padding: 1.3rem !important; }
+		.b004-header-title { font-size: 1.55rem; }
+		.b004-section > .card-body { padding: 1rem !important; }
+		.b004-section-heading { align-items: flex-start; flex-wrap: wrap; }
+		.b004-section-heading-actions { width: 100%; margin-left: 0; }
+		.b004-section-heading-actions .b004-ai-button { width: 100%; }
+		.b004-form-actions { flex-direction: column-reverse; }
+		.b004-cancel-button, .b004-save-button { width: 100%; }
+	}
+	.b004-section .b004-label { margin-bottom: .3rem; color: #263b66; font-size: .69rem; font-weight: 700; }
+	.b004-section .form-control, .b004-section .form-select, .b004-section .b004-select-button { min-height: 40px; border-color: #dce6f3; background: #fff; color: #2c426c; font-size: .74rem; }
+	.b004-section textarea.form-control { padding: .65rem .75rem; }
+	.b004-section .form-control:focus, .b004-section .form-select:focus { border-color: #75a8ff; box-shadow: 0 0 0 3px rgba(7, 94, 232, .08); }
+	.b004-label { font-weight: 600; color: #243044; margin-bottom: .35rem; }
+	.b004-objective { border: 1px solid #e1e9f4; border-radius: 10px; padding: 1rem; height: 100%; background: linear-gradient(180deg, #fff 0%, #fbfdff 100%); transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
+	.b004-objective:hover { border-color: #bfd4f5; box-shadow: 0 8px 20px rgba(24, 75, 150, .07); transform: translateY(-1px); }
+	.b004-objective-title { display: flex; align-items: center; gap: .55rem; font-size: .76rem; font-weight: 800; color: #1e3765; margin-bottom: .7rem; }
+	.b004-objective-title input { width: 16px; height: 16px; accent-color: #075ee8; }
+	.b004-objective-detail { color: #566783; font-size: .72rem; line-height: 1.55; margin-bottom: 0; padding-left: 1rem; }
+	.b004-objective-detail li { margin-bottom: .35rem; }
+	.b004-criteria-box { border: 1px solid #dce8f7; border-radius: 10px; background: linear-gradient(135deg, #f7faff, #fff); padding: 1rem; height: 100%; }
+	.b004-criteria-box h6 { font-size: .86rem; font-weight: 700; color: #243044; margin-bottom: .65rem; }
+	.b004-schedule-table-shell { border: 1px solid #dfe7f2; border-radius: 10px; overflow: hidden; background: #fff; }
+	.b004-table { min-width: 1120px; margin: 0; border: 0 !important; border-collapse: separate !important; border-spacing: 0; }
+	.b004-table th, .b004-table td { border-color: #e6edf7 !important; }
+	.b004-table thead, .b004-table thead tr { border-top: 0 !important; }
+	.b004-table thead th { padding: .85rem .65rem; border-top: 0 !important; border-bottom: 1px solid #dfe7f2 !important; background: linear-gradient(180deg, #fbfdff 0%, #f5f8fc 100%) !important; color: #17233d; font-size: .68rem; font-weight: 800; text-align: center; text-transform: uppercase; white-space: nowrap; }
+	.b004-table tbody td { padding: .7rem .55rem; border-top: 0 !important; border-right: 1px solid #edf2f7 !important; vertical-align: middle; }
+	.b004-table tbody td:last-child { border-right: 0 !important; }
+	.b004-table tbody tr:last-child td { border-bottom: 0 !important; }
+	.b004-table tbody tr:hover { background: #fbfdff; }
+	.b004-table input, .b004-table textarea, .b004-table select { font-size: .73rem; color: #263654; }
+	.b004-table textarea { width: 100%; min-height: 76px; resize: vertical; padding: .65rem; border-color: #dce5f0; }
+	.b004-table textarea::placeholder { color: #71819b; }
+	.b004-row-number { display: inline-flex; align-items: center; justify-content: center; width: 29px; height: 36px; border: 1px solid #dce5f0; border-radius: 6px; background: #f8fafc; color: #17233d; font-size: .76rem; font-weight: 700; }
+	.b004-date-cell { min-width: 135px; }
+	.b004-date-picker { position: relative; }
+	.b004-date-value { display: flex; align-items: center; justify-content: space-between; gap: .45rem; width: 100%; min-height: 42px; padding: .4rem .6rem; border: 1px solid #dce5f0; border-radius: 6px; background: #fff; color: #263654; cursor: pointer; font-size: .73rem; font-weight: 600; }
+	.b004-date-value:hover, .b004-date-picker.is-open .b004-date-value { border-color: #75a8ff; box-shadow: 0 0 0 2px rgba(7, 94, 232, .08); }
+	.b004-date-value svg, .b004-calendar-nav svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+	.b004-calendar { display: none; position: fixed; z-index: 1090; width: 280px; padding: .75rem; border: 1px solid #dce5f0; border-radius: 10px; background: #fff; box-shadow: 0 16px 36px rgba(15, 23, 42, .18); }
+	.b004-date-picker.is-open .b004-calendar { display: block; }
+	.b004-calendar-header { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .65rem; }
+	.b004-calendar-month { padding: .35rem .55rem; border: 0; border-radius: 6px; background: transparent; color: #17233d; cursor: pointer; font-size: .78rem; font-weight: 800; }
+	.b004-calendar-month:hover { background: #edf4ff; color: #075ee8; }
+	.b004-calendar-nav { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border: 1px solid #e4eaf2; border-radius: 6px; background: #fff; color: #526581; cursor: pointer; }
+	.b004-calendar-nav:hover { border-color: #a8c7fa; background: #edf4ff; color: #075ee8; }
+	.b004-calendar-weekdays, .b004-calendar-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+	.b004-calendar-weekdays { margin-bottom: .3rem; color: #8491a5; font-size: .58rem; font-weight: 800; text-align: center; text-transform: uppercase; }
+	.b004-calendar-day { display: inline-flex; align-items: center; justify-content: center; height: 31px; border: 0; border-radius: 6px; background: transparent; color: #3f506a; cursor: pointer; font-size: .68rem; font-weight: 600; }
+	.b004-calendar-day:hover { background: #edf4ff; color: #075ee8; }
+	.b004-calendar-day.is-outside { color: #b0bac8; }
+	.b004-calendar-day.is-today { box-shadow: inset 0 0 0 1px #9fc0f7; color: #075ee8; }
+	.b004-calendar-day.is-selected { background: #075ee8; color: #fff; box-shadow: 0 3px 8px rgba(7, 94, 232, .22); }
+	.b004-calendar-footer { display: flex; justify-content: space-between; margin-top: .65rem; padding-top: .6rem; border-top: 1px solid #edf2f7; }
+	.b004-calendar-link { border: 0; background: transparent; color: #075ee8; cursor: pointer; font-size: .66rem; font-weight: 700; }
+	.b004-calendar-picker { display: grid; gap: .65rem; }
+	.b004-calendar-picker-title { color: #71819b; font-size: .6rem; font-weight: 800; letter-spacing: .06em; text-align: center; text-transform: uppercase; }
+	.b004-calendar-months { display: grid; grid-template-columns: repeat(3, 1fr); gap: .3rem; }
+	.b004-calendar-month-option { padding: .42rem .25rem; border: 0; border-radius: 6px; background: #f8fafc; color: #45556e; cursor: pointer; font-size: .65rem; font-weight: 600; }
+	.b004-calendar-month-option:hover { background: #edf4ff; color: #075ee8; }
+	.b004-calendar-month-option.is-selected { background: #075ee8; color: #fff; }
+	.b004-calendar-year-controls { display: flex; align-items: center; justify-content: center; gap: .5rem; }
+	.b004-calendar-year-input { width: 92px; min-height: 34px; padding: .3rem .45rem; border: 1px solid #dce5f0; border-radius: 6px; outline: 0; color: #263654; font-size: .72rem; font-weight: 700; text-align: center; }
+	.b004-calendar-year-input:focus { border-color: #75a8ff; box-shadow: 0 0 0 2px rgba(7, 94, 232, .08); }
+	.b004-calendar-picker-actions { display: flex; justify-content: space-between; padding-top: .55rem; border-top: 1px solid #edf2f7; }
+	.b004-date-day { margin-top: .45rem; color: #50617d; font-size: .68rem; }
+	.b004-textarea-wrap { position: relative; min-width: 210px; }
+	.b004-char-count { margin-top: .25rem; color: #71819b; font-size: .62rem; text-align: right; }
+	.b004-clause-empty { display: flex; align-items: center; justify-content: center; min-height: 76px; color: #98a4b7; font-size: .7rem; }
+	.b004-auditor-picker { position: relative; min-width: 160px; }
+	.b004-auditor-value { display: flex; align-items: center; gap: .35rem; min-height: 42px; border: 1px solid #dce5f0; border-radius: 6px; background: #fff; padding: .35rem .45rem; cursor: pointer; }
+	.b004-auditor-value:hover { border-color: #157347; background: #fbfefd; }
+	.b004-auditor-chips { display: flex; flex: 1 1 auto; flex-wrap: wrap; gap: .25rem; min-width: 0; }
+	.b004-auditor-chip { display: inline-flex; align-items: center; gap: .25rem; max-width: 140px; border: 1px solid #c9d8ee; border-radius: 999px; background: #f4f7fb; color: #243044; padding: .12rem .22rem .12rem .45rem; font-size: .78rem; font-weight: 600; }
+	.b004-auditor-chip-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.b004-auditor-remove { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; border: 0; border-radius: 50%; background: transparent; color: #667085; font-size: .9rem; font-weight: 700; line-height: 1; padding: 0; cursor: pointer; }
+	.b004-auditor-remove:hover { background: #dbe4f0; color: #b42318; }
+	.b004-auditor-placeholder { color: #667085; font-size: .74rem; padding-left: .2rem; }
+	.b004-auditor-menu { display: none; position: fixed; z-index: 1080; max-height: 220px; overflow-y: auto; border: 1px solid #cad5e3; border-radius: 6px; background: #fff; box-shadow: 0 12px 24px rgba(15, 23, 42, .16); padding: .35rem; }
+	.b004-auditor-picker.is-open .b004-auditor-menu { display: grid; gap: .2rem; }
+	.b004-auditor-option { display: flex; align-items: center; justify-content: space-between; gap: .5rem; min-height: 30px; padding: .28rem .45rem; border-radius: 5px; cursor: pointer; font-size: .85rem; color: #243044; }
+	.b004-auditor-option:hover { background: #f3f6fa; }
+	.b004-auditor-option input { display: none; }
+	.b004-auditor-check { width: 18px; color: #157347; font-weight: 700; text-align: center; visibility: hidden; }
+	.b004-auditor-option input:checked ~ .b004-auditor-check { visibility: visible; }
+	.b004-auditor-empty { color: #667085; font-size: .82rem; padding: .35rem .45rem; }
+	.b004-time-field { display: grid; gap: .45rem; min-width: 92px; }
+	.b004-time-field select { width: 100%; min-width: 0; min-height: 38px; border-color: #dce5f0; font-weight: 600; }
+	.b004-time-picker { position: relative; }
+	.b004-time-value { display: flex; align-items: center; justify-content: space-between; gap: .45rem; width: 100%; min-height: 38px; padding: .35rem .55rem; border: 1px solid #dce5f0; border-radius: 6px; background: #fff; color: #263654; cursor: pointer; font-size: .73rem; font-weight: 600; }
+	.b004-time-value:hover, .b004-time-picker.is-open .b004-time-value { border-color: #75a8ff; box-shadow: 0 0 0 2px rgba(7, 94, 232, .08); }
+	.b004-time-value svg { width: 14px; height: 14px; fill: none; stroke: #526581; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+	.b004-time-menu { display: none; position: fixed; z-index: 1090; width: 174px; padding: .55rem; border: 1px solid #dce5f0; border-radius: 9px; background: #fff; box-shadow: 0 14px 32px rgba(15, 23, 42, .17); }
+	.b004-time-picker.is-open .b004-time-menu { display: block; }
+	.b004-time-menu-title { margin-bottom: .45rem; color: #71819b; font-size: .59rem; font-weight: 800; letter-spacing: .06em; text-align: center; text-transform: uppercase; }
+	.b004-time-columns { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; }
+	.b004-time-column { max-height: 190px; padding: .2rem; overflow-y: auto; border: 1px solid #edf2f7; border-radius: 6px; background: #f8fafc; scrollbar-width: thin; }
+	.b004-time-option { display: block; width: 100%; margin-bottom: 2px; padding: .35rem .2rem; border: 0; border-radius: 4px; background: transparent; color: #44546d; cursor: pointer; font-size: .7rem; font-weight: 600; text-align: center; }
+	.b004-time-option:hover { background: #eaf2ff; color: #075ee8; }
+	.b004-time-option.is-selected { background: #075ee8; color: #fff; box-shadow: 0 2px 6px rgba(7, 94, 232, .2); }
+	.b004-native-select { display: none !important; }
+	.b004-select { position: relative; width: 100%; }
+	.b004-select-button { display: flex; align-items: center; justify-content: space-between; gap: .65rem; width: 100%; min-height: 42px; padding: .45rem .7rem; border: 1px solid #dce5f0; border-radius: 7px; background: #fff; color: #263654; cursor: pointer; font-size: .78rem; font-weight: 600; text-align: left; transition: border-color .15s ease, box-shadow .15s ease, background .15s ease; }
+	.b004-select-button:hover, .b004-select.is-open .b004-select-button { border-color: #75a8ff; background: #fbfdff; box-shadow: 0 0 0 3px rgba(7, 94, 232, .08); }
+	.b004-select-button:disabled { background: #f5f7fa; color: #98a4b7; cursor: not-allowed; }
+	.b004-select-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+	.b004-select-chevron { width: 8px; height: 8px; flex: 0 0 auto; border-right: 1.5px solid #607089; border-bottom: 1.5px solid #607089; transform: rotate(45deg) translateY(-2px); transition: transform .18s ease; }
+	.b004-select.is-open .b004-select-chevron { transform: rotate(225deg) translate(-2px, -1px); }
+	.b004-select-menu { display: none; position: fixed; z-index: 1100; max-height: 260px; padding: .4rem; overflow-y: auto; border: 1px solid #dce5f0; border-radius: 9px; background: #fff; box-shadow: 0 14px 34px rgba(15, 23, 42, .17); }
+	.b004-select.is-open .b004-select-menu { display: block; }
+	.b004-select-search { width: 100%; min-height: 34px; margin-bottom: .35rem; padding: .35rem .55rem; border: 1px solid #e1e8f1; border-radius: 6px; outline: 0; color: #34445f; font-size: .7rem; }
+	.b004-select-search:focus { border-color: #8eb7fb; box-shadow: 0 0 0 2px rgba(7, 94, 232, .08); }
+	.b004-select-option { display: flex; align-items: center; justify-content: space-between; gap: .6rem; width: 100%; min-height: 34px; margin-bottom: 2px; padding: .4rem .55rem; border: 0; border-radius: 6px; background: transparent; color: #45556e; cursor: pointer; font-size: .73rem; font-weight: 500; text-align: left; }
+	.b004-select-option:hover, .b004-select-option:focus { outline: 0; background: #edf4ff; color: #075ee8; }
+	.b004-select-option.is-selected { background: #e5efff; color: #075ee8; font-weight: 700; }
+	.b004-select-option.is-selected::after { content: "\2713"; color: #075ee8; font-weight: 800; }
+	.b004-select-option:disabled { color: #b1bac8; cursor: not-allowed; }
+	.b004-select-empty { padding: .55rem; color: #8491a5; font-size: .7rem; text-align: center; }
+	.b004-time-field .b004-select-button { min-height: 38px; padding: .35rem .55rem; font-size: .72rem; }
+	.b004-meeting-native { display: none !important; }
+	.b004-meeting-picker { position: relative; }
+	.b004-meeting-value { display: flex; align-items: center; justify-content: space-between; gap: .65rem; width: 100%; min-height: 42px; padding: .45rem .7rem; border: 1px solid #dce5f0; border-radius: 7px; background: #fff; color: #263654; cursor: pointer; font-size: .78rem; font-weight: 600; text-align: left; }
+	.b004-meeting-value:hover, .b004-meeting-picker.is-open .b004-meeting-value { border-color: #75a8ff; box-shadow: 0 0 0 3px rgba(7, 94, 232, .08); }
+	.b004-meeting-value svg { width: 15px; height: 15px; fill: none; stroke: #526581; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+	.b004-meeting-panel { display: none; position: fixed; z-index: 1110; width: 320px; padding: .8rem; border: 1px solid #dce5f0; border-radius: 11px; background: #fff; box-shadow: 0 16px 38px rgba(15, 23, 42, .18); }
+	.b004-meeting-picker.is-open .b004-meeting-panel { display: block; }
+	.b004-meeting-panel .b004-calendar { display: block; position: static; width: auto; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+	.b004-meeting-time { display: grid; grid-template-columns: 1fr 86px; gap: .55rem; margin-top: .7rem; padding-top: .7rem; border-top: 1px solid #edf2f7; }
+	.b004-meeting-time .b004-time-picker { width: 100%; }
+	.b004-meeting-time .b004-time-menu { z-index: 1120; }
+	.b004-meeting-actions { display: flex; justify-content: space-between; margin-top: .7rem; padding-top: .65rem; border-top: 1px solid #edf2f7; }
+	.b004-action-cell { min-width: 142px; text-align: center; }
+	.b004-row-actions { display: inline-flex; align-items: center; justify-content: center; gap: .3rem; }
+	.b004-row-actions .btn { display: inline-flex; align-items: center; justify-content: center; margin-bottom: 0; }
+	.b004-row-icon { width: 28px; min-width: 28px; height: 30px; padding: 0; border-radius: 5px; font-size: .92rem; font-weight: 800; line-height: 1; }
+	.b004-row-icon svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+	.b004-row-icon:disabled { opacity: .35; cursor: not-allowed; }
+	.b004-schedule-add { display: flex; flex-direction: column; align-items: center; gap: .55rem; padding: 1rem; border-top: 1px solid #dfe7f2; background: #f8fafc; color: #687994; font-size: .72rem; }
+	.b004-add-row-btn { display: inline-flex; align-items: center; gap: .45rem; margin: 0; padding: .55rem 1.25rem; border-radius: 6px; color: #075ee8; font-size: .72rem; font-weight: 700; text-transform: none; }
+	.b004-summary-group { border: 1px solid #e1e9f4; border-radius: 10px; background: #fff; overflow: hidden; height: 100%; box-shadow: 0 5px 14px rgba(24, 75, 150, .04); }
+	.b004-summary-group-top { padding: 1rem 1rem .85rem; background: #fff; }
+	.b004-summary-group-bottom { border-top: 1px solid #e5edf7; background: #f8fbff; padding: .85rem 1rem 1rem; }
+	.b004-summary-note { font-size: .69rem; color: #637593; margin-bottom: .45rem; line-height: 1.4; }
+	.b004-summary-textarea { min-height: 78px; }
+	.b004-summary-group .form-select, .b004-summary-group .form-control { width: 100%; }
+	.b004-notes-panel { padding: 1rem; border: 1px solid #e1e9f4; border-radius: 10px; background: #f8fbff; }
+	.b004-note-item { position: relative; margin: 0 0 .55rem; padding-left: 1rem; color: #586a86; font-size: .72rem; line-height: 1.5; }
+	.b004-note-item::before { position: absolute; top: .48rem; left: 0; width: 5px; height: 5px; border-radius: 50%; background: #075ee8; content: ""; }
+	.b004-note-item:last-child { margin-bottom: 0; }
+	.b004-prepared-by { margin-top: .8rem; padding: .75rem .9rem; border: 1px solid #cfe0fb; border-radius: 8px; background: #edf5ff; color: #234779; font-size: .73rem; }
+	.b004-form-actions { display: flex; justify-content: flex-end; gap: .65rem; padding: .15rem 0 1.5rem; }
+	.b004-cancel-button, .b004-save-button { min-height: 42px; margin: 0 !important; padding: .62rem 1.2rem; border-radius: 7px; font-size: .73rem; font-weight: 800; }
+	.b004-cancel-button { border-color: #d7e1ee; background: #fff; color: #526581; }
+	.b004-save-button { border: 0; background: linear-gradient(135deg, #0a6cff, #064dcc); box-shadow: 0 7px 16px rgba(7, 94, 232, .22); color: #fff; }
+	.b004-save-button:hover { color: #fff; transform: translateY(-1px); }
+	.b004-hidden { display: none !important; }
+	.b004-ai-message { border: 1px solid #d9e1ef; border-radius: 8px; background: #f8fafc; color: #344054; padding: .75rem .9rem; font-size: .86rem; }
+	.b004-ai-message.is-error { border-color: #fecdca; background: #fffbfa; color: #b42318; }
+	.b004-ai-message ul { margin: .35rem 0 0 1rem; padding: 0; }
+	.b004-ai-button {
+		position: relative;
+		isolation: isolate;
+		overflow: hidden;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: .45rem;
+		min-height: 42px;
+		min-width: 196px;
+		padding: .28rem 1.05rem .28rem .5rem;
+		border: 0;
+		border-radius: 999px;
+		background: transparent;
+		color: #172033;
+		font-size: .86rem;
+		font-weight: 800;
+		letter-spacing: .04em;
+		text-transform: uppercase;
+		text-shadow: none;
+		box-shadow: 0 8px 18px rgba(86, 45, 175, .16);
+		transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+	}
+	.b004-ai-button::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		z-index: -2;
+		border-radius: inherit;
+		background: linear-gradient(90deg, #20e0d1 0%, #2784f3 48%, #9a2fe0 100%);
+	}
+	.b004-ai-button::after {
+		content: "";
+		position: absolute;
+		inset: 5px;
+		z-index: -1;
+		border-radius: inherit;
+		background: #fff;
+	}
+	.b004-ai-button:hover:not(:disabled) {
+		color: #172033;
+		filter: saturate(1.08);
+		box-shadow: 0 10px 22px rgba(86, 45, 175, .2);
+		transform: translateY(-1px);
+	}
+	.b004-ai-button:disabled { opacity: .86; cursor: wait; }
+	.b004-ai-button-icon {
+		position: relative;
+		z-index: 1;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 24px;
+		height: 24px;
+		border-radius: 50%;
+		color: #172033;
+		background: #fff;
+		box-shadow: none;
+		flex: 0 0 auto;
+		transition: transform .25s ease;
+	}
+	.b004-ai-button-star {
+		position: absolute;
+		display: inline-block;
+		color: #172033;
+		line-height: 1;
+		text-shadow: 0 0 8px rgba(66, 133, 244, .22);
+	}
+	.b004-ai-button-star.is-big { font-size: 11px; transform: translate(-2px, 1px); }
+	.b004-ai-button-star.is-small { font-size: 7px; transform: translate(5px, -5px); }
+	.b004-ai-button-star.is-tiny { font-size: 5px; transform: translate(6px, 5px); }
+	.b004-ai-button-label {
+		position: relative;
+		z-index: 1;
+		white-space: nowrap;
+		transition: opacity .2s ease, max-width .25s ease, transform .2s ease;
+		max-width: 140px;
+	}
+	.b004-ai-button-loader {
+		display: none;
+		width: 24px;
+		height: 24px;
+		border-radius: 50%;
+		border: 2px dotted #fff;
+		border-top-color: rgba(255, 255, 255, .25);
+		background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, .36), rgba(0, 118, 255, .22) 70%);
+		animation: b004AiSpin 1.45s linear infinite;
+		flex: 0 0 auto;
+	}
+	.b004-ai-button.is-loading {
+		box-shadow: 0 8px 18px rgba(15, 23, 42, .14);
+	}
+	.b004-ai-button.is-loading::after {
+		inset: 2px;
+		box-shadow: none;
+	}
+	.b004-ai-button.is-loading .b004-ai-button-icon {
+		animation: b004AiIconOrbit 2.4s ease-in-out infinite;
+	}
+	.b004-ai-button.is-loading .b004-ai-button-star.is-big { animation: b004AiBigStar 1.7s ease-in-out infinite; }
+	.b004-ai-button.is-loading .b004-ai-button-star.is-small { animation: b004AiSmallStar 1.7s ease-in-out infinite; }
+	.b004-ai-button.is-loading .b004-ai-button-star.is-tiny { animation: b004AiTinyStar 1.7s ease-in-out infinite; }
+	.b004-schedule-wrap { position: relative; }
+	.b004-schedule-wrap .table-responsive { transition: filter .2s ease, opacity .2s ease; }
+	.b004-schedule-loading {
+		display: none;
+		position: absolute;
+		inset: 0;
+		z-index: 5;
+		align-items: center;
+		justify-content: center;
+		flex-direction: column;
+		gap: .65rem;
+		background: rgba(255, 255, 255, .34);
+		pointer-events: all;
+	}
+	.b004-schedule-loader-ring {
+		width: 52px;
+		height: 52px;
+		border-radius: 50%;
+		border: 4px dotted #1689ff;
+		border-top-color: rgba(22, 137, 255, .16);
+		background: radial-gradient(circle, rgba(34, 216, 243, .18), rgba(20, 116, 244, .06) 65%, transparent 66%);
+		box-shadow: 0 10px 28px rgba(15, 99, 220, .22);
+		animation: b004AiSpin 1.65s linear infinite;
+	}
+	.b004-schedule-loading-text {
+		opacity: 1;
+		border-radius: 999px;
+		background: rgba(255, 255, 255, .92);
+		color: #172033;
+		font-size: .82rem;
+		font-weight: 700;
+		letter-spacing: .02em;
+		padding: .42rem .85rem;
+		box-shadow: 0 8px 22px rgba(15, 99, 220, .16);
+		animation: b004AiLoadingPulse 2.8s ease-in-out infinite;
+		transition: opacity .22s ease, transform .22s ease;
+	}
+	.b004-schedule-loading-text.is-changing {
+		opacity: .28;
+		transform: translateY(3px);
+	}
+	.b004-schedule-wrap.is-loading .table-responsive {
+		filter: blur(3px);
+		opacity: .58;
+		user-select: none;
+	}
+	.b004-schedule-wrap.is-loading .b004-schedule-loading { display: flex; }
+	@keyframes b004AiSpin {
+		to { transform: rotate(360deg); }
+	}
+	@keyframes b004AiIconOrbit {
+		0%, 100% { transform: rotate(0deg); }
+		50% { transform: rotate(180deg); }
+	}
+	@keyframes b004AiBigStar {
+		0%, 100% { transform: translate(-2px, 1px) scale(1.1); opacity: 1; }
+		50% { transform: translate(1px, 0) scale(.72); opacity: .72; }
+	}
+	@keyframes b004AiSmallStar {
+		0%, 100% { transform: translate(5px, -5px) scale(.75); opacity: .7; }
+		50% { transform: translate(1px, -2px) scale(1.35); opacity: 1; }
+	}
+	@keyframes b004AiTinyStar {
+		0%, 100% { transform: translate(6px, 5px) scale(.85); opacity: .72; }
+		50% { transform: translate(3px, 2px) scale(1.25); opacity: 1; }
+	}
+	@keyframes b004AiLoadingPulse {
+		0%, 100% { box-shadow: 0 8px 22px rgba(15, 99, 220, .13); }
+		50% { box-shadow: 0 10px 28px rgba(15, 99, 220, .26); }
+	}
+	.form-control, .form-select { border-radius: 6px; }
+</style>
+
+<div class="b004-page">
+	<div class="container-fluid py-4">
+		<div class="b004-header mb-4">
+			<div class="b004-header-content d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
+				<div>
+					<div class="b004-header-badge">B004</div>
+					<h4 class="b004-header-title">Audit Plan</h4>
+					<p class="b004-header-description">Create the audit plan, team allocation, objectives, schedule, and notes.</p>
+				</div>
+				<div class="text-md-right">
+					<a href="{% url 'b004_list' %}" class="btn b004-view-plans"><i class="ri-eye-line" aria-hidden="true"></i> View B004 Plans</a>
+				</div>
+			</div>
+			<div class="b004-header-illustration" aria-hidden="true">
+				<div class="b004-hero-checks">✓<br>✓<br>✓</div>
+			</div>
+		</div>
+
+		{% if messages %}
+			{% for message in messages %}
+				<div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+			{% endfor %}
+		{% endif %}
+		{% if form.errors %}
+			<div class="alert alert-danger">
+				Please fix the highlighted fields and try again.
+			</div>
+		{% endif %}
+		<form method="post" id="b004Form" novalidate>
+			{% csrf_token %}
+			<input type="hidden" name="audit_objectives_json" id="auditObjectivesJson" value="{{ audit_objectives_json|escape }}">
+			<input type="hidden" name="audit_schedule_json" id="auditScheduleJson" value="{{ audit_schedule_json|escape }}">
+
+			<div class="card b004-section b004-company-section mb-4">
+				<div class="card-body p-4">
+					<div class="b004-company-heading">
+						<span class="b004-company-heading-icon"><i class="ri-building-line" aria-hidden="true"></i></span>
+						<h5 class="b004-company-heading-title">Company Details</h5>
+					</div>
+					<div class="row">
+						<div class="col-lg-3 col-md-6 mb-3">
+							<label class="b004-label" for="{{ form.prepared_on.id_for_label }}">Prepared On</label>
+							{{ form.prepared_on }}
+							{% if form.prepared_on.errors %}<div class="invalid-feedback d-block">{{ form.prepared_on.errors|join:", " }}</div>{% endif %}
+						</div>
+						<div class="col-lg-5 col-md-6 mb-3">
+						<label class="b004-label" for="{{ form.company_name.id_for_label }}">Company Name</label>
+						<select class="form-select" id="{{ form.company_name.id_for_label }}" name="company_name" data-b019-company-select data-b019-company-url="{% url 'b004_b019_company_details' %}">
+							<option value="">Select company name</option>
+							{% for option in b019_company_options %}
+								<option value="{{ option.value }}" {% if selected_company_name == option.value %}selected{% endif %}>{{ option.label }}</option>
+							{% endfor %}
+							{% if selected_company_name and not selected_company_exists %}
+								<option value="{{ selected_company_name }}" selected>{{ selected_company_name }}</option>
+							{% endif %}
+						</select>
+						{% if form.company_name.errors %}
+							<div class="invalid-feedback d-block">{{ form.company_name.errors|join:", " }}</div>
+							{% endif %}
+						</div>
+						<div class="col-lg-4 col-md-6 mb-3">
+							<label class="b004-label" for="{{ form.client_representative.id_for_label }}">Client Representative Name</label>
+							{{ form.client_representative }}
+							{% if form.client_representative.errors %}<div class="invalid-feedback d-block">{{ form.client_representative.errors|join:", " }}</div>{% endif %}
+						</div>
+						<div class="col-12 mb-3">
+							<label class="b004-label" for="{{ form.address.id_for_label }}">Main Site Address</label>
+							{{ form.address }}
+							{% if form.address.errors %}<div class="invalid-feedback d-block">{{ form.address.errors|join:", " }}</div>{% endif %}
+						</div>
+						<div class="col-12 mb-3">
+							<label class="b004-label" for="{{ form.multisite_address.id_for_label }}">Multisite Address</label>
+							{{ form.multisite_address }}
+							{% if form.multisite_address.errors %}<div class="invalid-feedback d-block">{{ form.multisite_address.errors|join:", " }}</div>{% endif %}
+						</div>
+						<div class="col-12 mb-3">
+							<label class="b004-label" for="{{ form.temporary_sites_to_visit.id_for_label }}">Temporary Sites (if any)</label>
+							{{ form.temporary_sites_to_visit }}
+							{% if form.temporary_sites_to_visit.errors %}<div class="invalid-feedback d-block">{{ form.temporary_sites_to_visit.errors|join:", " }}</div>{% endif %}
+						</div>
+						<div class="col-lg-3 col-md-6 mb-3 d-none" id="coidFieldWrapper">
+							<label class="b004-label" for="{{ form.coid.id_for_label }}">COID</label>
+							{{ form.coid }}
+							{% if form.coid.errors %}<div class="invalid-feedback d-block">{{ form.coid.errors|join:", " }}</div>{% endif %}
+						</div>
+						<div class="col-lg-3 col-md-6 mb-3">
+							<label class="b004-label" for="{{ form.cpn.id_for_label }}">Client Permanent Number (CPN)</label>
+							{{ form.cpn }}
+							{% if form.cpn.errors %}<div class="invalid-feedback d-block">{{ form.cpn.errors|join:", " }}</div>{% endif %}
+						</div>
+						<div class="col-lg-3 col-md-6 mb-3">
+							<label class="b004-label" for="{{ form.arn.id_for_label }}">Audit Report Number (ARN)</label>
+							{{ form.arn }}
+							{% if form.arn.errors %}<div class="invalid-feedback d-block">{{ form.arn.errors|join:", " }}</div>{% endif %}
+						</div>
+						<div class="col-lg-3 col-md-6 mb-3">
+							<label class="b004-label" for="{{ form.operating_shifts.id_for_label }}">Operating Shift(s)</label>
+							{{ form.operating_shifts }}
+							{% if form.operating_shifts.errors %}<div class="invalid-feedback d-block">{{ form.operating_shifts.errors|join:", " }}</div>{% endif %}
+						</div>
+						<div class="col-lg-3 col-md-6 mb-3">
+							<label class="b004-label" for="{{ form.ms_standards.id_for_label }}">MS Standards</label>
+							{{ form.ms_standards }}
+							{% if form.ms_standards.errors %}<div class="invalid-feedback d-block">{{ form.ms_standards.errors|join:", " }}</div>{% endif %}
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="card b004-section mb-4">
+				<div class="card-body p-4">
+					<div class="b004-section-heading">
+						<span class="b004-section-heading-icon"><i class="ri-file-list-3-line" aria-hidden="true"></i></span>
+						<h5 class="b004-section-title">Audit Summary</h5>
+					</div>
+					<div class="row">
+						<div class="col-lg-4 col-md-6 mb-3">
+							<label class="b004-label" for="{{ form.opening_meeting.id_for_label }}">Opening Meeting Date/Time</label>
+							{{ form.opening_meeting }}
+							<div class="b004-meeting-picker" data-meeting-picker data-meeting-input="{{ form.opening_meeting.id_for_label }}">
+								<button type="button" class="b004-meeting-value" aria-expanded="false">
+									<span data-meeting-display>Select date and time</span>
+									<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v3M17 3v3M4 9h16"></path><rect x="4" y="5" width="16" height="16" rx="2"></rect></svg>
+								</button>
+								<div class="b004-meeting-panel"></div>
+							</div>
+							{% if form.opening_meeting.errors %}<div class="invalid-feedback d-block">{{ form.opening_meeting.errors|join:", " }}</div>{% endif %}
+						</div>
+						<div class="col-lg-4 col-md-6 mb-3">
+							<label class="b004-label" for="{{ form.closing_meeting.id_for_label }}">Closing Meeting Date/Time</label>
+							{{ form.closing_meeting }}
+							<div class="b004-meeting-picker" data-meeting-picker data-meeting-input="{{ form.closing_meeting.id_for_label }}">
+								<button type="button" class="b004-meeting-value" aria-expanded="false">
+									<span data-meeting-display>Select date and time</span>
+									<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v3M17 3v3M4 9h16"></path><rect x="4" y="5" width="16" height="16" rx="2"></rect></svg>
+								</button>
+								<div class="b004-meeting-panel"></div>
+							</div>
+							{% if form.closing_meeting.errors %}<div class="invalid-feedback d-block">{{ form.closing_meeting.errors|join:", " }}</div>{% endif %}
+						</div>
+						<div class="col-lg-4 col-md-6 mb-3">
+							<label class="b004-label" for="{{ form.audit_plan_man_day.id_for_label }}">Audit Plan Man Day</label>
+							{{ form.audit_plan_man_day }}
+							{% if form.audit_plan_man_day.errors %}<div class="invalid-feedback d-block">{{ form.audit_plan_man_day.errors|join:", " }}</div>{% endif %}
+						</div>
+					</div>
+					<div class="row g-3">
+						<div class="col-lg-6">
+							<div class="b004-summary-group">
+								<div class="b004-summary-group-top">
+									<label class="b004-label mb-0" for="{{ form.audit_cycle.id_for_label }}">Audit Cycle</label>
+									{{ form.audit_cycle }}
+									{% if form.audit_cycle.errors %}<div class="invalid-feedback d-block">{{ form.audit_cycle.errors|join:", " }}</div>{% endif %}
+								</div>
+								<div class="b004-summary-group-bottom">
+									<div class="b004-summary-note">Note: State reason, if the audit is SPA.</div>
+									{{ form.spa_reason }}
+								</div>
+							</div>
+						</div>
+						<div class="col-lg-6">
+							<div class="b004-summary-group">
+								<div class="b004-summary-group-top">
+									<label class="b004-label mb-0" for="{{ form.audit_mode.id_for_label }}">Audit Mode</label>
+									{{ form.audit_mode }}
+									{% if form.audit_mode.errors %}<div class="invalid-feedback d-block">{{ form.audit_mode.errors|join:", " }}</div>{% endif %}
+								</div>
+								<div class="b004-summary-group-bottom">
+									<div class="b004-summary-note">Note: In case of remote or hybrid audit, kindly mention the ICT tools used.</div>
+									{{ form.ict_tools }}
+								</div>
+							</div>
+						</div>
+						<div class="col-12 mb-3">
+							<label class="b004-label" for="{{ form.audit_scope.id_for_label }}">Audit Scope</label>
+							{{ form.audit_scope }}
+							{% if form.audit_scope.errors %}<div class="invalid-feedback d-block">{{ form.audit_scope.errors|join:", " }}</div>{% endif %}
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="card b004-section mb-4">
+				<div class="card-body p-4">
+					<div class="b004-section-heading">
+						<span class="b004-section-heading-icon"><i class="ri-team-line" aria-hidden="true"></i></span>
+						<h5 class="b004-section-title">Audit Team</h5>
+					</div>
+					<div class="row">
+						<div class="col-lg-6 mb-3">
+							<label class="b004-label" for="{{ form.team_leader.id_for_label }}">Team Leader</label>
+							{{ form.team_leader }}
+							{% if form.team_leader.errors %}<div class="invalid-feedback d-block">{{ form.team_leader.errors|join:", " }}</div>{% endif %}
+						</div>
+						<div class="col-lg-6 mb-3">
+							<label class="b004-label" for="{{ form.technical_expert.id_for_label }}">Technical Expert</label>
+							{{ form.technical_expert }}
+							{% if form.technical_expert.errors %}<div class="invalid-feedback d-block">{{ form.technical_expert.errors|join:", " }}</div>{% endif %}
+						</div>
+						<div class="col-lg-6 mb-3">
+							<label class="b004-label" for="{{ form.co_auditors.id_for_label }}">Team member</label>
+							{{ form.co_auditors }}
+							{% if form.co_auditors.errors %}<div class="invalid-feedback d-block">{{ form.co_auditors.errors|join:", " }}</div>{% endif %}
+						</div>
+						<div class="col-lg-6 mb-3">
+							<label class="b004-label" for="{{ form.audit_observer.id_for_label }}">Audit Observer and Role</label>
+							{{ form.audit_observer }}
+							{% if form.audit_observer.errors %}<div class="invalid-feedback d-block">{{ form.audit_observer.errors|join:", " }}</div>{% endif %}
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="card b004-section mb-4">
+				<div class="card-body p-4">
+					<div class="b004-section-heading">
+						<span class="b004-section-heading-icon"><i class="ri-checkbox-circle-line" aria-hidden="true"></i></span>
+						<h5 class="b004-section-title">Audit Criteria</h5>
+					</div>
+					<div class="row mb-4">
+						<div class="col-lg-6 mb-3">
+							<div class="b004-criteria-box">
+								<label class="b004-objective-title">
+									<input type="checkbox" data-objective="criteria_regular">
+									For Stage 1, Stage 2, SA &amp; REA:
+								</label>
+								<ul class="b004-objective-detail">
+									<li>Relevant Standards Requirements</li>
+									<li>Applicable relevant legal &amp; other requirements.</li>
+									<li>Requirement of Organization’s procedures &amp; documented information in line with the respective standards.</li>
+									<li>Other documents may be required for certification relevant to the function of the AIMS performed. (AIMS Specific)</li>
+									<li>Audit criteria may be expanded to include comparison of controls additional to ISO/IEC 42001:2023, Annex A. (AIMS Specific)</li>
+								</ul>
+							</div>
+						</div>
+						<div class="col-lg-6 mb-3">
+							<div class="b004-criteria-box">
+								<label class="b004-objective-title">
+									<input type="checkbox" data-objective="criteria_spa">
+									For SPA Audit:
+								</label>
+								<ul class="b004-objective-detail">
+									<li>Verification of the amended documentation of the client's management system after the changes are made</li>
+									<li>Verification the effectiveness of implementation of corrective actions of Major NC by client organization along with objective evidence verification.</li>
+								</ul>
+							</div>
+						</div>
+					</div>
+
+					<div class="b004-section-heading mt-2">
+						<span class="b004-section-heading-icon"><i class="ri-focus-3-line" aria-hidden="true"></i></span>
+						<h5 class="b004-section-title">Audit Objectives</h5>
+					</div>
+					<div class="row" id="objectiveControls">
+						<div class="col-lg-6 mb-3">
+							<div class="b004-objective">
+								<label class="b004-objective-title"><input type="checkbox" data-objective="stage1"> For Stage 1 Audit:</label>
+								<ul class="b004-objective-detail">
+									<li>Is to evaluate the effectiveness of the organization’s implemented management system for the below criteria covering the following:</li>
+									<li>Review the client’s management system documented information.</li>
+									<li>Assess the client's specific conditions and engage in discussions with the client's team to evaluate their readiness for stage 2.</li>
+									<li>Review the client's status and comprehension of the standard's requirements, particularly in relation to identifying key performance indicators or significant aspects, processes, objectives, and the functioning of the management system.</li>
+									<li>Gather essential information regarding the scope of the management system, including:
+										<ul>
+											<li>The client's site(s)</li>
+											<li>Processes and equipment utilized</li>
+											<li>Levels of controls established, especially for multisite clients</li>
+											<li>Applicable statutory and regulatory requirements</li>
+										</ul>
+									</li>
+									<li>Review the resource allocation for stage 2 and finalize the details of stage 2 with the client.</li>
+									<li>Gain a thorough understanding of the client’s management system and site operations in relation to the management system standard or other normative document to effectively plan for stage 2.</li>
+									<li>Assess whether internal audits and management reviews are being planned and conducted and ensure that the level of management system implementation confirms the client's readiness for stage 2.</li>
+									<li>Additional objectives for Food Safety MS Standard Audits:
+										<ul>
+											<li>Assess FSMS readiness for Stage 2, including PRPs, hazard controls, legal compliance, and alignment with the food safety policy.</li>
+											<li>Evaluate FSMS implementation, validation, verification, and communication effectiveness.</li>
+											<li>Review documentation, site scope, processes, and resource allocation for Stage 2 planning.</li>
+											<li>Verify internal audits, management reviews, and overall system preparedness.</li>
+											<li>Identify additional information or actions needed before Stage 2.</li>
+										</ul>
+									</li>
+								</ul>
+							</div>
+						</div>
+						<div class="col-lg-6 mb-3">
+							<div class="b004-objective">
+								<label class="b004-objective-title"><input type="checkbox" data-objective="stage2"> For Stage II Audit:</label>
+								<ul class="b004-objective-detail">
+									<li>Is to evaluate the implementation including the effectiveness of the organization’s implemented management system for the below criteria covering the following:</li>
+									<li>Information and evidence about conformity to all requirements of the applicable management system standard or other normative documents.</li>
+									<li>Performance monitoring, measuring, reporting and reviewing against key performance objectives and targets.</li>
+									<li>Organization’s management system ability and its performance regarding meeting of applicable statutory, regulatory and contractual requirements.</li>
+									<li>Operational control of the organization’s processes.</li>
+									<li>Internal auditing and management review.</li>
+									<li>Management responsibility for the client’s policies.</li>
+									<li>Additional objectives for Food Safety MS Standard Audits:
+										<ul>
+											<li>Confirm compliance with applicable food safety legislation.</li>
+											<li>Evaluate hazard analysis, control measures, and PRP implementation per regulatory and certification requirements.</li>
+											<li>Assess FSMS validation, verification, and continuous improvement effectiveness.</li>
+											<li>Ensure at least 50% of the audit focuses on operational food safety planning and PRP/control measure implementation.</li>
+										</ul>
+									</li>
+									<li>Verify that the client has identified the necessary controls based on a risk assessment and evaluate whether the established information security objectives have been met (ISMS Specific).</li>
+									<li>Determine the effectiveness of the AI management system (AIMS Specific).</li>
+									<li>Ensure that the client, based on the risk assessment, has identified the necessary controls (AIMS Specific).</li>
+								</ul>
+							</div>
+						</div>
+						<div class="col-lg-6 mb-3">
+							<div class="b004-objective">
+								<label class="b004-objective-title"><input type="checkbox" data-objective="surveillance"> For Surveillance Audit:</label>
+								<ul class="b004-objective-detail">
+									<li>Is to evaluate the effectiveness for maintenance of the organization’s implemented management system for the below criteria covering the following:</li>
+									<li>Internal audits and management review.</li>
+									<li>A review of actions taken on nonconformities identified during the previous audit.</li>
+									<li>Complaints handling.</li>
+									<li>Effectiveness of the management system with regard to achieving the certified client’s objectives and the intended results of the respective management system(s).</li>
+									<li>Progress of planned activities aimed at continual improvement.</li>
+									<li>Continuing operational control and review of any changes.</li>
+									<li>Use of marks and/or any other reference to certification.</li>
+									<li>Additional objectives for Food Safety MS Standard Audits:
+										<ul>
+											<li>Confirm compliance with applicable food safety legislation.</li>
+											<li>Evaluate hazard analysis, control measures, and PRP implementation per regulatory and certification requirements.</li>
+											<li>Assess FSMS validation, verification, and continuous improvement effectiveness.</li>
+											<li>Ensure at least 50% of the audit focuses on operational food safety planning and PRP/control measure implementation.</li>
+										</ul>
+									</li>
+									<li>Verify that the client has identified the necessary controls based on a risk assessment and evaluate whether the established information security objectives have been met (ISMS Specific).</li>
+									<li>Determine the effectiveness of the AI management system (AIMS Specific).</li>
+									<li>Ensure that the client, based on the risk assessment, has identified the necessary controls (AIMS Specific).</li>
+								</ul>
+							</div>
+						</div>
+						<div class="col-lg-6 mb-3">
+							<div class="b004-objective">
+								<label class="b004-objective-title"><input type="checkbox" data-objective="recertification"> For Recertification:</label>
+								<ul class="b004-objective-detail">
+									<li>Is to evaluate the effectiveness of the organization’s implemented management system for the below criteria covering the following:</li>
+									<li>The effectiveness of the management system in its entirety in the light of internal and external changes and its continued relevance and applicability to the scope of certification.</li>
+									<li>Demonstrated commitment to maintain the effectiveness and improvement of the management system to enhance overall performance.</li>
+									<li>The effectiveness of the management system with regard to achieving the certified client’s objectives and the intended results of the respective management system(s).</li>
+									<li>Use of marks and/or any other reference to certification.</li>
+									<li>Confirming that the organization meets all applicable food safety legislation.</li>
+									<li>Additional objectives for Food Safety MS Standard Audits:
+										<ul>
+											<li>Confirm compliance with applicable food safety legislation.</li>
+											<li>Evaluate hazard analysis, control measures, and PRP implementation per regulatory and certification requirements.</li>
+											<li>Assess FSMS validation, verification, and continuous improvement effectiveness.</li>
+											<li>Ensure at least 50% of the audit focuses on operational food safety planning and PRP/control measure implementation.</li>
+										</ul>
+									</li>
+									<li>Verify that the client has identified the necessary controls based on a risk assessment and evaluate whether the established information security objectives have been met (ISMS Specific).</li>
+									<li>Determine the effectiveness of the AI management system (AIMS Specific).</li>
+									<li>Ensure that the client, based on the risk assessment, has identified the necessary controls (AIMS Specific).</li>
+								</ul>
+							</div>
+						</div>
+						<div class="col-lg-6 mb-3">
+							<div class="b004-objective">
+								<label class="b004-objective-title"><input type="checkbox" data-objective="spa"> For SPA</label>
+								<ul class="b004-objective-detail">
+									<li>To assess the conformity of changes done by client organization.</li>
+									<li>To assess and verify the effectiveness of the closure of Major NC raised during previous audit.</li>
+								</ul>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="card b004-section mb-4">
+				<div class="card-body p-4">
+					<div class="b004-section-heading">
+						<span class="b004-section-heading-icon"><i class="ri-calendar-schedule-line" aria-hidden="true"></i></span>
+						<h5 class="b004-section-title">Audit Schedule</h5>
+						<div class="b004-section-heading-actions d-flex gap-2">
+							<button type="button" class="btn btn-sm b004-ai-button mb-0" id="generateAiPlan" aria-live="polite">
+								<span class="b004-ai-button-icon" aria-hidden="true">
+									<span class="b004-ai-button-star is-big">✦</span>
+									<span class="b004-ai-button-star is-small">✦</span>
+									<span class="b004-ai-button-star is-tiny">✦</span>
+								</span>
+								<span class="b004-ai-button-loader" aria-hidden="true"></span>
+								<span class="b004-ai-button-label">Generate AI Plan</span>
+							</button>
+						</div>
+					</div>
+					<div id="aiScheduleMessage" class="b004-ai-message b004-hidden mb-3"></div>
+					<div class="b004-schedule-wrap" id="scheduleLoadingWrap">
+						<div class="b004-schedule-table-shell">
+							<div class="table-responsive">
+								<table class="table align-middle b004-table">
+									<thead>
+										<tr>
+											<th style="width: 48px;">#</th>
+											<th style="width: 145px;">Date</th>
+											<th>Client Function / Processes</th>
+											<th>Applicable ISO Clauses</th>
+											<th style="width: 180px;">Allocated Auditor</th>
+											<th style="width: 105px;">Start Time</th>
+											<th style="width: 105px;">End Time</th>
+											<th style="width: 145px;">Action</th>
+										</tr>
+									</thead>
+									<tbody id="scheduleRows"></tbody>
+								</table>
+							</div>
+							<div class="b004-schedule-add">
+								<span>Add another activity to the schedule</span>
+								<button type="button" class="btn btn-outline-primary b004-add-row-btn" id="addScheduleRow">
+									<span aria-hidden="true">+</span>
+									Add Row
+								</button>
+							</div>
+						</div>
+						<div class="b004-schedule-loading" aria-hidden="true">
+							<span class="b004-schedule-loader-ring"></span>
+							<span class="b004-schedule-loading-text" id="scheduleLoadingText">AI is generating, please wait</span>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="card b004-section mb-4">
+				<div class="card-body p-4">
+					<div class="b004-section-heading">
+						<span class="b004-section-heading-icon"><i class="ri-information-line" aria-hidden="true"></i></span>
+						<h5 class="b004-section-title">Legal Requirements &amp; Audit Notes</h5>
+					</div>
+					<div class="row">
+						<div class="col-12 mb-3">
+							<label class="b004-label" for="{{ form.legal_requirements.id_for_label }}">Client's Applicable Legal and Other Requirements</label>
+							{{ form.legal_requirements }}
+							{% if form.legal_requirements.errors %}<div class="invalid-feedback d-block">{{ form.legal_requirements.errors|join:", " }}</div>{% endif %}
+						</div>
+						<div class="col-12">
+							<div class="b004-notes-panel">
+								<p class="b004-note-item">Team would like to confirm to normal company's lunch arrangement. 30 minutes are expected time frame for the same.</p>
+								<p class="b004-note-item">Official language of the audit will be English unless required for local language with the operator.</p>
+								<p class="b004-note-item">In case of more than one unit, please allocate the timing in such a way that it covers all units.</p>
+								<p class="b004-note-item">Night shift to be audited, if applicable. If night shift audit is not feasible, then review night shift records.</p>
+								<p class="b004-note-item">Mandatory attendance required of management legally responsible, personnel responsible for monitoring employees' health, and the employees' representative(s).</p>
+								<p class="b004-note-item">Objectives in the above sections have been given for all standards requirements including IAF IDs and MDs. For selected standards only relevant objective becomes applicable.</p>
+								<p class="b004-note-item">Objectives mentioned in the above section are to be read along with applicable Management System Standard.</p>
+								<p class="b004-note-item">For PIMS and AIMS cases, auditor must specify if the client is acting as PII Controller, PII Processor, or both for PIMS, and AI Producer, AI Provider, AI User, or AI with multiple roles for AIMS.</p>
+								<p class="b004-prepared-by mb-0"><strong>This Audit Plan is prepared by the Team Leader / Lead Auditor<span id="preparedByDisplay">{% if prepared_by_name or form.instance.prepared_by %} - {{ prepared_by_name|default:form.instance.prepared_by }}{% endif %}</span>.</strong></p>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<div class="b004-form-actions">
+				<a href="{% url 'b004_list' %}" class="btn b004-cancel-button">Cancel</a>
+				<button type="submit" class="btn b004-save-button">{{ submit_label|default:"Save B004 Audit Plan" }}</button>
+			</div>
+		</form>
+	</div>
+</div>
+
+<script>
+	(function () {
+		const objectivesInput = document.getElementById('auditObjectivesJson');
+		const scheduleInput = document.getElementById('auditScheduleJson');
+		const scheduleBody = document.getElementById('scheduleRows');
+		const addScheduleRowButton = document.getElementById('addScheduleRow');
+		const aiButton = document.getElementById('generateAiPlan');
+		const scheduleLoadingWrap = document.getElementById('scheduleLoadingWrap');
+		const scheduleLoadingText = document.getElementById('scheduleLoadingText');
+		const aiMessage = document.getElementById('aiScheduleMessage');
+		const companySelect = document.querySelector('[data-b019-company-select]');
+		const coidWrapper = document.getElementById('coidFieldWrapper');
+		const companyLookupUrl = companySelect ? companySelect.dataset.b019CompanyUrl : '';
+		const aiDraftUrl = '{{ b004_ai_draft_url|default:"" }}';
+		const aiLoadingMessages = [
+			'Analyzing company data...',
+			'Reading B019 audit information...',
+			'Checking B012 review context...',
+			'Reviewing B001 questionnaire data...',
+			'Mapping available auditors...',
+			'Building audit schedule rows...',
+			'Validating dates, time, and team allocation...'
+		];
+		let aiLoadingTimer = null;
+		const fieldMap = {
+			prepared_on: '{{ form.prepared_on.id_for_label }}',
+			company_name: '{{ form.company_name.id_for_label }}',
+			address: '{{ form.address.id_for_label }}',
+			multisite_address: '{{ form.multisite_address.id_for_label }}',
+			temporary_sites_to_visit: '{{ form.temporary_sites_to_visit.id_for_label }}',
+			coid: '{{ form.coid.id_for_label }}',
+			cpn: '{{ form.cpn.id_for_label }}',
+			arn: '{{ form.arn.id_for_label }}',
+			operating_shifts: '{{ form.operating_shifts.id_for_label }}',
+			ms_standards: '{{ form.ms_standards.id_for_label }}',
+			client_representative: '{{ form.client_representative.id_for_label }}',
+			audit_plan_man_day: '{{ form.audit_plan_man_day.id_for_label }}',
+			audit_mode: '{{ form.audit_mode.id_for_label }}',
+			audit_cycle: '{{ form.audit_cycle.id_for_label }}',
+			audit_scope: '{{ form.audit_scope.id_for_label }}',
+			team_leader: '{{ form.team_leader.id_for_label }}',
+			co_auditors: '{{ form.co_auditors.id_for_label }}',
+			technical_expert: '{{ form.technical_expert.id_for_label }}',
+			audit_observer: '{{ form.audit_observer.id_for_label }}',
+			legal_requirements: '{{ form.legal_requirements.id_for_label }}',
+			special_notes: '{{ form.special_notes.id_for_label }}',
+			prepared_by: '{{ form.prepared_by.id_for_label }}',
+			opening_meeting: '{{ form.opening_meeting.id_for_label }}',
+			closing_meeting: '{{ form.closing_meeting.id_for_label }}'
+		};
+
+		function readJson(input, fallback) {
+			try { return JSON.parse(input.value || ''); } catch (error) { return fallback; }
+		}
+
+		function getCsrfToken() {
+			const tokenInput = document.querySelector('input[name="csrfmiddlewaretoken"]');
+			return tokenInput ? tokenInput.value : '';
+		}
+
+		const autoPopulateClientDataOnLoad = {{ auto_populate_client_data|yesno:"true,false" }};
+		const initialAuditorOptions = {{ b004_auditor_options_json|default:"[]"|safe }};
+		function stripCodeHolderLabel(value) {
+			return String(value || '').replace(/\s*\(Code Holder\)\s*/gi, '').trim();
+		}
+		function uniqueAuditorNames(values) {
+			return Array.from(new Set((Array.isArray(values) ? values : [])
+				.map(stripCodeHolderLabel)
+				.filter((name) => name && !['n.a.', 'na', 'n/a', 'none'].includes(name.toLowerCase()))));
+		}
+		window.b004Auditors = Array.isArray(initialAuditorOptions)
+			? uniqueAuditorNames(initialAuditorOptions)
+			: [];
+
+		function createEmptyScheduleRow() {
+			return { date: '', process: '', clause: '', auditor: '', start_time: '', start_period: 'AM', end_time: '', end_period: 'AM', time: '' };
+		}
+
+		function ensureScheduleHasRows() {
+			if (!Array.isArray(schedule.rows)) {
+				schedule.rows = [];
+			}
+			if (!schedule.rows.length) {
+				schedule.rows.push(createEmptyScheduleRow());
+			}
+		}
+
+		function isLunchBreakRow(row) {
+			const processText = typeof row === 'object' ? row.process : row;
+			return String(processText || '').trim().replace(/\s+/g, ' ').toLowerCase() === 'lunch break';
+		}
+
+		function isClauseHiddenScheduleRow(row) {
+			const processText = typeof row === 'object' ? row.process : row;
+			return ['lunch break', 'opening meeting'].includes(String(processText || '').trim().replace(/\s+/g, ' ').toLowerCase());
+		}
+
+		function getAllScheduleAuditors() {
+			return uniqueAuditorNames(Array.isArray(window.b004Auditors) ? window.b004Auditors : []);
+		}
+
+		function applyLunchBreakAuditors(row) {
+			if (!row || !isLunchBreakRow(row)) return parseAuditorSelection(row ? row.auditor : '');
+			const auditors = getAllScheduleAuditors();
+			row.auditor = auditors;
+			return auditors;
+		}
+
+		function parseAuditorSelection(value) {
+			if (Array.isArray(value)) {
+				return uniqueAuditorNames(value);
+			}
+			const text = String(value || '').trim();
+			if (!text) return [];
+			if (text.startsWith('[') && text.endsWith(']')) {
+				try {
+					const parsed = JSON.parse(text);
+					if (Array.isArray(parsed)) {
+						return uniqueAuditorNames(parsed);
+					}
+				} catch (error) {}
+			}
+			return uniqueAuditorNames(text.split(';'));
+		}
+
+		function escapeHtml(value) {
+			return String(value || '').replace(/[&<>"']/g, (char) => ({
+				'&': '&amp;',
+				'<': '&lt;',
+				'>': '&gt;',
+				'"': '&quot;',
+				"'": '&#39;'
+			}[char]));
+		}
+
+		function renderCustomSelectOptions(select, customSelect, query = '') {
+			const menu = customSelect.querySelector('.b004-select-menu');
+			const search = menu.querySelector('.b004-select-search');
+			const normalizedQuery = String(query || '').trim().toLowerCase();
+			const options = Array.from(select.options).filter((option) => (
+				!normalizedQuery || option.textContent.toLowerCase().includes(normalizedQuery)
+			));
+			menu.querySelectorAll('.b004-select-option, .b004-select-empty').forEach((item) => item.remove());
+			if (!options.length) {
+				menu.insertAdjacentHTML('beforeend', '<div class="b004-select-empty">No options found</div>');
+				return;
+			}
+			options.forEach((option) => {
+				const button = document.createElement('button');
+				button.type = 'button';
+				button.className = `b004-select-option${option.selected ? ' is-selected' : ''}`;
+				button.dataset.selectValue = option.value;
+				button.textContent = option.textContent;
+				button.disabled = option.disabled;
+				menu.appendChild(button);
+			});
+			if (search) search.value = query;
+		}
+
+		function refreshCustomSelect(select) {
+			const customSelect = select?.nextElementSibling?.matches('.b004-select') ? select.nextElementSibling : null;
+			if (!customSelect) return;
+			const selectedOption = select.options[select.selectedIndex] || select.options[0];
+			customSelect.querySelector('.b004-select-label').textContent = selectedOption ? selectedOption.textContent : 'Select';
+			customSelect.querySelector('.b004-select-button').disabled = select.disabled;
+			renderCustomSelectOptions(select, customSelect);
+		}
+
+		function enhanceSelect(select) {
+			if (!select || select.multiple || select.size > 1) return;
+			if (select.nextElementSibling?.matches('.b004-select')) {
+				refreshCustomSelect(select);
+				return;
+			}
+			select.classList.add('b004-native-select');
+			const customSelect = document.createElement('div');
+			customSelect.className = 'b004-select';
+			customSelect.dataset.selectFor = select.id || '';
+			const hasSearch = select.options.length > 7;
+			customSelect.innerHTML = `
+				<button type="button" class="b004-select-button" aria-haspopup="listbox" aria-expanded="false">
+					<span class="b004-select-label"></span>
+					<span class="b004-select-chevron" aria-hidden="true"></span>
+				</button>
+				<div class="b004-select-menu" role="listbox">
+					${hasSearch ? '<input type="search" class="b004-select-search" placeholder="Search options..." aria-label="Search options">' : ''}
+				</div>`;
+			select.insertAdjacentElement('afterend', customSelect);
+			refreshCustomSelect(select);
+		}
+
+		function enhancePageSelects() {
+			document.querySelectorAll('#b004Form select').forEach(enhanceSelect);
+		}
+
+		function positionCustomSelectMenu(customSelect) {
+			const menu = customSelect?.querySelector('.b004-select-menu');
+			const button = customSelect?.querySelector('.b004-select-button');
+			if (!menu || !button) return;
+			const rect = button.getBoundingClientRect();
+			const menuWidth = Math.max(rect.width, 150);
+			const left = Math.min(rect.left, window.innerWidth - menuWidth - 12);
+			const belowTop = rect.bottom + 5;
+			const maxBelowHeight = window.innerHeight - belowTop - 12;
+			const openAbove = maxBelowHeight < 150 && rect.top > 180;
+			menu.style.width = `${menuWidth}px`;
+			menu.style.left = `${Math.max(12, left)}px`;
+			menu.style.top = `${openAbove ? Math.max(12, rect.top - Math.min(260, rect.top - 12) - 5) : belowTop}px`;
+			menu.style.maxHeight = `${openAbove ? Math.min(260, rect.top - 17) : Math.max(130, Math.min(260, maxBelowHeight))}px`;
+		}
+
+		function closeCustomSelectMenus(except) {
+			document.querySelectorAll('.b004-select.is-open').forEach((customSelect) => {
+				if (customSelect !== except) {
+					customSelect.classList.remove('is-open');
+					customSelect.querySelector('.b004-select-button')?.setAttribute('aria-expanded', 'false');
+				}
+			});
+		}
+
+		function showAiMessage(message, details = [], isError = false) {
+			if (!aiMessage) return;
+			const detailItems = Array.isArray(details) ? details.filter(Boolean) : [];
+			aiMessage.classList.remove('b004-hidden', 'is-error');
+			if (isError) {
+				aiMessage.classList.add('is-error');
+			}
+			aiMessage.innerHTML = `
+				<div>${escapeHtml(message || '')}</div>
+				${detailItems.length ? `<ul>${detailItems.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>` : ''}
+			`;
+		}
+
+		function clearAiMessage() {
+			if (!aiMessage) return;
+			aiMessage.classList.add('b004-hidden');
+			aiMessage.classList.remove('is-error');
+			aiMessage.innerHTML = '';
+		}
+
+		function setAiLoadingMessage(message) {
+			if (!scheduleLoadingText) return;
+			scheduleLoadingText.classList.add('is-changing');
+			window.setTimeout(() => {
+				scheduleLoadingText.textContent = message;
+				scheduleLoadingText.classList.remove('is-changing');
+			}, 180);
+		}
+
+		function startAiLoadingState() {
+			if (scheduleLoadingWrap) {
+				scheduleLoadingWrap.classList.add('is-loading');
+				scheduleLoadingWrap.setAttribute('aria-busy', 'true');
+			}
+			let messageIndex = 0;
+			setAiLoadingMessage(aiLoadingMessages[messageIndex]);
+			window.clearInterval(aiLoadingTimer);
+			aiLoadingTimer = window.setInterval(() => {
+				messageIndex = (messageIndex + 1) % aiLoadingMessages.length;
+				setAiLoadingMessage(aiLoadingMessages[messageIndex]);
+			}, 2600);
+		}
+
+		function stopAiLoadingState() {
+			window.clearInterval(aiLoadingTimer);
+			aiLoadingTimer = null;
+			if (scheduleLoadingWrap) {
+				scheduleLoadingWrap.classList.remove('is-loading');
+				scheduleLoadingWrap.removeAttribute('aria-busy');
+			}
+			setAiLoadingMessage('AI is generating, please wait');
+		}
+
+		function renderAuditorChips(selectedAuditors) {
+			if (!selectedAuditors.length) {
+				return '<span class="b004-auditor-placeholder">Select auditor</span>';
+			}
+			return selectedAuditors.map((name) => `
+				<span class="b004-auditor-chip" title="${escapeHtml(name)}">
+					<span class="b004-auditor-chip-name">${escapeHtml(name)}</span>
+					<button type="button" class="b004-auditor-remove" data-remove-auditor="${escapeHtml(name)}" aria-label="Remove ${escapeHtml(name)}">&times;</button>
+				</span>
+			`).join('');
+		}
+
+		function updateAuditorPicker(group, selected) {
+			if (!group) return;
+			const chips = group.querySelector('[data-auditor-chips]');
+			const summary = selected.length ? selected.join(', ') : 'Select auditors';
+			if (chips) {
+				chips.innerHTML = renderAuditorChips(selected);
+				chips.title = summary;
+			}
+			group.querySelectorAll('input[type="checkbox"][data-field="auditor"]').forEach((checkbox) => {
+				checkbox.checked = selected.includes(checkbox.value);
+			});
+		}
+
+		function positionAuditorMenu(picker) {
+			const menu = picker ? picker.querySelector('.b004-auditor-menu') : null;
+			const value = picker ? picker.querySelector('.b004-auditor-value') : null;
+			if (!menu || !value) return;
+			const rect = value.getBoundingClientRect();
+			const menuWidth = Math.max(rect.width, 220);
+			const left = Math.min(rect.left, window.innerWidth - menuWidth - 12);
+			const belowTop = rect.bottom + 4;
+			const maxBelowHeight = window.innerHeight - belowTop - 12;
+			const aboveTop = Math.max(12, rect.top - 224);
+			const openAbove = maxBelowHeight < 120 && rect.top > 220;
+
+			menu.style.width = `${menuWidth}px`;
+			menu.style.left = `${Math.max(12, left)}px`;
+			menu.style.top = `${openAbove ? aboveTop : belowTop}px`;
+			menu.style.maxHeight = `${openAbove ? Math.min(220, rect.top - 16) : Math.max(120, Math.min(220, maxBelowHeight))}px`;
+		}
+
+		function closeAuditorMenus() {
+			document.querySelectorAll('.b004-auditor-picker.is-open').forEach((picker) => picker.classList.remove('is-open'));
+		}
+
+		function isBlankScheduleRow(row) {
+			if (!row || typeof row !== 'object') return true;
+			return !['date', 'process', 'clause', 'auditor', 'time', 'start_time', 'end_time'].some((field) => String(row[field] || '').trim());
+		}
+
+		function parseScheduleTime(value) {
+			const text = String(value || '').trim();
+			if (!text) return { start: '', startPeriod: '', end: '', endPeriod: '' };
+			const match = text.match(/(\d{1,2}:\d{2})?\s*(AM|PM)?\s*-\s*(\d{1,2}:\d{2})?\s*(AM|PM)?/i);
+			if (!match) return { start: '', startPeriod: '', end: '', endPeriod: '' };
+			return {
+				start: match[1] || '',
+				startPeriod: match[2] ? match[2].toUpperCase() : '',
+				end: match[3] || '',
+				endPeriod: match[4] ? match[4].toUpperCase() : ''
+			};
+		}
+
+		function formatScheduleTime(startTime, endTime, startPeriod = '', endPeriod = '') {
+			const start = String(startTime || '').trim();
+			const end = String(endTime || '').trim();
+			const startSuffix = String(startPeriod || '').trim().toUpperCase();
+			const endSuffix = String(endPeriod || '').trim().toUpperCase();
+			if (!start && !end) return '';
+			const startValue = [start, start ? startSuffix : ''].filter(Boolean).join(' ');
+			const endValue = [end, end ? endSuffix : ''].filter(Boolean).join(' ');
+			return `${startValue} - ${endValue}`;
+		}
+
+		function scheduleTimeToMinutes(timeValue, periodValue) {
+			const match = String(timeValue || '').trim().match(/^(\d{1,2}):(\d{2})$/);
+			if (!match) return null;
+			let hour = Number(match[1]);
+			const minute = Number(match[2]);
+			if (Number.isNaN(hour) || Number.isNaN(minute)) return null;
+			const period = String(periodValue || '').trim().toUpperCase();
+			if (period === 'PM' && hour < 12) hour += 12;
+			if (period === 'AM' && hour === 12) hour = 0;
+			return (hour * 60) + minute;
+		}
+
+		function minutesToScheduleClock(totalMinutes) {
+			let minutes = Number(totalMinutes);
+			if (Number.isNaN(minutes)) return { time: '', period: 'AM' };
+			minutes = ((minutes % 1440) + 1440) % 1440;
+			const hour24 = Math.floor(minutes / 60);
+			const minute = minutes % 60;
+			const period = hour24 >= 12 ? 'PM' : 'AM';
+			const hour12 = hour24 % 12 || 12;
+			return {
+				time: `${String(hour12).padStart(2, '0')}:${String(minute).padStart(2, '0')}`,
+				period
+			};
+		}
+
+		function getScheduleRowDuration(row) {
+			const start = scheduleTimeToMinutes(row.start_time, row.start_period);
+			const end = scheduleTimeToMinutes(row.end_time, row.end_period);
+			if (start === null || end === null) return null;
+			let duration = end - start;
+			if (duration < 0) duration += 1440;
+			return duration;
+		}
+
+		function setScheduleRowStart(row, minutes) {
+			const clock = minutesToScheduleClock(minutes);
+			row.start_time = clock.time;
+			row.start_period = clock.period;
+		}
+
+		function setScheduleRowEnd(row, minutes) {
+			const clock = minutesToScheduleClock(minutes);
+			row.end_time = clock.time;
+			row.end_period = clock.period;
+			row.time = formatScheduleTime(row.start_time, row.end_time, row.start_period, row.end_period);
+		}
+
+		function cascadeScheduleTimesFrom(index, changedField, previousDuration) {
+			const row = schedule.rows[index];
+			if (!row || !['start_time', 'start_period', 'end_time', 'end_period'].includes(changedField)) return;
+
+			if (['start_time', 'start_period'].includes(changedField) && previousDuration !== null) {
+				const start = scheduleTimeToMinutes(row.start_time, row.start_period);
+				if (start !== null) {
+					setScheduleRowEnd(row, start + previousDuration);
+				}
+			}
+
+			row.time = formatScheduleTime(row.start_time, row.end_time, row.start_period, row.end_period);
+
+			for (let nextIndex = index + 1; nextIndex < schedule.rows.length; nextIndex += 1) {
+				const previousRow = schedule.rows[nextIndex - 1];
+				const nextRow = schedule.rows[nextIndex];
+				const previousEnd = scheduleTimeToMinutes(previousRow.end_time, previousRow.end_period);
+				if (previousEnd === null || !nextRow) break;
+
+				const nextDuration = getScheduleRowDuration(nextRow);
+				setScheduleRowStart(nextRow, previousEnd);
+				if (nextDuration !== null) {
+					setScheduleRowEnd(nextRow, previousEnd + nextDuration);
+				} else {
+					nextRow.time = formatScheduleTime(nextRow.start_time, nextRow.end_time, nextRow.start_period, nextRow.end_period);
+				}
+			}
+		}
+
+		function renderPeriodOptions(selected) {
+			const value = String(selected || 'AM').toUpperCase();
+			return ['AM', 'PM'].map((period) => `<option value="${period}" ${value === period ? 'selected' : ''}>${period}</option>`).join('');
+		}
+
+		function renderTimePicker(field, index, value, label) {
+			const parts = String(value || '').split(':');
+			const selectedHour = parts[0] || '';
+			const selectedMinute = parts[1] || '';
+			const hours = Array.from({ length: 12 }, (_, hourIndex) => String(hourIndex + 1).padStart(2, '0'));
+			const minutes = Array.from({ length: 60 }, (_, minuteIndex) => String(minuteIndex).padStart(2, '0'));
+			return `
+				<div class="b004-time-picker" data-time-picker data-time-field="${field}" data-time-index="${index}">
+					<input type="hidden" data-field="${field}" data-index="${index}" value="${escapeHtml(value || '')}">
+					<button type="button" class="b004-time-value" aria-label="${label}" aria-expanded="false">
+						<span data-time-display>${value || '--:--'}</span>
+						<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 7v5l3 2"></path></svg>
+					</button>
+					<div class="b004-time-menu">
+						<div class="b004-time-menu-title">${label}</div>
+						<div class="b004-time-columns">
+							<div class="b004-time-column" data-time-hours>
+								${hours.map((hour) => `<button type="button" class="b004-time-option${hour === selectedHour ? ' is-selected' : ''}" data-time-hour="${hour}">${hour}</button>`).join('')}
+							</div>
+							<div class="b004-time-column" data-time-minutes>
+								${minutes.map((minute) => `<button type="button" class="b004-time-option${minute === selectedMinute ? ' is-selected' : ''}" data-time-minute="${minute}">${minute}</button>`).join('')}
+							</div>
+						</div>
+					</div>
+				</div>`;
+		}
+
+		function positionTimeMenu(picker) {
+			const menu = picker ? picker.querySelector('.b004-time-menu') : null;
+			const value = picker ? picker.querySelector('.b004-time-value') : null;
+			if (!menu || !value) return;
+			const rect = value.getBoundingClientRect();
+			const menuWidth = 174;
+			const left = Math.min(rect.left, window.innerWidth - menuWidth - 12);
+			const belowTop = rect.bottom + 5;
+			const openAbove = window.innerHeight - belowTop < 245 && rect.top > 245;
+			menu.style.left = `${Math.max(12, left)}px`;
+			menu.style.top = `${openAbove ? Math.max(12, rect.top - 235) : belowTop}px`;
+		}
+
+		function closeTimeMenus(except) {
+			document.querySelectorAll('.b004-time-picker.is-open').forEach((picker) => {
+				if (picker !== except) {
+					picker.classList.remove('is-open');
+					picker.querySelector('.b004-time-value')?.setAttribute('aria-expanded', 'false');
+				}
+			});
+		}
+
+		function formatDateDisplay(dateValue) {
+			if (!dateValue) return 'dd-mm-yyyy';
+			const parts = dateValue.split('-');
+			return parts.length === 3 ? `${parts[2]}-${parts[1]}-${parts[0]}` : dateValue;
+		}
+
+		function renderDatePicker(index, value) {
+			const initialDate = value || new Date().toISOString().slice(0, 10);
+			return `
+				<div class="b004-date-picker" data-date-picker data-date-index="${index}" data-calendar-month="${initialDate.slice(0, 7)}">
+					<input type="hidden" data-field="date" data-index="${index}" value="${escapeHtml(value || '')}">
+					<button type="button" class="b004-date-value" aria-label="Select date" aria-expanded="false">
+						<span data-date-display>${formatDateDisplay(value)}</span>
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v3M17 3v3M4 9h16"></path><rect x="4" y="5" width="16" height="16" rx="2"></rect></svg>
+					</button>
+					<div class="b004-calendar"></div>
+				</div>`;
+		}
+
+		function renderCalendar(picker) {
+			const calendar = picker.querySelector('.b004-calendar');
+			const selectedValue = picker.querySelector('input[data-field="date"]').value;
+			const monthParts = picker.dataset.calendarMonth.split('-').map(Number);
+			const year = monthParts[0];
+			const monthIndex = monthParts[1] - 1;
+			const firstDay = new Date(year, monthIndex, 1);
+			const gridStart = new Date(year, monthIndex, 1 - firstDay.getDay());
+			const todayValue = new Date().toISOString().slice(0, 10);
+			const monthLabel = firstDay.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+			const days = Array.from({ length: 42 }, (_, offset) => {
+				const day = new Date(gridStart);
+				day.setDate(gridStart.getDate() + offset);
+				const value = `${day.getFullYear()}-${String(day.getMonth() + 1).padStart(2, '0')}-${String(day.getDate()).padStart(2, '0')}`;
+				const classes = [
+					'b004-calendar-day',
+					day.getMonth() !== monthIndex ? 'is-outside' : '',
+					value === todayValue ? 'is-today' : '',
+					value === selectedValue ? 'is-selected' : ''
+				].filter(Boolean).join(' ');
+				return `<button type="button" class="${classes}" data-calendar-date="${value}">${day.getDate()}</button>`;
+			}).join('');
+			calendar.innerHTML = `
+				<div class="b004-calendar-header">
+					<button type="button" class="b004-calendar-nav" data-calendar-shift="-1" aria-label="Previous month"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></svg></button>
+					<button type="button" class="b004-calendar-month" data-calendar-picker-toggle>${monthLabel}</button>
+					<button type="button" class="b004-calendar-nav" data-calendar-shift="1" aria-label="Next month"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg></button>
+				</div>
+				<div class="b004-calendar-weekdays">${['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((day) => `<span>${day}</span>`).join('')}</div>
+				<div class="b004-calendar-days">${days}</div>
+				<div class="b004-calendar-footer">
+					<button type="button" class="b004-calendar-link" data-calendar-clear>Clear</button>
+					<button type="button" class="b004-calendar-link" data-calendar-today>Today</button>
+				</div>`;
+		}
+
+		function renderCalendarMonthYearPicker(picker) {
+			const calendar = picker.querySelector('.b004-calendar');
+			const parts = picker.dataset.calendarMonth.split('-').map(Number);
+			const selectedYear = parts[0];
+			const selectedMonth = parts[1];
+			const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+			calendar.innerHTML = `
+				<div class="b004-calendar-picker">
+					<div class="b004-calendar-picker-title">Choose month and year</div>
+					<div class="b004-calendar-year-controls">
+						<button type="button" class="b004-calendar-nav" data-calendar-year-shift="-1" aria-label="Previous year"><svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"></path></svg></button>
+						<input type="number" class="b004-calendar-year-input" min="1900" max="2100" value="${selectedYear}" aria-label="Year">
+						<button type="button" class="b004-calendar-nav" data-calendar-year-shift="1" aria-label="Next year"><svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"></path></svg></button>
+					</div>
+					<div class="b004-calendar-months">
+						${monthNames.map((month, monthIndex) => `<button type="button" class="b004-calendar-month-option${monthIndex + 1 === selectedMonth ? ' is-selected' : ''}" data-calendar-month-value="${monthIndex + 1}">${month}</button>`).join('')}
+					</div>
+					<div class="b004-calendar-picker-actions">
+						<button type="button" class="b004-calendar-link" data-calendar-picker-cancel>Cancel</button>
+						<button type="button" class="b004-calendar-link" data-calendar-picker-apply>Apply</button>
+					</div>
+				</div>`;
+		}
+
+		function positionCalendar(picker) {
+			const calendar = picker ? picker.querySelector('.b004-calendar') : null;
+			const value = picker ? picker.querySelector('.b004-date-value') : null;
+			if (!calendar || !value) return;
+			const rect = value.getBoundingClientRect();
+			const width = 280;
+			const left = Math.min(rect.left, window.innerWidth - width - 12);
+			const belowTop = rect.bottom + 5;
+			const openAbove = window.innerHeight - belowTop < 345 && rect.top > 345;
+			calendar.style.left = `${Math.max(12, left)}px`;
+			calendar.style.top = `${openAbove ? Math.max(12, rect.top - 335) : belowTop}px`;
+		}
+
+		function closeCalendars(except) {
+			document.querySelectorAll('.b004-date-picker.is-open').forEach((picker) => {
+				if (picker !== except) {
+					picker.classList.remove('is-open');
+					picker.querySelector('.b004-date-value')?.setAttribute('aria-expanded', 'false');
+				}
+			});
+		}
+
+		function parseMeetingValue(value) {
+			const match = String(value || '').match(/^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2})/);
+			if (!match) return { date: '', time: '', period: 'AM' };
+			const hour24 = Number(match[2]);
+			return {
+				date: match[1],
+				time: `${String(hour24 % 12 || 12).padStart(2, '0')}:${match[3]}`,
+				period: hour24 >= 12 ? 'PM' : 'AM'
+			};
+		}
+
+		function formatMeetingDisplay(value) {
+			const parsed = parseMeetingValue(value);
+			return parsed.date
+				? `${formatDateDisplay(parsed.date)} ${parsed.time} ${parsed.period}`
+				: 'Select date and time';
+		}
+
+		function refreshMeetingPicker(picker) {
+			const input = document.getElementById(picker.dataset.meetingInput);
+			picker.querySelector('[data-meeting-display]').textContent = formatMeetingDisplay(input?.value);
+		}
+
+		function renderMeetingPanel(picker) {
+			const input = document.getElementById(picker.dataset.meetingInput);
+			const parsed = parseMeetingValue(input?.value);
+			const initialDate = parsed.date || new Date().toISOString().slice(0, 10);
+			const initialTime = parsed.time || '09:00';
+			const panel = picker.querySelector('.b004-meeting-panel');
+			panel.innerHTML = `
+				<div data-meeting-calendar data-calendar-month="${initialDate.slice(0, 7)}">
+					<input type="hidden" data-field="date" value="${parsed.date}">
+					<div class="b004-calendar"></div>
+				</div>
+				<div class="b004-meeting-time">
+					${renderTimePicker('meeting_time', 0, initialTime, 'Meeting time')}
+					<select class="form-select" data-meeting-period aria-label="Meeting period">${renderPeriodOptions(parsed.period)}</select>
+				</div>
+				<div class="b004-meeting-actions">
+					<button type="button" class="b004-calendar-link" data-meeting-clear>Clear</button>
+					<button type="button" class="b004-calendar-link" data-meeting-apply>Apply</button>
+				</div>`;
+			renderCalendar(panel.querySelector('[data-meeting-calendar]'));
+			enhancePageSelects();
+		}
+
+		function positionMeetingPanel(picker) {
+			const panel = picker?.querySelector('.b004-meeting-panel');
+			const value = picker?.querySelector('.b004-meeting-value');
+			if (!panel || !value) return;
+			const rect = value.getBoundingClientRect();
+			const width = 320;
+			const left = Math.min(rect.left, window.innerWidth - width - 12);
+			const belowTop = rect.bottom + 5;
+			const openAbove = window.innerHeight - belowTop < 475 && rect.top > 475;
+			panel.style.left = `${Math.max(12, left)}px`;
+			panel.style.top = `${openAbove ? Math.max(12, rect.top - 465) : belowTop}px`;
+		}
+
+		function closeMeetingPickers(except) {
+			document.querySelectorAll('[data-meeting-picker].is-open').forEach((picker) => {
+				if (picker !== except) {
+					picker.classList.remove('is-open');
+					picker.querySelector('.b004-meeting-value')?.setAttribute('aria-expanded', 'false');
+				}
+			});
+		}
+
+		function meetingValueToNative(dateValue, timeValue, periodValue) {
+			if (!dateValue || !timeValue) return '';
+			const parts = timeValue.split(':').map(Number);
+			let hour = parts[0] || 0;
+			const minute = parts[1] || 0;
+			const period = String(periodValue || 'AM').toUpperCase();
+			if (period === 'PM' && hour < 12) hour += 12;
+			if (period === 'AM' && hour === 12) hour = 0;
+			return `${dateValue}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
+		}
+
+		function initializeMeetingPickers() {
+			document.querySelectorAll('[data-meeting-picker]').forEach((picker) => {
+				const input = document.getElementById(picker.dataset.meetingInput);
+				if (input) input.classList.add('b004-meeting-native');
+				refreshMeetingPicker(picker);
+			});
+		}
+
+		function getScheduleDayLabel(dateValue) {
+			if (!dateValue) return 'Select day';
+			const date = new Date(`${dateValue}T00:00:00`);
+			return Number.isNaN(date.getTime())
+				? 'Select day'
+				: date.toLocaleDateString('en-US', { weekday: 'long' });
+		}
+
+		function getFieldElement(fieldName) {
+			const fieldId = fieldMap[fieldName];
+			return fieldId ? document.getElementById(fieldId) : null;
+		}
+
+		function setFieldValue(fieldName, value) {
+			const field = getFieldElement(fieldName);
+			if (!field) return;
+			const nextValue = value == null ? '' : String(value);
+			if (field.tagName === 'SELECT' && nextValue) {
+				const hasOption = Array.from(field.options).some((option) => option.value === nextValue);
+				if (!hasOption) {
+					field.add(new Option(nextValue, nextValue, true, true));
+					refreshCustomSelect(field);
+					return;
+				}
+			}
+			field.value = nextValue;
+			if (field.tagName === 'SELECT') refreshCustomSelect(field);
+			document.querySelectorAll(`[data-meeting-input="${field.id}"]`).forEach(refreshMeetingPicker);
+		}
+
+		function collectCurrentB004Data() {
+			const data = {};
+			Object.keys(fieldMap).forEach((fieldName) => {
+				const field = getFieldElement(fieldName);
+				if (field) {
+					data[fieldName] = field.value;
+				}
+			});
+			data.audit_schedule = schedule;
+			data.audit_objectives = readJson(objectivesInput, {});
+			return data;
+		}
+
+		function normalizeAiSchedule(schedulePayload) {
+			const rows = schedulePayload && Array.isArray(schedulePayload.rows) ? schedulePayload.rows : [];
+			return {
+				rows: rows.map((row) => ({
+					date: row.date || '',
+					process: row.process || '',
+					clause: row.clause || '',
+					auditor: parseAuditorSelection(row.auditor),
+					start_time: row.start_time || '',
+					start_period: row.start_period || 'AM',
+					end_time: row.end_time || '',
+					end_period: row.end_period || 'AM',
+					time: row.time || formatScheduleTime(row.start_time, row.end_time, row.start_period, row.end_period)
+				})).filter((row) => !isBlankScheduleRow(row))
+			};
+		}
+
+		function applyAiSchedule(schedulePayload) {
+			const nextSchedule = normalizeAiSchedule(schedulePayload);
+			if (!nextSchedule.rows.length) {
+				showAiMessage('AI did not return any valid schedule rows.', [], true);
+				return;
+			}
+			schedule = nextSchedule;
+			renderRows();
+			syncHiddenFields();
+		}
+
+		function applyCompanyPayload(payload) {
+			const data = payload && payload.data ? payload.data : {};
+			Object.keys(fieldMap).forEach((fieldName) => {
+				if (Object.prototype.hasOwnProperty.call(data, fieldName)) {
+					setFieldValue(fieldName, data[fieldName]);
+				}
+			});
+			// store opening/closing times and auditors for JS use
+			window.b004OpeningISO = data.opening_meeting || null;
+			window.b004ClosingISO = data.closing_meeting || null;
+			window.b004OpeningTime = data.opening_time || null;
+			window.b004ClosingTime = data.closing_time || null;
+			window.b004Auditors = uniqueAuditorNames(data.auditors);
+
+					// update prepared by display (team leader / lead auditor) span
+					const preparedDisplayEl = document.getElementById('preparedByDisplay');
+					if (preparedDisplayEl) {
+						const name = data.prepared_by || '';
+						preparedDisplayEl.textContent = name ? ' - ' + name : '';
+					}
+			// if certain team fields are empty, show N.A. (leave technical_expert and audit_observer blank)
+			['team_leader','co_auditors'].forEach((f) => {
+				const el = getFieldElement(f);
+				if (el && (!el.value || String(el.value).trim() === '')) el.value = 'N.A.';
+			});
+			toggleCoidField(data.ms_standards || getFieldElement('ms_standards')?.value || '');
+			// re-render schedule rows so auditor selects and date/time defaults apply
+			renderRows();
+			syncHiddenFields();
+		}
+
+		function toggleCoidField(msStandardsValue) {
+			if (!coidWrapper) return;
+			const isFssc = String(msStandardsValue || '').toUpperCase().includes('FSSC');
+			coidWrapper.classList.toggle('d-none', !isFssc);
+		}
+
+		async function loadCompanyData(companyName) {
+			if (!companyLookupUrl || !companyName) return;
+			const response = await fetch(`${companyLookupUrl}?company_name=${encodeURIComponent(companyName)}`, {
+				headers: { 'X-Requested-With': 'XMLHttpRequest' }
+			});
+			if (!response.ok) return;
+			const payload = await response.json();
+			if (payload && payload.success) {
+				applyCompanyPayload(payload);
+			}
+		}
+
+		async function generateAiSchedule() {
+			const companyName = companySelect ? String(companySelect.value || '').trim() : '';
+			if (!companyName) {
+				showAiMessage('Please select company name before generating AI audit plan.', [], true);
+				return;
+			}
+			if (!aiDraftUrl) {
+				showAiMessage('AI draft endpoint is not configured.', [], true);
+				return;
+			}
+
+			clearAiMessage();
+			aiButton.disabled = true;
+			aiButton.classList.add('is-loading');
+			aiButton.setAttribute('aria-busy', 'true');
+			startAiLoadingState();
+			try {
+				syncHiddenFields();
+				const response = await fetch(aiDraftUrl, {
+					method: 'POST',
+					headers: {
+						'Content-Type': 'application/json',
+						'X-CSRFToken': getCsrfToken(),
+						'X-Requested-With': 'XMLHttpRequest'
+					},
+					body: JSON.stringify({
+						company_name: companyName,
+						b004_data: collectCurrentB004Data()
+					})
+				});
+				const payload = await response.json().catch(() => ({}));
+				if (!response.ok || !payload.success) {
+					showAiMessage(payload.message || 'Could not generate AI audit schedule.', payload.warnings || [], true);
+					return;
+				}
+				applyAiSchedule(payload.audit_schedule);
+				const notes = []
+					.concat(payload.warnings || [])
+					.concat(payload.assumptions || []);
+				showAiMessage('AI schedule draft applied. Please review and edit before saving.', notes, false);
+			} catch (error) {
+				showAiMessage(error.message || 'Could not generate AI audit schedule.', [], true);
+			} finally {
+				aiButton.disabled = false;
+				aiButton.classList.remove('is-loading');
+				aiButton.removeAttribute('aria-busy');
+				stopAiLoadingState();
+			}
+		}
+
+		const objectives = readJson(objectivesInput, {});
+		document.querySelectorAll('[data-objective]').forEach((checkbox) => {
+			checkbox.checked = Boolean(objectives[checkbox.dataset.objective]);
+		});
+
+		let schedule = readJson(scheduleInput, { rows: [] });
+		if (!Array.isArray(schedule.rows)) {
+			schedule.rows = [];
+		}
+		if (!schedule.rows.length || schedule.rows.every(isBlankScheduleRow)) {
+			schedule.rows = [createEmptyScheduleRow()];
+		}
+
+		function renderRows() {
+			ensureScheduleHasRows();
+			scheduleBody.innerHTML = '';
+			schedule.rows.forEach((row, index) => {
+				const tr = document.createElement('tr');
+				// helper: compute date input value (YYYY-MM-DD) from row or opening/closing
+				function isoToDateInput(iso) {
+					if (!iso) return '';
+					try { const d = new Date(iso); if (isNaN(d)) return ''; const yyyy = d.getFullYear(); const mm = String(d.getMonth()+1).padStart(2,'0'); const dd = String(d.getDate()).padStart(2,'0'); return `${yyyy}-${mm}-${dd}`; } catch(e) { return ''; }
+				}
+
+				const dateVal = row.date || (index === 0 && window.b004OpeningISO ? isoToDateInput(window.b004OpeningISO) : (index === schedule.rows.length - 1 && window.b004ClosingISO ? isoToDateInput(window.b004ClosingISO) : ''));
+				const parsedTime = parseScheduleTime(row.time);
+				const startTimeVal = row.start_time || parsedTime.start || ((index === 0 && window.b004OpeningTime) ? window.b004OpeningTime : '');
+				const endTimeVal = row.end_time || parsedTime.end || ((index === schedule.rows.length - 1 && window.b004ClosingTime) ? window.b004ClosingTime : '');
+				const startPeriodVal = row.start_period || parsedTime.startPeriod || 'AM';
+				const endPeriodVal = row.end_period || parsedTime.endPeriod || 'AM';
+				row.auditor = parseAuditorSelection(row.auditor);
+				row.start_time = startTimeVal;
+				row.end_time = endTimeVal;
+				row.start_period = startPeriodVal;
+				row.end_period = endPeriodVal;
+				row.clause = row.clause || '';
+				if (isClauseHiddenScheduleRow(row)) {
+					row.clause = '';
+				}
+				row.time = formatScheduleTime(startTimeVal, endTimeVal, startPeriodVal, endPeriodVal);
+				const auditorOptions = Array.isArray(window.b004Auditors) ? window.b004Auditors : [];
+				const selectedAuditors = isLunchBreakRow(row) ? applyLunchBreakAuditors(row) : parseAuditorSelection(row.auditor);
+				const auditorSummary = selectedAuditors.length ? selectedAuditors.join(', ') : 'Select auditors';
+				const auditorSelectHtml = `
+					<div class="b004-auditor-picker" data-auditor-group="${index}">
+						<div class="b004-auditor-value">
+							<div class="b004-auditor-chips" data-auditor-chips title="${escapeHtml(auditorSummary)}">
+								${renderAuditorChips(selectedAuditors)}
+							</div>
+						</div>
+						<div class="b004-auditor-menu">
+						${auditorOptions.map((a, optionIndex) => `
+							<label class="b004-auditor-option" for="schedule_auditor_${index}_${optionIndex}">
+								<input type="checkbox" id="schedule_auditor_${index}_${optionIndex}" data-field="auditor" data-index="${index}" value="${escapeHtml(a)}" ${selectedAuditors.includes(a) ? 'checked' : ''}>
+								<span>${escapeHtml(a)}</span>
+								<span class="b004-auditor-check">✓</span>
+							</label>
+						`).join('') || '<span class="b004-auditor-empty">No auditors available</span>'}
+						</div>
+					</div>`;
+
+				tr.innerHTML = `
+					<td class="text-center"><span class="b004-row-number">${index + 1}</span></td>
+					<td class="b004-date-cell">
+						${renderDatePicker(index, dateVal)}
+						<div class="b004-date-day">${getScheduleDayLabel(dateVal)}</div>
+					</td>
+					<td>
+						<div class="b004-textarea-wrap">
+							<textarea class="form-control form-control-sm" maxlength="500" data-field="process" data-index="${index}" placeholder="Enter client function or processes">${escapeHtml(row.process || '')}</textarea>
+							<div class="b004-char-count">${String(row.process || '').length} / 500</div>
+						</div>
+					</td>
+					<td>${isClauseHiddenScheduleRow(row)
+						? '<div class="b004-clause-empty">Not applicable</div>'
+						: `<div class="b004-textarea-wrap">
+							<textarea class="form-control form-control-sm" maxlength="500" data-field="clause" data-index="${index}" placeholder="Add applicable ISO clauses">${escapeHtml(row.clause || '')}</textarea>
+							<div class="b004-char-count">${String(row.clause || '').length} / 500</div>
+						</div>`}
+					</td>
+					<td>${auditorSelectHtml}</td>
+					<td>
+						<div class="b004-time-field">
+							${renderTimePicker('start_time', index, startTimeVal, 'Start time')}
+							<select class="form-select form-select-sm" data-field="start_period" data-index="${index}" aria-label="Start period">${renderPeriodOptions(startPeriodVal)}</select>
+						</div>
+					</td>
+					<td>
+						<div class="b004-time-field">
+							${renderTimePicker('end_time', index, endTimeVal, 'End time')}
+							<select class="form-select form-select-sm" data-field="end_period" data-index="${index}" aria-label="End period">${renderPeriodOptions(endPeriodVal)}</select>
+						</div>
+					</td>
+					<td class="b004-action-cell">
+						<div class="b004-row-actions">
+							<button type="button" class="btn btn-sm btn-outline-primary b004-row-icon" data-insert-after="${index}" aria-label="Add row below">
+								<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+							</button>
+							<button type="button" class="btn btn-sm btn-outline-danger b004-row-icon" data-remove="${index}" aria-label="Remove row">
+								<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M8 11v6M12 11v6M16 11v6M6 7l1 14h10l1-14"></path></svg>
+							</button>
+						</div>
+					</td>
+				`;
+				scheduleBody.appendChild(tr);
+			});
+			enhancePageSelects();
+		}
+
+		function syncHiddenFields() {
+			const selectedObjectives = {};
+			document.querySelectorAll('[data-objective]').forEach((checkbox) => {
+				selectedObjectives[checkbox.dataset.objective] = checkbox.checked;
+			});
+			if (!Array.isArray(schedule.rows) || !schedule.rows.length) {
+				schedule.rows = [createEmptyScheduleRow()];
+			}
+			schedule.rows.forEach((row) => {
+				if (!row || typeof row !== 'object') return;
+				const parsedTime = parseScheduleTime(row.time);
+				if (!row.start_time && parsedTime.start) row.start_time = parsedTime.start;
+				if (!row.end_time && parsedTime.end) row.end_time = parsedTime.end;
+				if (!row.start_period) row.start_period = parsedTime.startPeriod || 'AM';
+				if (!row.end_period) row.end_period = parsedTime.endPeriod || 'AM';
+				row.time = formatScheduleTime(row.start_time, row.end_time, row.start_period, row.end_period);
+				if (isClauseHiddenScheduleRow(row)) {
+					row.clause = '';
+				}
+				if (isLunchBreakRow(row)) {
+					applyLunchBreakAuditors(row);
+				}
+			});
+			objectivesInput.value = JSON.stringify(selectedObjectives);
+			scheduleInput.value = JSON.stringify(schedule);
+		}
+
+		scheduleBody.addEventListener('input', (event) => {
+			const field = event.target.dataset.field;
+			const index = Number(event.target.dataset.index);
+			if (!field || Number.isNaN(index)) return;
+			if (['start_time', 'end_time', 'start_period', 'end_period'].includes(field)) return;
+			const wasClauseHidden = field === 'process' ? isClauseHiddenScheduleRow(schedule.rows[index]) : false;
+			schedule.rows[index][field] = event.target.value;
+			if (event.target.matches('textarea[maxlength]')) {
+				const counter = event.target.closest('.b004-textarea-wrap')?.querySelector('.b004-char-count');
+				if (counter) counter.textContent = `${event.target.value.length} / ${event.target.maxLength}`;
+			}
+			if (field === 'process') {
+				const shouldHideClause = isClauseHiddenScheduleRow(schedule.rows[index]);
+				if (isClauseHiddenScheduleRow(schedule.rows[index])) {
+					schedule.rows[index].clause = '';
+				}
+				if (isLunchBreakRow(schedule.rows[index])) {
+					applyLunchBreakAuditors(schedule.rows[index]);
+				}
+				if (wasClauseHidden !== shouldHideClause || isLunchBreakRow(schedule.rows[index])) {
+					renderRows();
+				}
+			}
+			syncHiddenFields();
+		});
+
+		scheduleBody.addEventListener('change', (event) => {
+			const field = event.target.dataset.field;
+			const index = Number(event.target.dataset.index);
+			if (!field || Number.isNaN(index)) return;
+			if (field === 'auditor' && event.target.type === 'checkbox') {
+				const group = event.target.closest('[data-auditor-group]');
+				const selected = isLunchBreakRow(schedule.rows[index])
+					? applyLunchBreakAuditors(schedule.rows[index])
+					: Array.from(group.querySelectorAll('input[type="checkbox"]:checked')).map((input) => input.value);
+				schedule.rows[index][field] = selected;
+				updateAuditorPicker(group, selected);
+			} else {
+				const previousDuration = ['start_time', 'start_period'].includes(field) ? getScheduleRowDuration(schedule.rows[index]) : null;
+				schedule.rows[index][field] = event.target.value;
+				if (['start_time', 'end_time', 'start_period', 'end_period'].includes(field)) {
+					schedule.rows[index].time = formatScheduleTime(schedule.rows[index].start_time, schedule.rows[index].end_time, schedule.rows[index].start_period, schedule.rows[index].end_period);
+					cascadeScheduleTimesFrom(index, field, previousDuration);
+					renderRows();
+				} else if (field === 'date') {
+					renderRows();
+				}
+			}
+			syncHiddenFields();
+		});
+
+		scheduleBody.addEventListener('click', (event) => {
+			if (event.target.closest('[data-date-picker]')) {
+				event.stopPropagation();
+			}
+
+			const dateValue = event.target.closest('.b004-date-value');
+			if (dateValue) {
+				const picker = dateValue.closest('[data-date-picker]');
+				const shouldOpen = !picker.classList.contains('is-open');
+				closeCalendars(picker);
+				closeTimeMenus();
+				closeAuditorMenus();
+				closeCustomSelectMenus();
+				picker.classList.toggle('is-open', shouldOpen);
+				dateValue.setAttribute('aria-expanded', String(shouldOpen));
+				if (shouldOpen) {
+					renderCalendar(picker);
+					positionCalendar(picker);
+				}
+				return;
+			}
+
+			const calendarShift = event.target.closest('[data-calendar-shift]');
+			if (calendarShift) {
+				const picker = calendarShift.closest('[data-date-picker]');
+				const parts = picker.dataset.calendarMonth.split('-').map(Number);
+				const nextMonth = new Date(parts[0], parts[1] - 1 + Number(calendarShift.dataset.calendarShift), 1);
+				picker.dataset.calendarMonth = `${nextMonth.getFullYear()}-${String(nextMonth.getMonth() + 1).padStart(2, '0')}`;
+				renderCalendar(picker);
+				return;
+			}
+
+			const calendarPickerToggle = event.target.closest('[data-calendar-picker-toggle]');
+			if (calendarPickerToggle) {
+				renderCalendarMonthYearPicker(calendarPickerToggle.closest('[data-date-picker]'));
+				return;
+			}
+
+			const calendarYearShift = event.target.closest('[data-calendar-year-shift]');
+			if (calendarYearShift) {
+				const picker = calendarYearShift.closest('[data-date-picker]');
+				const yearInput = picker.querySelector('.b004-calendar-year-input');
+				yearInput.value = Math.min(2100, Math.max(1900, Number(yearInput.value) + Number(calendarYearShift.dataset.calendarYearShift)));
+				return;
+			}
+
+			const calendarMonthOption = event.target.closest('[data-calendar-month-value]');
+			if (calendarMonthOption) {
+				const picker = calendarMonthOption.closest('[data-date-picker]');
+				picker.querySelectorAll('[data-calendar-month-value]').forEach((option) => option.classList.remove('is-selected'));
+				calendarMonthOption.classList.add('is-selected');
+				return;
+			}
+
+			const calendarPickerApply = event.target.closest('[data-calendar-picker-apply]');
+			if (calendarPickerApply) {
+				const picker = calendarPickerApply.closest('[data-date-picker]');
+				const year = Math.min(2100, Math.max(1900, Number(picker.querySelector('.b004-calendar-year-input').value) || new Date().getFullYear()));
+				const selectedMonth = Number(picker.querySelector('[data-calendar-month-value].is-selected')?.dataset.calendarMonthValue) || 1;
+				picker.dataset.calendarMonth = `${year}-${String(selectedMonth).padStart(2, '0')}`;
+				renderCalendar(picker);
+				return;
+			}
+
+			const calendarPickerCancel = event.target.closest('[data-calendar-picker-cancel]');
+			if (calendarPickerCancel) {
+				renderCalendar(calendarPickerCancel.closest('[data-date-picker]'));
+				return;
+			}
+
+			const calendarDate = event.target.closest('[data-calendar-date]');
+			const calendarToday = event.target.closest('[data-calendar-today]');
+			const calendarClear = event.target.closest('[data-calendar-clear]');
+			if (calendarDate || calendarToday || calendarClear) {
+				const picker = event.target.closest('[data-date-picker]');
+				const hiddenInput = picker.querySelector('input[data-field="date"]');
+				hiddenInput.value = calendarClear
+					? ''
+					: calendarDate
+						? calendarDate.dataset.calendarDate
+						: new Date().toISOString().slice(0, 10);
+				hiddenInput.dispatchEvent(new Event('change', { bubbles: true }));
+				return;
+			}
+
+			const timeValue = event.target.closest('.b004-time-value');
+			if (timeValue) {
+				const picker = timeValue.closest('[data-time-picker]');
+				const shouldOpen = !picker.classList.contains('is-open');
+				closeTimeMenus(picker);
+				closeCalendars();
+				closeAuditorMenus();
+				closeCustomSelectMenus();
+				picker.classList.toggle('is-open', shouldOpen);
+				timeValue.setAttribute('aria-expanded', String(shouldOpen));
+				if (shouldOpen) {
+					positionTimeMenu(picker);
+					picker.querySelectorAll('.b004-time-column').forEach((column) => {
+						column.querySelector('.is-selected')?.scrollIntoView({ block: 'center' });
+					});
+				}
+				return;
+			}
+
+			const timeOption = event.target.closest('[data-time-hour], [data-time-minute]');
+			if (timeOption) {
+				const picker = timeOption.closest('[data-time-picker]');
+				const index = Number(picker ? picker.dataset.timeIndex : NaN);
+				const field = picker ? picker.dataset.timeField : '';
+				if (Number.isNaN(index) || !field) return;
+				const currentParts = String(schedule.rows[index][field] || '').split(':');
+				const hour = timeOption.dataset.timeHour || currentParts[0] || '12';
+				const minute = timeOption.dataset.timeMinute || currentParts[1] || '00';
+				const hiddenInput = picker.querySelector(`input[data-field="${field}"]`);
+				hiddenInput.value = `${hour}:${minute}`;
+				hiddenInput.dispatchEvent(new Event('change', { bubbles: true }));
+				return;
+			}
+
+			const removeAuditor = event.target.closest('[data-remove-auditor]');
+			if (removeAuditor) {
+				event.stopPropagation();
+				const group = removeAuditor.closest('[data-auditor-group]');
+				const index = Number(group ? group.dataset.auditorGroup : NaN);
+				if (Number.isNaN(index)) return;
+				const auditorName = removeAuditor.dataset.removeAuditor;
+				const selected = isLunchBreakRow(schedule.rows[index])
+					? applyLunchBreakAuditors(schedule.rows[index])
+					: parseAuditorSelection(schedule.rows[index].auditor).filter((name) => name !== auditorName);
+				schedule.rows[index].auditor = selected;
+				updateAuditorPicker(group, selected);
+				syncHiddenFields();
+				return;
+			}
+
+			const value = event.target.closest('.b004-auditor-value');
+			if (value) {
+				closeTimeMenus();
+				closeCalendars();
+				closeCustomSelectMenus();
+				const picker = value.closest('.b004-auditor-picker');
+				document.querySelectorAll('.b004-auditor-picker.is-open').forEach((openPicker) => {
+					if (openPicker !== picker) openPicker.classList.remove('is-open');
+				});
+				picker.classList.toggle('is-open');
+				if (picker.classList.contains('is-open')) {
+					positionAuditorMenu(picker);
+				}
+				return;
+			}
+
+			const insertButton = event.target.closest('[data-insert-after]');
+			const insertIndex = Number(insertButton ? insertButton.dataset.insertAfter : NaN);
+			if (!Number.isNaN(insertIndex)) {
+				schedule.rows.splice(insertIndex + 1, 0, createEmptyScheduleRow());
+				renderRows();
+				syncHiddenFields();
+				return;
+			}
+
+			const removeButton = event.target.closest('[data-remove]');
+			const index = Number(removeButton ? removeButton.dataset.remove : NaN);
+			if (Number.isNaN(index)) return;
+			schedule.rows.splice(index, 1);
+			ensureScheduleHasRows();
+			renderRows();
+			syncHiddenFields();
+		});
+
+		if (addScheduleRowButton) {
+			addScheduleRowButton.addEventListener('click', () => {
+				schedule.rows.push(createEmptyScheduleRow());
+				renderRows();
+				syncHiddenFields();
+				scheduleBody.querySelector(`[data-date-index="${schedule.rows.length - 1}"] .b004-date-value`)?.focus();
+			});
+		}
+
+		document.addEventListener('input', (event) => {
+			const search = event.target.closest('.b004-select-search');
+			if (!search) return;
+			const customSelect = search.closest('.b004-select');
+			const select = customSelect.previousElementSibling;
+			renderCustomSelectOptions(select, customSelect, search.value);
+		});
+
+		document.addEventListener('click', (event) => {
+			const meetingValue = event.target.closest('.b004-meeting-value');
+			if (meetingValue) {
+				const picker = meetingValue.closest('[data-meeting-picker]');
+				const shouldOpen = !picker.classList.contains('is-open');
+				closeMeetingPickers(picker);
+				closeCustomSelectMenus();
+				closeAuditorMenus();
+				closeTimeMenus();
+				closeCalendars();
+				picker.classList.toggle('is-open', shouldOpen);
+				meetingValue.setAttribute('aria-expanded', String(shouldOpen));
+				if (shouldOpen) {
+					renderMeetingPanel(picker);
+					positionMeetingPanel(picker);
+				}
+				return;
+			}
+
+			const meetingPicker = event.target.closest('[data-meeting-picker]');
+			if (meetingPicker) {
+				const calendarHost = meetingPicker.querySelector('[data-meeting-calendar]');
+				const shift = event.target.closest('[data-calendar-shift]');
+				if (shift) {
+					const parts = calendarHost.dataset.calendarMonth.split('-').map(Number);
+					const nextMonth = new Date(parts[0], parts[1] - 1 + Number(shift.dataset.calendarShift), 1);
+					calendarHost.dataset.calendarMonth = `${nextMonth.getFullYear()}-${String(nextMonth.getMonth() + 1).padStart(2, '0')}`;
+					renderCalendar(calendarHost);
+					return;
+				}
+				if (event.target.closest('[data-calendar-picker-toggle]')) {
+					renderCalendarMonthYearPicker(calendarHost);
+					return;
+				}
+				const yearShift = event.target.closest('[data-calendar-year-shift]');
+				if (yearShift) {
+					const yearInput = calendarHost.querySelector('.b004-calendar-year-input');
+					yearInput.value = Math.min(2100, Math.max(1900, Number(yearInput.value) + Number(yearShift.dataset.calendarYearShift)));
+					return;
+				}
+				const monthOption = event.target.closest('[data-calendar-month-value]');
+				if (monthOption) {
+					calendarHost.querySelectorAll('[data-calendar-month-value]').forEach((option) => option.classList.remove('is-selected'));
+					monthOption.classList.add('is-selected');
+					return;
+				}
+				if (event.target.closest('[data-calendar-picker-apply]')) {
+					const year = Math.min(2100, Math.max(1900, Number(calendarHost.querySelector('.b004-calendar-year-input').value) || new Date().getFullYear()));
+					const month = Number(calendarHost.querySelector('[data-calendar-month-value].is-selected')?.dataset.calendarMonthValue) || 1;
+					calendarHost.dataset.calendarMonth = `${year}-${String(month).padStart(2, '0')}`;
+					renderCalendar(calendarHost);
+					return;
+				}
+				if (event.target.closest('[data-calendar-picker-cancel]')) {
+					renderCalendar(calendarHost);
+					return;
+				}
+				const dateOption = event.target.closest('[data-calendar-date]');
+				if (dateOption || event.target.closest('[data-calendar-today]') || event.target.closest('[data-calendar-clear]')) {
+					calendarHost.querySelector('input[data-field="date"]').value = event.target.closest('[data-calendar-clear]')
+						? ''
+						: dateOption
+							? dateOption.dataset.calendarDate
+							: new Date().toISOString().slice(0, 10);
+					renderCalendar(calendarHost);
+					return;
+				}
+				const timeValue = event.target.closest('.b004-time-value');
+				if (timeValue) {
+					const timePicker = timeValue.closest('[data-time-picker]');
+					const shouldOpen = !timePicker.classList.contains('is-open');
+					closeTimeMenus(timePicker);
+					timePicker.classList.toggle('is-open', shouldOpen);
+					timeValue.setAttribute('aria-expanded', String(shouldOpen));
+					if (shouldOpen) positionTimeMenu(timePicker);
+					return;
+				}
+				const timeOption = event.target.closest('[data-time-hour], [data-time-minute]');
+				if (timeOption) {
+					const timePicker = timeOption.closest('[data-time-picker]');
+					const hiddenInput = timePicker.querySelector('input[data-field="meeting_time"]');
+					const currentParts = String(hiddenInput.value || '').split(':');
+					const hour = timeOption.dataset.timeHour || currentParts[0] || '12';
+					const minute = timeOption.dataset.timeMinute || currentParts[1] || '00';
+					hiddenInput.value = `${hour}:${minute}`;
+					timePicker.querySelector('[data-time-display]').textContent = hiddenInput.value;
+					timePicker.querySelectorAll('[data-time-hour]').forEach((option) => option.classList.toggle('is-selected', option.dataset.timeHour === hour));
+					timePicker.querySelectorAll('[data-time-minute]').forEach((option) => option.classList.toggle('is-selected', option.dataset.timeMinute === minute));
+					return;
+				}
+				if (event.target.closest('[data-meeting-clear]')) {
+					const input = document.getElementById(meetingPicker.dataset.meetingInput);
+					input.value = '';
+					input.dispatchEvent(new Event('change', { bubbles: true }));
+					refreshMeetingPicker(meetingPicker);
+					closeMeetingPickers();
+					return;
+				}
+				if (event.target.closest('[data-meeting-apply]')) {
+					const input = document.getElementById(meetingPicker.dataset.meetingInput);
+					const date = calendarHost.querySelector('input[data-field="date"]').value;
+					const time = meetingPicker.querySelector('input[data-field="meeting_time"]').value;
+					const period = meetingPicker.querySelector('[data-meeting-period]').value;
+					input.value = meetingValueToNative(date, time, period);
+					input.dispatchEvent(new Event('change', { bubbles: true }));
+					refreshMeetingPicker(meetingPicker);
+					closeMeetingPickers();
+					return;
+				}
+			}
+
+			if (!event.target.closest('[data-meeting-picker]')) closeMeetingPickers();
+		});
+
+		document.addEventListener('click', (event) => {
+			const selectButton = event.target.closest('.b004-select-button');
+			if (selectButton) {
+				const customSelect = selectButton.closest('.b004-select');
+				const shouldOpen = !customSelect.classList.contains('is-open');
+				closeCustomSelectMenus(customSelect);
+				closeAuditorMenus();
+				closeTimeMenus();
+				closeCalendars();
+				customSelect.classList.toggle('is-open', shouldOpen);
+				selectButton.setAttribute('aria-expanded', String(shouldOpen));
+				if (shouldOpen) {
+					positionCustomSelectMenu(customSelect);
+					customSelect.querySelector('.b004-select-search')?.focus();
+				}
+				return;
+			}
+
+			const selectOption = event.target.closest('.b004-select-option');
+			if (selectOption) {
+				const customSelect = selectOption.closest('.b004-select');
+				const select = customSelect.previousElementSibling;
+				select.value = selectOption.dataset.selectValue;
+				refreshCustomSelect(select);
+				customSelect.classList.remove('is-open');
+				customSelect.querySelector('.b004-select-button').setAttribute('aria-expanded', 'false');
+				select.dispatchEvent(new Event('change', { bubbles: true }));
+				return;
+			}
+
+			if (!event.target.closest('.b004-select')) closeCustomSelectMenus();
+		});
+
+		document.addEventListener('change', (event) => {
+			if (event.target.matches('#b004Form select')) refreshCustomSelect(event.target);
+		});
+
+		document.addEventListener('keydown', (event) => {
+			if (event.key === 'Escape') {
+				closeCustomSelectMenus();
+				closeAuditorMenus();
+				closeTimeMenus();
+				closeCalendars();
+				closeMeetingPickers();
+			}
+		});
+
+		document.addEventListener('click', (event) => {
+			if (!event.target.closest('.b004-auditor-picker')) {
+				closeAuditorMenus();
+			}
+			if (!event.target.closest('[data-time-picker]')) {
+				closeTimeMenus();
+			}
+			if (!event.target.closest('[data-date-picker]')) {
+				closeCalendars();
+			}
+			if (!event.target.closest('.b004-select')) {
+				closeCustomSelectMenus();
+			}
+		});
+
+		window.addEventListener('resize', () => {
+			closeAuditorMenus();
+			closeTimeMenus();
+			closeCalendars();
+			closeCustomSelectMenus();
+			closeMeetingPickers();
+		});
+		window.addEventListener('scroll', () => {
+			document.querySelectorAll('.b004-auditor-picker.is-open').forEach(positionAuditorMenu);
+			document.querySelectorAll('.b004-time-picker.is-open').forEach(positionTimeMenu);
+			document.querySelectorAll('.b004-date-picker.is-open').forEach(positionCalendar);
+			document.querySelectorAll('.b004-select.is-open').forEach(positionCustomSelectMenu);
+			document.querySelectorAll('[data-meeting-picker].is-open').forEach(positionMeetingPanel);
+		}, true);
+
+		if (companySelect) {
+			companySelect.addEventListener('change', (event) => {
+				loadCompanyData(event.target.value);
+			});
+		}
+
+		const msStandardsField = getFieldElement('ms_standards');
+		if (msStandardsField) {
+			msStandardsField.addEventListener('input', (event) => toggleCoidField(event.target.value));
+			msStandardsField.addEventListener('change', (event) => toggleCoidField(event.target.value));
+			toggleCoidField(msStandardsField.value);
+		}
+
+		if (aiButton) {
+			aiButton.addEventListener('click', generateAiSchedule);
+		}
+
+		document.getElementById('b004Form').addEventListener('submit', syncHiddenFields);
+		document.querySelectorAll('[data-objective]').forEach((checkbox) => checkbox.addEventListener('change', syncHiddenFields));
+
+		function enforceCriteriaExclusive() {
+			const criteriaGroup = Array.from(document.querySelectorAll('[data-objective]')).filter(c => String(c.dataset.objective || '').startsWith('criteria_'));
+			if (!criteriaGroup.length) return;
+			const checked = criteriaGroup.filter(c => c.checked);
+			if (checked.length > 0) {
+				criteriaGroup.forEach(c => { if (!c.checked) c.disabled = true; });
+			} else {
+				criteriaGroup.forEach(c => { c.disabled = false; });
+			}
+		}
+
+		// run once after initial values are set
+		enforceCriteriaExclusive();
+
+		// attach listeners only for criteria checkboxes (don't alter audit objectives behavior)
+		Array.from(document.querySelectorAll('[data-objective]')).filter(c => String(c.dataset.objective || '').startsWith('criteria_')).forEach((checkbox) => {
+			checkbox.addEventListener('change', () => { syncHiddenFields(); enforceCriteriaExclusive(); });
+		});
+		renderRows();
+		enhancePageSelects();
+		initializeMeetingPickers();
+		syncHiddenFields();
+		if (autoPopulateClientDataOnLoad && companySelect && companySelect.value) {
+			loadCompanyData(companySelect.value);
+		}
+		toggleCoidField(getFieldElement('ms_standards') ? getFieldElement('ms_standards').value : '');
+	})();
+</script>
+
+{% endblock content %}

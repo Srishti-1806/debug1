@@ -1,0 +1,680 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+{% block content %}
+<style>
+  a.disabled
+  {
+    pointer-events: none;
+    cursor: not-allowed;
+  }
+  .filterBtn
+  {
+    font-size:16px;
+    border:none;
+    color:white;
+  }
+  .filterSidenav {
+    height: 100%;
+    width: 0;
+    position: fixed;
+    z-index: 1111;
+    top: 0;
+    right: 0;
+    background-color: white;
+    overflow-x: hidden;
+    transition: 0.5s;
+    box-shadow: 0 20px 27px 0 rgba(0, 0, 0, 0.05);
+  }
+  
+  .head {
+     /* padding: 8px 8px 8px 15px;  */
+    text-decoration: none;
+    font-size: 25px;
+    color: black;
+    display: block;
+    transition: 0.3s;
+  }
+  
+  .filterSidenav a:hover {
+    color: #f1f1f1;
+  }
+  
+  .filterSidenav .closebtn {
+    position: absolute;
+    top: 0;
+    right: 25px;
+    font-size: 36px;
+    margin-left: 50px;
+    background:transparent;
+    border:none;
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+  }
+  .horizontal-line
+  {
+    border:1px solid grey;
+    margin:0px;
+  }
+  .main-content
+  {
+    padding:10px;
+  }
+  .btn-active
+  {
+    border:2px solid green !important;
+    color:green;
+    font-weight:600;
+    margin-top:1rem;
+  }
+  .btn-passive
+  {
+    border:2px solid red !important;
+    color:red;
+    font-weight:600;
+    margin-top:1rem;
+  }
+  .tableFixHead {
+    overflow: auto;
+  }
+  
+  .tableFixHead table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+  
+  .tableFixHead th,
+  .tableFixHead td {
+    padding: 8px 16px;
+  }
+  
+  
+  td:first-child, th:first-child {
+    position:sticky;
+    left:0;
+    z-index:1;
+    background-color:white;
+  }
+  td:nth-child(2),th:nth-child(2)  { 
+  position:sticky;
+    left:64px;
+    z-index:1;
+    background-color:white;
+    }
+    td:last-child, th:last-child {
+      position:sticky;
+      right:-2px;
+      z-index:1;
+      background-color:white;
+    }
+  .tableFixHead th {
+    position: sticky;
+    top: 0;
+    background: #eee;
+    z-index:2
+  }
+  th:first-child , th:nth-child(2), th:last-child {
+    z-index:3
+    }
+   
+
+table {
+    width: 100%;         /* Set the table width */
+  }
+  table td {
+    width: 200px; /* Set column width */
+    word-wrap: break-word; /* Break long content into new lines */
+   
+    white-space: normal !important;
+  }
+  .fixed-table-body
+  {
+    max-height: 500px;
+    overflow-y: auto;
+    position: relative;
+  }
+
+  @media screen and (max-height: 450px) {
+    .filterSidenav {padding-top: 15px;}
+    .filterSidenav a {font-size: 18px;}
+  }
+  
+</style>
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="row">
+        <div class="col-xl-10 col-sm-10 mb-xl-0 mb-4">
+          {% comment %} <div class="card"> {% endcomment %}
+            {% comment %} <div class="card-body p-3"> {% endcomment %}
+              <div class="row">
+                <div class="col-1">
+                  <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
+                    <i class="ri-attachment-line text-lg opacity-10" aria-hidden="true"></i>
+                  </div>
+                </div>
+                <div class="col-11" style="display:flex; align-items:center;">
+                  <div class="numbers">
+                    <h5 class="font-weight-bolder mb-0">All Converted Leads</h5>
+                  </div>
+                </div>
+              </div>
+            {% comment %} </div> {% endcomment %}
+          {% comment %} </div> {% endcomment %}
+        </div>
+        <div class="col-xl-1 col-sm-1 mb-xl-0 mb-4"><div id="loading"></div></div>
+        <div class="col-xl-1 col-sm-1 mb-xl-0 mb-4">
+          <div class="row">
+            <div class="col-12 text-end">
+              <!-- <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md" onclick="window.location.href='/addLead/'"> -->
+                <!-- <i class="ri-user-add-line text-lg opacity-10" aria-hidden="true"></i> -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card mt-4">
+        {% comment %} <div class="card mb-4" style="border:none; background:none; box-shadow:none;"> {% endcomment %}
+          {% comment %} <div class="card-header pb-0">
+            <h6>Authors table</h6>
+          </div> {% endcomment %}
+          <div class="card-body">
+          {% if messages %}
+          <div class="form-group">
+          <div class="col-12">
+              {% for message in messages %}
+              {% if message.tags == "error" %}
+                  <div class="alert alert-danger alert-dismissible fade show" role="alert" style="color:white; font-weight:600;">
+                  {{ message }}
+                  </div>
+              {% elif message.tags == "success" %}
+                  <div class="alert alert-success alert-dismissible fade show" role="alert" style="color:white; font-weight:600;">
+                  {{ message }}
+                  </div>
+              {% endif %}
+              {% endfor %}
+            </div>
+          </div>
+          {% endif %}
+          <div class="position-fixed bottom-0 end-0 p-3">
+            <div id="toast" class="toast align-items-center text-white bg-success border-0" role="alert" aria-live="assertive" aria-atomic="true">
+              <div class="d-flex">
+                <div id="toast-body" class="toast-body"></div>
+                {% comment %} <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button> {% endcomment %}
+              </div>
+            </div>
+          </div>
+          <div class="tableFixHead table-responsive p-0">
+            {% comment %} table {% endcomment %}
+            <div id="toolbar">
+              <button class=" btn filterBtn bg-gradient-primary"onclick="openNav()"><i class="ri-filter-3-line"></i> Filters</button>
+            </div>
+            <table
+              id="table"
+              data-toolbar="#toolbar"
+              data-search="true"
+              data-show-refresh="true"
+              data-show-toggle="true"
+              {% comment %} data-show-fullscreen="true" {% endcomment %}
+              data-show-columns="true"
+              data-show-columns-toggle-all="true"
+              data-detail-view="false"
+              data-show-export="true"
+              data-click-to-select="true"
+              data-detail-formatter="detailFormatter"
+              data-minimum-count-columns="2"
+              data-show-pagination-switch="true"
+              data-pagination="true"
+              data-id-field="id"
+              data-page-list="[10, 25, 50, 100, all]"
+              {% comment %} data-show-footer="true" {% endcomment %}
+              data-side-pagination="server"
+              data-url="{% url 'letLead'  %}"
+             
+              data-response-handler="responseHandler"
+              data-query-params="queryParams"
+              data-pagination-v-align="top" 
+              >
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  {% comment %} FILTERS {% endcomment %}
+<div id="mySidenav" class=" filterSidenav">
+  <div class=" container">
+      <a href="javascript:void(0)"><p class="head"><i class="ri-filter-3-line"></i> Filters</p></a>
+      <button class="closebtn" onclick="closeNav()">&times;</button>
+    <hr class="horizontal-line">
+    <div class="row">
+      <div class="col-sm-12">
+        <label class="col-form-label">Standard:</label>
+        <div class="head">
+          <select class="form-control family" onchange="changeStatusButton(this.value,'standard')" name="standard">
+            <option value="" selected="yes" disabled="yes">--Select any Standard--</option>
+            {% for standard in standard %}
+            <option value="{{standard.standardName}}">{{standard.standardName}}</option>
+            {% endfor%}
+          </select>
+          </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-sm-12">
+        <label class="col-form-label">Country:</label>
+        <div class="head">
+          <select class="form-control family" onchange="changeStatusButton(this.value,'country')" name="country">
+            <option value="" selected="yes" disabled="yes">--Select any Country--</option>
+            {% for numeric, name in countries %}
+            <option value="{{name}}">{{name}}</option>
+            {% endfor%}
+          </select>
+          </div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="col-sm-4">
+        <button class="btn btn-active" onclick="changeStatusButton('1','status')">Paid</button>
+      </div>
+      <div class="col-sm-4">
+        <button class="btn btn-passive" onclick="changeStatusButton('0','status')">Un Paid</button>
+      </div>
+    <div>
+    <div class="row">
+      <div class="col-sm-10">
+        <label class="col-form-label">Status:</label>
+        <select class="form-control family" onchange="changeStatusButton(this.value,'workingStatus')" name="workingStatus">
+          <option value="" selected="yes" disabled="yes">--Select--</option>
+          <option value="1">Assigned</option>
+          <option value="2">Won</option>
+          <option value="3">Postpone</option>
+          <option value="4">Lost</option>
+        </select>
+      </div>
+    <div>
+    <div class="row">
+      <div class="col-sm-6">
+        <label class="col-form-label">Start Date:</label>
+        <input type="date"class="form-control family" onchange="changeStatusButton(this.value,'start','date')" name="start">
+      </div>
+      <div class="col-sm-6">
+        <label class="col-form-label">End Date:</label>
+        <input type="date"class="form-control family" onchange="changeStatusButton(this.value,'end','date')" name="end">
+      </div>
+    <div>
+    <div class="row">
+      <div class="col-sm-6">
+        <label class="col-form-label">Assigned By:</label>
+        <select class="form-control family" onchange="changeStatusButton(this.value,'assignedBy')" name="assignedBy">
+          <option value="" selected="yes" disabled="yes">--Select--</option>
+          {% for assigned in assigned %}
+          <option value="{{assigned.id}}">{{assigned.first_name}}</option>
+          {% endfor%}
+        </select>
+      </div>
+      <div class="col-sm-6">
+        <label class="col-form-label">Assigned To:</label>
+        <select class="form-control family" onchange="changeStatusButton(this.value,'assignedTo')" name="assignedTo">
+          <option value="" selected="yes" disabled="yes">--Select--</option>
+          {% for assigned in assigned %}
+          <option value="{{assigned.id}}">{{assigned.first_name}}</option>
+          {% endfor%}
+        </select>
+      </div>
+    <div>
+  </div>
+</div>
+  {% comment %} FILTERS {% endcomment %}
+
+  <script>
+    function openNav() {
+      document.getElementById("mySidenav").style.width = "315px";
+    }
+    
+    function closeNav() {
+      document.getElementById("mySidenav").style.width = "0";
+    }
+  </script>
+    
+  <script>
+    
+    var $table = $('#table')
+    var $remove = $('#remove')
+    var selections = []
+    // filters search
+    var currentStatus = ''; // Initialize with an empty string
+    var queryObject = {};
+    function changeStatusButton(newStatus,queryName,def=null) 
+    {
+      currentStatus = newStatus;
+      if (def == "date") {
+        if (queryName == "end" && queryObject["start"]) {
+            queryObject[queryName] = currentStatus;
+            queryObject["start"] = queryObject["start"];
+        } else if (queryName == "start" && !queryObject["end"]) {
+            queryObject["end"] = new Date().toISOString().split('T')[0];
+            queryObject[queryName] = currentStatus;
+        } else {
+            queryObject[queryName] = currentStatus;
+        }
+      } else {
+        queryObject[queryName] = currentStatus;
+      }
+        $('#table').bootstrapTable('refresh', {
+            query: queryObject
+        });
+    }
+    function queryParams(params) {
+    return {
+        ...params, // Include default pagination and sorting params
+        start: document.querySelector('#mySidenav input[name="start"]').value || '',
+        end: document.querySelector('#mySidenav input[name="end"]').value || '',
+        standard: document.querySelector('#mySidenav select[name="standard"]').value || '',
+        country: document.querySelector('#mySidenav select[name="country"]').value || '',
+        assignedBy: document.querySelector('#mySidenav select[name="assignedBy"]').value || '',
+        assignedTo: document.querySelector('#mySidenav select[name="assignedTo"]').value || '',
+        workingStatus: document.querySelector('#mySidenav select[name="workingStatus"]').value || ''
+    };
+}
+    function getIdSelections() {
+      return $.map($table.bootstrapTable('getSelections'), function (row) {
+        return row.id
+      })
+    }
+    function detailFormatter(index, row) {
+      var html = []
+      $.each(row, function (key, value) {
+        html.push('<p><b>' + key + ':</b> ' + value + '</p>')
+      })
+      return html.join('')
+    }
+    function responseHandler(res) {
+      $.each(res.rows, function (i, row) {
+        row.state = $.inArray(row.id, selections) !== -1
+      })
+      return res
+    }
+  
+    function detailFormatter(index, row) {
+      var html = []
+      $.each(row, function (key, value) {
+        html.push('<p><b>' + key + ':</b> ' + value + '</p>')
+      })
+      return html.join('')
+    } 
+    function totalTextFormatter(data) {
+      return 'Total'
+    }
+  
+    function totalNameFormatter(data) {
+      return data.length
+    }
+  
+    function totalPriceFormatter(data) {
+      var field = this.field
+      return '$' + data.map(function (row) {
+        return +row[field].substring(1)
+      }).reduce(function (sum, i) {
+        return sum + i
+      }, 0)
+    }
+  
+    function initTable() {
+      $table.bootstrapTable('destroy').bootstrapTable({
+        locale: $('#locale').val(),
+        columns: 
+          [{
+            title: 'S No.',
+            field: 'sno', 
+            align: 'center',
+            valign: 'middle',
+          }, 
+          {
+            title: 'Customer Details',
+            field: 'first_name',
+            valign: 'middle',
+            clickToSelect: false,
+          },
+          {
+            title: 'Gender',
+            field: 'gender',
+            valign: 'middle',
+          },
+          {
+            title: 'Country',
+            field: 'country',
+            valign: 'middle',
+          },
+          // {
+          //     title: 'Status of Customer',
+          //     field: 'status',
+          //     align: 'center',
+          //     valign: 'middle',
+          //     clickToSelect: false,
+          //     forceHide: true, // Exclude this column from export
+          //     events: window.operateStatus,
+          //     formatter: function(value, row, index) {
+          //         let formatted = StatusFormatter(value, row, index);
+          //         row.status_text = formatted.export; // Assign selected status text to hidden export field
+          //         return formatted.display; // Show dropdown in table
+          //     }
+          // },
+          {
+              title: 'Status of Customer2',
+              field: 'status_text',
+              visible: false, // Hide this column in the table view
+              forceExport: true, // Include this column in the export
+              formatter: function(value, row, index) {
+                  return value; // Return the status text for export
+              }
+          },
+          {
+            title: 'Company Name',
+            field: 'company_name',
+            valign: 'middle',
+          },
+          {
+            title: 'Designation',
+            field: 'designation',
+            valign: 'middle',
+          },
+          {
+            title: 'Enquiry',
+            field: 'enquiry',
+            valign: 'middle',
+          },
+          {
+            title: 'Standard Name',
+            field: 'standard',
+            align: 'center',
+            valign: 'middle',
+            formatter: function(value, row, index) {
+                let formattedValue = '';
+                row.standard.forEach(function(res) {
+                    formattedValue += `${res}<br>`;
+                });
+                return formattedValue;
+            }
+          }, 
+          {
+            title: 'Send Mail',
+            valign: 'middle',
+            align: 'center',
+            formatter: function(value, row, index)
+            {
+             return [
+             `<button class="record btn bg-gradient-primary shadow text-center border-radius-md" 
+                 onclick="window.location.href = '/mailBox/?id=${row.encryptedEmail}'">
+                 <i class="ri-mail-send-line"></i></button>`
+             ]
+            }
+          },
+          {
+            title: 'Source of Lead',
+            field: 'reference',
+            align: 'center',
+            valign: 'middle',
+          }, 
+          {
+            title: 'Comment',
+            field: 'comment',
+            align: 'center',
+            valign: 'middle',
+          }, 
+          {
+            title: 'Total Amount',
+            field: 'enquiry',
+            align: 'center',
+            valign: 'middle',
+            formatter: function(value, row, index)
+            {
+                return [
+                `<div>${row.total !== null ? row.currency +' '+ row.total : '-'}</div>`
+                ].join('')
+            }
+          }, 
+          {
+            title: 'Paid Amount',
+            field: 'enquiry',
+            align: 'center',
+            valign: 'middle',
+            formatter: function(value, row, index)
+            {
+                return [
+                `<div>${row.paid !== null ? row.currency +' '+ row.paid : '-'}</div>`
+                ].join('')
+            }
+          }, 
+          {
+            title: 'Un Paid Amount',
+            field: 'enquiry',
+            align: 'center',
+            valign: 'middle',
+            formatter: function(value, row, index) {
+                    return [
+                    `<div><span style="color:red;">${row.unpaid !== null ? row.currency +' '+ row.unpaid : '-'}</span></div>
+                    <div><button class="payment-btn shadow" onclick="paymentUpdate('${row.id}','${row.market_form}')"><i class="ri-file-edit-line"></i></button></div>`
+                    ].join('')
+                }
+            // formatter: PaymentFormatter
+          }, 
+          {
+            title: 'Generated By',
+            field: 'enteredBy',
+            align: 'center',
+            valign: 'middle'
+          }, 
+          {
+            title: 'Team Assign',
+            field: 'assignedTo',
+            align: 'center',
+            valign: 'middle'
+          }, 
+          {
+            title: 'Leader Assign',
+            field: 'assignedToleader',
+            align: 'center',
+            valign: 'middle'
+          }, 
+          {
+            title: 'Insert Date',
+            field: 'created_at',
+            align: 'center',
+            valign: 'middle',
+            sortable: true
+          }, {
+            title: 'Direct/MSB',
+            field: 'market_form',
+            align: 'center',
+            valign: 'middle',
+            formatter: function(value, row, index)
+            {
+              if(row.market_form == "Direct")
+              {
+                  return [
+                  '<div>'+row.market_form+'</div>'
+                  ].join('')            
+                }
+                else
+                {
+                  return [
+                  '<div>'+row.market_form+'</div>',
+                  '<div>'+row.ip_name+'</div>'
+              ].join('')            
+              }
+            }
+          }, 
+          {
+            title: 'Last Modify',
+            field: 'lastModifyUser',
+            align: 'center',
+            valign: 'middle',
+            formatter: function(value, row, index)
+            {
+                if(row.lastModifyUser != null)
+                {
+                    return [
+                      '<div><b>By: </b>'+row.lastModifyUser+'</div>',
+                      '<div><b>Date: </b>'+row.lastModifyDate+'</div>'
+                    ].join('') 
+                }
+                else
+                {
+                    return [
+                      '<div><b>--</b></div>'
+                    ].join('') 
+                }
+            }
+          }, 
+          // {
+          //   field: 'operate',
+          //   title: 'Action',
+          //   align: 'center',
+          //   clickToSelect: false,
+          //   events: window.operateEvents,
+          //   formatter: operateFormatter
+          // }
+        ],
+          showExport: true,
+          exportTypes: ['excel', 'csv']
+      })
+      $table.on('check.bs.table uncheck.bs.table ' +
+        'check-all.bs.table uncheck-all.bs.table',
+      function () {
+        $remove.prop('disabled', !$table.bootstrapTable('getSelections').length)
+  
+        // save your data, here just save the current page
+        selections = getIdSelections()
+        // push or splice the selections if you want to save all data selections
+      })
+      $table.on('all.bs.table', function (e, name, args) {
+        //console.log(name, args)
+      })
+      $remove.click(function () {
+        var ids = getIdSelections()
+        $table.bootstrapTable('remove', {
+          field: 'id',
+          values: ids
+        })
+        $remove.prop('disabled', true)
+      })
+    }
+  
+      initTable()
+  
+      $table.css('height', '65%');
+    
+      $(document).ready(function() {
+        var $table = $('#table');
+        
+        var columnWidths = ['2%', '2%', '20%', '20%', '20%', '20%', '10%'];
+      
+        $table.find('thead th').each(function(index) {
+          $(this).css('width', columnWidths[index]);
+        });
+      });  
+  </script>
+  {% endblock content %}

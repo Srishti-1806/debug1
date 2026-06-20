@@ -1,0 +1,616 @@
+{% extends '../../Common/Assets/base.html' %}
+{% load static %}
+{% block content %}
+
+<style>
+  :root {
+  --bg: #0b0f19;
+  --panel: #111827;
+  --text: #e5e7eb;
+  --muted: #94a3b8;
+  --accent: #22d3ee;
+  --line: #1f2937;
+  --danger: #ef4444;
+}
+  .custom-selectyu {
+    display: none;
+    position: absolute;
+    width: 100%;
+    padding:15px;
+    max-height: 200px; /* Set a max height for scrolling */
+    background-color: #f9f9f9;
+    overflow-y: scroll;
+    box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
+    z-index: 2; /* Make sure the dropdown appears above other content */
+  }
+  .custom-selectyu.show {
+    display: block;
+    z-index: 2; 
+    overflow-y: scroll;
+  }
+  .inp {
+    height: 40px;
+    width: 100%;
+    border: 1px solid #b2b2b2;
+    outline: none;
+    padding-left: 15px;
+    position: relative; /* Ensures the input is positioned correctly relative to parent */
+    z-index: 1; /* Ensures the input is above the background but below the options */
+  }
+
+
+  .tick-icon {
+    display: none; /* Initially hide the tick icon */
+  }
+  
+  .tick-icon.show {
+    display:block; /* Show the tick icon when the "show" class is present */
+    color:white;
+    font-size:15px;
+    padding-right:10px;
+  }
+
+  
+  .option {
+    cursor: pointer;
+    display:flex;
+    justify-content:space-between;
+    padding-left:10px;
+    padding-top:5px;
+    padding-bottom:5px;
+    margin-bottom:2px;
+  }
+  
+  .option.active {
+  color:white;
+    background-color: #006eff;
+    display:flex;
+    justify-content:space-between;
+    padding-left:10px;
+    padding-top:5px;
+    padding-bottom:5px;
+    margin-bottom:2px;
+  }
+  .line-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+}
+
+.line {
+  /* flex: 1; */
+  height: 30px;
+  background-color: #000; /* Change to desired color */
+  margin: 0 10px;
+  border: 2px solid #000; /* Change to desired color */
+}
+
+.or-text {
+  padding: 0 10px;
+  font-weight: bold;
+  color: #000; /* Change to desired color */
+}
+.redborder {
+    border: 1px red solid !important;
+}
+
+.my-swal-title {
+  font-size: 16px !important;
+}
+
+.my-swal-button, .my-small-button, .my-red-button {
+  font-size: 12px !important;
+  padding: 6px 12px !important;
+}
+
+.my-red-button {
+  background-color: #dc3545 !important;
+  color: white !important;
+  border: none !important;
+  border-radius: 4px !important;
+}
+.btn-add
+  {
+    color: #006eff;
+    border: none;
+    /* padding: 10px 20px; */
+    font-size: 20px;
+    border-radius: 50%;
+    box-shadow: 0 4px 7px -1px rgba(0, 0, 0, 0.11), 0 2px 4px -1px rgba(0, 0, 0, 0.07);
+    background: white;
+  }
+  .btn-remove
+  {
+    color: red;
+    border: none;
+    /* padding: 10px 20px; */
+    font-size: 20px;
+    border-radius: 50%;
+    box-shadow: 0 4px 7px -1px rgba(0, 0, 0, 0.11), 0 2px 4px -1px rgba(0, 0, 0, 0.07);
+    background: white;
+  }
+@media (max-width: 575px) {
+  .line-container {
+  flex-direction: row;
+}
+.line{
+    flex: 1;
+    height: 1px;
+}
+}
+thead{
+  background-color: antiquewhite;
+}
+button { background: var(--panel); border: 1px solid var(--line); color: var(--text);
+  padding: 6px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+.card
+{
+  background-image: url("{% static 'img/background.jpg'%}");
+  background-size: cover;
+}
+.viewCard 
+{
+  background-repeat: no-repeat;
+  padding: 15px;
+  background-image: url("{% static 'img/editCard.png'%}");
+  border-radius: 8px;
+  background-size: contain;
+  background-position: right;
+  background-color: #e9e8e9;
+  margin-top: 15px;
+}
+.addCard 
+{
+  background-repeat: no-repeat;
+  padding: 15px;
+  background-image: url("{% static 'img/addCard.png'%}");
+  border-radius: 8px;
+  background-size: contain;
+  background-position: right;
+  background-color: #e9e8e9;
+  margin-top: 15px;
+}
+.addCard:hover, .viewCard:hover
+{
+  box-shadow: rgba(50, 50, 93, 0.25) 0px 30px 60px -12px inset, rgba(0, 0, 0, 0.3) 0px 18px 36px -18px inset;
+  cursor: pointer;
+}
+.anchorTag:hover{
+  text-decoration: none;
+  color: inherit;
+}
+  </style>
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+
+<div class="container-fluid py-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="row">
+                <div class="col-xl-11 col-sm-10 col-8 mb-xl-0 mb-4">
+                    <div class="row">
+                      <div class="col-md-1 col-3">
+                          <div class="icon icon-shape bg-gradient-primary shadow text-center border-radius-md">
+                              <i class="ri-terminal-box-line text-lg opacity-10" aria-hidden="true"></i>
+                          </div> 
+                      </div>
+                      <div class="col-md-11 col-9" style="display:flex; align-items:center;">
+                          <div class="numbers">
+                              <h5 class="font-weight-bolder mb-0">Code Matrix:</h5>
+                          </div>
+                      </div>
+                    </div>
+                </div>
+                <div class="col-xl-1 col-sm-2 col-4 mb-xl-0 mb-4">
+                    <div id="loading"></div>
+                </div>
+            </div>
+
+
+            <div class="card mt-4 shadow-sm" style="padding:30px; border-radius: 15px; border: none;" id="field">
+    {% if messages %}
+    <div class="row">
+        <div class="col-12">
+            {% for message in messages %}
+                <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-success{% endif %} alert-dismissible fade show" role="alert" style="color:white; font-weight:600; border-radius: 10px;">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- selection Header -->
+    <div class="row align-items-center mb-4">
+        <div class="col-lg-5 col-md-5">
+            <div class="form-group mb-0">
+                <label class="col-form-label text-uppercase font-weight-bold text-xs" style="color: var(--muted);">
+                    <i class="ri-search-eye-line me-1"></i> Quick View
+                </label>
+                <select class="form-control select-custom" name="viewCodeMatrix" style="border-radius: 8px; height: 45px;">
+                  <option value="" >--- Select Matrix to View ---</option>
+                  <option value="viewIaf">QMS & BU</option>
+                  <option value="viewBCcode">E & O</option>
+                  <option value="viewIt">IT Scheme and Energy</option>
+                  <option value="viewTechnical">MD</option>
+                  <option value="viewCluster">Food Schemes</option>
+                </select>
+            </div>
+        </div>
+        
+        <div class="col-lg-2 col-md-2 text-center d-none d-md-block">
+            <div class="d-flex flex-column align-items-center">
+                <div style="height: 20px; width: 2px; background: #e0e0e0;"></div>
+                <span class="badge rounded-pill bg-light text-dark my-2 border" style="font-size: 10px; letter-spacing: 1px;">OR</span>
+                <div style="height: 20px; width: 2px; background: #e0e0e0;"></div>
+            </div>
+        </div>
+
+        <div class="col-lg-5 col-md-5">
+            <div class="form-group mb-0">
+                <label class="col-form-label text-uppercase font-weight-bold text-xs" style="color: var(--muted);">
+                    <i class="ri-add-circle-line me-1"></i> Configuration
+                </label>
+                <select class="form-control select-custom" name="codeMatrix" id="codeMatrix" style="border-radius: 8px; height: 45px;">
+                  <option value="" >--- Select Matrix to Manage ---</option>
+                  <option value="iaf">IAF & NACE Code</option>                                     
+                  <option value="qms">QMS & BU</option>                                     
+                  <option value="bcCode">E & O</option>                                     
+                  <option value="technical">MD</option>                                     
+                  <option value="cluster">Food Schemes</option>                                     
+                  <option value="itSchemes">IT Schemes & Energy</option>                                     
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <hr class="horizontal dark my-4" style="opacity: 0.1;">
+
+    <!-- Dashboard Grid -->
+    <div class="row g-3">
+      <!-- QMS & BU -->
+      <div class="col-xl-3 col-md-6" onclick="viewCode('viewIaf')">
+        <div class="card addCard border-0 shadow-none h-100 position-relative overflow-hidden">
+          <div class="card-body p-3">
+            <div class="d-flex align-items-center">
+                <div class="icon-sm shadow-sm border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                    <i class="ri-eye-line text-primary"></i>
+                </div>
+                <h6 class="mb-0 text-sm font-weight-bold">View QMS & BU</h6>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-3 col-md-6" onclick="viewCode('qms')">
+        <div class="card viewCard border-0 shadow-none h-100 position-relative overflow-hidden">
+          <div class="card-body p-3">
+            <div class="d-flex align-items-center">
+                <div class="icon-sm shadow-sm border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                    <i class="ri-settings-3-line text-dark"></i>
+                </div>
+                <h6 class="mb-0 text-sm font-weight-bold">Manage QMS & BU</h6>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- E & O -->
+      <div class="col-xl-3 col-md-6" onclick="viewCode('viewBCcode')">
+        <div class="card addCard border-0 shadow-none h-100">
+          <div class="card-body p-3">
+            <div class="d-flex align-items-center">
+                <div class="icon-sm shadow-sm border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                    <i class="ri-eye-line text-primary"></i>
+                </div>
+                <h6 class="mb-0 text-sm font-weight-bold">View E & O</h6>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-3 col-md-6" onclick="viewCode('bcCode')">
+        <div class="card viewCard border-0 shadow-none h-100">
+          <div class="card-body p-3">
+            <div class="d-flex align-items-center">
+                <div class="icon-sm shadow-sm border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                    <i class="ri-settings-3-line text-dark"></i>
+                </div>
+                <h6 class="mb-0 text-sm font-weight-bold">Manage E & O</h6>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- IT Schemes -->
+      <div class="col-xl-3 col-md-6" onclick="viewCode('viewIt')">
+        <div class="card addCard border-0 shadow-none h-100">
+          <div class="card-body p-3">
+            <div class="d-flex align-items-center">
+                <div class="icon-sm shadow-sm border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                    <i class="ri-eye-line text-primary"></i>
+                </div>
+                <h6 class="mb-0 text-sm font-weight-bold">View IT Schemes & Energy</h6>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-3 col-md-6" onclick="viewCode('itSchemes')">
+        <div class="card viewCard border-0 shadow-none h-100">
+          <div class="card-body p-3">
+            <div class="d-flex align-items-center">
+                <div class="icon-sm shadow-sm border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                    <i class="ri-settings-3-line text-dark"></i>
+                </div>
+                <h6 class="mb-0 text-sm font-weight-bold">Manage IT Schemes & Energy</h6>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MD -->
+      <div class="col-xl-3 col-md-6" onclick="viewCode('viewTechnical')">
+        <div class="card addCard border-0 shadow-none h-100">
+          <div class="card-body p-3">
+            <div class="d-flex align-items-center">
+                <div class="icon-sm shadow-sm border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                    <i class="ri-eye-line text-primary"></i>
+                </div>
+                <h6 class="mb-0 text-sm font-weight-bold">View MD</h6>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-3 col-md-6" onclick="viewCode('technical')">
+        <div class="card viewCard border-0 shadow-none h-100">
+          <div class="card-body p-3">
+            <div class="d-flex align-items-center">
+                <div class="icon-sm shadow-sm border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                    <i class="ri-settings-3-line text-dark"></i>
+                </div>
+                <h6 class="mb-0 text-sm font-weight-bold">Manage MD</h6>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Food & Master -->
+      <div class="col-xl-3 col-md-6" onclick="viewCode('viewCluster')">
+        <div class="card addCard border-0 shadow-none h-100">
+          <div class="card-body p-3">
+            <div class="d-flex align-items-center">
+                <div class="icon-sm shadow-sm border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                    <i class="ri-eye-line text-primary"></i>
+                </div>
+                <h6 class="mb-0 text-sm font-weight-bold">View Food Schemes</h6>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-3 col-md-6" onclick="viewCode('cluster')">
+        <div class="card viewCard border-0 shadow-none h-100">
+          <div class="card-body p-3">
+            <div class="d-flex align-items-center">
+                <div class="icon-sm shadow-sm border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                    <i class="ri-settings-3-line text-dark"></i>
+                </div>
+                <h6 class="mb-0 text-sm font-weight-bold">Manage Food Schemes</h6>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-3 col-md-6" onclick="viewCode('iaf')">
+        <div class="card addCard border-0 shadow-none h-100">
+          <div class="card-body p-3">
+            <div class="d-flex align-items-center">
+                <div class="icon-sm shadow-sm border-radius-md bg-white text-center me-2 d-flex align-items-center justify-content-center" style="width: 32px; height: 32px;">
+                    <i class="ri-database-2-line text-primary"></i>
+                </div>
+                <h6 class="mb-0 text-sm font-weight-bold">IAF & NACE Master</h6>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Page Container -->
+    <!-- <div id="codeMatrixContainer" class="mt-5 p-2" style="background: rgba(255,255,255,0.5); border-radius: 12px;"></div> -->
+</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // universal variables:
+    window.bcCode = '{{ bcCode|escapejs }}';
+
+    // get data iaf
+    window.iafData = [];
+    fetch('/get_iaf_data/', {
+        method: 'GET',
+        headers: { 'Content-Type': 'application/json' },
+    })
+    .then(response => response.json())
+    .then(res => { window.iafData = res.data })
+    .catch(error => console.error('Error fetching IAF data:', error));
+
+    // ✅ Load dynamic HTML pages
+    async function loadDynamicPage(url) {
+        const loadingDiv = document.getElementById('loading');
+        const el = document.getElementById("codeMatrixContainer");
+        el.innerHTML = '';
+
+        // show loading spinner
+        loadingDiv.innerHTML = '<div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>';
+        loadingDiv.style.display = 'block';
+
+        try {
+            // remove previously injected scripts
+            document.querySelectorAll("script[data-dynamic]").forEach(s => s.remove());
+
+            // fetch and insert new content
+            const res = await fetch(url, { credentials: "include" });
+            const html = await res.text();
+            el.innerHTML = html;
+
+            // inject dynamic scripts
+            el.querySelectorAll("script").forEach(old => {
+                const s = document.createElement("script");
+                if (old.src) s.src = old.src;
+                else s.textContent = old.textContent;
+                s.setAttribute("data-dynamic", "true");
+                document.body.appendChild(s);
+            });
+
+            // ✅ Re-initialize Select2 on dynamically loaded selects
+            setTimeout(() => {
+                if (typeof $ !== 'undefined' && $.fn.select2) {
+                    $('.select2').select2({
+                        placeholder: "--Select--",
+                        allowClear: true,
+                        width: '100%'
+                    });
+                } else {
+                    console.error("Select2 JS not loaded");
+                }
+            }, 100);
+
+            window.currentURL = url;
+        } catch (err) {
+            console.error("Page load error:", err);
+        }
+
+        // hide loading spinner
+        loadingDiv.innerHTML = '';
+        loadingDiv.style.display = 'none';
+    }
+
+    // ✅ Handle Code Matrix switching
+    async function viewCode(viewCodeMatrix) {
+        const map = {
+          viewIaf: "/viewIaf/",
+          viewIt: "/viewIt/",
+          viewCluster: "/viewCluster/",
+          viewTechnical: "/viewTechnical/",
+          viewBCcode: "/viewBCcode/",
+          iaf: "/iaf/",
+          technical: "/technical/",
+          itSchemes: "/itSchemes/",
+          cluster: "/cluster/",
+          qms: "/qms/",
+          bcCode: "/bcCode/",
+      };
+
+        const url = map[viewCodeMatrix];
+        if (url) {
+            // loadDynamicPage(url);
+            window.location.href = url;
+            // clear only the select that matches the sent value
+            // const codeSelect = document.querySelector('select[name="codeMatrix"]');
+            // const viewSelect = document.querySelector('select[name="viewCodeMatrix"]');
+
+            // if (codeSelect?.value === viewCodeMatrix) viewSelect.value = "";
+            // if (viewSelect?.value === viewCodeMatrix) codeSelect.value = "";
+        } else {
+            console.error("Invalid viewCodeMatrix value:", viewCodeMatrix);
+        }
+    }
+
+    // ✅ Load initial view
+    // setTimeout(() => {
+    //     const viewCodeMatrix =
+    //         document.querySelector('select[name="viewCodeMatrix"]').value ||
+    //         document.querySelector('select[name="codeMatrix"]').value;
+    //     viewCode(viewCodeMatrix);
+    // }, 1000);
+    // ✅ NEW: Logic to handle Sync & Auto-Loading after Save
+    function initializeDashboard() {
+        // 1. Check the URL for a "view" parameter (e.g., ?view=viewIaf)
+        const urlParams = new URLSearchParams(window.location.search);
+        const viewFromUrl = urlParams.get('view');
+
+        // 2. Identify the dropdowns
+        const viewSelect = document.querySelector('select[name="viewCodeMatrix"]');
+        const codeSelect = document.querySelector('select[name="codeMatrix"]');
+
+        let viewToLoad = "";
+
+        if (viewFromUrl) {
+            // If coming from a Save redirect, prioritize the URL signal
+            viewToLoad = viewFromUrl;
+            
+            // Update the dropdown UI so it matches what is being loaded
+            if (viewSelect && [...viewSelect.options].some(o => o.value === viewToLoad)) {
+                viewSelect.value = viewToLoad;
+            } else if (codeSelect && [...codeSelect.options].some(o => o.value === viewToLoad)) {
+                codeSelect.value = viewToLoad;
+            }
+        } else {
+            // Otherwise, load whatever is currently selected in the dropdowns (default)
+            viewToLoad = viewSelect.value || codeSelect.value;
+        }
+
+        // 3. Trigger the page load
+        if (viewToLoad) {
+            console.log("Auto-loading view:", viewToLoad);
+            viewCode(viewToLoad);
+        }
+    }
+
+    // Run the initialization logic 500ms after page load to ensure all scripts are ready
+    setTimeout(initializeDashboard, 500);
+
+    // event bindings
+    document.querySelector('select[name="viewCodeMatrix"]').addEventListener('change', function () {
+        viewCode(this.value);
+    });
+
+    const codeMatrixSelect = document.getElementById('codeMatrix');
+    const loadingDiv = document.getElementById('loading');
+
+    codeMatrixSelect.addEventListener('change', function () {
+        const selectedValue = this.value;
+        console.log("Selected value:", selectedValue);
+        viewCode(selectedValue);
+    });
+
+    // ✅ NACE code change handler (updated for Select2)
+    async function changeNace(selectElement) {
+        const selectCluster = selectElement.closest('.cluster');
+        const selectedValues = Array.from(selectElement.selectedOptions).map(opt => opt.value);
+
+        if (!selectedValues.length) {
+            console.warn("No selection made.");
+            return;
+        }
+
+        let naceData = await fetch('/get_nace_data/?iafCode=' + selectedValues.join(','), {
+            method: 'GET',
+            headers: { 'Content-Type': 'application/json' },
+        })
+        .then(res => res.json())
+        .then(json => json.data || [])
+        .catch(error => {
+            console.error('Error fetching NACE data:', error);
+            return [];
+        });
+
+        const naceSelect = selectCluster.querySelector('select[name="naceCode"]');
+        const previouslySelected = Array.from(naceSelect.selectedOptions).map(opt => opt.value);
+
+        // rebuild options
+        $(naceSelect).empty();
+        naceData.forEach(nace => {
+            const option = new Option(`${nace.code} - ${nace.desc}`, nace.code, false, previouslySelected.includes(nace.code));
+            $(naceSelect).append(option);
+        });
+
+        // ✅ Reinitialize Select2 on the updated select
+        $(naceSelect).trigger('change.select2');
+    }
+</script>
+
+
+  {% endblock content %}

@@ -1,0 +1,622 @@
+
+<div class="container my-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="mb-0">B093 (BCMS Questionnaire)</h4>
+
+    <!-- Filled By Text Display (hidden by default) -->
+   <!-- <div id="filled-by-wrapper">
+  <div id="filled-by-content" style="display:none;">
+    <span class="fw-bold"><strong>Filled By:</strong></span>
+    <span id="filled-by-value">lead_36</span>
+  </div>
+</div> -->
+
+  </div>
+  <h7 class="mb-3">DETAILS OF THE ORGANIZATION</h4>
+  <table class="table table-bordered" id="bcms-table">
+    <thead class="thead-light">
+      <tr>
+        <th style="width: 30%">REQUIRED DETAILS</th>
+        <th style="width: 35%">MAIN SITE</th>
+        <th style="width: 35%">OTHER SITES</th>
+      </tr>
+    </thead>
+    <tbody>
+
+      <!-- Row 1 -->
+      <tr>
+        <td><strong>Number of staff responsible for Business Continuity</strong></td>
+        <td>
+          <select
+          class="form-control main-site-select js-site-select"
+  multiple="multiple"
+  data-row="row1"
+  data-module="bcms"
+  style="width: 100%"
+          >
+            <option value="Site_1">Site 1</option>
+            <option value="Site_2">Site 2</option>
+            <option value="Site_3">Site 3</option>
+          </select>
+          <div class="main-site-inputs-row1 mt-2"></div>
+        </td>
+        <td>
+          <select
+            class="form-control other-site-select js-site-select"
+            multiple
+            data-row="row1"
+            data-module="bcms"
+            data-live-search="true"
+            style="width: 100%">
+           
+          </select>
+          <div class="other-site-inputs-row1 mt-2"></div>
+        </td>
+      </tr>
+
+      <!-- Row 2 -->
+      <tr>
+        <td><strong>Significance in legal compliance</strong></td>
+        <td>
+          <select
+            class="form-control main-site-select js-site-select"
+            multiple
+            data-row="row2"
+            data-module="bcms"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site_1">Site 1</option>
+            <option value="Site_2">Site 2</option>
+            <option value="Site_3">Site 3</option>
+          </select>
+          <div class="main-site-inputs-row2 mt-2"></div>
+        </td>
+        <td>
+          <select
+            class="form-control other-site-select js-site-select"
+            multiple
+            data-row="row2"
+            data-module="bcms"
+            data-live-search="true"
+            style="width: 100%"
+          >
+           
+          </select>
+          <div class="other-site-inputs-row2 mt-2"></div>
+        </td>
+      </tr>
+
+      <!-- Row 3 -->
+      <tr>
+        <td><strong>Applicability of sector-specific risk</strong></td>
+        <td>
+          <select
+            class="form-control main-site-select js-site-select"
+            multiple
+            data-row="row3"
+            data-module="bcms"
+            data-live-search="true"
+            style="width: 100%"
+          >
+            <option value="Site_1">Site 1</option>
+            <option value="Site_2">Site 2</option>
+            <option value="Site_3">Site 3</option>
+          </select>
+          <div class="main-site-inputs-row3 mt-2"></div>
+        </td>
+        <td>
+          <select
+            class="form-control other-site-select js-site-select"
+            multiple
+            data-row="row3"
+            data-module="bcms"
+            data-live-search="true"
+            style="width: 100%"
+          >
+           
+          </select>
+          <div class="other-site-inputs-row3 mt-2"></div>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+
+
+
+  <h4 class="mb-4">STAGE OF THE IMPLEMENTATION OF BCMS</h4>
+  <table class="table-responsive-md table-bordered" id="bcms-implementation-table">
+    <thead class="thead-light">
+      <tr>
+        <th style="width: 5%">S.No.</th>
+        <th style="width: 70%">Description</th>
+        <th style="width: 25%">Completed (Y/N) (If no, please mention completion date)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- JS will populate rows -->
+    </tbody>
+     <tfoot>
+      <tr>
+        <td colspan="3" class="text-muted small">
+          <strong>Note:</strong> Please note that for BSCIC to accept your contract, your organization should have operated through at least one management review and one internal BCMS audit covering the scope of certification. The details of the same should be mentioned in this form.
+        </td>
+      </tr>
+    </tfoot>
+  </table>
+
+<div class="container text-end my-4">
+  <button class="btn btn-danger" id="lock-bcms" name="lock-bcms">
+    Save BCMS
+  </button>
+</div>
+</div>
+
+
+
+<script>
+function renderSiteInputs(container, selectedSites, inputNamePrefix, modulePrefix) {
+  const existingInputs = container.querySelectorAll('input[data-site]');
+
+  // Track existing site keys
+  const existingSiteKeys = new Set();
+  existingInputs.forEach(input => {
+    const siteKey = input.getAttribute('data-site');
+    existingSiteKeys.add(siteKey);
+  });
+
+  const selectedSiteKeys = new Set(
+    selectedSites.map(site => `${modulePrefix}_${site.replace(/\s+/g, '_')}`)
+  );
+
+  // 🔄 Remove inputs for sites that are no longer selected
+  existingInputs.forEach(input => {
+    const siteKey = input.getAttribute('data-site');
+    if (!selectedSiteKeys.has(siteKey)) {
+      input.closest('.form-group').remove();
+    }
+  });
+
+  // ➕ Add new inputs for newly selected sites
+  selectedSites.forEach((site) => {
+    const cleanSite = site.replace(/\s+/g, '_');
+    const siteKey = `${modulePrefix}_${cleanSite}`;
+    const id = `${modulePrefix}_${inputNamePrefix}-${cleanSite}`;
+
+    if (!existingSiteKeys.has(siteKey)) {
+      const inputHtml = `
+        <div class="form-group mb-2">
+          <label for="${id}" class="form-label small font-weight-bold">${site}</label>
+          <input
+            type="text"
+            class="form-control form-control-sm"
+            name="${modulePrefix}_${inputNamePrefix}[${cleanSite}]"
+            id="${id}"
+            data-site="${siteKey}"
+            placeholder="Enter details for ${site}"
+          />
+        </div>
+      `;
+      container.insertAdjacentHTML('beforeend', inputHtml);
+    }
+  });
+}
+
+  $(document).ready(function () {
+    $('.js-site-select').select2({
+  placeholder: "Select site(s)",
+  width: 'resolve'
+});
+
+
+$('.main-site-select, .other-site-select').on('change', function () {
+      const isMain = $(this).hasClass('main-site-select');
+      const rowId = $(this).data('row');
+      const modulePrefix = $(this).data('module') || 'default'; // 🔁 Set this per module: 'isms', 'pims', etc.
+      const selectedOptions = $(this).val() || [];
+
+      const containerSelector = isMain
+        ? `.main-site-inputs-${rowId}`
+        : `.other-site-inputs-${rowId}`;
+
+      const container = document.querySelector(containerSelector);
+      const prefix = `${rowId}_${isMain ? 'main' : 'other'}`;
+
+      if (container) {
+        renderSiteInputs(container, selectedOptions, prefix, modulePrefix);
+      }
+    });
+  });
+</script>
+
+<!-- Place this before your main BCMS logic begins -->
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  // ------------------ MAIN SITE LOGIC ------------------
+  const headerRaw = document.getElementById("header-data");
+  if (!headerRaw) return console.warn("⚠️ header-data not found");
+
+  let headerData;
+  try {
+    headerData = JSON.parse(headerRaw.textContent);
+  } catch (e) {
+    console.error("❌ Failed to parse header-data JSON:", e);
+    return;
+  }
+
+  const questionsObj = headerData?.Questions || {};
+  const answersObj = headerData?.Answers || {};
+
+  let mainSiteLabels = [];
+
+  for (let key in answersObj) {
+    const questionList = questionsObj[key];
+    const answerList = answersObj[key];
+
+    const hasMainSite = Array.isArray(questionList) &&
+      questionList.some(q => typeof q === "string" && q.toLowerCase().includes("main site"));
+
+    if (hasMainSite && Array.isArray(answerList)) {
+      mainSiteLabels = answerList.map(site => site.replace(/\*/g, "").trim());
+      break;
+    }
+  }
+
+  const mainSiteOptionsHTML = mainSiteLabels
+    .map(site => `<option value="${site}">${site}</option>`)
+    .join("");
+
+  document.querySelectorAll(".main-site-select").forEach(select => {
+    select.innerHTML = mainSiteOptionsHTML;
+    $(select).select2({
+  placeholder: "Select site(s)",
+  width: 'resolve'
+});
+
+  });
+
+  // ------------------ OTHER SITE LOGIC ------------------
+const appendixRaw = document.getElementById("appendix1-data");
+if (!appendixRaw) return console.warn("⚠️ appendix1-data not found");
+
+let appendixData;
+try {
+  appendixData = JSON.parse(appendixRaw.textContent);
+} catch (e) {
+  console.error("❌ Failed to parse appendix1-data JSON:", e);
+  return;
+}
+
+const appendixQuestions = appendixData?.Questions || {};
+const appendixAnswers = appendixData?.Answers || {};
+
+const groups = [];
+
+for (let key in appendixQuestions) {
+  const questionArray = appendixQuestions[key];
+  if (!Array.isArray(questionArray) || questionArray.length === 0) continue;
+
+  // Use the first question as the heading label (like "Site Name" or "Temporary Site Location")
+  let headingLabel = questionArray[0].trim();
+  if (headingLabel === "Site Name") {
+    headingLabel = "Multiple Site Location";
+  }
+  const rows = appendixAnswers[key];
+  if (!Array.isArray(rows)) continue;
+
+  // Extract first column of each row as options
+  const options = rows
+    .filter(row => Array.isArray(row) && row.length > 0)
+    .map(row => row[0].replace(/\*/g, "").trim());
+
+  if (options.length > 0) {
+    groups.push({ label: headingLabel, options });
+  }
+}
+// Build HTML with optgroups
+let groupedOptionsHTML = "";
+groups.forEach(group => {
+  groupedOptionsHTML += `<optgroup label="${group.label}">`;
+  groupedOptionsHTML += group.options.map(site => `<option value="${site}">${site}</option>`).join("");
+  groupedOptionsHTML += `</optgroup>`;
+});
+
+document.querySelectorAll(".other-site-select").forEach(select => {
+  
+  // 🔁 Destroy existing Select2 instance if any
+  if ($(select).hasClass("select2-hidden-accessible")) {
+    $(select).select2("destroy");
+  }
+
+  // 💥 Overwrite old options
+  select.innerHTML = groupedOptionsHTML;
+
+  // 🔁 Re-initialize with new data
+  $(select).select2({
+    placeholder: "Select site(s)",
+    width: 'resolve'
+  });
+
+});
+});
+</script>
+
+
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    const bcmsLockBtn = document.getElementById("lock-bcms");
+
+    bcmsLockBtn.addEventListener("click", function () {
+      const result = { questions: {}, answers: {} };
+      const modulePrefix = "bcms";
+
+      // 📌 1. Loop through BCMS questionnaire table
+      document.querySelectorAll("#bcms-table tbody tr").forEach(row => {
+        const questionLabel = row.cells[0].innerText.trim();
+
+        result.questions[questionLabel] = { mainSites: [], otherSites: [] };
+        result.answers[questionLabel] = { mainSites: {}, otherSites: {} };
+
+        // 🔹 Main Site
+        const mainSelect = row.querySelector("select.main-site-select");
+        const rowId = mainSelect?.dataset.row;
+        const mainInputDiv = row.querySelector(`div.main-site-inputs-${rowId}`);
+        const mainSelectedOptions = Array.from(mainSelect?.selectedOptions || []).map(o => o.value);
+
+        result.questions[questionLabel].mainSites = mainSelectedOptions;
+        mainSelectedOptions.forEach(site => {
+          const dataSite = `${modulePrefix}_${rowId}_main-${site.replace(/\s+/g, '_')}`;
+          const input = mainInputDiv.querySelector(`input[id="${dataSite}"]`);
+          result.answers[questionLabel].mainSites[site] = input?.value || "";
+        });
+
+        // 🔹 Other Site
+        const otherSelect = row.querySelector("select.other-site-select");
+        const otherInputDiv = row.querySelector(`div.other-site-inputs-${rowId}`);
+        const otherSelectedOptions = Array.from(otherSelect?.selectedOptions || []).map(o => o.value);
+
+        result.questions[questionLabel].otherSites = otherSelectedOptions;
+        otherSelectedOptions.forEach(site => {
+          const dataSite = `${modulePrefix}_${rowId}_other-${site.replace(/\s+/g, '_')}`;
+          const input = otherInputDiv.querySelector(`input[id="${dataSite}"]`);
+          result.answers[questionLabel].otherSites[site] = input?.value || "";
+        });
+      });
+
+      // 📌 2. Implementation table
+      result.questions.implementation = {};
+      result.answers.implementation = {};
+
+      document.querySelectorAll("#bcms-implementation-table tbody tr").forEach(row => {
+        const rowId = row.querySelector("select.status-select")?.dataset.row;
+        const description = row.cells[1].innerText.trim();
+        const status = row.querySelector("select.status-select")?.value || "";
+        const dateInputContainer = row.querySelector(`.completion-date.${rowId}-input`);
+        const dateInput = dateInputContainer?.querySelector("input");
+        const dateValue = (dateInputContainer?.style.display !== "none" && dateInput?.value) ? dateInput.value : null;
+
+        result.questions.implementation[rowId] = description;
+        result.answers.implementation[rowId] = {
+          status: status,
+          completionDate: dateValue || ""
+        };
+      });
+
+      // 📤 3. Submit to backend
+      const bcmsData = {
+        lead_id: document.getElementById("lead_id")?.value || null,
+        id:b001c_id || null,
+        BCMS: {
+          Questions: result.questions,
+          Answers: result.answers
+        }
+      };
+      const formData = new FormData();
+      formData.append("data", JSON.stringify(bcmsData));
+
+      $.ajax({
+        url: url,
+        type: "POST",
+        data: formData,
+        processData: false,
+        contentType: false,
+        headers: headers,
+        success: function (response) {
+          console.log("✅ BCMS saved", response);
+          alert("BCMS section locked and saved.");
+        },
+        error: function (xhr, status, error) {
+          console.error("❌ BCMS save failed", error);
+          alert("Failed to save BCMS data.");
+        }
+      });
+    });
+  });
+</script>
+
+{% if b001_data.BCMS %}
+  {{ b001_data.BCMS|json_script:"bcms-data" }}
+{% elif b001c_data.BCMS %}
+  {{ b001c_data.BCMS|json_script:"bcms-data" }}
+{% else %}
+    <script id="bcms-data" type="application/json">{}</script>
+{% endif %}
+
+<!-- {{ b001c_data.BCMS|json_script:"bcms-data" }} -->
+
+<script>
+function populateBCMSForm(data, modulePrefix = "bcms") {
+
+  Object.keys(data.answers).forEach(questionLabel => {
+    if (questionLabel === "implementation") return;
+
+    const questionAnswer = data.answers[questionLabel];
+    const questionSites = data.questions[questionLabel] || {};
+
+    const allRows = document.querySelectorAll("#bcms-table tbody tr");
+    let matchedRow = null;
+
+    // Normalize both label and question to handle formatting issues
+    const normalizedQuestion = questionLabel.trim().toLowerCase().replace(/\s+/g, " ");
+
+    allRows.forEach(row => {
+      const label = row.cells[0]?.innerText?.trim().toLowerCase().replace(/\s+/g, " ");
+      if (label && label.includes(normalizedQuestion)) {
+        matchedRow = row;
+      }
+    });
+
+    if (!matchedRow) {
+      console.warn(`⚠️ Could not find row for question: "${questionLabel}"`);
+      return;
+    }
+
+    // === Main Site ===
+    const mainSelect = matchedRow.querySelector("select.main-site-select");
+    const rowId = mainSelect?.dataset.row;
+    const mainInputDiv = matchedRow.querySelector(`div.main-site-inputs-${rowId}`);
+
+    if (mainSelect && questionSites.mainSites) {
+      $(mainSelect).val(questionSites.mainSites).trigger("change");
+      renderSiteInputs(mainInputDiv, questionSites.mainSites, `${rowId}_main`, modulePrefix);
+
+      questionSites.mainSites.forEach(site => {
+        const dataSite = `${modulePrefix}_${rowId}_main-${site.replace(/\s+/g, "_")}`;
+        const input = mainInputDiv.querySelector(`input[id="${dataSite}"]`);
+        if (input) {
+          input.value = questionAnswer.mainSites?.[site] || "";
+        }
+      });
+    }
+
+    // === Other Site ===
+    const otherSelect = matchedRow.querySelector("select.other-site-select");
+    const otherInputDiv = matchedRow.querySelector(`div.other-site-inputs-${rowId}`);
+
+    if (otherSelect && questionSites.otherSites) {
+      $(otherSelect).val(questionSites.otherSites).trigger("change");
+      renderSiteInputs(otherInputDiv, questionSites.otherSites, `${rowId}_other`, modulePrefix);
+
+      questionSites.otherSites.forEach(site => {
+        const dataSite = `${modulePrefix}_${rowId}_other-${site.replace(/\s+/g, "_")}`;
+        const input = otherInputDiv.querySelector(`input[id="${dataSite}"]`);
+        if (input) {
+          input.value = questionAnswer.otherSites?.[site] || "";
+        }
+      });
+    }
+  });
+
+  // === FilledBy Info ===
+  const filledBy = data.filledBy;
+  if (filledBy && filledBy.name) {
+    const filledByWrapper = document.getElementById("filled-by-wrapper");
+    const filledByValue = document.getElementById("filled-by-value");
+
+    if (filledByWrapper && filledByValue) {
+      filledByValue.textContent = `${filledBy.name} (${filledBy.type})`;
+      document.getElementById("filled-by-content").style.display = "inline-block";
+    }
+  }
+
+  // === Implementation Table ===
+  if (data.answers.implementation) {
+    Object.keys(data.answers.implementation).forEach(rowId => {
+      const entry = data.answers.implementation[rowId];
+
+      const select = document.querySelector(`select.status-select[data-row="${rowId}"]`);
+      const dateContainer = document.querySelector(`.completion-date.${rowId}-input`);
+      const dateInput = dateContainer?.querySelector("input");
+
+      if (select) {
+        select.value = entry.status || "";
+        $(select).trigger("change");
+
+        if (entry.status === "No" && entry.completionDate && dateInput) {
+          dateInput.value = entry.completionDate;
+          dateContainer.style.display = "block";
+        } else if (dateContainer) {
+          dateContainer.style.display = "none";
+        }
+      }
+    });
+  }
+}
+
+</script>
+
+<script>
+  const implementationStages = [
+    "Definition of Policy Statement",
+    "Defined the scope of your BCMS",
+    "Processes and resources identified in your business impact analysis. Stakeholder requirements. (Stakeholders may include management, customers, regulators, etc.)",
+    "Identified critical business processes by overall impact and risk",
+    "Identified the dependencies needed to perform your critical processes (may include applications, vendors, skills, locations, other processes, etc.)",
+    "Calculated acceptable amount of time following an unplanned incident that a service or technology can be unavailable? (i.e., the recovery time objective / RTO)",
+    "Calculated maximum data loss each system can tolerate following an unplanned incident? (i.e., the recovery point objective / RPO)",
+    "Exercises to verify the recovery time and recovery point objectives of key dependencies?",
+    "Developed and documented consistent process for responding to incidents?",
+    "Exercise to ensure that staff members know their roles and responsibilities?",
+    "Documented and implemented BC/DR plans",
+    "Timetable and process for reviewing and updating your plans?",
+    "Updated plans within the last year?",
+    "System to communicate to all staff in a timely manner"
+  ];
+
+  $(document).ready(function () {
+    const tbody = $("#bcms-implementation-table tbody");
+
+    implementationStages.forEach((desc, index) => {
+      const sno = index + 1;
+      const rowId = `row${sno}`;
+
+      const rowHtml = `
+        <tr>
+          <td>${sno}.</td>
+          <td>${desc}</td>
+          <td>
+            <select class="form-control form-control-sm status-select" data-row="${rowId}">
+              <option value="">-- Select --</option>
+              <option value="Yes">Yes</option>
+              <option value="No">No</option>
+            </select>
+            <div class="completion-date ${rowId}-input mt-2" style="display: none;">
+              <input
+                type="date"
+                class="form-control form-control-sm"
+                name="${rowId}_completion_date"
+                placeholder="Enter completion date"
+              />
+            </div>
+          </td>
+        </tr>
+      `;
+      tbody.append(rowHtml);
+    });
+
+    // Show/hide logic for date input
+    $(document).on("change", ".status-select", function () {
+      const rowId = $(this).data("row");
+      const selected = $(this).val();
+      const dateContainer = $(`.${rowId}-input`);
+      if (selected === "No") {
+        dateContainer.show();
+      } else {
+        dateContainer.hide();
+      }
+    });
+
+    // ✅ ✅ ✅ Now safely load and populate BCMS data
+    const bcmsData = JSON.parse(document.getElementById("bcms-data")?.textContent || "{}");
+
+    if (bcmsData?.Questions && bcmsData?.Answers) {
+      populateBCMSForm({
+        questions: bcmsData.Questions,
+        answers: bcmsData.Answers,
+        filledBy: bcmsData.FilledBy
+      }, "bcms");
+    } else {
+      console.warn("⚠️ No BCMS data to populate.");
+    }
+  });
+</script>
